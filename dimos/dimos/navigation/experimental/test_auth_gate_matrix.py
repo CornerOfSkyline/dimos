@@ -106,6 +106,7 @@ class _Harness:
         a._prev_turn_opened_at = None
         a._turn_origin = None
         a._tool_motion_capability = None
+        a._continuation_authority = None
         a._tool_registry = {n: {} for n in [t[0] for t in _ALL]}
         a._stop_event = threading.Event()
         a._tool_stream_cleanup = None
@@ -117,7 +118,7 @@ class _Harness:
         a.agent_idle = self._out()  # type: ignore[assignment]
         a._server_url = lambda: "http://fake/mcp"  # type: ignore[method-assign]
 
-        all_names = [n for n, _ in _ALL] + list(extra_tools or [])
+        all_names = [n for n, _ in _ALL] + ["look_out_for"] + list(extra_tools or [])
         specs = [
             {"name": n, "description": n, "inputSchema": {"type": "object", "properties": {}}}
             for n in all_names
@@ -337,25 +338,38 @@ def test_urgent_stop_path_unblocked() -> None:
 
 def test_dispatch_continuation_independent_origin() -> None:
     """A continuation dispatched on an RPC thread while the loop thread is
-    inside a PRODUCT turn must not inherit 'tool_result' — it carries its
-    own explicit origin ('user': its trigger is the user's command chain).
-    Race enforced deterministically: set the loop's origin, call
-    dispatch_continuation, assert the motion tool reached MCP."""
+    inside a PRODUCT turn carries its OWN authority — the ARMING turn's
+    origin (recorded when the trigger was armed), never the loop thread's
+    current origin (AUTH-CLOSURE semantics; the AUTH-GATE-era unconditional
+    "user" was itself a bypass, closed by the continuation-authority
+    ledger). The arming here runs through the real USER turn call path
+    (call_tool with a then= param, recorded by the real ledger), so the
+    fired follow_person inherits USER authority and runs — while the loop
+    thread sits in a product turn.
+    """
     h = _Harness(
         [
-            AIMessage(content="", tool_calls=[_call("active_vln", "v1"), _call("observe", "c1")]),
+            AIMessage(
+                content="",
+                tool_calls=[
+                    _call("active_vln", "v1"),
+                    _call("observe", "c1"),
+                    _call("look_out_for", "l1", {"object": ["person"], "then": {"tool": "follow_person", "args": {}}}),
+                ],
+            ),
             AIMessage(content="done"),
+            AIMessage(content="armed"),
         ]
     )
-    h.user("盯住那个人")  # a user turn (look_out_for trigger in production)
+    h.user("盯住那个人, 发现就跟上")  # a USER turn: the trigger is armed HERE
     h.drain()
     # Worst case: the loop thread is NOW in a product turn.
     with h.agent._invocation_lock:
         h.agent._turn_origin = "tool_result"
-    # The RPC thread's continuation (e.g. look_out_for -> follow_person):
+    # The RPC thread's continuation (the armed trigger fires):
     h.agent.dispatch_continuation({"tool": "follow_person", "args": {}}, {"bbox": [1, 2, 3, 4]})
     assert h.mcp_count("follow_person") == 1, (
-        "continuation inherited the loop's product-turn origin"
+        "a USER-armed continuation was refused (or inherited the loop's product-turn origin)"
     )
 
 

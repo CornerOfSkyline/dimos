@@ -97,6 +97,20 @@ _PRODUCT_TURN_MOTION_TOOLS_EXTRA = (
 
 _STOP_TOOL_PREFIXES = ("stop_", "end_")
 
+# Tools whose arguments can ARM an automatic continuation (look_out_for's
+# `then`): a TOOL_RESULT-driven turn may run the PERCEPTION but must not
+# arm privileged side effects (a product-armed follow_person used to
+# inherit user authority through dispatch_continuation). The strip list
+# maps tool -> the parameter name carrying the continuation spec.
+_CONTINUATION_ARMING_PARAMS: dict[str, str] = {"look_out_for": "then"}
+
+# The one tool the AGENT must not see at all (P0-A): the agent messaging
+# itself through /human_input mints a fresh USER_COMMAND — a product-driven
+# turn could self-authorize any motion tool with it. External MCP clients
+# keep calling McpServer.agent_send directly; the cockpit's chat keeps its
+# own human_input path; neither goes through the agent's tool list.
+_AGENT_EXCLUDED_TOOLS = ("agent_send",)
+
 
 def _is_stop_tool(name: str) -> bool:
     return name.startswith(_STOP_TOOL_PREFIXES)
@@ -189,6 +203,10 @@ class Agent(BaseAgent):
     # Motion-authority classification from tools/list metadata (AUTH-GATE):
     # name -> "starts a motion task" (CAP_MOVEMENT + lifecycle=background).
     _tool_motion_capability: dict[str, bool] | None
+    # The origin that armed the most recent automatic continuation (P0-B):
+    # "user_command" when the user's own turn set look_out_for(then=...).
+    # Product-driven armings never reach here (the strip removes them).
+    _continuation_authority: str | None
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
@@ -213,6 +231,7 @@ class Agent(BaseAgent):
         self._prev_turn_opened_at = None
         self._turn_origin = None
         self._tool_motion_capability = None
+        self._continuation_authority = None
         # Tools may execute on executor threads while the loop thread holds
         # self._lock inside _process_message — the invocation ledger must
         # never contend with it (a pre-GATE deadlock; call_tool used to
@@ -348,6 +367,49 @@ class Agent(BaseAgent):
                     }
                 ]
             }
+        # P0-B: a TOOL_RESULT-driven turn may run continuation-arming tools
+        # for their perception, but must not ARM privileged automatic
+        # continuations off its own product turn (a product-armed
+        # follow_person used to inherit user authority at
+        # dispatch_continuation). Strip the arming parameter and say so.
+        # P0-A hard refusal (defense in depth under the _fetch_tools
+        # exclusion): agent_send from a NON-user agent turn mints a fresh
+        # USER_COMMAND — never let a product-driven turn self-authorize.
+        # External MCP clients bypass this method entirely.
+        if effective_origin != "user_command" and name in _AGENT_EXCLUDED_TOOLS:
+            logger.info(
+                "Refused agent self-message from a non-user turn",
+                tool=name,
+                origin=effective_origin,
+            )
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": (
+                            "Refused: the agent may not send messages to itself "
+                            "from a turn that was not driven by the user. "
+                            "Describe what you need to the user instead."
+                        ),
+                    }
+                ]
+            }
+        if effective_origin == "tool_result":
+            arming_param = _CONTINUATION_ARMING_PARAMS.get(name)
+            if (
+                arming_param is not None
+                and isinstance(arguments, dict)
+                and arming_param in arguments
+            ):
+                arguments = dict(arguments)
+                removed = arguments.pop(arming_param)
+                logger.info(
+                    "Stripped product-armed continuation",
+                    tool=name,
+                    param=arming_param,
+                    target=str(removed)[:100],
+                    reason="the arming turn is driven by a tool result, not the user",
+                )
         progress_token = str(uuid.uuid4())
         return self._mcp_request(
             "tools/call",
@@ -400,7 +462,7 @@ class Agent(BaseAgent):
         if result is None:
             raise RuntimeError(f"Failed to fetch tools from MCP server {self._server_url()}")
 
-        raw_tools = result.get("tools", [])
+        raw_tools = [t for t in result.get("tools", []) if t["name"] not in _AGENT_EXCLUDED_TOOLS]
         self._tool_registry = {t["name"]: t for t in raw_tools}
         # Motion-authority classification from the server's own metadata
         # (AUTH-GATE): every skill declaring CAP_MOVEMENT with
@@ -449,6 +511,19 @@ class Agent(BaseAgent):
             # (see _begin_tool_invocation): the freshness gate can then tell
             # "belongs to an open agent turn" from "leftover of a closed one".
             invocation_started = self._begin_tool_invocation(name)
+            # Continuation-authority ledger (P0-B): when a tool call ARMS an
+            # automatic continuation (look_out_for's `then`), remember WHO
+            # authorized the arming — this turn's origin. The strip in
+            # _mcp_tool_call already guarantees a product-driven turn arms
+            # nothing; this ledger is the defensive second layer that makes
+            # dispatch_continuation's authority EXPLICIT instead of assumed.
+            arming_param = _CONTINUATION_ARMING_PARAMS.get(name)
+            if arming_param is not None and isinstance(kwargs, dict) and arming_param in kwargs:
+                # Read the origin BEFORE taking the lock (the lock is not
+                # reentrant; reading inside the write block self-deadlocks).
+                arming_origin = self._turn_origin_for_guard()
+                with self._invocation_lock:
+                    self._continuation_authority = arming_origin
             result = self._mcp_tool_call(name, kwargs)
             content = result.get("content", [])
             parts = [c.get("text", "") for c in content if c.get("type") == "text"]
@@ -619,12 +694,18 @@ class Agent(BaseAgent):
                     tool_args[key] = continuation_context[context_key]
 
         try:
-            # Explicit origin (AUTH-GATE §4): this RPC thread is NOT the
-            # agent loop's product turn; its authority chain is the user's
-            # original command (the trigger skill) + the skill's declared
-            # continuation. Never inherit whatever origin the loop thread
-            # happens to be in.
-            result = self._mcp_tool_call(tool_name, tool_args, origin="user")
+            # Continuation authority (AUTH-CLOSURE P0-B): the trigger's
+            # arming origin, recorded when the arming call ran (see
+            # call_tool) — NOT an unconditional "user". A user-armed
+            # continuation runs as the user's chain; anything else
+            # (product-armed, which the strip already prevents, or an
+            # unknown/external arming with no ledger entry) is treated as
+            # product-driven: the motion guard applies, so a continuation
+            # can never be a privilege escalation.
+            with self._invocation_lock:
+                armed_by = self._continuation_authority
+            continuation_origin = "user" if armed_by == "user_command" else "tool_result"
+            result = self._mcp_tool_call(tool_name, tool_args, origin=continuation_origin)
             content = result.get("content", [])
             parts = [c.get("text", "") for c in content if c.get("type") == "text"]
             text = "\n".join(parts)
