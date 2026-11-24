@@ -72,10 +72,34 @@ _FAILED_TURN_ERROR_CHARS = 300
 # a turn-open stamp (same thread, microseconds apart in practice).
 _INVOCATION_TOLERANCE_S = 0.05
 
-# Background motion tools a TOOL_RESULT-driven turn must not START off the
-# artefact (the duplicate-run accident's shape). Extend as more appear; a
-# proper per-skill "motion" annotation could drive this from the registry.
-_PRODUCT_TURN_MOTION_TOOLS = ("active_vln", "stream_vln")
+# Motion-authority classification for the product-turn guard (AUTH-GATE):
+#
+# A TOOL_RESULT-driven turn may not START robot motion; which tools count is
+# decided by the McpServer's own declarations, not a hand list:
+#
+#   * tools/list's _meta["dimos/uses"] containing CAP_MOVEMENT with
+#     lifecycle="background" => motion-start, auto (a newly registered
+#     movement skill is protected with zero changes here);
+#   * tools that move the robot without declaring CAP_MOVEMENT => explicit
+#     supplement below, each with a reason;
+#   * STOP tools (stop_/end_ prefix) are NEVER refused — the guard checks
+#     the stop prefix FIRST, so even stop_active_vln (which does declare
+#     CAP_MOVEMENT, as an instant tool, to preempt the holder) stays
+#     callable from any turn, product-driven included.
+_PRODUCT_TURN_MOTION_TOOLS = ("active_vln", "stream_vln")  # fallback if tools/list lacks meta
+
+_PRODUCT_TURN_MOTION_TOOLS_EXTRA = (
+    # Direct robot motion that does not (yet) declare CAP_MOVEMENT in its
+    # skill definition; keep reasons current when the skill is touched.
+    "move_to",  # relative/absolute position goal -> drives the planner
+    "execute_sport_command",  # Unitree sport API passthrough (stand/jump/...)
+)
+
+_STOP_TOOL_PREFIXES = ("stop_", "end_")
+
+
+def _is_stop_tool(name: str) -> bool:
+    return name.startswith(_STOP_TOOL_PREFIXES)
 
 
 def _preload_agent_deps() -> None:
@@ -162,6 +186,9 @@ class Agent(BaseAgent):
     # What kind of message drove the current turn ("user" | "tool_result").
     # The product-turn motion guard reads it (see _mcp_tool_call).
     _turn_origin: str | None
+    # Motion-authority classification from tools/list metadata (AUTH-GATE):
+    # name -> "starts a motion task" (CAP_MOVEMENT + lifecycle=background).
+    _tool_motion_capability: dict[str, bool] | None
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
@@ -185,6 +212,7 @@ class Agent(BaseAgent):
         self._turn_opened_at = None
         self._prev_turn_opened_at = None
         self._turn_origin = None
+        self._tool_motion_capability = None
         # Tools may execute on executor threads while the loop thread holds
         # self._lock inside _process_message — the invocation ledger must
         # never contend with it (a pre-GATE deadlock; call_tool used to
@@ -248,17 +276,59 @@ class Agent(BaseAgent):
             except Exception:
                 logger.debug("Interrupt stop call failed", tool=stop_tool)
 
-    def _mcp_tool_call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-        # Hard layer of the product-turn guard (OBSERVE-FOLLOWUP): a turn
-        # driven by a TOOL_RESULT (not a USER_COMMAND) may not START a
-        # background motion task off the artefact — the original duplicate-run
-        # accident's shape. The refusal is a normal tool result (the model
-        # can relay it); the motion never happens. User-driven turns and
-        # non-motion tools are unaffected; observe images stay visible.
-        if (
-            getattr(self, "_turn_origin", None) == "tool_result"
-            and name in _PRODUCT_TURN_MOTION_TOOLS
-        ):
+    def _is_product_turn_motion_start(self, name: str) -> bool:
+        """Whether *name* is a motion-START tool under the product-turn guard.
+
+        The authority classification (AUTH-GATE):
+        1. STOP tools (stop_/end_ prefix) are NEVER motion starts — checked
+           first, so safety stops from any turn are always callable.
+        2. The classification registry (built from tools/list metadata in
+           _fetch_tools) decides: a tool whose declared capabilities include
+           CAP_MOVEMENT with lifecycle="background" starts a motion task.
+        3. The explicit supplement (_PRODUCT_TURN_MOTION_TOOLS_EXTRA) covers
+           motion tools that do not declare CAP_MOVEMENT yet (move_to,
+           execute_sport_command).
+        4. The fallback list covers meta-less servers (tests/older stacks).
+        """
+        if _is_stop_tool(name):
+            return False
+        registry = getattr(self, "_tool_motion_capability", None)
+        if registry is not None and name in registry and registry[name]:
+            return True  # server-declared: CAP_MOVEMENT background starter
+        # Meta-less motion tools (no capability declaration) fall through
+        # to the explicit supplement; the fallback list covers meta-less
+        # servers entirely.
+        return name in _PRODUCT_TURN_MOTION_TOOLS_EXTRA or (
+            registry is None and name in _PRODUCT_TURN_MOTION_TOOLS
+        )
+
+    def _turn_origin_for_guard(self) -> str | None:
+        """The current turn's origin, thread-safely read.
+
+        _turn_origin is written only by the loop thread (in
+        _process_message, cleared in its finally); readers on other threads
+        (the input thread's stop calls, RPC threads' continuations) take
+        the invocation lock for a consistent read. Stop-prefixed tools are
+        exempt in _is_product_turn_motion_start BEFORE this value is even
+        consulted, so safety stops are never at this state's mercy.
+        """
+        with self._invocation_lock:
+            return self._turn_origin
+
+    def _mcp_tool_call(
+        self, name: str, arguments: dict[str, Any], *, origin: str | None = None
+    ) -> dict[str, Any]:
+        # Hard layer of the product-turn guard (OBSERVE-FOLLOWUP +
+        # AUTH-GATE): a turn driven by a TOOL_RESULT (not a USER_COMMAND)
+        # may not START robot motion off the artefact — the original
+        # duplicate-run accident's shape, generalized from the two VLN tools
+        # to every motion-capable tool the McpServer declares (plus the
+        # explicit supplement). Stop tools are exempt (checked first in
+        # _is_product_turn_motion_start). The refusal is a normal tool
+        # result the model can relay; the motion never happens. User-driven
+        # turns, observation, and status queries are unaffected.
+        effective_origin = origin if origin is not None else self._turn_origin_for_guard()
+        if effective_origin == "tool_result" and self._is_product_turn_motion_start(name):
             logger.info(
                 "Refused product-driven motion tool call",
                 tool=name,
@@ -332,6 +402,19 @@ class Agent(BaseAgent):
 
         raw_tools = result.get("tools", [])
         self._tool_registry = {t["name"]: t for t in raw_tools}
+        # Motion-authority classification from the server's own metadata
+        # (AUTH-GATE): every skill declaring CAP_MOVEMENT with
+        # lifecycle="background" is a motion-START tool for the product-turn
+        # guard; a new movement skill is protected automatically. The
+        # server's annotations ride tools/list's _meta (see
+        # McpServer._handle_tools_list).
+        motion: dict[str, bool] = {}
+        for t in raw_tools:
+            meta = t.get("_meta") or {}
+            uses = meta.get("dimos/uses") or []
+            lifecycle = meta.get("dimos/lifecycle", "instant")
+            motion[t["name"]] = "movement" in uses and lifecycle == "background"
+        self._tool_motion_capability = motion
         tools = [self._mcp_tool_to_langchain(t) for t in raw_tools]
 
         if not tools:
@@ -536,7 +619,12 @@ class Agent(BaseAgent):
                     tool_args[key] = continuation_context[context_key]
 
         try:
-            result = self._mcp_tool_call(tool_name, tool_args)
+            # Explicit origin (AUTH-GATE §4): this RPC thread is NOT the
+            # agent loop's product turn; its authority chain is the user's
+            # original command (the trigger skill) + the skill's declared
+            # continuation. Never inherit whatever origin the loop thread
+            # happens to be in.
+            result = self._mcp_tool_call(tool_name, tool_args, origin="user")
             content = result.get("content", [])
             parts = [c.get("text", "") for c in content if c.get("type") == "text"]
             text = "\n".join(parts)
@@ -712,15 +800,18 @@ class Agent(BaseAgent):
         turn_start = len(self._history)
         # What drove this turn: the guard's ground truth (USER_COMMAND turns
         # may start anything; TOOL_RESULT turns may not start motion).
+        turn_source: str | None
         if isinstance(message, HumanMessage):
             kw = message.additional_kwargs or {}
-            self._turn_origin = (
+            turn_source = (
                 MESSAGE_KIND_USER_COMMAND
                 if kw.get(MESSAGE_KIND_KEY) == MESSAGE_KIND_USER_COMMAND
                 else "tool_result"
             )
         else:
-            self._turn_origin = None
+            turn_source = None
+        with self._invocation_lock:
+            self._turn_origin = turn_source
         self._open_agent_turn()
         self._record(message)
 
@@ -758,7 +849,8 @@ class Agent(BaseAgent):
             # The turn is over (streamed out or failed): every tool call it
             # made is now closed, so any artefact still referencing one is a
             # leftover the liveness gate drops, age notwithstanding.
-            self._turn_origin = None
+            with self._invocation_lock:
+                self._turn_origin = None
             self._close_agent_turn()
 
         if self._message_queue.empty():
