@@ -57,9 +57,13 @@ vllm :8003 + streamvln :5801 + MCP :9990）；未操作真实 Go2；未触碰 CA
 
 ## Git（§六）
 
-- 本地分支 `task/vln-m2-02-final-gate` HEAD：`（推送后回填）`
-- 推送：无 --force；M2-01/M2-02 提交零覆盖（本轮在其上追加）；main 未动。
-- 独立远端读取（双通道字节级）：`git ls-remote` + GitHub API——`（推送后回填）`
+- 本地分支 `task/vln-m2-02-final-gate` HEAD：`13951f30e7fd7257faf77fcc503ab0430122b893`
+  （基线 `a12b992` 之上 1 个提交，M2-01/M2-02 提交历史零覆盖）
+- 推送：无 --force；main 未动（本地与远端均为 `6748b31`）
+- 独立远端读取（双通道字节级）：GitHub API
+  `git/ref/heads/task/vln-m2-02-final-gate` → `13951f30e7fd7257faf77fcc503ab0430122b893`；
+  `git ls-remote origin` → `refs/heads/task/vln-m2-02-final-gate → 13951f30e7fd7257faf77fcc503ab0430122b893`
+  （与本地 HEAD 逐字节一致）
 
 ## 合并建议（供审核，不自行执行）
 
