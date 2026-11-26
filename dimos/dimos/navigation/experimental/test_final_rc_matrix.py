@@ -219,6 +219,7 @@ def _metaless_agent(tool: str) -> tuple[Any, list[str]]:
     agent._turn_origin = None
     agent._tool_motion_capability = None
     agent._continuation_authority = None
+    agent._continuation_cancel_epoch = 0
     agent._tool_registry = {}
     agent._agent_tools = None
     agent._http_client = None  # type: ignore[assignment]

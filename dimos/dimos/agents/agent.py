@@ -243,6 +243,12 @@ class Agent(BaseAgent):
     # "user_command" when the user's own turn set look_out_for(then=...).
     # Product-driven armings never reach here (the strip removes them).
     _continuation_authority: str | None
+    # Cancellation epoch for in-flight arming requests (STOP-RACE): a user
+    # arming captures the epoch when its request is issued; every stop of
+    # that arming tool (or a consumed/spent authority) invalidates it, so a
+    # late-arriving ``armed: true`` answer from a request the stop already
+    # superseded cannot re-mint authority after the stop.
+    _continuation_cancel_epoch: int
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
@@ -268,6 +274,7 @@ class Agent(BaseAgent):
         self._turn_origin = None
         self._tool_motion_capability = None
         self._continuation_authority = None
+        self._continuation_cancel_epoch = 0
         # Tools may execute on executor threads while the loop thread holds
         # self._lock inside _process_message — the invocation ledger must
         # never contend with it (a pre-GATE deadlock; call_tool used to
@@ -429,6 +436,10 @@ class Agent(BaseAgent):
                 ]
             }
         arming_param = _CONTINUATION_ARMING_PARAMS.get(name)
+        # STOP-RACE: the epoch under which an arming request is issued (-1
+        # when this call is not a user-turn arming; never matches a live
+        # epoch, so the guarded write below is skipped).
+        arming_epoch = -1
         if (
             effective_origin == "tool_result"
             and arming_param is not None
@@ -455,14 +466,24 @@ class Agent(BaseAgent):
             # an MCP failure (exception or isError) or a skill refusal
             # (SkillResult.metadata["armed"] false) mints no authority. The
             # pre-call write armed all of those (FG-01/02/03 reproductions).
-            pass
+            # STOP-RACE: capture the cancellation epoch at ISSUE time so a
+            # stop landing while this request is in flight (the input
+            # thread's stop vs the executor thread's blocked arming call)
+            # invalidates the answer before it can mint. Read-before-lock;
+            # the lock is not reentrant.
+            with self._invocation_lock:
+                self._continuation_cancel_epoch += 1
+                arming_epoch = self._continuation_cancel_epoch
         # Stopping a tool whose STARTER arms a continuation cancels that
         # authorization (FINAL-RC: a stopped lookout's stale
         # user-authorization must not survive to authorize an unrelated
         # later continuation). stop_looking_out -> look_out_for's arming.
+        # STOP-RACE: the epoch bump ALSO invalidates every in-flight arming
+        # request — its late "armed: true" cannot re-mint after the stop.
         if _is_stop_tool(name) and name in _STOP_CANCELS_ARMING:
             with self._invocation_lock:
                 self._continuation_authority = None
+                self._continuation_cancel_epoch += 1
         progress_token = str(uuid.uuid4())
         result = self._mcp_request(
             "tools/call",
@@ -479,6 +500,9 @@ class Agent(BaseAgent):
         # A non-structured answer (legacy/third-party skill without a
         # SkillResult) arms NOTHING — fail-safe conservative: an unreported
         # arming is treated as not-armed.
+        # STOP-RACE: the answer mints only if the epoch it was issued under
+        # is STILL current — a stop that landed while the call was in flight
+        # (or the spent authority's own epoch state) already superseded it.
         if (
             arming_param is not None
             and effective_origin == "user_command"
@@ -489,8 +513,11 @@ class Agent(BaseAgent):
         ):
             # Read-before-write ordering on the non-reentrant lock (the
             # AUTH-CLOSURE self-deadlock lesson): no nested reader inside.
+            # The compare-and-write is atomic under the lock, so a stop can
+            # only land entirely before or entirely after it.
             with self._invocation_lock:
-                self._continuation_authority = "user_command"
+                if self._continuation_cancel_epoch == arming_epoch:
+                    self._continuation_authority = "user_command"
         return result
 
     def _on_tool_stream_message(self, msg: dict[str, Any]) -> None:
@@ -774,7 +801,11 @@ class Agent(BaseAgent):
                 # One-shot consumption: the arming's authorization is spent
                 # with this continuation (the lookout stops after the match;
                 # a later, unrelated continuation must not reuse it).
+                # STOP-RACE: the epoch bump also invalidates any in-flight
+                # duplicate arming answer that might land after this spend
+                # (the spent authorization cannot be resurrected).
                 self._continuation_authority = None
+                self._continuation_cancel_epoch += 1
             continuation_origin = "user" if armed_by == "user_command" else "tool_result"
             result = self._mcp_tool_call(tool_name, tool_args, origin=continuation_origin)
             content = result.get("content", [])

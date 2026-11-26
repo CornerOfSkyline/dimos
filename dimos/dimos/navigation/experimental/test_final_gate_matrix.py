@@ -94,6 +94,7 @@ class _GateMatrixHarness:
     def __init__(self, scripted: list[AIMessage], script: dict[int, str]) -> None:
         h = _ClosureHarness(scripted)
         h.agent._continuation_authority = None  # type: ignore[union-attr]
+        h.agent._continuation_cancel_epoch = 0  # type: ignore[union-attr]
         self.agent = h.agent
         self.mcp = _GateMatrixMcp(script)
         self.agent._mcp_request = self.mcp  # type: ignore[method-assign]

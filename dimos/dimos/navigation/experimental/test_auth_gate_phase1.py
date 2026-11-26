@@ -121,6 +121,8 @@ class _AuditHarness:
         a._turn_opened_at = None
         a._prev_turn_opened_at = None
         a._turn_origin = None
+        a._continuation_authority = None
+        a._continuation_cancel_epoch = 0
         a._stop_event = threading.Event()
         a._tool_stream_cleanup = None
         a._mcp_url = "http://fake/mcp"

@@ -111,6 +111,8 @@ class _ClosureHarness:
         a._prev_turn_opened_at = None
         a._turn_origin = None
         a._tool_motion_capability = None
+        a._continuation_authority = None
+        a._continuation_cancel_epoch = 0
         a._tool_registry = {}
         a._stop_event = threading.Event()
         a._tool_stream_cleanup = None

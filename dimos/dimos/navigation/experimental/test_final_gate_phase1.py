@@ -148,6 +148,7 @@ class _GateHarness:
         # predates, then keep its real-chain wiring (start subscription,
         # graph, queue, gate).
         h.agent._continuation_authority = None  # type: ignore[union-attr]
+        h.agent._continuation_cancel_epoch = 0  # type: ignore[union-attr]
         self.agent = h.agent
         self.mcp = h.mcp  # type: ignore[assignment]
         # Swap in the failing fake at the _mcp_request edge (the ONLY fake
