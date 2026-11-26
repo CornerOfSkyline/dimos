@@ -143,6 +143,11 @@ class ActiveVlnConfig(ModuleConfig):
     recovery_safety_reject_budget: int = 3
     recovery_no_progress_turn_budget: int = 5
     recovery_min_progress_m: float = 0.05
+    recovery_min_turn_progress_deg: float = 15.0
+    """M2-02-GATE: net rotation (deg) since the motion anchor that counts as
+    motion progress — 15° = the smallest VLN turn step, so one effective
+    in-place turn registers. A left/right oscillation netting back to zero
+    never advances the ratchet and stays bounded."""
     recovery_time_budget_s: float = 180.0
 
 
@@ -688,6 +693,7 @@ class ActiveVlnSkill(Module):
                 safety_reject_budget=int(getattr(self.config, "recovery_safety_reject_budget", 3)),
                 no_progress_turn_budget=int(getattr(self.config, "recovery_no_progress_turn_budget", 5)),
                 min_progress_m=float(getattr(self.config, "recovery_min_progress_m", 0.05)),
+                min_turn_progress_deg=float(getattr(self.config, "recovery_min_turn_progress_deg", 15.0)),
                 recovery_time_budget_s=float(getattr(self.config, "recovery_time_budget_s", 180.0)),
             ))
             self._recovery_sup = sup  # type: ignore[attr-defined]
@@ -698,7 +704,15 @@ class ActiveVlnSkill(Module):
         result + supervisor state into (a) the runtime's read-only
         last_feedback slot (the brain's get_vln_task_status JSON) and (b) a
         human-readable tool_update line (the cockpit's progress channel —
-        M1-01B telemetry, never LLM input). Never a motion authorization."""
+        M1-01B telemetry, never LLM input). Never a motion authorization.
+
+        M2-02-GATE: progress_delta_m is the ACTION-LEVEL DISPLACEMENT
+        progress — the forward displacement this action actually achieved
+        (initial-heading projection, floored at zero). It is never "task
+        goal progress": free-form route instructions carry no goal
+        coordinate, so nothing here may be read as distance-to-goal.
+        (The pre-GATE formula reported only the overshoot amount; the JSON
+        key is kept for compatibility, the value's semantics corrected.)"""
         result = getattr(self, "_last_execution_result", None)
         if result is None or handle is None:
             return
@@ -720,8 +734,8 @@ class ActiveVlnSkill(Module):
             action_index=result.action_index,
             execution_status=result.status.name if hasattr(result.status, "name") else str(result.status),
             safety_status=result.safety_status.name if hasattr(result.safety_status, "name") else str(result.safety_status),
-            progress_delta_m=None if result.position_error_m is None else round(
-                max(0.0, -result.position_error_m), 4),
+            progress_delta_m=None if getattr(result, "forward_progress_m", None) is None
+            else round(max(0.0, result.forward_progress_m), 4),
             position_error_m=result.position_error_m,
             heading_error_deg=getattr(result, "heading_error_deg", None)
             if getattr(result, "heading_error_deg", None) is not None

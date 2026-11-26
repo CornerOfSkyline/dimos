@@ -116,7 +116,9 @@ def test_r3b_no_progress_turns_halt() -> None:
                                  end_pose={"x": 0.0, "y": 0.0}),
                         end_pose={"x": 0.0, "y": 0.0})
     assert d == Disposition.HALT_AND_REPORT
-    assert "no-progress" in sup.halt_reason()
+    # M2-02-GATE reworded the reason ("no effective motion" — the check now
+    # covers net translation AND net rotation, not just per-turn displacement)
+    assert "no effective motion" in sup.halt_reason()
 
 
 def test_r3c_time_budget_halts() -> None:

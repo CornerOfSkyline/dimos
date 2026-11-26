@@ -100,9 +100,19 @@ class VlnActionResult:
     target_pose: dict[str, float] | None = None
     position_error_m: float | None = None
     lateral_offset_m: float | None = None
+    # M2-02-GATE: the action-level displacement actually achieved, projected
+    # on the action's INITIAL heading (signed — a backward drift is negative).
+    # This is ACTION-scoped odom truth, never "task goal progress": free-form
+    # route instructions carry no goal coordinate to measure against.
+    forward_progress_m: float | None = None
     heading_error_deg: float | None = None
     heading_drift_deg: float | None = None
     goal_position_error_m: float | None = None
+    # M2-02-GATE: how much closer this action's END got to THIS action's own
+    # target point (start-to-target minus end-to-target; negative = ended
+    # farther away, e.g. a pure lateral excursion). Action-scoped; the
+    # distance-to-TASK-goal change is not computable (no goal coordinates).
+    goal_distance_delta_m: float | None = None
     duration_s: float = 0.0
     blocked: bool = False
     cancelled: bool = False
@@ -344,6 +354,10 @@ class VlnExecutionAdapter:
             heading = a["yaw_deg"] - b["yaw_deg"]
             heading = (heading + 180.0) % 360.0 - 180.0
             result.heading_drift_deg = round(heading, 2)
+            # M2-02-GATE: the achieved action-level forward displacement
+            # (initial-heading projection, signed) — the feedback's
+            # progress_delta_m floors this at zero; never task progress.
+            result.forward_progress_m = round(fwd, 4)
             if turn_only:
                 result.heading_error_deg = round(degrees - heading, 2)
                 result.position_error_m = round(math.hypot(dx, dy), 4)  # turn drift
@@ -353,9 +367,10 @@ class VlnExecutionAdapter:
                 result.lateral_offset_m = round(lateral, 4)
             if result.target_pose is not None:
                 tgt = result.target_pose
-                result.goal_position_error_m = round(
-                    math.hypot(tgt["x"] - a["x"], tgt["y"] - a["y"]), 4
-                )
+                end_dist = math.hypot(tgt["x"] - a["x"], tgt["y"] - a["y"])
+                result.goal_position_error_m = round(end_dist, 4)
+                start_dist = math.hypot(tgt["x"] - b["x"], tgt["y"] - b["y"])
+                result.goal_distance_delta_m = round(start_dist - end_dist, 4)
 
         # 6) classification from the PD outcome (the observation hook)
         cancelled = bool(cancel is not None and cancel.is_set())
@@ -458,9 +473,17 @@ class RecoveryConfig:
     """Consecutive SAFETY_REJECTED actions before HALT_AND_REPORT (the
     pre-check itself is never disabled to achieve recovery — R4)."""
     no_progress_turn_budget: int = 5
-    """Consecutive turns with zero net progress before HALT_AND_REPORT."""
+    """Consecutive observations with no effective MOTION before
+    HALT_AND_REPORT."""
     min_progress_m: float = 0.05
-    """A turn's net displacement below this counts as no progress."""
+    """Net translation from the motion anchor below this is not translation
+    progress."""
+    min_turn_progress_deg: float = 15.0
+    """Net rotation (deg, signed-accumulated since the anchor) that counts as
+    rotation progress. 15° = the smallest VLN turn step, so one effective
+    in-place turn step already registers. The ratchet needs this much NET
+    rotation per registration — a left/right oscillation that keeps netting
+    back to zero never advances it and stays bounded."""
     recovery_time_budget_s: float = 180.0
     """Wall seconds of recovery activity before HALT_AND_REPORT."""
 
@@ -485,9 +508,19 @@ class RecoverySupervisor:
         self._blocked_streak = 0
         self._safety_streak = 0
         self._no_progress_turns = 0
-        self._last_turn_id: int | None = None
-        self._turn_first_result: dict[str, Any] | None = None
-        self._progress_start: tuple[float, float] | None = None
+        # M2-02-GATE motion-progress state: a translation anchor (moved only
+        # on registered translation progress) plus a net-rotation ratchet
+        # since that anchor. The pre-GATE check was position-only per turn,
+        # so a legitimate stretch of effective in-place turns (or a slow net
+        # creep) accumulated no-progress and HALTed; a drifting oscillation
+        # could also escape. Motion progress = net translation from the
+        # anchor, or net rotation advancing the ratchet. This is MOTION
+        # progress only — the supervisor has no task-goal coordinates and
+        # never claims task progress.
+        self._anchor: tuple[float, float, float] | None = None  # x, y, yaw_deg
+        self._last_yaw: float | None = None
+        self._rot_since_anchor: float = 0.0
+        self._rot_watermark: float = 0.0
 
     # -- per-run lifecycle ---------------------------------------------------
 
@@ -498,12 +531,16 @@ class RecoverySupervisor:
         self._blocked_streak = 0
         self._safety_streak = 0
         self._no_progress_turns = 0
-        self._last_turn_id = None
-        self._turn_first_result = None
         if start_pose is not None:
-            self._progress_start = (start_pose.get("x", 0.0), start_pose.get("y", 0.0))
+            yaw = float(start_pose.get("yaw_deg", 0.0))
+            self._anchor = (float(start_pose.get("x", 0.0)),
+                            float(start_pose.get("y", 0.0)), yaw)
+            self._last_yaw = yaw
         else:
-            self._progress_start = None
+            self._anchor = None
+            self._last_yaw = None
+        self._rot_since_anchor = 0.0
+        self._rot_watermark = 0.0
 
     def blocked_streak(self) -> int:
         return self._blocked_streak
@@ -535,25 +572,46 @@ class RecoverySupervisor:
             # immediately (odom loss etc. is the loop's/handler's domain).
             disposition = Disposition.HALT_AND_REPORT
 
-        # Turn-level no-progress bookkeeping (R3's "same direction, no
-        # effective change" trigger): track the FIRST action of each turn.
-        if result.turn_id != self._last_turn_id:
-            if self._last_turn_id is not None and self._progress_start is not None \
-                    and end_pose is not None:
-                moved = math.hypot(
-                    end_pose["x"] - self._progress_start[0],
-                    end_pose["y"] - self._progress_start[1],
-                )
-                if moved < self._cfg.min_progress_m:
-                    self._no_progress_turns += 1
-                else:
+        # M2-02-GATE motion-progress bookkeeping (R3's "no effective change"
+        # trigger), on COMPLETED observations only — blocked/safety-rejected
+        # actions have their own budgets. Translation progress moves the
+        # anchor; rotation progress advances the ratchet without moving it,
+        # so a left/right oscillation that nets back to zero never advances
+        # the ratchet and stays bounded, while a legitimate stretch of
+        # effective in-place turns keeps registering.
+        if status == ExecutionStatus.COMPLETED and end_pose is not None:
+            x, y = float(end_pose.get("x", 0.0)), float(end_pose.get("y", 0.0))
+            yaw = float(end_pose.get("yaw_deg", 0.0))
+            if self._anchor is None:
+                # No run-start pose (no odom at begin_run): adopt this pose
+                # as the anchor without judging it — there is no baseline.
+                self._anchor = (x, y, yaw)
+                self._last_yaw = yaw
+            else:
+                if self._last_yaw is not None:
+                    self._rot_since_anchor += _angle_delta(yaw, self._last_yaw)
+                self._last_yaw = yaw
+                ax, ay, _ayaw = self._anchor
+                moved = math.hypot(x - ax, y - ay)
+                if moved >= self._cfg.min_progress_m:
+                    # net translation from the anchor: motion progress —
+                    # move the anchor, reset the ratchet and the counter.
+                    self._anchor = (x, y, yaw)
+                    self._rot_since_anchor = 0.0
+                    self._rot_watermark = 0.0
                     self._no_progress_turns = 0
-            if end_pose is not None:
-                self._progress_start = (end_pose["x"], end_pose["y"])
-            self._last_turn_id = result.turn_id
-            self._turn_first_result = None
-        if self._turn_first_result is None:
-            self._turn_first_result = {"status": status.name if hasattr(status, "name") else str(status)}
+                elif abs(self._rot_since_anchor) >= (
+                    self._rot_watermark + self._cfg.min_turn_progress_deg
+                ):
+                    # net rotation since the anchor advanced by at least one
+                    # effective turn step: motion progress (no anchor move —
+                    # oscillation must still be able to net back to zero).
+                    self._rot_watermark = abs(self._rot_since_anchor)
+                    self._no_progress_turns = 0
+                else:
+                    # neither net translation nor net rotation: dawdling or
+                    # oscillating in place — bounded by the budget.
+                    self._no_progress_turns += 1
 
         # Budgets (R3/R4): exceed → HALT_AND_REPORT. The skill loop turns
         # this into a terminal task state with the reason; the supervisor
@@ -584,7 +642,9 @@ class RecoverySupervisor:
         if self._no_progress_turns >= self._cfg.no_progress_turn_budget:
             return (
                 f"recovery budget exhausted: {self._no_progress_turns} consecutive "
-                f"no-progress turns (limit {self._cfg.no_progress_turn_budget})"
+                f"observations with no effective motion (<{self._cfg.min_progress_m}m "
+                f"net translation and <{self._cfg.min_turn_progress_deg}° net rotation; "
+                f"limit {self._cfg.no_progress_turn_budget})"
             )
         return (
             f"recovery time budget {self._cfg.recovery_time_budget_s}s exhausted"

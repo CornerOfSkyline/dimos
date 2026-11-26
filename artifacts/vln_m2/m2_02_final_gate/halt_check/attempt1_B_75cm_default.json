@@ -1,0 +1,86 @@
+{
+  "ts": "2026-11-26T23:19:38.440909+00:00",
+  "mode": "B",
+  "mode_meaning": "controlled action sequence + real physical execution (fake policy answers; real adapter/costmap/PD/odom/runtime/supervisor)",
+  "instruction": "walk straight forward through the wall ahead and stop behind it",
+  "aim": {
+    "aimed": true,
+    "bearing_deg": 141.0,
+    "target_m": 1.58
+  },
+  "wedged_first": false,
+  "blocked_budget": 2,
+  "start_pose": {
+    "x": -5.1173,
+    "y": 12.5823,
+    "yaw_deg": 120.88
+  },
+  "duration_s": 5.01,
+  "final_message": "Stopped: recovery budget exhausted: 3 consecutive safety rejections (limit 3)",
+  "state": "FAILED",
+  "termination_reason": "EXECUTION_ERROR",
+  "error_message": "recovery budget exhausted: 3 consecutive safety rejections (limit 3)",
+  "turns_used": 5,
+  "last_feedback": {
+    "run_id": "171efad9d244467087bb67754bd520a2",
+    "skill_name": "active_vln",
+    "turn_id": 5,
+    "action_index": 0,
+    "execution_status": "SAFETY_REJECTED",
+    "safety_status": "REJECTED",
+    "progress_delta_m": null,
+    "position_error_m": null,
+    "heading_error_deg": null,
+    "blocked_streak": 1,
+    "recommended_disposition": "HALT_AND_REPORT",
+    "timestamp": "2026-11-26T23:19:36.639472+00:00"
+  },
+  "tool_updates": [
+    [
+      "active_vln",
+      "turn 1/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "turn 2/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t2#0 BLOCKED (safety VERIFIED_CLEAR, streak 1)"
+    ],
+    [
+      "active_vln",
+      "turn 3/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t3#0 SAFETY_REJECTED (safety REJECTED, streak 1)"
+    ],
+    [
+      "active_vln",
+      "turn 4/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t4#0 SAFETY_REJECTED (safety REJECTED, streak 1)"
+    ],
+    [
+      "active_vln",
+      "turn 5/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t5#0 SAFETY_REJECTED (safety REJECTED, streak 1)"
+    ]
+  ],
+  "policy_answers": [
+    "move forward 75cm",
+    "move forward 75cm",
+    "move forward 75cm",
+    "move forward 75cm",
+    "move forward 75cm"
+  ],
+  "robot_at_rest": true,
+  "rest_drift_m": 0.0,
+  "halted": true
+}

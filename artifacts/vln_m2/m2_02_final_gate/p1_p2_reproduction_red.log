@@ -1,0 +1,278 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 510754 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 22 items
+
+dimos/navigation/experimental/test_gate_progress_semantics.py [31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31m [ 45%]
+[0m[31mF[0m[31mF[0m[31m                                                                       [ 54%][0m
+dimos/navigation/experimental/test_gate_no_progress.py [31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31m        [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_____________ test_under_completion_reports_achieved_displacement ______________[0m
+
+gate = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e573b050>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_under_completion_reports_achieved_displacement[39;49;00m(gate) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Request forward 0.25m, achieve 0.22m: action-level displacement[39;49;00m
+    [33m    progress is 0.22 (the RED pre-fix value: 0.0 — the old formula reported[39;49;00m
+    [33m    the overshoot, and an under-completing action reported none)."""[39;49;00m[90m[39;49;00m
+        skill = gate[90m[39;49;00m
+        fb = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m), _pose([94m0.22[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m),[90m[39;49;00m
+                       _FWD, [94m25.0[39;49;00m, turn_id=[94m1[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m fb[[33m"[39;49;00m[33mprogress_delta_m[39;49;00m[33m"[39;49;00m] == pytest.approx([94m0.22[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m), fb[90m[39;49;00m
+[1m[31mE       AssertionError: {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}[0m
+[1m[31mE       assert 0.0 == 0.22 ± 5.0e-03[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 0.0[0m
+[1m[31mE         Expected: 0.22 ± 5.0e-03[0m
+
+fb         = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+gate       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e573b050>
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e573b050>
+
+[1m[31mdimos/navigation/experimental/test_gate_progress_semantics.py[0m:138: AssertionError
+[31m[1m______________________ test_under_completion_with_lateral ______________________[0m
+
+gate = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dffde2d0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_under_completion_with_lateral[39;49;00m(gate) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Achieve 0.22 forward AND 0.05 lateral: forward progress 0.22; the[39;49;00m
+    [33m    lateral excursion is lateral_offset_m, never forward progress."""[39;49;00m[90m[39;49;00m
+        skill = gate[90m[39;49;00m
+        fb = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m), _pose([94m0.22[39;49;00m, [94m0.05[39;49;00m, [94m0[39;49;00m),[90m[39;49;00m
+                       _FWD, [94m25.0[39;49;00m, turn_id=[94m2[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m fb[[33m"[39;49;00m[33mprogress_delta_m[39;49;00m[33m"[39;49;00m] == pytest.approx([94m0.22[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m), fb[90m[39;49;00m
+[1m[31mE       AssertionError: {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}[0m
+[1m[31mE       assert 0.0 == 0.22 ± 5.0e-03[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 0.0[0m
+[1m[31mE         Expected: 0.22 ± 5.0e-03[0m
+
+fb         = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+gate       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dffde2d0>
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dffde2d0>
+
+[1m[31mdimos/navigation/experimental/test_gate_progress_semantics.py[0m:148: AssertionError
+[31m[1m_________________ test_overshoot_reports_achieved_displacement _________________[0m
+
+gate = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dc110f20>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_overshoot_reports_achieved_displacement[39;49;00m(gate) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Request 0.25m, achieve 0.30m: progress is the achieved 0.30 (the RED[39;49;00m
+    [33m    pre-fix value: 0.05 — the old formula reported only the overshoot)."""[39;49;00m[90m[39;49;00m
+        skill = gate[90m[39;49;00m
+        fb = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m), _pose([94m0.30[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m),[90m[39;49;00m
+                       _FWD, [94m25.0[39;49;00m, turn_id=[94m3[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m fb[[33m"[39;49;00m[33mprogress_delta_m[39;49;00m[33m"[39;49;00m] == pytest.approx([94m0.30[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m), fb[90m[39;49;00m
+[1m[31mE       AssertionError: {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}[0m
+[1m[31mE       assert 0.05 == 0.3 ± 5.0e-03[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 0.05[0m
+[1m[31mE         Expected: 0.3 ± 5.0e-03[0m
+
+fb         = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+gate       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dc110f20>
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dc110f20>
+
+[1m[31mdimos/navigation/experimental/test_gate_progress_semantics.py[0m:162: AssertionError
+[31m[1m__________________ test_lateral_only_is_not_forward_progress ___________________[0m
+
+gate = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dffbbb60>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_lateral_only_is_not_forward_progress[39;49;00m(gate) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Pure lateral excursion: forward progress 0; lateral_offset_m = 0.25;[39;49;00m
+    [33m    goal_distance_delta shows the action got no closer to its own target."""[39;49;00m[90m[39;49;00m
+        skill = gate[90m[39;49;00m
+        fb = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m), _pose([94m0[39;49;00m, [94m0.25[39;49;00m, [94m0[39;49;00m),[90m[39;49;00m
+                       _FWD, [94m25.0[39;49;00m, turn_id=[94m5[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m fb[[33m"[39;49;00m[33mprogress_delta_m[39;49;00m[33m"[39;49;00m] == pytest.approx([94m0.0[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m), fb[90m[39;49;00m
+        lr = skill._last_execution_result  [90m# type: ignore[attr-defined][39;49;00m[90m[39;49;00m
+        [94massert[39;49;00m lr.lateral_offset_m == pytest.approx([94m0.25[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m)[90m[39;49;00m
+        [90m# pure lateral excursion: the action got FARTHER from its own target[39;49;00m[90m[39;49;00m
+        [90m# (start 0.25 away, end hypot(0.25, 0.25)=0.354 away -> -0.104)[39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m lr.goal_distance_delta_m == pytest.approx(-[94m0.104[39;49;00m, [96mabs[39;49;00m=[94m0.01[39;49;00m), lr[90m[39;49;00m
+[1m[31mE       AttributeError: 'VlnActionResult' object has no attribute 'goal_distance_delta_m'[0m
+
+fb         = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+gate       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dffbbb60>
+lr         = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done')
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dffbbb60>
+
+[1m[31mdimos/navigation/experimental/test_gate_progress_semantics.py[0m:186: AttributeError
+[31m[1m____________________ test_backward_is_not_forward_progress _____________________[0m
+
+gate = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e61474a0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_backward_is_not_forward_progress[39;49;00m(gate) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The robot ends 0.20m BEHIND the start: forward progress floored at 0[39;49;00m
+    [33m    (a negative achieved displacement is not progress)."""[39;49;00m[90m[39;49;00m
+        skill = gate[90m[39;49;00m
+        fb = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m), _pose(-[94m0.20[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m),[90m[39;49;00m
+                       _FWD, [94m25.0[39;49;00m, turn_id=[94m6[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m fb[[33m"[39;49;00m[33mprogress_delta_m[39;49;00m[33m"[39;49;00m] == pytest.approx([94m0.0[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m), fb[90m[39;49;00m
+        lr = skill._last_execution_result  [90m# type: ignore[attr-defined][39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m lr.forward_progress_m == pytest.approx(-[94m0.20[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m)  [90m# signed[39;49;00m[90m[39;49;00m
+[1m[31mE       AttributeError: 'VlnActionResult' object has no attribute 'forward_progress_m'[0m
+
+fb         = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+gate       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e61474a0>
+lr         = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done')
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e61474a0>
+
+[1m[31mdimos/navigation/experimental/test_gate_progress_semantics.py[0m:197: AttributeError
+[31m[1m___________________ test_turn_then_forward_reports_each_leg ____________________[0m
+
+gate = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dc1111c0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_turn_then_forward_reports_each_leg[39;49;00m(gate) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""[turn left 90, forward 25cm]: the turn reports 0 displacement; the[39;49;00m
+    [33m    forward leg — measured in ITS OWN initial frame (facing +y after the[39;49;00m
+    [33m    turn) — reports 0.25. Per-action, never a batch blend."""[39;49;00m[90m[39;49;00m
+        skill = gate[90m[39;49;00m
+        fb1 = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m), _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m90.0[39;49;00m),[90m[39;49;00m
+                        _LEFT, [94m90.0[39;49;00m, turn_id=[94m9[39;49;00m, action_index=[94m0[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m fb1[[33m"[39;49;00m[33mprogress_delta_m[39;49;00m[33m"[39;49;00m] == pytest.approx([94m0.0[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m), fb1[90m[39;49;00m
+        fb2 = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m90.0[39;49;00m), _pose([94m0[39;49;00m, [94m0.25[39;49;00m, [94m90.0[39;49;00m),[90m[39;49;00m
+                        _FWD, [94m25.0[39;49;00m, turn_id=[94m9[39;49;00m, action_index=[94m1[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m fb2[[33m"[39;49;00m[33mprogress_delta_m[39;49;00m[33m"[39;49;00m] == pytest.approx([94m0.25[39;49;00m, [96mabs[39;49;00m=[94m0.005[39;49;00m), fb2[90m[39;49;00m
+[1m[31mE       AssertionError: {'action_index': 1, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}[0m
+[1m[31mE       assert 0.0 == 0.25 ± 5.0e-03[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 0.0[0m
+[1m[31mE         Expected: 0.25 ± 5.0e-03[0m
+
+fb1        = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+fb2        = {'action_index': 1, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+gate       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dc1111c0>
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6dc1111c0>
+
+[1m[31mdimos/navigation/experimental/test_gate_progress_semantics.py[0m:230: AssertionError
+[31m[1m_____________ test_goal_distance_delta_distinguishes_target_change _____________[0m
+
+gate = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e61bc290>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_goal_distance_delta_distinguishes_target_change[39;49;00m(gate) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The change in distance to the action's OWN target is a separate,[39;49;00m
+    [33m    explicitly action-scoped number (start-to-target minus end-to-target) —[39;49;00m
+    [33m    never named or treated as task-goal progress (no task goal exists)."""[39;49;00m[90m[39;49;00m
+        skill = gate[90m[39;49;00m
+        fb = _run_case(skill, _pose([94m0[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m), _pose([94m0.18[39;49;00m, [94m0[39;49;00m, [94m0[39;49;00m),[90m[39;49;00m
+                       _FWD, [94m25.0[39;49;00m, turn_id=[94m10[39;49;00m)[90m[39;49;00m
+        lr = skill._last_execution_result  [90m# type: ignore[attr-defined][39;49;00m[90m[39;49;00m
+        [90m# start was 0.25 from target; end is 0.07 from it -> got 0.18 closer[39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m lr.goal_distance_delta_m == pytest.approx([94m0.18[39;49;00m, [96mabs[39;49;00m=[94m0.01[39;49;00m), lr[90m[39;49;00m
+[1m[31mE       AttributeError: 'VlnActionResult' object has no attribute 'goal_distance_delta_m'[0m
+
+fb         = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+gate       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e61bc290>
+lr         = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done')
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x77e6e61bc290>
+
+[1m[31mdimos/navigation/experimental/test_gate_progress_semantics.py[0m:242: AttributeError
+[31m[1m_________________ test_consecutive_effective_turns_do_not_halt _________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_consecutive_effective_turns_do_not_halt[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Seven consecutive EFFECTIVE 45° in-place turns (2cm drift each — the[39;49;00m
+    [33m    policy is looking around / reorienting, each turn really rotates): no[39;49;00m
+    [33m    HALT. The pre-fix code HALTs at the 6th (per-turn displacement 0.02 <[39;49;00m
+    [33m    0.05 six times in a row)."""[39;49;00m[90m[39;49;00m
+        sup = RecoverySupervisor()[90m[39;49;00m
+        sup.begin_run({[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33my[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m})[90m[39;49;00m
+        d = [94mNone[39;49;00m[90m[39;49;00m
+        [94mfor[39;49;00m i [95min[39;49;00m [96mrange[39;49;00m([94m1[39;49;00m, [94m8[39;49;00m):[90m[39;49;00m
+            yaw = i * [94m45.0[39;49;00m[90m[39;49;00m
+            pose = {[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m: [94m0.02[39;49;00m * i, [33m"[39;49;00m[33my[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m: yaw}[90m[39;49;00m
+            d = sup.observe(_completed(i, pose), end_pose=pose)[90m[39;49;00m
+>       [94massert[39;49;00m d [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m d != Disposition.HALT_AND_REPORT, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mlegitimate turn-only stretch halted: [39;49;00m[33m{[39;49;00msup.halt_reason()[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+[1m[31mE       AssertionError: legitimate turn-only stretch halted: recovery budget exhausted: 6 consecutive no-progress turns (limit 5)[0m
+[1m[31mE       assert (<Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> is not None and <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> != <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'>)[0m
+[1m[31mE        +  where <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> = Disposition.HALT_AND_REPORT[0m
+
+d          = <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'>
+i          = 7
+pose       = {'x': 0.14, 'y': 0.0, 'yaw_deg': 315.0}
+sup        = <dimos.navigation.experimental.vln_execution_adapter.RecoverySupervisor object at 0x77e6dc112330>
+yaw        = 315.0
+
+[1m[31mdimos/navigation/experimental/test_gate_no_progress.py[0m:96: AssertionError
+[31m[1m__________________ test_single_15deg_turn_steps_are_progress ___________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_single_15deg_turn_steps_are_progress[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The smallest VLN turn step (15°) is an effective turn: with a budget[39;49;00m
+    [33m    of 1, three consecutive effective 15° turns must not HALT (the pre-fix[39;49;00m
+    [33m    code HALTs on the second — displacement 0.01 < 0.05 twice)."""[39;49;00m[90m[39;49;00m
+        sup = RecoverySupervisor(RecoveryConfig(no_progress_turn_budget=[94m1[39;49;00m))[90m[39;49;00m
+        sup.begin_run({[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33my[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m})[90m[39;49;00m
+        d = [94mNone[39;49;00m[90m[39;49;00m
+        [94mfor[39;49;00m i [95min[39;49;00m [96mrange[39;49;00m([94m1[39;49;00m, [94m4[39;49;00m):[90m[39;49;00m
+            pose = {[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m: [94m0.01[39;49;00m * i, [33m"[39;49;00m[33my[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m: i * [94m15.0[39;49;00m}[90m[39;49;00m
+            d = sup.observe(_completed(i, pose), end_pose=pose)[90m[39;49;00m
+>       [94massert[39;49;00m d [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m d != Disposition.HALT_AND_REPORT, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33meffective 15° turns halted: [39;49;00m[33m{[39;49;00msup.halt_reason()[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+[1m[31mE       AssertionError: effective 15° turns halted: recovery budget exhausted: 2 consecutive no-progress turns (limit 1)[0m
+[1m[31mE       assert (<Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> is not None and <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> != <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'>)[0m
+[1m[31mE        +  where <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> = Disposition.HALT_AND_REPORT[0m
+
+d          = <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'>
+i          = 3
+pose       = {'x': 0.03, 'y': 0.0, 'yaw_deg': 45.0}
+sup        = <dimos.navigation.experimental.vln_execution_adapter.RecoverySupervisor object at 0x77e6dc113140>
+
+[1m[31mdimos/navigation/experimental/test_gate_no_progress.py[0m:111: AssertionError
+[31m[1m_______________________ test_slow_net_creep_is_progress ________________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_slow_net_creep_is_progress[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Each turn nets only 0.04m (< min_progress_m) but the run CREEPS a[39;49;00m
+    [33m    real 0.24m over 6 turns: net motion is progress — no HALT. The pre-fix[39;49;00m
+    [33m    code measures per-turn displacement only and HALTs at the 5th."""[39;49;00m[90m[39;49;00m
+        sup = RecoverySupervisor()[90m[39;49;00m
+        sup.begin_run({[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33my[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m})[90m[39;49;00m
+        d = [94mNone[39;49;00m[90m[39;49;00m
+        [94mfor[39;49;00m i [95min[39;49;00m [96mrange[39;49;00m([94m1[39;49;00m, [94m7[39;49;00m):[90m[39;49;00m
+            pose = {[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m: [94m0.04[39;49;00m * i, [33m"[39;49;00m[33my[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m, [33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m: [94m0.0[39;49;00m}[90m[39;49;00m
+            d = sup.observe(_completed(i, pose), end_pose=pose)[90m[39;49;00m
+>       [94massert[39;49;00m d [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m d != Disposition.HALT_AND_REPORT, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mslow net creep halted: [39;49;00m[33m{[39;49;00msup.halt_reason()[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+[1m[31mE       AssertionError: slow net creep halted: recovery budget exhausted: 5 consecutive no-progress turns (limit 5)[0m
+[1m[31mE       assert (<Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> is not None and <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> != <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'>)[0m
+[1m[31mE        +  where <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'> = Disposition.HALT_AND_REPORT[0m
+
+d          = <Disposition.HALT_AND_REPORT: 'HALT_AND_REPORT'>
+i          = 6
+pose       = {'x': 0.24, 'y': 0.0, 'yaw_deg': 0.0}
+sup        = <dimos.navigation.experimental.vln_execution_adapter.RecoverySupervisor object at 0x77e6dc113fb0>
+
+[1m[31mdimos/navigation/experimental/test_gate_no_progress.py[0m:129: AssertionError
+============================= slowest 10 durations =============================
+0.33s call     dimos/navigation/experimental/test_gate_progress_semantics.py::test_under_completion_reports_achieved_displacement
+
+(9 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/test_gate_progress_semantics.py::[1mtest_under_completion_reports_achieved_displacement[0m - AssertionError: {'action_index': 0, 'blocked_streak': 0, 'execution_status'...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_progress_semantics.py::[1mtest_under_completion_with_lateral[0m - AssertionError: {'action_index': 0, 'blocked_streak': 0, 'execution_status'...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_progress_semantics.py::[1mtest_overshoot_reports_achieved_displacement[0m - AssertionError: {'action_index': 0, 'blocked_streak': 0, 'execution_status'...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_progress_semantics.py::[1mtest_lateral_only_is_not_forward_progress[0m - AttributeError: 'VlnActionResult' object has no attribute 'goal_distance_de...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_progress_semantics.py::[1mtest_backward_is_not_forward_progress[0m - AttributeError: 'VlnActionResult' object has no attribute 'forward_progress_m'
+[31mFAILED[0m dimos/navigation/experimental/test_gate_progress_semantics.py::[1mtest_turn_then_forward_reports_each_leg[0m - AssertionError: {'action_index': 1, 'blocked_streak': 0, 'execution_status'...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_progress_semantics.py::[1mtest_goal_distance_delta_distinguishes_target_change[0m - AttributeError: 'VlnActionResult' object has no attribute 'goal_distance_de...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_no_progress.py::[1mtest_consecutive_effective_turns_do_not_halt[0m - AssertionError: legitimate turn-only stretch halted: recovery budget exhaus...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_no_progress.py::[1mtest_single_15deg_turn_steps_are_progress[0m - AssertionError: effective 15° turns halted: recovery budget exhausted: 2 co...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_no_progress.py::[1mtest_slow_net_creep_is_progress[0m - AssertionError: slow net creep halted: recovery budget exhausted: 5 consecu...
+[31m======================== [31m[1m10 failed[0m, [32m12 passed[0m[31m in 0.94s[0m[31m =========================[0m

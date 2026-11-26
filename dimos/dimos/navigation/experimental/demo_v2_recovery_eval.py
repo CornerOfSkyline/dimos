@@ -207,8 +207,10 @@ def _result_summary(skill: ActiveVlnSkill) -> dict[str, Any]:
         return {}
     out: dict[str, Any] = {}
     for field in ("run_id", "turn_id", "action_index", "status", "safety_status",
-                  "blocked", "failure_reason", "position_error_m",
-                  "lateral_offset_m", "heading_drift_deg", "goal_position_error_m"):
+                  "blocked", "failure_reason", "forward_progress_m",
+                  "position_error_m", "lateral_offset_m", "heading_error_deg",
+                  "heading_drift_deg", "goal_position_error_m",
+                  "goal_distance_delta_m"):
         value = getattr(result, field, None)
         out[field] = value.name if hasattr(value, "name") else value
     return out

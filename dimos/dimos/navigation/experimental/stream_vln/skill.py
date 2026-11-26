@@ -125,6 +125,7 @@ class StreamVlnConfig(ModuleConfig):
     recovery_safety_reject_budget: int = 3
     recovery_no_progress_turn_budget: int = 5
     recovery_min_progress_m: float = 0.05
+    recovery_min_turn_progress_deg: float = 15.0
     recovery_time_budget_s: float = 180.0
 
 
@@ -523,7 +524,11 @@ class StreamVlnSkill(Module):
             action_index=result.action_index,
             execution_status=result.status.name if hasattr(result.status, "name") else str(result.status),
             safety_status=result.safety_status.name if hasattr(result.safety_status, "name") else str(result.safety_status),
-            progress_delta_m=None if result.position_error_m is None else round(max(0.0, -result.position_error_m), 4),
+            # M2-02-GATE: action-level displacement progress (the achieved
+            # forward displacement, floored at zero) — never task-goal
+            # progress; JSON key kept, value semantics corrected.
+            progress_delta_m=None if getattr(result, "forward_progress_m", None) is None
+            else round(max(0.0, result.forward_progress_m), 4),
             position_error_m=result.position_error_m,
             heading_error_deg=result.heading_error_deg if result.heading_error_deg is not None else result.heading_drift_deg,
             blocked_streak=blocked_streak,
