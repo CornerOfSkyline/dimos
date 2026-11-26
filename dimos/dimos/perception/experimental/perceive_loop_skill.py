@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 
 from dimos.agents.agent_spec import AgentSpec
 from dimos.agents.annotation import skill
+from dimos.agents.skill_result import SkillResult
 from dimos.core.core import rpc
 from dimos.core.module import Module, ModuleConfig
 from dimos.core.stream import In
@@ -77,7 +78,7 @@ class PerceiveLoopSkill(Module):
     @skill
     def look_out_for(
         self, description_of_things: list[str], then: dict[str, Any] | None = None
-    ) -> str:
+    ) -> SkillResult:
         """This tool will continuously look out for things matching the
         description in the input list, and notify the agent whenever it finds a
         match. After the match is found, it will stop.
@@ -113,9 +114,18 @@ class PerceiveLoopSkill(Module):
 
         with self._lock:
             if self._active_lookout:
-                return (
-                    f"Already looking for something else ({self._active_lookout}). "
-                    "Cancel the current lookout with the `stop_looking_out` tool"
+                # FINAL-GATE: a REFUSED arming must be machine-readable, not
+                # free text — the agent's continuation-authority ledger keys
+                # on SkillResult.metadata["armed"] (see agent.py
+                # _mcp_tool_call), so a refused arming can never mint
+                # authority. SkillResult.agent_encode carries this as JSON
+                # text content; no protocol change rides along.
+                return SkillResult(
+                    message=(
+                        f"Already looking for something else ({self._active_lookout}). "
+                        "Cancel the current lookout with the `stop_looking_out` tool"
+                    ),
+                    metadata={"armed": False},
                 )
 
             model = self._vl_model.result()
@@ -132,20 +142,26 @@ class PerceiveLoopSkill(Module):
             )
         self.start_tool("look_out_for")
 
-        return (
-            f"Started looking for {json.dumps(description_of_things)}. This will "
-            "run continuously until you stop it by calling the `stop_looking_out` "
-            "tool. Note that it can be intensive, so please cancel when you don't "
-            "need to use it in order to save resources."
+        return SkillResult(
+            message=(
+                f"Started looking for {json.dumps(description_of_things)}. This will "
+                "run continuously until you stop it by calling the `stop_looking_out` "
+                "tool. Note that it can be intensive, so please cancel when you don't "
+                "need to use it in order to save resources."
+            ),
+            metadata={"armed": True},
         )
 
     @skill
-    def stop_looking_out(self) -> str:
+    def stop_looking_out(self) -> SkillResult:
         """Stop looking out. Use this to end `look_out_for` tool calls."""
         with self._lock:
             active_lookout_str = json.dumps(self._active_lookout)
             self._stop_lookout()
-        return f"Stopped looking out for {active_lookout_str}"
+        return SkillResult(
+            message=f"Stopped looking out for {active_lookout_str}",
+            metadata={"stopped": True},
+        )
 
     def _on_image(self, image: Image) -> None:
         with self._lock:

@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from collections.abc import Callable, Iterator
+import json
 import os
 from pathlib import Path
 from queue import Empty, Queue
@@ -119,6 +120,36 @@ _AGENT_EXCLUDED_TOOLS = ("agent_send",)
 
 def _is_stop_tool(name: str) -> bool:
     return name.startswith(_STOP_TOOL_PREFIXES)
+
+
+def _skill_confirmed_arming(result: dict[str, Any]) -> bool:
+    """Whether a tools/call answer positively confirms an ARMING succeeded.
+
+    FINAL-GATE: the ledger must key on the skill's own structured answer,
+    never on the call having been issued. A confirming answer is
+    SkillResult-shaped — its agent_encode text is the SkillResult JSON with
+    ``metadata.armed`` true. Anything else (plain text, no metadata, armed
+    false/absent, non-JSON) is NOT a confirmation: a legacy or third-party
+    skill without the flag arms nothing (fail-safe conservative).
+    """
+    content = result.get("content")
+    if not isinstance(content, list):
+        return False
+    for item in content:
+        if not isinstance(item, dict) or item.get("type") != "text":
+            continue
+        text = item.get("text")
+        if not isinstance(text, str):
+            continue
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(payload, dict):
+            metadata = payload.get("metadata")
+            if isinstance(metadata, dict) and metadata.get("armed") is True:
+                return True
+    return False
 
 
 def _preload_agent_deps() -> None:
@@ -419,11 +450,12 @@ class Agent(BaseAgent):
             and isinstance(arguments, dict)
             and arming_param in arguments
         ):
-            # A USER-authorized arming that will actually reach the skill:
-            # record its authority NOW (read the origin before the lock —
-            # the lock is not reentrant; a nested read self-deadlocks).
-            with self._invocation_lock:
-                self._continuation_authority = "user_command"
+            # A USER-authorized arming is PENDING, not yet armed (FINAL-GATE):
+            # the ledger write happens AFTER the call, keyed on the result —
+            # an MCP failure (exception or isError) or a skill refusal
+            # (SkillResult.metadata["armed"] false) mints no authority. The
+            # pre-call write armed all of those (FG-01/02/03 reproductions).
+            pass
         # Stopping a tool whose STARTER arms a continuation cancels that
         # authorization (FINAL-RC: a stopped lookout's stale
         # user-authorization must not survive to authorize an unrelated
@@ -432,7 +464,7 @@ class Agent(BaseAgent):
             with self._invocation_lock:
                 self._continuation_authority = None
         progress_token = str(uuid.uuid4())
-        return self._mcp_request(
+        result = self._mcp_request(
             "tools/call",
             {
                 "name": name,
@@ -440,6 +472,26 @@ class Agent(BaseAgent):
                 "_meta": {"progressToken": progress_token},
             },
         )
+        # FINAL-GATE confirmed-arming ledger: only a skill-ACCEPTED arming
+        # records user authority. isError results never do. The arming
+        # skill's acceptance rides its SkillResult.metadata["armed"] flag
+        # (agent_encode carries it as JSON text; see perceive_loop_skill).
+        # A non-structured answer (legacy/third-party skill without a
+        # SkillResult) arms NOTHING — fail-safe conservative: an unreported
+        # arming is treated as not-armed.
+        if (
+            arming_param is not None
+            and effective_origin == "user_command"
+            and isinstance(arguments, dict)
+            and arming_param in arguments
+            and not result.get("isError")
+            and _skill_confirmed_arming(result)
+        ):
+            # Read-before-write ordering on the non-reentrant lock (the
+            # AUTH-CLOSURE self-deadlock lesson): no nested reader inside.
+            with self._invocation_lock:
+                self._continuation_authority = "user_command"
+        return result
 
     def _on_tool_stream_message(self, msg: dict[str, Any]) -> None:
         """Route tool-stream frames.

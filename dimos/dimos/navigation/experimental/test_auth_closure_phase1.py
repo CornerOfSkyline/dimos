@@ -33,6 +33,7 @@ dispatch_continuation path.
 
 from __future__ import annotations
 
+import json
 import queue
 import threading
 from typing import Any
@@ -70,7 +71,23 @@ class _ClosureMcp:
                 ]
             }
         if name == "look_out_for":
-            return {"content": [{"type": "text", "text": "Watching for objects."}]}
+            # FINAL-GATE wire shape: the skill's SkillResult.agent_encode
+            # JSON — the arming confirmation the ledger keys on (a plain
+            # "Watching for objects." text armed nothing after FINAL-GATE).
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {
+                                "message": "Watching for objects.",
+                                "duration_ms": 1.0,
+                                "metadata": {"armed": True},
+                            }
+                        ),
+                    }
+                ]
+            }
         return {"content": [{"type": "text", "text": f"{name}: ok"}]}
 
 

@@ -23,6 +23,7 @@ is MCP tools/call == 0 (the fake MCP records every call).
 
 from __future__ import annotations
 
+import json
 import queue
 import threading
 from typing import Any
@@ -84,6 +85,20 @@ class _Mcp:
                 "content": [
                     {"type": "text", "text": "observation ok"},
                     {"type": "image", "data": "data:image/jpeg;base64,x"},
+                ]
+            }
+        if name == "look_out_for":
+            # FINAL-GATE wire shape: the skill's SkillResult.agent_encode
+            # JSON with metadata.armed true (the confirmed-arming signal the
+            # agent's ledger keys on).
+            return {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": json.dumps(
+                            {"message": "Started looking.", "duration_ms": 1.0, "metadata": {"armed": True}}
+                        ),
+                    }
                 ]
             }
         return {"content": [{"type": "text", "text": f"{name}: ok"}]}
