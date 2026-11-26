@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dimos/vln/episode-runtime-record/0.1",
+  "title": "VLN Episode Runtime Record v0.1 (M1-02A)",
+  "description": "Run-side recording schema for active_vln/stream_vln episodes. Records what actually happened at inference/execution time. NOT the vln_benchmark Episode v0.2 generation spec (generation-side, seed/asset oriented); see field_mapping.md for the alignment plan. COMPLETED never implies navigation success: without ground truth, success stays null and no SR/SPL is fabricated.",
+  "type": "object",
+  "required": ["meta", "events", "summary"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "description": "Written once at episode creation (manifest.json).",
+      "required": ["schema_version", "episode_id", "run_id", "policy_name", "instruction", "created_at"],
+      "properties": {
+        "schema_version": { "const": "0.1", "type": "string" },
+        "episode_id": { "type": "string", "description": "This record's id (uuid hex). 1:1 with run_id; mapping carried in meta." },
+        "run_id": { "type": "string", "description": "VlnTaskRuntime's run id (uuid hex) — the traceable link to get_vln_task_status." },
+        "policy_name": { "enum": ["active_vln", "stream_vln"] },
+        "instruction": { "type": "string" },
+        "environment_id": { "type": ["string", "null"], "description": "Scene identifier. Null: not exposed by the stack yet (recorded gap, never invented)." },
+        "robot_type": { "type": ["string", "null"], "description": "Derived robot kind when known (e.g. 'go2'); null when not derivable." },
+        "simulator": { "type": ["string", "null"], "description": "'mujoco' | 'real' | null — from stack config when derivable." },
+        "model_name": { "type": ["string", "null"], "description": "Model name at the endpoint when known; null when the endpoint/server does not expose it (stream_vln server: not returned with actions — known gap)." },
+        "model_version": { "type": ["string", "null"] },
+        "config_hash": { "type": ["string", "null"], "description": "SHA-256 over the skill config's serialized dict (stable key order); null when hashing unavailable." },
+        "created_at": { "type": "string", "description": "ISO-8601 UTC with microseconds." },
+        "max_turns": { "type": "integer", "description": "Turn/step budget for this episode." }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "events.jsonl — one JSON object per line, appended incrementally as the run happens (never batched at the end). Each event: {seq, t_monotonic_s?, ts_utc, kind, turn_id?, ...kind fields}. seq is 0-based and strictly increasing per episode.",
+      "items": { "$ref": "#/definitions/event" }
+    },
+    "summary": {
+      "type": "object",
+      "description": "summary.json — the atomic final-state write (see definitions).",
+      "$ref": "#/definitions/summary"
+    }
+  },
+  "definitions": {
+    "event": {
+      "type": "object",
+      "required": ["seq", "ts_utc", "kind"],
+      "properties": {
+        "seq": { "type": "integer" },
+        "t_monotonic_s": { "type": ["number", "null"], "description": "time.monotonic() at capture; null when unavailable. Unit: seconds. For latency math only, never wall-clock identity." },
+        "ts_utc": { "type": "string", "description": "ISO-8601 UTC wall-clock." },
+        "kind": { "enum": [
+          "turn_observation", "inference", "action_parse",
+          "action_execution", "state_transition", "episode_end"
+        ] },
+        "turn_id": { "type": "integer", "description": "1-based turn/step number." },
+
+        "turn_observation": {
+          "type": "object",
+          "description": "What the policy saw this turn, before inference.",
+          "properties": {
+            "observation_timestamp": { "type": ["string", "null"], "description": "The sensor frame's own ts (ISO-8601) when carried; null otherwise." },
+            "image": { "type": ["object", "null"], "description": "Reference + format info only by default (media_mode='none'); never inline pixels.",
+              "properties": {
+                "ref": { "type": ["string", "null"], "description": "media/<file> relative path when saved; null in none/inline modes." },
+                "format": { "enum": ["BGR", "RGB"] },
+                "shape_hxwx3": { "type": "array", "items": {"type":"integer"} },
+                "frame_id": { "type": ["string", "null"] },
+                "sha256": { "type": ["string", "null"], "description": "Image content digest (cheap, deterministic identity without payload)." }
+              } },
+            "odom": { "type": ["object", "null"], "description": "Robot pose at observation time. Frame: frame_id (usually 'odom'); position in meters (SI); orientation quaternion x-y-z-w, norm 1 (unit convention; recorded as delivered).",
+              "properties": {
+                "frame_id": { "type": ["string", "null"] },
+                "position_m": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "orientation_xyzw": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+                "sensor_ts": { "type": ["string", "number", "null"] }
+              } }
+          }
+        },
+
+        "inference": {
+          "type": "object",
+          "description": "One model call. raw vs parsed kept separate (schema requirement 2).",
+          "properties": {
+            "inference_start": { "type": "string" },
+            "inference_end": { "type": "string" },
+            "inference_latency_ms": { "type": ["number", "null"], "description": "Millisecond resolution (monotonic delta). Null on capture failure." },
+            "model_raw_output": { "type": ["string", "array", "null"], "description": "active_vln: the raw answer text; stream_vln: the raw action-id list BEFORE parsing/coalescing." },
+            "parse_ok": { "type": ["boolean", "null"] },
+            "parse_error": { "type": ["string", "null"] }
+          }
+        },
+
+        "action_parse": {
+          "type": "object",
+          "description": "The parsed + coalesced action list for a turn (recorded between inference and execution).",
+          "properties": {
+            "raw_actions": { "type": ["array", "null"], "description": "Parsed (id, magnitude) pairs BEFORE coalescing — null when the raw form is itself the executed form (stream_vln server answers are coalesced with active_vln's rules; both stages recorded)." },
+            "parsed_actions": { "type": "array", "description": "After coalescing, the list the loop will execute, in order.",
+              "items": { "type": "object", "properties": {
+                "action_index": { "type": "integer", "description": "0-based position within this turn's list (order preserved)." },
+                "action_id": { "type": "integer", "description": "0 stop, 1 forward, 2 left, 3 right (VLN-CE ids)." },
+                "action_type": { "enum": ["stop", "forward", "left", "right"] },
+                "action_magnitude": { "type": "number", "description": "FORWARD: centimeters (cm); turns: degrees (deg). SI is cm/deg by policy convention — the unit field disambiguates." },
+                "action_unit": { "enum": ["cm", "deg", "none"] }
+              } } },
+            "batch_index": { "type": ["integer", "null"], "description": "stream_vln only: index of the server answer batch this turn belongs to; null for active_vln." }
+          }
+        },
+
+        "action_execution": {
+          "type": "object",
+          "description": "One executed (or refused) action. Raw policy action vs parsed vs actually-executed are separate schema concepts: this event records the execution outcome of parsed_actions[i].",
+          "properties": {
+            "action_id": { "type": "integer" },
+            "action_type": { "enum": ["stop", "forward", "left", "right"] },
+            "action_magnitude": { "type": "number" },
+            "action_unit": { "enum": ["cm", "deg", "none"] },
+            "action_index": { "type": "integer", "description": "Position within the turn's parsed list." },
+            "batch_index": { "type": ["integer", "null"], "description": "stream_vln batch index; null for active_vln." },
+            "target_pose": { "type": ["object", "null"], "description": "The PD homing goal (frame/position_m/orientation_xyzw) when computed; null when not (e.g. stop action).",
+              "properties": {
+                "frame_id": { "type": ["string", "null"] },
+                "position_m": { "type": "array", "items": { "type": "number" } },
+                "orientation_xyzw": { "type": "array", "items": { "type": "number" } }
+              } },
+            "odom_before": { "type": ["object", "null"], "$comment": "Same shape as turn_observation.odom." },
+            "odom_after": { "type": ["object", "null"], "$comment": "Same shape as turn_observation.odom." },
+            "execution_start": { "type": ["string", "null"] },
+            "execution_end": { "type": ["string", "null"] },
+            "execution_result": { "enum": ["completed", "blocked_or_timeout", "not_started", "refused_cancelled", "skipped_stop"] },
+            "cancellation_flag": { "type": "boolean", "description": "True when this action's execution saw the run's cancel event." }
+          }
+        },
+
+        "state_transition": {
+          "type": "object",
+          "description": "Runtime state/stage changes mirrored at the source call sites.",
+          "properties": {
+            "state": { "enum": ["CREATED", "RUNNING", "STOPPING", "COMPLETED", "FAILED", "CANCELLED"] },
+            "stage": { "type": ["string", "null"], "enum": ["INFERENCE", "ACTION_EXECUTION", "WAITING_OBSERVATION", "STOPPING", null] },
+            "turn_id": { "type": ["integer", "null"] }
+          }
+        },
+
+        "episode_end": {
+          "type": "object",
+          "description": "The terminal event; summary.json is the same content written atomically (see definitions.summary). Written once; a second terminal write attempt is recorded as a conflict, never overwriting (requirement: one final record per run_id).",
+          "properties": {
+            "final_state": { "enum": ["COMPLETED", "FAILED", "CANCELLED", "INTERRUPTED"] },
+            "termination_reason": { "enum": ["POLICY_STOP", "TURN_BUDGET_EXHAUSTED", "USER_CANCELLED", "POLICY_ERROR", "SENSOR_UNAVAILABLE", "EXECUTION_ERROR", "UNKNOWN"] },
+            "turns_executed": { "type": "integer" },
+            "duration_s": { "type": ["number", "null"], "description": "Wall seconds from episode start; null on capture failure." },
+            "error_message": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "summary.json — written atomically (temp file + os.replace) at episode end. Presence + the episode_end event's seq make the record complete; a manifest without a summary identifies an interrupted episode (requirement 5).",
+      "required": ["episode_id", "run_id", "final_state", "termination_reason", "turns_executed", "created_at", "ended_at", "schema_version"],
+      "properties": {
+        "schema_version": { "const": "0.1" },
+        "episode_id": { "type": "string" },
+        "run_id": { "type": "string" },
+        "policy_name": { "enum": ["active_vln", "stream_vln"] },
+        "instruction": { "type": "string" },
+        "final_state": { "enum": ["COMPLETED", "FAILED", "CANCELLED", "INTERRUPTED"] },
+        "termination_reason": { "enum": ["POLICY_STOP", "TURN_BUDGET_EXHAUSTED", "USER_CANCELLED", "POLICY_ERROR", "SENSOR_UNAVAILABLE", "EXECUTION_ERROR", "UNKNOWN"] },
+        "turns_executed": { "type": "integer", "description": "Turns that reached inference. COMPLETED is normal loop exit — never navigation success." },
+        "duration_s": { "type": ["number", "null"] },
+        "error_message": { "type": ["string", "null"] },
+        "ground_truth_available": { "const": false, "description": "This stack has no goal ground truth. Constantly false in v0.1." },
+        "success": { "type": "null", "description": "Always null while no ground truth exists; SR/SPL are never fabricated." },
+        "metrics": { "type": "object", "description": "Cheap, honestly-computable counters only (e.g. counts by execution_result). No SR/SPL." },
+        "created_at": { "type": "string" },
+        "ended_at": { "type": "string" },
+        "events_count": { "type": "integer", "description": "Number of appended events at end time; consistency-checked by the reader." },
+        "incomplete": { "type": "boolean", "description": "True when the recorder closed the record without a terminal episode_end (process-interrupt recovery marker)." }
+      }
+    }
+  }
+}

@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from typing import Any
 
 import requests
@@ -91,6 +92,19 @@ logger = setup_logger()
 class StreamVlnConfig(ModuleConfig):
     server_url: str = "http://localhost:5801/eval_vln"
     """The StreamVLN real-world server's /eval_vln endpoint."""
+    record_episodes: bool = False
+    """M1-02A: write an episode record (manifest/events/summary) for each run.
+
+    OFF by default — recording is opt-in, and with it off the skill's
+    behavior, protocols, motion parameters and lifecycle are untouched.
+    With it on, the only change is observational: every posted frame,
+    server answer, parsed/coalesced batch and executed action lands
+    incrementally on disk under episodes_root."""
+    episodes_root: str = "vln_episodes"
+    """Where episode records go (relative to the worker's cwd)."""
+    episode_media: str = "none"
+    """Image capture mode for episode records: 'none' (default — format and
+    digest only) or 'save' (frames under media/, referenced by path)."""
     max_turns: int = 60
     """Steps posted to the server per instruction; beyond it the robot stops."""
     request_timeout: float = 150.0
@@ -166,11 +180,16 @@ class StreamVlnSkill(Module):
     # all, and two stacks in one process could never run at once.
     _running: threading.Event
     _runtime: VlnTaskRuntime
+    # M1-02A: per-run episode recorder. None unless record_episodes is on
+    # (default off) — every recording call below is skipped when None and
+    # the skill's behavior is bit-for-bit unchanged.
+    _recorder: Any | None
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._running = threading.Event()
         self._runtime = VlnTaskRuntime("stream_vln")
+        self._recorder = None
 
     @rpc
     def start(self) -> None:
@@ -277,11 +296,18 @@ class StreamVlnSkill(Module):
         self.start_tool("stream_vln")
         self._running.set()
         self._runtime.mark_running(handle)
+        # M1-02A: opt-in episode recording (fail-safe recorder; off by
+        # default this stays None and nothing below runs).
+        self._recorder = self._make_recorder(handle, instruction)
+        if self._recorder is not None:
+            self._recorder.state_transition("RUNNING", None, None)
         try:
             return self._run(instruction, handle)
         except Exception as e:  # unexpected: settle the task, keep the robot safe
             logger.exception("stream_vln run crashed")
             handle.finish(FAILED, EXECUTION_ERROR, repr(e))
+            if self._recorder is not None:
+                self._recorder.finalize(FAILED, EXECUTION_ERROR, error_message=repr(e))
             return f"stream_vln run failed unexpectedly ({type(e).__name__}); stopped."
         finally:
             # Every exit path: robot at rest, goal cancelled, capability
@@ -290,6 +316,45 @@ class StreamVlnSkill(Module):
             self._navigation.cancel_goal()
             self.stop_tool("stream_vln")
             self._running.clear()
+            # Finalize is idempotent (first writer wins): _run's normal exits
+            # already wrote the summary; this is the crash-path backstop.
+            if self._recorder is not None:
+                self._recorder.finalize(
+                    FAILED, EXECUTION_ERROR, error_message="unreachable exit path"
+                )
+            self._recorder = None
+
+    def _make_recorder(self, handle: VlnRunHandle, instruction: str) -> Any:
+        """The episode recorder for this run, or None when recording is off
+        or cannot start (fail-safe: recording never blocks or alters a run)."""
+        if not getattr(self.config, "record_episodes", False):
+            return None
+        try:
+            from pathlib import Path
+
+            from dimos.navigation.experimental.episode_recorder import (
+                EpisodeRecorder,
+                config_hash,
+            )
+
+            return EpisodeRecorder(
+                root=Path(self.config.episodes_root),
+                episode_id=f"stream_vln_{handle.run_id}",
+                run_id=handle.run_id,
+                policy_name="stream_vln",
+                instruction=instruction,
+                max_turns=handle.max_turns,
+                environment_id=None,  # not exposed by the stack yet (see inventory)
+                robot_type="go2",
+                simulator=None,  # derivable only from stack config; explicit null
+                model_name=None,  # the server does not return its model id — known gap
+                model_version=None,
+                config_hash=config_hash(self.config),
+                media_mode=getattr(self.config, "episode_media", "none"),
+            )
+        except Exception:
+            logger.exception("episode recorder could not start; continuing without it")
+            return None
 
     def _run(self, instruction: str, handle: VlnRunHandle) -> str:
         """The step loop: post frames, execute actions, until stop or budget.
@@ -303,58 +368,106 @@ class StreamVlnSkill(Module):
         event is checked before any action and inside every PD cycle).
         """
         reset = True
+        rec = getattr(self, "_recorder", None)
+
+        def _finalize_recorder(state: str, reason: str, error: str | None = None) -> None:
+            if rec is not None:
+                rec.finalize(state, reason, error_message=error)
+
         for turn in range(1, handle.max_turns + 1):
             if handle.cancelled:
                 self._runtime.set_stage(handle, STOPPING_STAGE, turn)
+                if rec is not None:
+                    rec.state_transition("STOPPING", STOPPING_STAGE, turn)
                 handle.finish(CANCELLED, USER_CANCELLED)
+                _finalize_recorder(CANCELLED, USER_CANCELLED)
                 return "Stopped by stop_stream_vln, stop_navigation or stop_movement."
             if self._latest_image is None:
                 handle.finish(FAILED, SENSOR_UNAVAILABLE, "camera stream stopped mid-run")
+                _finalize_recorder(FAILED, SENSOR_UNAVAILABLE, "camera stream stopped mid-run")
                 return "Camera stream stopped mid-run."
 
             image = self._latest_image
+            if rec is not None:
+                rec.turn_observation(turn, image, self._latest_odom)
             self._runtime.set_stage(handle, INFERENCE, turn)
+            if rec is not None:
+                rec.state_transition(None, INFERENCE, turn)
+            inf_t0 = time.monotonic()
             try:
-                actions = self._post_frame(image, reset, instruction)
+                actions, raw_list = self._post_frame_recorded(image, reset, instruction, rec)
             except ValueError as e:
                 handle.finish(FAILED, POLICY_ERROR, f"invalid action answer: {e}")
+                _finalize_recorder(FAILED, POLICY_ERROR, f"invalid action answer: {e}")
                 return f"Rejected the policy's action answer ({e}); stopped."
-            reset = False
+            if rec is not None:
+                rec.inference(turn, inf_t0, time.monotonic(), raw_list)
+            reset = False  # the answer was consumed: the next post keeps the memory
             # A cancelled run's in-flight inference answer is stale by
             # definition: drop the whole batch instead of driving on it.
             if handle.cancelled:
                 self._runtime.set_stage(handle, STOPPING_STAGE, turn)
                 handle.finish(CANCELLED, USER_CANCELLED)
+                _finalize_recorder(CANCELLED, USER_CANCELLED)
                 return "Stopped by stop_stream_vln, stop_navigation or stop_movement."
             if actions is None:
                 handle.finish(FAILED, POLICY_ERROR, "policy server unreachable")
+                _finalize_recorder(FAILED, POLICY_ERROR, "policy server unreachable")
                 return "Policy server unreachable; stopped where the robot is."
             if not actions:
                 self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
+                if rec is not None:
+                    rec.action_parse(turn, actions, raw_actions=None, batch_index=turn)
+                    rec.state_transition(None, WAITING_OBSERVATION, turn)
                 continue  # empty answer: post the next frame, do not move blindly
 
+            if rec is not None:
+                # The executed batch, order preserved (server batch = turn).
+                rec.action_parse(turn, actions, raw_actions=None, batch_index=turn)
             self._runtime.set_stage(handle, ACTION_EXECUTION, turn)
+            if rec is not None:
+                rec.state_transition(None, ACTION_EXECUTION, turn)
             self.tool_update(
                 "stream_vln", f"turn {turn}/{handle.max_turns}: {len(actions)} actions"
             )
-            for action_id, magnitude in actions:
+            for action_index, (action_id, magnitude) in enumerate(actions):
                 if handle.cancelled or action_id == _STOP:
                     if action_id == _STOP:
+                        if rec is not None:
+                            rec.action_execution(
+                                turn, action_id, magnitude, action_index, turn,
+                                None, None, None, None, None,
+                                "skipped_stop", False,
+                            )
                         handle.finish(COMPLETED, POLICY_STOP)
+                        _finalize_recorder(COMPLETED, POLICY_STOP)
                         return "Policy said stop."
+                    if rec is not None:
+                        rec.action_execution(
+                            turn, action_id, magnitude, action_index, turn,
+                            None, None, None, None, None,
+                            "refused_cancelled", True,
+                        )
                     handle.finish(CANCELLED, USER_CANCELLED)
+                    _finalize_recorder(CANCELLED, USER_CANCELLED)
                     return "Stopped by stop_stream_vln, stop_navigation or stop_movement."
-                if not self._execute(action_id, magnitude, handle):
+                _rec_kw: dict[str, Any] = (
+                    {"record": (rec, turn, action_index)} if rec is not None else {}
+                )
+                if not self._execute(action_id, magnitude, handle, **_rec_kw):
                     logger.info("stream_vln move did not complete: %s %.0f", action_id, magnitude)
                     self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
+                    if rec is not None:
+                        rec.state_transition(None, WAITING_OBSERVATION, turn)
                     break  # next frame shows the blocked view; the policy re-decides
 
         handle.finish(COMPLETED, TURN_BUDGET_EXHAUSTED)
+        _finalize_recorder(COMPLETED, TURN_BUDGET_EXHAUSTED)
         return f"Step budget ({handle.max_turns}) spent; stopped where the robot is."
 
-    def _post_frame(
-        self, image: Image, reset: bool, instruction: str
-    ) -> list[tuple[int, float]] | None:
+    def _post_frame_recorded(
+        self, image: Image, reset: bool, instruction: str, rec: Any | None = None
+    ) -> tuple[list[tuple[int, float]] | None, list[Any] | None]:
         """One server round trip: JPEG frame + reset + instruction -> actions.
 
         The frame is BGR-ordered JPEG — the official client's byte format
@@ -364,10 +477,19 @@ class StreamVlnSkill(Module):
         conversation (the first inference after a reset) and keeps it in the
         KV cache afterwards, so later posts carry it harmlessly.
 
-        Returns None on a transport failure; raises ValueError when the
-        answer's action ids are outside the VLN-CE space (rejected, never
-        executed).
+        Returns ``(parsed, raw)``: parsed is None on a transport failure and
+        the coalesced (id, magnitude) list otherwise; raw is the server's
+        answer body BEFORE parsing/coalescing (M1-02A: the raw-vs-parsed
+        distinction the schema requires; raw may be any server value, the
+        ValueError on bad ids still fires from parsing). Raises ValueError
+        when the answer's action ids are outside the VLN-CE space (rejected,
+        never executed).
         """
+        # Instance-level override (the M0-era tests monkeypatch _post_frame):
+        # bridge through the old single-result signature; the raw output is
+        # unavailable on that path (recorded as null, never guessed).
+        if "_post_frame" in self.__dict__:
+            return self._post_frame(image, reset, instruction), None
         payload = json.dumps({"reset": reset, "instruction": instruction})
         try:
             resp = requests.post(
@@ -380,34 +502,70 @@ class StreamVlnSkill(Module):
             raw = resp.json().get("action", [])
         except Exception as e:
             logger.error("StreamVLN server call failed", exc_info=e)
-            return None
+            return None, None
         logger.info("stream_vln turn: server actions %s", raw)
-        return _parse_server_actions(raw)
+        return _parse_server_actions(raw), raw
+
+    def _post_frame(
+        self, image: Image, reset: bool, instruction: str
+    ) -> list[tuple[int, float]] | None:
+        """The M0-era single-result shape (kept for the pre-lifecycle callers
+        and unit tests): the recorded round trip minus the raw output."""
+        parsed, _raw = self._post_frame_recorded(image, reset, instruction)
+        return parsed
 
     # -- shared execution (identical semantics to active_vln) ------------------
 
     def _execute(
-        self, action_id: int, magnitude: float, handle: VlnRunHandle | None = None
+        self,
+        action_id: int,
+        magnitude: float,
+        handle: VlnRunHandle | None = None,
+        record: tuple[Any, int, int] | None = None,
     ) -> bool:
         """One coalesced action via the shared PD velocity homing (see
         active_vln's _pd_drive): the VLN's micro-goals (25 cm / 15 deg) sit at
         or below the A* planner's arrival tolerances, so they drive as direct
         velocity commands instead, like the official real-world deployment.
         The run's cancel event is threaded through so a stop mid-drive
-        unblocks the PD loop within one cycle."""
+        unblocks the PD loop within one cycle.
+
+        ``record`` (M1-02A) is ``(recorder, turn, action_index)`` when the
+        episode record is on; the execution event lands here, where the
+        target pose and the odom before/after are actually in hand."""
         pose = self._latest_odom
         if pose is None:
+            if record is not None:
+                rec, turn, action_index = record
+                rec.action_execution(
+                    turn, action_id, magnitude, action_index, turn,
+                    None, None, None, None, None,
+                    "not_started", bool(handle and handle.cancelled),
+                )
             return False
         cancel = handle.cancel if handle is not None else None
         if action_id == _FORWARD:
             target = _relative_goal(pose, magnitude / 100.0, 0.0)
-            return _pd_drive(self, target, cancel=cancel)
-        # Turns drive the yaw loop alone (turn_only): a quadruped turning in
-        # place drifts positionally, and correcting that drift makes it orbit
-        # the target instead of turning. See active_vln's _pd_drive.
-        degrees = magnitude if action_id == _LEFT else -abs(magnitude)
-        target = _relative_goal(pose, 0.0, degrees)
-        return _pd_drive(self, target, turn_only=True, cancel=cancel)
+            turn_only = False
+        else:
+            # Turns drive the yaw loop alone (turn_only): a quadruped turning
+            # in place drifts positionally, and correcting that drift makes it
+            # orbit the target instead of turning. See active_vln's _pd_drive.
+            degrees = magnitude if action_id == _LEFT else -abs(magnitude)
+            target = _relative_goal(pose, 0.0, degrees)
+            turn_only = True
+        if record is None:
+            return _pd_drive(self, target, turn_only=turn_only, cancel=cancel)
+        rec, turn, action_index = record
+        exec_t0 = time.monotonic()
+        ok = _pd_drive(self, target, turn_only=turn_only, cancel=cancel)
+        rec.action_execution(
+            turn, action_id, magnitude, action_index, turn,
+            target, pose, self._latest_odom,
+            exec_t0, time.monotonic(),
+            "completed" if ok else "blocked_or_timeout", bool(handle and handle.cancelled),
+        )
+        return ok
 
 
 stream_vln_skill = StreamVlnSkill.blueprint()
