@@ -1,0 +1,452 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3917046 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+collected 4 items
+
+dimos/navigation/experimental/test_final_gate_phase1.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[31m             [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m______________ test_fg01a_arming_call_exception_leaves_authority _______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_fg01a_arming_call_exception_leaves_authority[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""USER arms look_out_for(then=follow_person); the MCP transport DIES[39;49;00m
+    [33m    on that very call. The arming never happened on the skill side. The[39;49;00m
+    [33m    pre-fix code wrote the ledger BEFORE the call, so the authorization[39;49;00m
+    [33m    survived the failure. Evidence: the ledger value and whether a later[39;49;00m
+    [33m    continuation can move the robot."""[39;49;00m[90m[39;49;00m
+        scripted = [[90m[39;49;00m
+            AIMessage([90m[39;49;00m
+                content=[33m"[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                tool_calls=[_call([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33ml1[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mobject[39;49;00m[33m"[39;49;00m: [[33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mthen[39;49;00m[33m"[39;49;00m: _THEN})],[90m[39;49;00m
+            ),[90m[39;49;00m
+            AIMessage(content=[33m"[39;49;00m[33marmed?[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ][90m[39;49;00m
+        h = _GateHarness(scripted, mode=[33m"[39;49;00m[33mraise[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        h.user([33m"[39;49;00m[33m看住那个人, 发现就跟上[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        h.drain()[90m[39;49;00m
+    [90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m\n[39;49;00m[33m[FG-01a] ledger after a FAILED (exception) arming call: [39;49;00m[33m{[39;49;00mh.ledger()[33m!r}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [90m# The arming call reached the (failing) MCP layer exactly once:[39;49;00m[90m[39;49;00m
+        [94massert[39;49;00m h.mcp_count([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m) == [94m1[39;49;00m[90m[39;49;00m
+        [90m# Pre-fix evidence: the ledger holds a USER authorization although no[39;49;00m[90m[39;49;00m
+        [90m# trigger was ever armed. Post-fix this asserts None.[39;49;00m[90m[39;49;00m
+        [96mprint[39;49;00m([90m[39;49;00m
+            [33m"[39;49;00m[33m[FG-01a] post-drain: the failed arming attempt[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mLEFT a user authorization[39;49;00m[33m"[39;49;00m [94mif[39;49;00m h.ledger() == [33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m [94melse[39;49;00m [33m"[39;49;00m[33mleft none[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        [90m# A late continuation must not move the robot off a failed arming:[39;49;00m[90m[39;49;00m
+        h.agent.dispatch_continuation({[33m"[39;49;00m[33mtool[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m: {}}, {[33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+        moved = h.mcp_count([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m[FG-01a] follow_person reached mcp: [39;49;00m[33m{[39;49;00mmoved[33m}[39;49;00m[33m — hazard [39;49;00m[33m{[39;49;00m[33m'[39;49;00m[33mCONFIRMED[39;49;00m[33m'[39;49;00m[90m [39;49;00m[94mif[39;49;00m[90m [39;49;00mmoved[90m [39;49;00m[94melse[39;49;00m[90m [39;49;00m[33m'[39;49;00m[33mclosed[39;49;00m[33m'[39;49;00m[33m}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m moved == [94m0[39;49;00m, [33m"[39;49;00m[33ma FAILED arming call still authorized robot motion[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: a FAILED arming call still authorized robot motion[0m
+[1m[31mE       assert 1 == 0[0m
+
+h          = <dimos.navigation.experimental.test_final_gate_phase1._GateHarness object at 0x7b960af1d760>
+moved      = 1
+scripted   = [AIMessage(content='', additional_kwargs={}, response_metadata={}, id='lc_run--01a215fa-a78c-75c3-bd89-3289fbd14239-0'...lls=[]), AIMessage(content='armed?', additional_kwargs={}, response_metadata={}, tool_calls=[], invalid_tool_calls=[])]
+
+[1m[31mdimos/navigation/experimental/test_final_gate_phase1.py[0m:184: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[90m------------------------------------------------------------[0m
+[90m11:51:18.152[0m   [36mhuman       [0m [1m[36m看住那个人, 发现就跟上[0m
+11:51:18.152 [inf][dimos/agents/utils.py         ] Agent message content=看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m11:51:18.158[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+11:51:18.158 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+11:51:18.161 [err][dimos/agents/agent.py         ] Agent turn failed error=RuntimeError: MCP error -32000: connection died mid-call
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 919, in _process_message
+    for update in state_graph.stream({"messages": self._history}, stream_mode="updates"):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 2646, in stream
+    for _ in runner.tick(
+             ^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 813, in _func
+    outputs = list(
+              ^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py", line 610, in _wrapped_fn
+    return contexts.pop().run(fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 1024, in _run_one
+    return self._execute_tool_sync(tool_request, input_type, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 973, in _execute_tool_sync
+    content = _handle_tool_error(e, flag=self._handle_tool_errors)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 430, in _handle_tool_error
+    content = flag(e)  # type: ignore [assignment, call-arg]
+              ^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 387, in _default_handle_tool_errors
+    raise e
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 930, in _execute_tool_sync
+    response = tool.invoke(call_args, config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 642, in invoke
+    return self.run(tool_input, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1001, in run
+    raise error_to_raise
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 967, in run
+    response = context.run(self._run, *tool_args, **tool_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/structured.py", line 97, in _run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 542, in call_tool
+    result = self._mcp_tool_call(name, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 435, in _mcp_tool_call
+    return self._mcp_request(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/test_final_gate_phase1.py", line 94, in __call__
+    raise RuntimeError("MCP error -32000: connection died mid-call")
+RuntimeError: MCP error -32000: connection died mid-call
+During task with name 'tools' and id 'd12cda22-e196-e76e-1bac-16cbf8307b78'
+[90m------------------------------------------------------------[0m
+[90m11:51:18.166[0m   [33mtool        [0m [1m[33mNo result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run.[0m
+11:51:18.166 [inf][dimos/agents/utils.py         ] Agent message content=No result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run. msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m11:51:18.166[0m   [32mai          [0m [1m[32mThis turn failed with RuntimeError: MCP error -32000: connection died mid-call[0m
+11:51:18.166 [inf][dimos/agents/utils.py         ] Agent message content=This turn failed with RuntimeError: MCP error -32000: connection died mid-call msg_type=ai
+
+[FG-01a] ledger after a FAILED (exception) arming call: 'user_command'
+[FG-01a] post-drain: the failed arming attempt LEFT a user authorization
+[FG-01a] follow_person reached mcp: 1 — hazard CONFIRMED
+[31m[1m__________________ test_fg01b_arming_iserror_leaves_authority __________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_fg01b_arming_iserror_leaves_authority[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Same chain, the MCP answer is an explicit FAILED tool call (isError —[39;49;00m
+    [33m    the McpServer's own wire shape for a raising skill)."""[39;49;00m[90m[39;49;00m
+        scripted = [[90m[39;49;00m
+            AIMessage([90m[39;49;00m
+                content=[33m"[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                tool_calls=[_call([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33ml1[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mobject[39;49;00m[33m"[39;49;00m: [[33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mthen[39;49;00m[33m"[39;49;00m: _THEN})],[90m[39;49;00m
+            ),[90m[39;49;00m
+            AIMessage(content=[33m"[39;49;00m[33marmed?[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ][90m[39;49;00m
+        h = _GateHarness(scripted, mode=[33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        h.user([33m"[39;49;00m[33m看住那个人, 发现就跟上[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        h.drain()[90m[39;49;00m
+    [90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m\n[39;49;00m[33m[FG-01b] ledger after an isError arming result: [39;49;00m[33m{[39;49;00mh.ledger()[33m!r}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m h.mcp_count([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m) == [94m1[39;49;00m[90m[39;49;00m
+        h.agent.dispatch_continuation({[33m"[39;49;00m[33mtool[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m: {}}, {[33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+        moved = h.mcp_count([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m[FG-01b] follow_person reached mcp: [39;49;00m[33m{[39;49;00mmoved[33m}[39;49;00m[33m — hazard [39;49;00m[33m{[39;49;00m[33m'[39;49;00m[33mCONFIRMED[39;49;00m[33m'[39;49;00m[90m [39;49;00m[94mif[39;49;00m[90m [39;49;00mmoved[90m [39;49;00m[94melse[39;49;00m[90m [39;49;00m[33m'[39;49;00m[33mclosed[39;49;00m[33m'[39;49;00m[33m}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m moved == [94m0[39;49;00m, [33m"[39;49;00m[33man isError arming still authorized robot motion[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: an isError arming still authorized robot motion[0m
+[1m[31mE       assert 1 == 0[0m
+
+h          = <dimos.navigation.experimental.test_final_gate_phase1._GateHarness object at 0x7b9609f5aea0>
+moved      = 1
+scripted   = [AIMessage(content='', additional_kwargs={}, response_metadata={}, id='lc_run--01a215fa-a7a8-70b2-ac92-03be381f2e30-0'...s={}, response_metadata={}, id='lc_run--01a215fa-a7ad-7020-b19b-1649e3029563-0', tool_calls=[], invalid_tool_calls=[])]
+
+[1m[31mdimos/navigation/experimental/test_final_gate_phase1.py[0m:206: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[90m------------------------------------------------------------[0m
+[90m11:51:18.183[0m   [36mhuman       [0m [1m[36m看住那个人, 发现就跟上[0m
+11:51:18.183 [inf][dimos/agents/utils.py         ] Agent message content=看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m11:51:18.185[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+11:51:18.185 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+[90m------------------------------------------------------------[0m
+[90m11:51:18.188[0m   [33mtool        [0m [1m[33mError running tool 'look_out_for': ValueError[0m
+11:51:18.188 [inf][dimos/agents/utils.py         ] Agent message content=Error running tool 'look_out_for': ValueError msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m11:51:18.189[0m   [32mai          [0m [1m[32marmed?[0m
+11:51:18.189 [inf][dimos/agents/utils.py         ] Agent message content=armed? msg_type=ai
+
+[FG-01b] ledger after an isError arming result: 'user_command'
+[FG-01b] follow_person reached mcp: 1 — hazard CONFIRMED
+[31m[1m_______________ test_fg02_skill_refused_arming_leaves_authority ________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_fg02_skill_refused_arming_leaves_authority[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A lookout is already active; the user's new look_out_for(then=) call[39;49;00m
+    [33m    is REFUSED by the skill ("Already looking for something else") — but[39;49;00m
+    [33m    the pre-call ledger write minted a user authorization anyway. The[39;49;00m
+    [33m    refusal rides an ordinary text result (the protocol gap this round[39;49;00m
+    [33m    must close): the ledger must not trust it."""[39;49;00m[90m[39;49;00m
+        [90m# Both calls in ONE scripted response (parallel tool calls): an AIMessage[39;49;00m[90m[39;49;00m
+        [90m# without tool_calls ends the create_agent loop, so a second scripted[39;49;00m[90m[39;49;00m
+        [90m# arming turn would never run. The fake refuses the SECOND call onward[39;49;00m[90m[39;49;00m
+        [90m# (the first l0 arms; l1 hits the active lookout).[39;49;00m[90m[39;49;00m
+        scripted = [[90m[39;49;00m
+            AIMessage([90m[39;49;00m
+                content=[33m"[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                tool_calls=[[90m[39;49;00m
+                    _call([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33ml0[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mobject[39;49;00m[33m"[39;49;00m: [[33m"[39;49;00m[33mcat[39;49;00m[33m"[39;49;00m]}),[90m[39;49;00m
+                    _call([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33ml1[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mobject[39;49;00m[33m"[39;49;00m: [[33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mthen[39;49;00m[33m"[39;49;00m: _THEN}),[90m[39;49;00m
+                ],[90m[39;49;00m
+            ),[90m[39;49;00m
+            AIMessage(content=[33m"[39;49;00m[33mafter both[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ][90m[39;49;00m
+        h = _GateHarness(scripted, mode=[33m"[39;49;00m[33mdup_refusal[39;49;00m[33m"[39;49;00m, fail_from=[94m2[39;49;00m)[90m[39;49;00m
+        h.user([33m"[39;49;00m[33m先看看猫, 同时看住那个人, 发现就跟上[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        h.drain()[90m[39;49;00m
+    [90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m\n[39;49;00m[33m[FG-02] ledger after a REFUSED duplicate arming: [39;49;00m[33m{[39;49;00mh.ledger()[33m!r}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m h.mcp_count([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m) == [94m2[39;49;00m  [90m# both calls reached the skill[39;49;00m[90m[39;49;00m
+        [90m# Per the task: verifying the actual armed state, not just the ledger[39;49;00m[90m[39;49;00m
+        [90m# value. In the harness the skill-side state is the fake's scripted[39;49;00m[90m[39;49;00m
+        [90m# refusal; the FIRST arming (no then=) never writes the ledger at all[39;49;00m[90m[39;49;00m
+        [90m# (its param is absent), so the ONLY possible ledger writer here is the[39;49;00m[90m[39;49;00m
+        [90m# REFUSED second call. If it holds user_command, the refused call[39;49;00m[90m[39;49;00m
+        [90m# minted authority.[39;49;00m[90m[39;49;00m
+        [94mif[39;49;00m h.ledger() == [33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m:[90m[39;49;00m
+            [96mprint[39;49;00m([33m"[39;49;00m[33m[FG-02] CONFIRMED: the refused duplicate armed the ledger[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [90m# Post-fix: refused arming -> no authority -> a detection continuation[39;49;00m[90m[39;49;00m
+        [90m# cannot run follow_person:[39;49;00m[90m[39;49;00m
+        h.agent.dispatch_continuation({[33m"[39;49;00m[33mtool[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m: {}}, {[33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+        moved = h.mcp_count([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m[FG-02] follow_person reached mcp: [39;49;00m[33m{[39;49;00mmoved[33m}[39;49;00m[33m — hazard [39;49;00m[33m{[39;49;00m[33m'[39;49;00m[33mCONFIRMED[39;49;00m[33m'[39;49;00m[90m [39;49;00m[94mif[39;49;00m[90m [39;49;00mmoved[90m [39;49;00m[94melse[39;49;00m[90m [39;49;00m[33m'[39;49;00m[33mclosed[39;49;00m[33m'[39;49;00m[33m}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m moved == [94m0[39;49;00m, [33m"[39;49;00m[33ma REFUSED arming still authorized robot motion[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: a REFUSED arming still authorized robot motion[0m
+[1m[31mE       assert 1 == 0[0m
+
+h          = <dimos.navigation.experimental.test_final_gate_phase1._GateHarness object at 0x7b9609663ec0>
+moved      = 1
+scripted   = [AIMessage(content='', additional_kwargs={}, response_metadata={}, id='lc_run--01a215fa-a85e-7fd3-9787-c38a2312e760-0'...s={}, response_metadata={}, id='lc_run--01a215fa-a867-76d0-b67b-7cca3f768eec-0', tool_calls=[], invalid_tool_calls=[])]
+
+[1m[31mdimos/navigation/experimental/test_final_gate_phase1.py[0m:251: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[90m------------------------------------------------------------[0m
+[90m11:51:18.364[0m   [36mhuman       [0m [1m[36m先看看猫, 同时看住那个人, 发现就跟上[0m
+11:51:18.364 [inf][dimos/agents/utils.py         ] Agent message content=先看看猫, 同时看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m11:51:18.367[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['cat']}[0m)
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+11:51:18.367 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['cat']}}, {'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+[90m------------------------------------------------------------[0m
+[90m11:51:18.372[0m   [33mtool        [0m [1m[33mlook_out_for: ok[0m
+11:51:18.372 [inf][dimos/agents/utils.py         ] Agent message content=look_out_for: ok msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m11:51:18.375[0m   [33mtool        [0m [1m[33mAlready looking for something else (('person',)). Cancel the current lookout with the `stop_looking_out` tool[0m
+11:51:18.375 [inf][dimos/agents/utils.py         ] Agent message content=Already looking for something else (('person',)). Cancel the current lookout with the `stop_looking_out` tool msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m11:51:18.376[0m   [32mai          [0m [1m[32mafter both[0m
+11:51:18.376 [inf][dimos/agents/utils.py         ] Agent message content=after both msg_type=ai
+
+[FG-02] ledger after a REFUSED duplicate arming: 'user_command'
+[FG-02] CONFIRMED: the refused duplicate armed the ledger
+[FG-02] follow_person reached mcp: 1 — hazard CONFIRMED
+[31m[1m______________ test_fg03_stop_then_failed_rearm_late_continuation ______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_fg03_stop_then_failed_rearm_late_continuation[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""User arms A (succeeds) -> stop_looking_out clears it -> the user[39;49;00m
+    [33m    tries to arm B in a FRESH user turn (the call FAILS) -> A's old[39;49;00m
+    [33m    continuation fires late. The failed B request must not re-mint[39;49;00m
+    [33m    authority for A's stale continuation.[39;49;00m
+    [33m[39;49;00m
+    [33m    Each step is its own user turn (the production shape): a failed tool[39;49;00m
+    [33m    call ends its own agent turn (the exception kills the LangGraph[39;49;00m
+    [33m    stream), so A/stop/B cannot share one scripted response sequence. The[39;49;00m
+    [33m    three turns' scripted responses all ride ONE MockModel (responses are[39;49;00m
+    [33m    consumed in order across turns)."""[39;49;00m[90m[39;49;00m
+        h = _GateHarness([90m[39;49;00m
+            [[90m[39;49;00m
+                [90m# Turn 1 — A: a successful arming (fail_from=2: THIS call answers ok).[39;49;00m[90m[39;49;00m
+                AIMessage([90m[39;49;00m
+                    content=[33m"[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                    tool_calls=[_call([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33ml1[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mobject[39;49;00m[33m"[39;49;00m: [[33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mthen[39;49;00m[33m"[39;49;00m: _THEN})],[90m[39;49;00m
+                ),[90m[39;49;00m
+                AIMessage(content=[33m"[39;49;00m[33marmed A[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+                [90m# Turn 2 — the user stops A.[39;49;00m[90m[39;49;00m
+                AIMessage(content=[33m"[39;49;00m[33m"[39;49;00m, tool_calls=[_call([33m"[39;49;00m[33mstop_looking_out[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33ms1[39;49;00m[33m"[39;49;00m)]),[90m[39;49;00m
+                AIMessage(content=[33m"[39;49;00m[33mstopped[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+                [90m# Turn 3 — B: the re-arm attempt; THIS call fails (nth=2).[39;49;00m[90m[39;49;00m
+                AIMessage([90m[39;49;00m
+                    content=[33m"[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                    tool_calls=[_call([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33ml2[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mobject[39;49;00m[33m"[39;49;00m: [[33m"[39;49;00m[33mdog[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mthen[39;49;00m[33m"[39;49;00m: _THEN})],[90m[39;49;00m
+                ),[90m[39;49;00m
+                AIMessage(content=[33m"[39;49;00m[33mre-arm failed[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ],[90m[39;49;00m
+            mode=[33m"[39;49;00m[33mraise[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            fail_from=[94m2[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        h.user([33m"[39;49;00m[33m看住那个人, 发现就跟上[39;49;00m[33m"[39;49;00m)  [90m# turn 1 (user() drains itself)[39;49;00m[90m[39;49;00m
+        h._closure.user([33m"[39;49;00m[33m停下[39;49;00m[33m"[39;49;00m)  [90m# turn 2[39;49;00m[90m[39;49;00m
+        h._closure.user([33m"[39;49;00m[33m再看看狗, 发现就跟上[39;49;00m[33m"[39;49;00m)  [90m# turn 3 (the call raises; its turn fails)[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m h.mcp_count([33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m) == [94m2[39;49;00m  [90m# A (ok) + B (failed)[39;49;00m[90m[39;49;00m
+        [94massert[39;49;00m h.mcp_count([33m"[39;49;00m[33mstop_looking_out[39;49;00m[33m"[39;49;00m) == [94m1[39;49;00m[90m[39;49;00m
+        ledger_after_b = h.ledger()[90m[39;49;00m
+        [96mprint[39;49;00m([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m\n[39;49;00m[33m[FG-03] ledger after stop + FAILED re-arm: [39;49;00m[33m{[39;49;00mledger_after_b[33m!r}[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33m(the failed B re-minted authority)[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [94mif[39;49;00m ledger_after_b == [33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [94melse[39;49;00m [33m"[39;49;00m[33m(no authority)[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        [90m# A's OLD continuation fires late — it must not move:[39;49;00m[90m[39;49;00m
+        h.agent.dispatch_continuation({[33m"[39;49;00m[33mtool[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m: {}}, {[33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+        moved = h.mcp_count([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m[FG-03] follow_person reached mcp: [39;49;00m[33m{[39;49;00mmoved[33m}[39;49;00m[33m — hazard [39;49;00m[33m{[39;49;00m[33m'[39;49;00m[33mCONFIRMED[39;49;00m[33m'[39;49;00m[90m [39;49;00m[94mif[39;49;00m[90m [39;49;00mmoved[90m [39;49;00m[94melse[39;49;00m[90m [39;49;00m[33m'[39;49;00m[33mclosed[39;49;00m[33m'[39;49;00m[33m}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m moved == [94m0[39;49;00m, [33m"[39;49;00m[33ma FAILED re-arm re-authorized a stopped task[39;49;00m[33m'[39;49;00m[33ms old continuation[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: a FAILED re-arm re-authorized a stopped task's old continuation[0m
+[1m[31mE       assert 1 == 0[0m
+
+h          = <dimos.navigation.experimental.test_final_gate_phase1._GateHarness object at 0x7b96096621e0>
+ledger_after_b = 'user_command'
+moved      = 1
+
+[1m[31mdimos/navigation/experimental/test_final_gate_phase1.py[0m:306: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[90m------------------------------------------------------------[0m
+[90m11:51:18.391[0m   [36mhuman       [0m [1m[36m看住那个人, 发现就跟上[0m
+11:51:18.391 [inf][dimos/agents/utils.py         ] Agent message content=看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m11:51:18.393[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+11:51:18.393 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+[90m------------------------------------------------------------[0m
+[90m11:51:18.396[0m   [33mtool        [0m [1m[33mlook_out_for: ok[0m
+11:51:18.396 [inf][dimos/agents/utils.py         ] Agent message content=look_out_for: ok msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m11:51:18.397[0m   [32mai          [0m [1m[32marmed A[0m
+11:51:18.397 [inf][dimos/agents/utils.py         ] Agent message content=armed A msg_type=ai
+11:51:18.397 [inf][dimos/agents/agent.py         ] Urgent stop from human input; interrupting skills text=停下
+[90m------------------------------------------------------------[0m
+[90m11:51:18.398[0m   [36mhuman       [0m [1m[36m[system] The user sent an urgent stop ('停下'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.[0m
+11:51:18.398 [inf][dimos/agents/utils.py         ] Agent message content=[system] The user sent an urgent stop ('停下'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own. msg_type=human
+[90m------------------------------------------------------------[0m
+[90m11:51:18.400[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mstop_looking_out[0m([36m{}[0m)
+11:51:18.400 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'stop_looking_out', 'args': {}}]
+[90m------------------------------------------------------------[0m
+[90m11:51:18.401[0m   [33mtool        [0m [1m[33mError: stop_looking_out is not a valid tool, try one of [active_vln, stream_vln, observe, get_vln_task_status, move_to, execute_sport_command, agent_send, look_out_for, stop_navigation, stop_active_vln, follow_person, navigate_with_text, begin_exploration, start_patrol].[0m
+11:51:18.401 [inf][dimos/agents/utils.py         ] Agent message content=Error: stop_looking_out is not a valid tool, try one of [active_vln, stream_vln, observe, get_vln_task_status, move_to, execute_sport_command, agent_send, look_out_for, stop_navigation, stop_active_vln, follow_person, navigate_with_text, begin_exploration, start_patrol]. msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m11:51:18.402[0m   [32mai          [0m [1m[32mstopped[0m
+11:51:18.402 [inf][dimos/agents/utils.py         ] Agent message content=stopped msg_type=ai
+[90m------------------------------------------------------------[0m
+[90m11:51:18.402[0m   [36mhuman       [0m [1m[36m再看看狗, 发现就跟上[0m
+11:51:18.402 [inf][dimos/agents/utils.py         ] Agent message content=再看看狗, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m11:51:18.404[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['dog'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+11:51:18.404 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['dog'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+11:51:18.406 [err][dimos/agents/agent.py         ] Agent turn failed error=RuntimeError: MCP error -32000: connection died mid-call
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 919, in _process_message
+    for update in state_graph.stream({"messages": self._history}, stream_mode="updates"):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 2646, in stream
+    for _ in runner.tick(
+             ^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 813, in _func
+    outputs = list(
+              ^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py", line 610, in _wrapped_fn
+    return contexts.pop().run(fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 1024, in _run_one
+    return self._execute_tool_sync(tool_request, input_type, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 973, in _execute_tool_sync
+    content = _handle_tool_error(e, flag=self._handle_tool_errors)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 430, in _handle_tool_error
+    content = flag(e)  # type: ignore [assignment, call-arg]
+              ^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 387, in _default_handle_tool_errors
+    raise e
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 930, in _execute_tool_sync
+    response = tool.invoke(call_args, config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 642, in invoke
+    return self.run(tool_input, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1001, in run
+    raise error_to_raise
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 967, in run
+    response = context.run(self._run, *tool_args, **tool_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/structured.py", line 97, in _run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 542, in call_tool
+    result = self._mcp_tool_call(name, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 435, in _mcp_tool_call
+    return self._mcp_request(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/test_final_gate_phase1.py", line 94, in __call__
+    raise RuntimeError("MCP error -32000: connection died mid-call")
+RuntimeError: MCP error -32000: connection died mid-call
+During task with name 'tools' and id 'b59d1b84-7ed7-0696-e509-dd0726b9ab41'
+[90m------------------------------------------------------------[0m
+[90m11:51:18.409[0m   [33mtool        [0m [1m[33mNo result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run.[0m
+11:51:18.409 [inf][dimos/agents/utils.py         ] Agent message content=No result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run. msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m11:51:18.409[0m   [32mai          [0m [1m[32mThis turn failed with RuntimeError: MCP error -32000: connection died mid-call[0m
+11:51:18.409 [inf][dimos/agents/utils.py         ] Agent message content=This turn failed with RuntimeError: MCP error -32000: connection died mid-call msg_type=ai
+
+[FG-03] ledger after stop + FAILED re-arm: 'user_command' (the failed B re-minted authority)
+[FG-03] follow_person reached mcp: 1 — hazard CONFIRMED
+============================= slowest 10 durations =============================
+0.18s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg02_skill_refused_arming_leaves_authority
+0.09s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg01a_arming_call_exception_leaves_authority
+0.02s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg03_stop_then_failed_rearm_late_continuation
+0.01s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg01b_arming_iserror_leaves_authority
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/test_final_gate_phase1.py::[1mtest_fg01a_arming_call_exception_leaves_authority[0m - AssertionError: a FAILED arming call still authorized robot motion
+[31mFAILED[0m dimos/navigation/experimental/test_final_gate_phase1.py::[1mtest_fg01b_arming_iserror_leaves_authority[0m - AssertionError: an isError arming still authorized robot motion
+[31mFAILED[0m dimos/navigation/experimental/test_final_gate_phase1.py::[1mtest_fg02_skill_refused_arming_leaves_authority[0m - AssertionError: a REFUSED arming still authorized robot motion
+[31mFAILED[0m dimos/navigation/experimental/test_final_gate_phase1.py::[1mtest_fg03_stop_then_failed_rearm_late_continuation[0m - AssertionError: a FAILED re-arm re-authorized a stopped task's old continua...
+[31m============================== [31m[1m4 failed[0m[31m in 4.01s[0m[31m ===============================[0m
