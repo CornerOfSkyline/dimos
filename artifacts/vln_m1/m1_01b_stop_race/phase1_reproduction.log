@@ -1,0 +1,90 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 423691 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+collected 2 items
+
+dimos/navigation/experimental/test_stop_race_phase1.py 
+[SR-01] ledger after the late confirmed arming: 'user_command'
+[31mF[0m14:52:03.946 [inf][dimos/agents/agent.py         ] Refused product-driven motion tool call reason=the turn is driven by a tool result, not a user command tool=follow_person
+[32m.[0m
+
+=================================== FAILURES ===================================
+[31m[1m____________________ test_sr01_stop_races_confirmed_arming _____________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_sr01_stop_races_confirmed_arming[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Deterministic interleaving (Events only, no sleeps):[39;49;00m
+    [33m[39;49;00m
+    [33m    A(user executor thread): look_out_for(then=) — request in flight.[39;49;00m
+    [33m    B(input-thread stop):    stop_looking_out — the ledger is cleared.[39;49;00m
+    [33m    release A:               the blocked answer returns armed:true.[39;49;00m
+    [33m[39;49;00m
+    [33m    The stop must WIN: the late confirmed arming cannot re-mint authority,[39;49;00m
+    [33m    the old continuation cannot run follow_person, and the MCP motion call[39;49;00m
+    [33m    count is zero. (PRE-fix reproduction log: the write-after-call minted[39;49;00m
+    [33m    'user_command' again and follow_person reached the MCP layer.)"""[39;49;00m[90m[39;49;00m
+        mcp = _BlockingMcp()[90m[39;49;00m
+        agent = _race_agent(mcp)[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# The production state while the executor thread runs the tool inside a[39;49;00m[90m[39;49;00m
+        [90m# USER turn (set by _process_message on the loop thread):[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m agent._invocation_lock:[90m[39;49;00m
+            agent._turn_origin = [33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Thread A — the in-flight armed request (the real _mcp_tool_call).[39;49;00m[90m[39;49;00m
+        a_result: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] = {}[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92m_arm[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+            a_result[[33m"[39;49;00m[33mr[39;49;00m[33m"[39;49;00m] = agent._mcp_tool_call([90m[39;49;00m
+                [33m"[39;49;00m[33mlook_out_for[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mobject[39;49;00m[33m"[39;49;00m: [[33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mthen[39;49;00m[33m"[39;49;00m: _THEN}[90m[39;49;00m
+            )[90m[39;49;00m
+    [90m[39;49;00m
+        thread_a = threading.Thread(target=_arm, name=[33m"[39;49;00m[33msr-arming-executor[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        thread_a.start()[90m[39;49;00m
+        [90m# Deterministic: wait until the arming request IS in flight.[39;49;00m[90m[39;49;00m
+        [94massert[39;49;00m mcp.armed_entered.wait(timeout=[94m30.0[39;49;00m), [33m"[39;49;00m[33mthe arming request never became in-flight[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Thread B — the user's stop (the input-thread _interrupt_movement_skills[39;49;00m[90m[39;49;00m
+        [90m# shape: a direct stop call from outside the agent turn).[39;49;00m[90m[39;49;00m
+        thread_b = threading.Thread([90m[39;49;00m
+            target=[94mlambda[39;49;00m: agent._mcp_tool_call([33m"[39;49;00m[33mstop_looking_out[39;49;00m[33m"[39;49;00m, {}), name=[33m"[39;49;00m[33msr-stop-input[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        thread_b.start()[90m[39;49;00m
+        thread_b.join(timeout=[94m30.0[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m [95mnot[39;49;00m thread_b.is_alive(), [33m"[39;49;00m[33mthe stop call hung[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# The stop cleared the authorization (FINAL-RC behavior, must hold):[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m agent._invocation_lock:[90m[39;49;00m
+            [94massert[39;49;00m agent._continuation_authority [95mis[39;49;00m [94mNone[39;49;00m, [33m"[39;49;00m[33mthe stop did not clear the authority[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Release thread A: the blocked server answer returns armed:true NOW.[39;49;00m[90m[39;49;00m
+        mcp.armed_release.set()[90m[39;49;00m
+        thread_a.join(timeout=[94m30.0[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m [95mnot[39;49;00m thread_a.is_alive(), [33m"[39;49;00m[33mthe arming call hung[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        [94massert[39;49;00m _skill_confirmed_arming_text(a_result[[33m"[39;49;00m[33mr[39;49;00m[33m"[39;49;00m]), [33m"[39;49;00m[33mthe fake answer was not the armed wire shape[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# THE RACE: a late confirmed arming after the stop must NOT re-mint.[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m agent._invocation_lock:[90m[39;49;00m
+            ledger = agent._continuation_authority[90m[39;49;00m
+        [96mprint[39;49;00m([33mf[39;49;00m[33m"[39;49;00m[33m\n[39;49;00m[33m[SR-01] ledger after the late confirmed arming: [39;49;00m[33m{[39;49;00mledger[33m!r}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [90m# Post-fix (STOP-RACE): the epoch captured at request time was[39;49;00m[90m[39;49;00m
+        [90m# superseded by the stop's cancellation — the write is dropped.[39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m ledger [95mis[39;49;00m [94mNone[39;49;00m, [33m"[39;49;00m[33ma late confirmed arming re-minted authority after the stop[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: a late confirmed arming re-minted authority after the stop[0m
+[1m[31mE       assert 'user_command' is None[0m
+
+_arm       = <function test_sr01_stop_races_confirmed_arming.<locals>._arm at 0x72f2992a9440>
+a_result   = {'r': {'content': [{'text': '{"message": "Started looking for [\'person\'].", "duration_ms": 1.0, "metadata": {"armed": true}}', 'type': 'text'}]}}
+agent      = <dimos.agents.agent.Agent object at 0x72f29929ce60>
+ledger     = 'user_command'
+mcp        = <dimos.navigation.experimental.test_stop_race_phase1._BlockingMcp object at 0x72f29929d130>
+thread_a   = <Thread(sr-arming-executor, stopped 126386268264000)>
+thread_b   = <Thread(sr-stop-input, stopped 126386056459840)>
+
+[1m[31mdimos/navigation/experimental/test_stop_race_phase1.py[0m:186: AssertionError
+============================= slowest 10 durations =============================
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/test_stop_race_phase1.py::[1mtest_sr01_stop_races_confirmed_arming[0m - AssertionError: a late confirmed arming re-minted authority after the stop
+[31m========================= [31m[1m1 failed[0m, [32m1 passed[0m[31m in 0.51s[0m[31m ==========================[0m
