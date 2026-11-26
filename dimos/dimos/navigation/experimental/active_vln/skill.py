@@ -110,6 +110,27 @@ _ACTION_NAMES = {_STOP: "stop", _FORWARD: "move forward", _LEFT: "turn left", _R
 class ActiveVlnConfig(ModuleConfig):
     base_url: str = "http://localhost:8003/v1"
     """OpenAI-compatible endpoint serving the ActiveVLN checkpoint (vllm serve)."""
+    # M2-01: the execution path selection for micro-actions.
+    execution_mode: str = "legacy"
+    """legacy = the V0 path (direct _pd_drive, byte-identical to M1).
+    supervised = route each action through VlnExecutionAdapter: costmap
+    feasibility pre-check (honest about data age), structured per-action
+    result (errors/blocked/cancelled), bounded blocked-streak reporting.
+    Default legacy — zero behavior change until opted in."""
+    costmap_max_age_s: float = 3.0
+    """Supervised mode: costmap content older than this is STALE (measured
+    update period 2.5 s + pipeline ~0.5 s on the live stack)."""
+    stale_policy: str = "proceed_unverified"
+    """Supervised mode with missing/stale safety data: proceed_unverified
+    (default — the action runs but its result says safety_verified=False,
+    NO avoidance claim) or refuse (SAFETY_REJECTED — for stricter setups)."""
+    safety_margin_m: float = 0.15
+    """Supervised mode: segment sampling inflation beyond the goal line."""
+    blocked_streak_limit: int = 3
+    """Supervised mode: report (never loop) when this many consecutive
+    actions end BLOCKED/TIMEOUT — the policy's re-observation turn is the
+    recovery; this only flags the streak to the brain."""
+
     api_key: str = "EMPTY"
     model: str | None = None
     """Model name at the endpoint; None takes the first model it lists."""
@@ -568,11 +589,19 @@ class ActiveVlnSkill(Module):
         this is that controller, on tele_cmd_vel. The run's cancel event is
         threaded through so a stop mid-drive unblocks the PD loop within one
         cycle.
+
+        M2-01: execution_mode="supervised" routes the action through
+        VlnExecutionAdapter first (costmap pre-check + structured result);
+        "legacy" (default) runs the identical V0 path below.
         """
         pose = self._latest_odom
         if pose is None:
             return False
         cancel = handle.cancel if handle is not None else None
+        if getattr(self.config, "execution_mode", "legacy") == "supervised":
+            return self._execute_via_adapter(
+                handle, action_id, magnitude, cancel
+            )
         if action_id == _FORWARD:
             target = _relative_goal(pose, magnitude / 100.0, 0.0)
             return _pd_drive(self, target, cancel=cancel)
@@ -581,12 +610,93 @@ class ActiveVlnSkill(Module):
         target = _relative_goal(pose, 0.0, degrees)
         return _pd_drive(self, target, turn_only=True, cancel=cancel)
 
+    def _execute_via_adapter(
+        self,
+        handle: VlnRunHandle | None,
+        action_id: int,
+        magnitude: float,
+        cancel: threading.Event | None,
+    ) -> bool:
+        """The supervised execution path (M2-01). Same drive underneath;
+        the adapter adds the feasibility pre-check and the structured
+        per-action result (logged; the bool to the loop is unchanged —
+        only COMPLETED counts as done, matching legacy semantics)."""
+        from dimos.navigation.experimental.vln_execution_adapter import (
+            VlnActionRequest,
+            VlnExecutionAdapter,
+        )
+
+        adapter = getattr(self, "_vln_adapter", None)
+        if adapter is None:
+            adapter = VlnExecutionAdapter(
+                self._adapter_costmap(), config=self.config
+            )
+            self._vln_adapter = adapter  # type: ignore[attr-defined]
+        request = VlnActionRequest(
+            run_id=handle.run_id if handle is not None else "unknown",
+            turn_id=0,
+            action_id=action_id,
+            action_index=0,
+            action_magnitude=magnitude,
+            action_unit="cm" if action_id == _FORWARD else "deg",
+            skill=self,
+            cancel=cancel,
+        )
+        result = adapter.execute(request)
+        if result.status.name != "COMPLETED":
+            logger.info(
+                "VLN action via adapter not completed",
+                status=result.status.name,
+                reason=result.failure_reason,
+                safety=result.safety_status.name
+                if hasattr(result.safety_status, "name")
+                else str(result.safety_status),
+                position_error_m=result.position_error_m,
+                heading_error_deg=result.heading_error_deg,
+            )
+        return result.status.name == "COMPLETED"
+
+    def _adapter_costmap(self) -> Any:
+        """The adapter's costmap view: the latest global_costmap this module
+        has seen (subscribed from the stack's CostMapper; None before the
+        first frame — the adapter treats that as NO_DATA honestly)."""
+        cache = getattr(self, "_vln_costmap_cache", None)
+        if cache is None:
+            grid_ref: dict[str, Any] = {"grid": None, "wall": None}
+
+            class _Cache:
+                def on_grid(self, grid: Any) -> None:
+                    grid_ref["grid"] = grid
+                    grid_ref["wall"] = time.time()
+
+                def latest(self, now: float) -> Any:
+                    grid, wall = grid_ref["grid"], grid_ref["wall"]
+                    if grid is None or wall is None:
+                        return None
+                    return grid, now - float(grid.ts), now - wall
+
+            cache = _Cache()
+            self._vln_costmap_cache = cache  # type: ignore[attr-defined]
+            # subscribe once to the stack's costmap topic if this module has
+            # a live costmap stream port (agentic stacks wire it; standalone
+            # unit tests simply never deliver, which stays NO_DATA).
+            costmap_port = getattr(self, "global_costmap", None)
+            if costmap_port is not None:
+                try:
+                    self.register_disposable(
+                        Disposable(costmap_port.subscribe(cache.on_grid))
+                    )
+                except Exception:
+                    logger.debug("costmap subscribe unavailable; adapter stays NO_DATA")
+        return cache
+
 
 def _pd_drive(
     skill: ActiveVlnSkill | Any,
     target: PoseStamped,
     turn_only: bool = False,
     cancel: threading.Event | None = None,
+    outcome: dict[str, str] | None = None,
 ) -> bool:
     """PD velocity homing to *target* — the official deployment's controller.
 
@@ -600,6 +710,11 @@ def _pd_drive(
     happened by construction; no planner arrival state to trust. False on
     stop (urgent stop clears the running flag), odom loss, or timeout,
     always leaving a zero twist.
+
+    *outcome* (M2-01) is a pure observation hook: pass a dict and it records
+    WHY the drive ended — "done" | "stuck" | "timeout" | "odom_lost" |
+    "cancelled" — without changing one byte of control. The V0/legacy path
+    (and every pre-M2 caller) leaves it None and is unaffected.
 
     The command rate is part of the stability story on plants that track
     faster than commanded: the MuJoCo Go2 runs ~2-5x the commanded rate
@@ -639,6 +754,8 @@ def _pd_drive(
     while time.monotonic() < deadline and not _cancelled():
         pose = skill._latest_odom
         if pose is None:
+            if outcome is not None:
+                outcome["reason"] = "odom_lost"
             break
         now = time.monotonic()
         yaw = pose.orientation.to_euler().yaw
@@ -659,6 +776,8 @@ def _pd_drive(
         if turn_only:
             if abs(e_r) <= done_rad:
                 skill.tele_cmd_vel.publish(Twist.zero())
+                if outcome is not None:
+                    outcome["reason"] = "done"
                 return True
             v = 0.0
         else:
@@ -667,6 +786,8 @@ def _pd_drive(
             e_p = dx * math.cos(yaw) + dy * math.sin(yaw)  # forward-axis error
             if abs(e_p) <= cfg.done_m and abs(e_r) <= done_rad:
                 skill.tele_cmd_vel.publish(Twist.zero())
+                if outcome is not None:
+                    outcome["reason"] = "done"
                 return True
             v = cfg.kp_trans * max(-1.0, min(1.0, e_p)) - cfg.kd_trans * v_meas
             v = max(-cfg.max_v, min(cfg.max_v, v))
@@ -682,6 +803,8 @@ def _pd_drive(
                         logger.info(
                             "ActiveVLN drive blocked (no progress); letting the policy re-decide"
                         )
+                        if outcome is not None:
+                            outcome["reason"] = "stuck"
                         break
                 else:
                     stuck_since = None
@@ -691,6 +814,11 @@ def _pd_drive(
         skill.tele_cmd_vel.publish(Twist(linear=Vector3(v, 0.0, 0.0), angular=Vector3(0.0, 0.0, w)))
         time.sleep(dt)
     skill.tele_cmd_vel.publish(Twist.zero())
+    # Fallthrough reason (do not overwrite a reason the loop already set —
+    # stuck/odom_lost break out and land here too). Cancelled outranks
+    # timeout: the cancel check IS the while condition.
+    if outcome is not None and "reason" not in outcome:
+        outcome["reason"] = "cancelled" if _cancelled() else "timeout"
     return False
 
 

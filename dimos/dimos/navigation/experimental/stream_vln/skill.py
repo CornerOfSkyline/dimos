@@ -60,6 +60,7 @@ from dimos.navigation.experimental.active_vln.skill import (
     _FORWARD,
     _LEFT,
     _STOP,
+    ActiveVlnSkill,
     _coalesce,
     _image_to_bgr_jpeg,
     _pd_drive,
@@ -91,6 +92,27 @@ logger = setup_logger()
 class StreamVlnConfig(ModuleConfig):
     server_url: str = "http://localhost:5801/eval_vln"
     """The StreamVLN real-world server's /eval_vln endpoint."""
+    # M2-01: the execution path selection for micro-actions.
+    execution_mode: str = "legacy"
+    """legacy = the V0 path (direct _pd_drive, byte-identical to M1).
+    supervised = route each action through VlnExecutionAdapter: costmap
+    feasibility pre-check (honest about data age), structured per-action
+    result (errors/blocked/cancelled), bounded blocked-streak reporting.
+    Default legacy — zero behavior change until opted in."""
+    costmap_max_age_s: float = 3.0
+    """Supervised mode: costmap content older than this is STALE (measured
+    update period 2.5 s + pipeline ~0.5 s on the live stack)."""
+    stale_policy: str = "proceed_unverified"
+    """Supervised mode with missing/stale safety data: proceed_unverified
+    (default — the action runs but its result says safety_verified=False,
+    NO avoidance claim) or refuse (SAFETY_REJECTED — for stricter setups)."""
+    safety_margin_m: float = 0.15
+    """Supervised mode: segment sampling inflation beyond the goal line."""
+    blocked_streak_limit: int = 3
+    """Supervised mode: report (never loop) when this many consecutive
+    actions end BLOCKED/TIMEOUT — the policy's re-observation turn is the
+    recovery; this only flags the streak to the brain."""
+
     max_turns: int = 60
     """Steps posted to the server per instruction; beyond it the robot stops."""
     request_timeout: float = 150.0
@@ -394,11 +416,17 @@ class StreamVlnSkill(Module):
         or below the A* planner's arrival tolerances, so they drive as direct
         velocity commands instead, like the official real-world deployment.
         The run's cancel event is threaded through so a stop mid-drive
-        unblocks the PD loop within one cycle."""
+        unblocks the PD loop within one cycle.
+
+        M2-01: execution_mode="supervised" routes through active_vln's
+        shared _execute_via_adapter (same adapter for both policies —
+        identical structured results); "legacy" (default) is this V0 path."""
         pose = self._latest_odom
         if pose is None:
             return False
         cancel = handle.cancel if handle is not None else None
+        if getattr(self.config, "execution_mode", "legacy") == "supervised":
+            return bool(self._execute_via_adapter(handle, action_id, magnitude, cancel))
         if action_id == _FORWARD:
             target = _relative_goal(pose, magnitude / 100.0, 0.0)
             return _pd_drive(self, target, cancel=cancel)
@@ -408,6 +436,12 @@ class StreamVlnSkill(Module):
         degrees = magnitude if action_id == _LEFT else -abs(magnitude)
         target = _relative_goal(pose, 0.0, degrees)
         return _pd_drive(self, target, turn_only=True, cancel=cancel)
+
+    # The supervised path is shared with active_vln (one adapter, both
+    # policies — the "double policy consistency" invariant). Bound to the
+    # sibling class at import time below.
+    _execute_via_adapter: Any = ActiveVlnSkill._execute_via_adapter
+    _adapter_costmap: Any = ActiveVlnSkill._adapter_costmap
 
 
 stream_vln_skill = StreamVlnSkill.blueprint()
