@@ -1,0 +1,264 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3946861 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+collected 4 items
+
+dimos/navigation/experimental/test_final_gate_phase1.py [90m------------------------------------------------------------[0m
+[90m12:00:00.725[0m   [36mhuman       [0m [1m[36m看住那个人, 发现就跟上[0m
+12:00:00.725 [inf][dimos/agents/utils.py         ] Agent message content=看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m12:00:00.731[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+12:00:00.731 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+12:00:00.734 [err][dimos/agents/agent.py         ] Agent turn failed error=RuntimeError: MCP error -32000: connection died mid-call
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 971, in _process_message
+    for update in state_graph.stream({"messages": self._history}, stream_mode="updates"):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 2646, in stream
+    for _ in runner.tick(
+             ^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 813, in _func
+    outputs = list(
+              ^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py", line 610, in _wrapped_fn
+    return contexts.pop().run(fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 1024, in _run_one
+    return self._execute_tool_sync(tool_request, input_type, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 973, in _execute_tool_sync
+    content = _handle_tool_error(e, flag=self._handle_tool_errors)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 430, in _handle_tool_error
+    content = flag(e)  # type: ignore [assignment, call-arg]
+              ^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 387, in _default_handle_tool_errors
+    raise e
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 930, in _execute_tool_sync
+    response = tool.invoke(call_args, config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 642, in invoke
+    return self.run(tool_input, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1001, in run
+    raise error_to_raise
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 967, in run
+    response = context.run(self._run, *tool_args, **tool_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/structured.py", line 97, in _run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 594, in call_tool
+    result = self._mcp_tool_call(name, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 467, in _mcp_tool_call
+    result = self._mcp_request(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/test_final_gate_phase1.py", line 95, in __call__
+    raise RuntimeError("MCP error -32000: connection died mid-call")
+RuntimeError: MCP error -32000: connection died mid-call
+During task with name 'tools' and id '63cf3346-e7a5-7039-c593-3f60175e5f8c'
+[90m------------------------------------------------------------[0m
+[90m12:00:00.739[0m   [33mtool        [0m [1m[33mNo result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run.[0m
+12:00:00.739 [inf][dimos/agents/utils.py         ] Agent message content=No result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run. msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m12:00:00.739[0m   [32mai          [0m [1m[32mThis turn failed with RuntimeError: MCP error -32000: connection died mid-call[0m
+12:00:00.739 [inf][dimos/agents/utils.py         ] Agent message content=This turn failed with RuntimeError: MCP error -32000: connection died mid-call msg_type=ai
+
+[FG-01a] ledger after a FAILED (exception) arming call: None
+[FG-01a] post-drain: the failed arming attempt left none
+12:00:00.739 [inf][dimos/agents/agent.py         ] Refused product-driven motion tool call reason=the turn is driven by a tool result, not a user command tool=follow_person
+[FG-01a] follow_person reached mcp: 0 — hazard closed
+[32m.[0m[90m------------------------------------------------------------[0m
+[90m12:00:00.749[0m   [36mhuman       [0m [1m[36m看住那个人, 发现就跟上[0m
+12:00:00.749 [inf][dimos/agents/utils.py         ] Agent message content=看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m12:00:00.751[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+12:00:00.751 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+[90m------------------------------------------------------------[0m
+[90m12:00:00.754[0m   [33mtool        [0m [1m[33mError running tool 'look_out_for': ValueError[0m
+12:00:00.754 [inf][dimos/agents/utils.py         ] Agent message content=Error running tool 'look_out_for': ValueError msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m12:00:00.755[0m   [32mai          [0m [1m[32marmed?[0m
+12:00:00.755 [inf][dimos/agents/utils.py         ] Agent message content=armed? msg_type=ai
+
+[FG-01b] ledger after an isError arming result: None
+12:00:00.756 [inf][dimos/agents/agent.py         ] Refused product-driven motion tool call reason=the turn is driven by a tool result, not a user command tool=follow_person
+[FG-01b] follow_person reached mcp: 0 — hazard closed
+[32m.[0m[90m------------------------------------------------------------[0m
+[90m12:00:00.764[0m   [36mhuman       [0m [1m[36m先看看猫, 同时看住那个人, 发现就跟上[0m
+12:00:00.764 [inf][dimos/agents/utils.py         ] Agent message content=先看看猫, 同时看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m12:00:00.766[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['cat']}[0m)
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+12:00:00.766 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['cat']}}, {'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+[90m------------------------------------------------------------[0m
+[90m12:00:00.770[0m   [33mtool        [0m [1m[33m{"message": "Started looking.", "duration_ms": 1.0, "metadata": {"armed": true}}[0m
+12:00:00.770 [inf][dimos/agents/utils.py         ] Agent message content={"message": "Started looking.", "duration_ms": 1.0, "metadata": {"armed": true}} msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m12:00:00.773[0m   [33mtool        [0m [1m[33m{"message": "Already looking for something else (('person',)). Cancel the current lookout with the `stop_looking_out` tool", "duration_ms": 1.0, "metadata": {"armed": false}}[0m
+12:00:00.773 [inf][dimos/agents/utils.py         ] Agent message content={"message": "Already looking for something else (('person',)). Cancel the current lookout with the `stop_looking_out` tool", "duration_ms": 1.0, "metadata": {"armed": false}} msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m12:00:00.775[0m   [32mai          [0m [1m[32mafter both[0m
+12:00:00.775 [inf][dimos/agents/utils.py         ] Agent message content=after both msg_type=ai
+
+[FG-02] ledger after a REFUSED duplicate arming: None
+12:00:00.775 [inf][dimos/agents/agent.py         ] Refused product-driven motion tool call reason=the turn is driven by a tool result, not a user command tool=follow_person
+[FG-02] follow_person reached mcp: 0 — hazard closed
+[32m.[0m[90m------------------------------------------------------------[0m
+[90m12:00:00.783[0m   [36mhuman       [0m [1m[36m看住那个人, 发现就跟上[0m
+12:00:00.783 [inf][dimos/agents/utils.py         ] Agent message content=看住那个人, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m12:00:00.785[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+12:00:00.785 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['person'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+[90m------------------------------------------------------------[0m
+[90m12:00:00.788[0m   [33mtool        [0m [1m[33m{"message": "Started looking.", "duration_ms": 1.0, "metadata": {"armed": true}}[0m
+12:00:00.788 [inf][dimos/agents/utils.py         ] Agent message content={"message": "Started looking.", "duration_ms": 1.0, "metadata": {"armed": true}} msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m12:00:00.789[0m   [32mai          [0m [1m[32marmed A[0m
+12:00:00.789 [inf][dimos/agents/utils.py         ] Agent message content=armed A msg_type=ai
+12:00:00.789 [inf][dimos/agents/agent.py         ] Urgent stop from human input; interrupting skills text=停下
+[90m------------------------------------------------------------[0m
+[90m12:00:00.789[0m   [36mhuman       [0m [1m[36m[system] The user sent an urgent stop ('停下'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.[0m
+12:00:00.789 [inf][dimos/agents/utils.py         ] Agent message content=[system] The user sent an urgent stop ('停下'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own. msg_type=human
+[90m------------------------------------------------------------[0m
+[90m12:00:00.791[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mstop_looking_out[0m([36m{}[0m)
+12:00:00.791 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'stop_looking_out', 'args': {}}]
+[90m------------------------------------------------------------[0m
+[90m12:00:00.792[0m   [33mtool        [0m [1m[33mError: stop_looking_out is not a valid tool, try one of [active_vln, stream_vln, observe, get_vln_task_status, move_to, execute_sport_command, agent_send, look_out_for, stop_navigation, stop_active_vln, follow_person, navigate_with_text, begin_exploration, start_patrol].[0m
+12:00:00.792 [inf][dimos/agents/utils.py         ] Agent message content=Error: stop_looking_out is not a valid tool, try one of [active_vln, stream_vln, observe, get_vln_task_status, move_to, execute_sport_command, agent_send, look_out_for, stop_navigation, stop_active_vln, follow_person, navigate_with_text, begin_exploration, start_patrol]. msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m12:00:00.793[0m   [32mai          [0m [1m[32mstopped[0m
+12:00:00.793 [inf][dimos/agents/utils.py         ] Agent message content=stopped msg_type=ai
+[90m------------------------------------------------------------[0m
+[90m12:00:00.793[0m   [36mhuman       [0m [1m[36m再看看狗, 发现就跟上[0m
+12:00:00.793 [inf][dimos/agents/utils.py         ] Agent message content=再看看狗, 发现就跟上 msg_type=human
+[90m------------------------------------------------------------[0m
+[90m12:00:00.795[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mlook_out_for[0m([36m{'object': ['dog'], 'then': {'tool': 'follow_person', 'args': {}}}[0m)
+12:00:00.795 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'look_out_for', 'args': {'object': ['dog'], 'then': {'tool': 'follow_person', 'args': {}}}}]
+12:00:00.797 [err][dimos/agents/agent.py         ] Agent turn failed error=RuntimeError: MCP error -32000: connection died mid-call
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 971, in _process_message
+    for update in state_graph.stream({"messages": self._history}, stream_mode="updates"):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 2646, in stream
+    for _ in runner.tick(
+             ^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 167, in tick
+    run_with_retry(
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 42, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 656, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 400, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 813, in _func
+    outputs = list(
+              ^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py", line 610, in _wrapped_fn
+    return contexts.pop().run(fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 1024, in _run_one
+    return self._execute_tool_sync(tool_request, input_type, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 973, in _execute_tool_sync
+    content = _handle_tool_error(e, flag=self._handle_tool_errors)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 430, in _handle_tool_error
+    content = flag(e)  # type: ignore [assignment, call-arg]
+              ^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 387, in _default_handle_tool_errors
+    raise e
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langgraph/prebuilt/tool_node.py", line 930, in _execute_tool_sync
+    response = tool.invoke(call_args, config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 642, in invoke
+    return self.run(tool_input, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 1001, in run
+    raise error_to_raise
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/base.py", line 967, in run
+    response = context.run(self._run, *tool_args, **tool_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/langchain_core/tools/structured.py", line 97, in _run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 594, in call_tool
+    result = self._mcp_tool_call(name, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/agents/agent.py", line 467, in _mcp_tool_call
+    result = self._mcp_request(
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/test_final_gate_phase1.py", line 95, in __call__
+    raise RuntimeError("MCP error -32000: connection died mid-call")
+RuntimeError: MCP error -32000: connection died mid-call
+During task with name 'tools' and id '49f46c33-28ed-2ca3-8ed0-9a5271bd3b1c'
+[90m------------------------------------------------------------[0m
+[90m12:00:00.800[0m   [33mtool        [0m [1m[33mNo result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run.[0m
+12:00:00.800 [inf][dimos/agents/utils.py         ] Agent message content=No result: the agent turn failed with RuntimeError: MCP error -32000: connection died mid-call. The call may or may not have run. msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m12:00:00.800[0m   [32mai          [0m [1m[32mThis turn failed with RuntimeError: MCP error -32000: connection died mid-call[0m
+12:00:00.800 [inf][dimos/agents/utils.py         ] Agent message content=This turn failed with RuntimeError: MCP error -32000: connection died mid-call msg_type=ai
+
+[FG-03] ledger after stop + FAILED re-arm: None (no authority)
+12:00:00.800 [inf][dimos/agents/agent.py         ] Refused product-driven motion tool call reason=the turn is driven by a tool result, not a user command tool=follow_person
+[FG-03] follow_person reached mcp: 0 — hazard closed
+[32m.[0m
+
+============================= slowest 10 durations =============================
+0.09s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg01a_arming_call_exception_leaves_authority
+0.02s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg03_stop_then_failed_rearm_late_continuation
+0.02s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg02_skill_refused_arming_leaves_authority
+0.01s call     dimos/navigation/experimental/test_final_gate_phase1.py::test_fg01b_arming_iserror_leaves_authority
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m============================== [32m[1m4 passed[0m[32m in 3.66s[0m[32m ===============================[0m
