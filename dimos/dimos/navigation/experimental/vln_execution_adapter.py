@@ -48,7 +48,7 @@ from typing import Any, Protocol
 
 from dimos.msgs.geometry_msgs.PoseStamped import PoseStamped
 from dimos.msgs.geometry_msgs.Vector3 import Vector3
-from dimos.msgs.nav_msgs.OccupancyGrid import OccupancyGrid
+from dimos.msgs.nav_msgs.OccupancyGrid import CostValues, OccupancyGrid
 
 # The planner's own obstacle threshold (gradient.py: obstacle_threshold=50).
 _OCCUPIED_THRESHOLD = 50
@@ -69,6 +69,7 @@ class ExecutionStatus(str, Enum):
 class SafetyStatus(str, Enum):
     NO_DATA = "NO_DATA"
     STALE = "STALE"
+    UNVERIFIABLE = "UNVERIFIABLE"
     VERIFIED_CLEAR = "VERIFIED_CLEAR"
     REJECTED = "REJECTED"
 
@@ -89,12 +90,19 @@ class VlnActionRequest:
 class VlnActionResult:
     status: ExecutionStatus
     commanded_action: dict[str, Any]
+    run_id: str = ""
+    turn_id: int = 0
+    action_id: int = 0
+    action_index: int = 0
     executed_action: dict[str, Any] | None = None
     start_pose: dict[str, float] | None = None
     end_pose: dict[str, float] | None = None
     target_pose: dict[str, float] | None = None
     position_error_m: float | None = None
+    lateral_offset_m: float | None = None
     heading_error_deg: float | None = None
+    heading_drift_deg: float | None = None
+    goal_position_error_m: float | None = None
     duration_s: float = 0.0
     blocked: bool = False
     cancelled: bool = False
@@ -145,6 +153,7 @@ class VlnExecutionAdapter:
         self._costmap = costmap
         self._cfg = config
         self._blocked_streak = 0
+        self._streak_run_id: str | None = None  # the run the streak belongs to
 
     # -- safety pre-check --------------------------------------------------
 
@@ -166,6 +175,14 @@ class VlnExecutionAdapter:
         grid, content_age_s, _arrival = latest
         if content_age_s > float(self._cfg.costmap_max_age_s):
             return SafetyStatus.STALE, f"costmap age {content_age_s:.1f}s > max {self._cfg.costmap_max_age_s}s"
+        # A grid in a different frame cannot be trusted for the robot's own
+        # path (the frames may be arbitrarily offset) — unverifiable, never
+        # a silent pass.
+        if str(grid.frame_id) != str(getattr(start, "frame_id", "world")):
+            return SafetyStatus.UNVERIFIABLE, (
+                f"costmap frame {grid.frame_id!r} != odom frame "
+                f"{getattr(start, 'frame_id', None)!r}"
+            )
         # Fresh: sample the segment (forward) or the turn disc.
         margin = float(self._cfg.safety_margin_m)
         try:
@@ -198,8 +215,15 @@ class VlnExecutionAdapter:
                     for ang in (0.0, math.pi / 2, math.pi, 3 * math.pi / 2):
                         samples.append((cx + margin * math.cos(ang), cy + margin * math.sin(ang)))
             for x, y in samples:
-                if grid.cell_value(Vector3(x, y, 0.0)) >= _OCCUPIED_THRESHOLD:
+                value = grid.cell_value(Vector3(x, y, 0.0))
+                if value >= _OCCUPIED_THRESHOLD:
                     return SafetyStatus.REJECTED, f"occupied cell on segment near ({x:.2f}, {y:.2f})"
+                if value == CostValues.UNKNOWN:
+                    # UNKNOWN covers out-of-map too (cell_value returns
+                    # UNKNOWN beyond the edges): unverifiable, never clear.
+                    return SafetyStatus.UNVERIFIABLE, (
+                        f"unknown cell on segment near ({x:.2f}, {y:.2f})"
+                    )
             return SafetyStatus.VERIFIED_CLEAR, None
         except Exception as e:
             # A broken check is never a safety pass.
@@ -214,7 +238,19 @@ class VlnExecutionAdapter:
             "action_unit": req.action_unit,
         }
         t0 = time.time()
-        result = VlnActionResult(status=ExecutionStatus.EXECUTION_ERROR, commanded_action=commanded)
+        result = VlnActionResult(
+            status=ExecutionStatus.EXECUTION_ERROR,
+            commanded_action=commanded,
+            run_id=req.run_id,
+            turn_id=req.turn_id,
+            action_id=req.action_id,
+            action_index=req.action_index,
+        )
+        # The streak is per-run: a new run_id on the same cached adapter
+        # (M2-01 leaked the previous run's blocked streak into it) resets it.
+        if self._streak_run_id != req.run_id:
+            self._streak_run_id = req.run_id
+            self._blocked_streak = 0
         try:
             return self._execute_inner(req, result, t0)
         except Exception as e:  # the adapter must never wedge the policy loop
@@ -271,14 +307,15 @@ class VlnExecutionAdapter:
             result.duration_s = time.time() - t0
             self._blocked_streak = 0  # a refusal is not an execution block
             return result
-        if safety in (SafetyStatus.NO_DATA, SafetyStatus.STALE):
+        if safety in (SafetyStatus.NO_DATA, SafetyStatus.STALE, SafetyStatus.UNVERIFIABLE):
             if str(self._cfg.stale_policy) == "refuse":
                 result.status = ExecutionStatus.SAFETY_REJECTED
                 result.failure_reason = f"conservative refuse policy: {reason}"
                 result.safety_verified = False
                 result.duration_s = time.time() - t0
                 return result
-            # proceed_unverified (default): explicitly NOT a safety claim.
+            # proceed_unverified (default): explicitly NOT a safety claim —
+            # the action runs, the result says it was not verified.
 
         # 4) execute via the same PD drive the legacy path uses (V0 inside)
         result.executed_action = dict(result.commanded_action)
@@ -293,19 +330,32 @@ class VlnExecutionAdapter:
         result.end_pose = _pose_dict(end)
         result.duration_s = time.time() - t0
 
-        # 5) measurement: requested vs executed (odom truth)
+        # 5) measurement (odom truth, projected onto the INITIAL heading —
+        # the M2-01 code projected onto the END heading, mis-reporting a
+        # lateral excursion as forward progress). Forward/lateral are the
+        # world displacement decomposed on the start axis; the heading
+        # error stays the requested-turn-minus-achieved for turns.
         if end is not None and result.start_pose is not None and result.end_pose is not None:
             b, a = result.start_pose, result.end_pose
-            moved = math.hypot(a["x"] - b["x"], a["y"] - b["y"])
+            dx, dy = a["x"] - b["x"], a["y"] - b["y"]
+            yaw0 = math.radians(b["yaw_deg"])
+            fwd = dx * math.cos(yaw0) + dy * math.sin(yaw0)
+            lateral = -dx * math.sin(yaw0) + dy * math.cos(yaw0)
             heading = a["yaw_deg"] - b["yaw_deg"]
             heading = (heading + 180.0) % 360.0 - 180.0
+            result.heading_drift_deg = round(heading, 2)
             if turn_only:
                 result.heading_error_deg = round(degrees - heading, 2)
-                result.position_error_m = round(moved, 4)  # drift during turn
+                result.position_error_m = round(math.hypot(dx, dy), 4)  # turn drift
+                result.lateral_offset_m = round(lateral, 4)
             else:
-                fwd = moved * math.cos(math.radians(heading))
                 result.position_error_m = round(forward_m - fwd, 4)
-                result.heading_error_deg = round(heading, 2)  # drift during fwd
+                result.lateral_offset_m = round(lateral, 4)
+            if result.target_pose is not None:
+                tgt = result.target_pose
+                result.goal_position_error_m = round(
+                    math.hypot(tgt["x"] - a["x"], tgt["y"] - a["y"]), 4
+                )
 
         # 6) classification from the PD outcome (the observation hook)
         cancelled = bool(cancel is not None and cancel.is_set())
@@ -339,3 +389,203 @@ class VlnExecutionAdapter:
                 f"{int(self._cfg.blocked_streak_limit)} — recovery budget exceeded, report to brain"
             )
         return result
+
+
+# -- M2-02: the task-supervision feedback + bounded recovery -------------------
+#
+# The feedback bridge and Recovery Supervisor live here (one module, no new
+# framework): the skills build a VlnExecutionFeedback from each action's
+# result, hand it to the runtime (the brain's read-only path: the
+# get_vln_task_status JSON) and to tool_update (the cockpit's human text),
+# and consult the RecoverySupervisor for the bounded-recovery disposition.
+# The disposition is ADVICE to the skill loop — it never grants, moves, or
+# authorizes anything (the M1 authorization layers stay the only gate).
+
+from dataclasses import dataclass
+
+
+@dataclass
+class VlnExecutionFeedback:
+    """The light supervision view of one executed action (the brain reads
+    this via get_vln_task_status; the cockpit gets a human summary via
+    tool_update). A projection of VlnActionResult + supervisor state —
+    deliberately small and JSON-able."""
+
+    run_id: str
+    skill_name: str
+    turn_id: int
+    action_index: int
+    execution_status: str
+    safety_status: str
+    progress_delta_m: float | None
+    position_error_m: float | None
+    heading_error_deg: float | None
+    blocked_streak: int
+    recommended_disposition: str
+    timestamp: str
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "run_id": self.run_id,
+            "skill_name": self.skill_name,
+            "turn_id": self.turn_id,
+            "action_index": self.action_index,
+            "execution_status": self.execution_status,
+            "safety_status": self.safety_status,
+            "progress_delta_m": self.progress_delta_m,
+            "position_error_m": self.position_error_m,
+            "heading_error_deg": self.heading_error_deg,
+            "blocked_streak": self.blocked_streak,
+            "recommended_disposition": self.recommended_disposition,
+            "timestamp": self.timestamp,
+        }
+
+
+class Disposition(str, Enum):
+    CONTINUE = "CONTINUE"
+    REOBSERVE = "REOBSERVE"
+    HALT_AND_REPORT = "HALT_AND_REPORT"
+    CANCELLED = "CANCELLED"
+
+
+@dataclass
+class RecoveryConfig:
+    # R3 budgets — config, not hardcoded; the VLN turn budget alone is NOT
+    # the only limit (the task's explicit requirement).
+    blocked_budget: int = 3
+    """Consecutive BLOCKED/TIMEOUT actions before HALT_AND_REPORT."""
+    safety_reject_budget: int = 3
+    """Consecutive SAFETY_REJECTED actions before HALT_AND_REPORT (the
+    pre-check itself is never disabled to achieve recovery — R4)."""
+    no_progress_turn_budget: int = 5
+    """Consecutive turns with zero net progress before HALT_AND_REPORT."""
+    min_progress_m: float = 0.05
+    """A turn's net displacement below this counts as no progress."""
+    recovery_time_budget_s: float = 180.0
+    """Wall seconds of recovery activity before HALT_AND_REPORT."""
+
+
+class RecoverySupervisor:
+    """The bounded-recovery policy (M2-02 §五, R1-R6) for ONE run.
+
+    Pure decision logic: observe(result) -> disposition. It never starts
+    MCP tools, never replans, never touches CAP_MOVEMENT, and never
+    retries anything by itself — the skill loop owns all motion, and
+    every disposition is advice inside the ORIGINAL user authorization
+    (a skill switch that would need new authorization is reported, not
+    taken; see the design doc's authorization boundary).
+    """
+
+    def __init__(self, config: RecoveryConfig | None = None) -> None:
+        self._cfg = config or RecoveryConfig()
+        # The latest disposition observe() returned (the feedback bridge and
+        # the skill loops read it; CONTINUE before the first observation).
+        self.last_disposition: Any = Disposition.CONTINUE
+        self._run_started_monotonic: float | None = None
+        self._blocked_streak = 0
+        self._safety_streak = 0
+        self._no_progress_turns = 0
+        self._last_turn_id: int | None = None
+        self._turn_first_result: dict[str, Any] | None = None
+        self._progress_start: tuple[float, float] | None = None
+
+    # -- per-run lifecycle ---------------------------------------------------
+
+    def begin_run(self, start_pose: dict[str, Any] | None) -> None:
+        """Reset every counter at the run's start (a supervisor is per-run;
+        no cross-run leakage — the adapter's own streak reset mirrors this)."""
+        self._run_started_monotonic = time.monotonic()
+        self._blocked_streak = 0
+        self._safety_streak = 0
+        self._no_progress_turns = 0
+        self._last_turn_id = None
+        self._turn_first_result = None
+        if start_pose is not None:
+            self._progress_start = (start_pose.get("x", 0.0), start_pose.get("y", 0.0))
+        else:
+            self._progress_start = None
+
+    def blocked_streak(self) -> int:
+        return self._blocked_streak
+
+    # -- the policy ------------------------------------------------------------
+
+    def observe(self, result: VlnActionResult, end_pose: dict[str, Any] | None) -> Disposition:
+        """Fold one action result into the budgets; return the disposition
+        the skill loop should follow (advice, never authority)."""
+        if result.cancelled:
+            # R6: user stop — recovery ends immediately; no re-arm here.
+            return Disposition.CANCELLED
+        status = result.status
+        if status == ExecutionStatus.COMPLETED:
+            self._blocked_streak = 0
+            self._safety_streak = 0
+            disposition = Disposition.CONTINUE
+        elif status == ExecutionStatus.SAFETY_REJECTED:
+            # R4: drop the action (already done — nothing moved), the rest
+            # of the batch is the loop's to drop, re-observe; budget'd.
+            self._safety_streak += 1
+            disposition = Disposition.REOBSERVE
+        elif status in (ExecutionStatus.BLOCKED, ExecutionStatus.TIMEOUT):
+            # R2: single blocked — the loop already breaks to re-observe.
+            self._blocked_streak += 1
+            disposition = Disposition.REOBSERVE
+        else:
+            # EXECUTION_ERROR: not a recovery condition — report upward
+            # immediately (odom loss etc. is the loop's/handler's domain).
+            disposition = Disposition.HALT_AND_REPORT
+
+        # Turn-level no-progress bookkeeping (R3's "same direction, no
+        # effective change" trigger): track the FIRST action of each turn.
+        if result.turn_id != self._last_turn_id:
+            if self._last_turn_id is not None and self._progress_start is not None \
+                    and end_pose is not None:
+                moved = math.hypot(
+                    end_pose["x"] - self._progress_start[0],
+                    end_pose["y"] - self._progress_start[1],
+                )
+                if moved < self._cfg.min_progress_m:
+                    self._no_progress_turns += 1
+                else:
+                    self._no_progress_turns = 0
+            if end_pose is not None:
+                self._progress_start = (end_pose["x"], end_pose["y"])
+            self._last_turn_id = result.turn_id
+            self._turn_first_result = None
+        if self._turn_first_result is None:
+            self._turn_first_result = {"status": status.name if hasattr(status, "name") else str(status)}
+
+        # Budgets (R3/R4): exceed → HALT_AND_REPORT. The skill loop turns
+        # this into a terminal task state with the reason; the supervisor
+        # itself never moves the robot nor starts any tool.
+        if self._blocked_streak >= self._cfg.blocked_budget:
+            return Disposition.HALT_AND_REPORT
+        if self._safety_streak >= self._cfg.safety_reject_budget:
+            return Disposition.HALT_AND_REPORT
+        if self._no_progress_turns >= self._cfg.no_progress_turn_budget:
+            return Disposition.HALT_AND_REPORT
+        if self._run_started_monotonic is not None and \
+                (time.monotonic() - self._run_started_monotonic) > self._cfg.recovery_time_budget_s:
+            return Disposition.HALT_AND_REPORT
+        return disposition
+
+    def halt_reason(self) -> str:
+        """Which budget the last HALT came from (for the failure report)."""
+        if self._blocked_streak >= self._cfg.blocked_budget:
+            return (
+                f"recovery budget exhausted: {self._blocked_streak} consecutive "
+                f"blocked/timed-out actions (limit {self._cfg.blocked_budget})"
+            )
+        if self._safety_streak >= self._cfg.safety_reject_budget:
+            return (
+                f"recovery budget exhausted: {self._safety_streak} consecutive "
+                f"safety rejections (limit {self._cfg.safety_reject_budget})"
+            )
+        if self._no_progress_turns >= self._cfg.no_progress_turn_budget:
+            return (
+                f"recovery budget exhausted: {self._no_progress_turns} consecutive "
+                f"no-progress turns (limit {self._cfg.no_progress_turn_budget})"
+            )
+        return (
+            f"recovery time budget {self._cfg.recovery_time_budget_s}s exhausted"
+        )

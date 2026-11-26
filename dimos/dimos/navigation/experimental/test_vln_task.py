@@ -221,7 +221,8 @@ def _stream_skill(
             gate.release_inference.wait(timeout=10.0)
         return [(_FORWARD, 25.0)]
 
-    def fake_execute(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def fake_execute(action_id: int, magnitude: float, handle: Any = None,
+                    **_ignored: Any) -> bool:
         executed.append((action_id, magnitude))
         return True
 
@@ -270,7 +271,7 @@ def _active_skill(gate: _Gate | None = None, answers: list[str] | None = None) -
 
     skill._client = lambda: object()  # type: ignore[method-assign]
     skill._chat = fake_chat  # type: ignore[method-assign]
-    skill._run_action = lambda action_id, magnitude, handle=None: True  # type: ignore[method-assign]
+    skill._run_action = lambda action_id, magnitude, handle=None, **_k: True  # type: ignore[method-assign]
     return skill
 
 
@@ -312,7 +313,8 @@ def test_t04_query_during_action_execution() -> None:
     gate = _Gate()
     executed: list[Any] = []
 
-    def fake_execute(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def fake_execute(action_id: int, magnitude: float, handle: Any = None,
+                    **_ignored: Any) -> bool:
         executed.append((action_id, magnitude))
         if not executed:
             return True
@@ -433,7 +435,8 @@ def test_t08_policy_error_activevln() -> None:
 def test_t09_executor_exception_settles_failed() -> None:
     skill, _ = _stream_skill()
 
-    def crashing_execute(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def crashing_execute(action_id: int, magnitude: float, handle: Any = None,
+                        **_ignored: Any) -> bool:
         raise RuntimeError("actuator lost")
 
     skill._execute = crashing_execute  # type: ignore[method-assign]
@@ -464,7 +467,8 @@ def test_t10_sensor_unavailable() -> None:
     skill = _active_skill(answers=["move forward 25cm", "stop"])
     original = skill._run_action
 
-    def drop_camera(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def drop_camera(action_id: int, magnitude: float, handle: Any = None,
+                    **_ignored: Any) -> bool:
         skill._latest_image = None
         return original(action_id, magnitude, handle)
 
@@ -729,7 +733,7 @@ def test_t15_turn_budget_semantics_agree(policy: str) -> None:
         result = StreamVlnSkill.stream_vln(skill, "p")
     else:
         skill = _active_skill(answers=["move forward 25cm"] * 3)
-        skill._run_action = lambda action_id, magnitude, handle=None: True  # type: ignore[method-assign]
+        skill._run_action = lambda action_id, magnitude, handle=None, **_k: True  # type: ignore[method-assign]
         result = ActiveVlnSkill.active_vln(skill, "p")
 
     assert "budget" in result.lower()

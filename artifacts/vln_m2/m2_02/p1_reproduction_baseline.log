@@ -1,0 +1,331 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2531615 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+collected 10 items
+
+dimos/navigation/experimental/test_p1_feedback_gaps.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31m        [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_________________ test_p1a_skills_declare_the_costmap_in_port __________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1a_skills_declare_the_costmap_in_port[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The supervised pre-check is only trustworthy if the REAL skill can[39;49;00m
+    [33m    receive global_costmap. Both skill classes must declare the In port[39;49;00m
+    [33m    (autoconnect wires it by name+type to CostMapper in the agentic[39;49;00m
+    [33m    stacks); without it, getattr(self, "global_costmap", None) is always[39;49;00m
+    [33m    None and every live pre-check degrades to NO_DATA silently."""[39;49;00m[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96mdimos[39;49;00m[04m[96m.[39;49;00m[04m[96mnavigation[39;49;00m[04m[96m.[39;49;00m[04m[96mexperimental[39;49;00m[04m[96m.[39;49;00m[04m[96mstream_vln[39;49;00m[04m[96m.[39;49;00m[04m[96mskill[39;49;00m[90m [39;49;00m[94mas[39;49;00m[90m [39;49;00m[04m[96mstream_mod[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        port = ActiveVlnSkill.[91m__dict__[39;49;00m.get([33m"[39;49;00m[33mglobal_costmap[39;49;00m[33m"[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m port [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m, [33m"[39;49;00m[33mActiveVlnSkill declares no global_costmap In port[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: ActiveVlnSkill declares no global_costmap In port[0m
+[1m[31mE       assert None is not None[0m
+
+port       = None
+stream_mod = <module 'dimos.navigation.experimental.stream_vln.skill' from '/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/stream_vln/skill.py'>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:157: AssertionError
+[31m[1m_______________ test_p1a2_real_skill_start_subscribes_the_cache ________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1a2_real_skill_start_subscribes_the_cache[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""start() must wire the live grid into the adapter's cache — a real[39;49;00m
+    [33m    port declared but never subscribed is the same NO_DATA hole. (The[39;49;00m
+    [33m    skill's start() is exercised with a stub In-port observable; the live[39;49;00m
+    [33m    end-to-end receipt is proven by the MuJoCo executor run.)"""[39;49;00m[90m[39;49;00m
+        [94mfrom[39;49;00m[90m [39;49;00m[04m[96mreactivex[39;49;00m[04m[96m.[39;49;00m[04m[96msubject[39;49;00m[90m [39;49;00m[94mimport[39;49;00m ReplaySubject[90m[39;49;00m
+    [90m[39;49;00m
+        skill = ActiveVlnSkill.[92m__new__[39;49;00m(ActiveVlnSkill)[90m[39;49;00m
+        skill._running = threading.Event()[90m[39;49;00m
+        skill._runtime = [94mNone[39;49;00m[90m[39;49;00m
+        disposed: [96mlist[39;49;00m[Any] = [][90m[39;49;00m
+        skill.register_disposable = [94mlambda[39;49;00m d: disposed.append(d)  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        subject = ReplaySubject()[90m[39;49;00m
+        skill.global_costmap = subject  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        skill.config = ActiveVlnConfig(execution_mode=[33m"[39;49;00m[33msupervised[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       ActiveVlnSkill.start(skill)[90m[39;49;00m
+
+ReplaySubject = <class 'reactivex.subject.replaysubject.ReplaySubject'>
+disposed   = []
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x7434b1904e00>
+subject    = <reactivex.subject.replaysubject.ReplaySubject object at 0x7434b1904e30>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x7434b1904e00>
+
+    [0m[37m@rpc[39;49;00m[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mstart[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        [96msuper[39;49;00m().start()[90m[39;49;00m
+>       [96mself[39;49;00m.register_disposable(Disposable([96mself[39;49;00m.color_image.subscribe([96mself[39;49;00m._on_color_image)))[90m[39;49;00m
+[1m[31mE       AttributeError: 'NoneType' object has no attribute 'subscribe'[0m
+
+__class__  = <class 'dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill'>
+self       = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x7434b1904e00>
+
+[1m[31mdimos/navigation/experimental/active_vln/skill.py[0m:351: AttributeError
+[31m[1m________________ test_p1b_unknown_cells_are_not_verified_clear _________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1b_unknown_cells_are_not_verified_clear[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A path crossing UNKNOWN (-1) cells must never come back[39;49;00m
+    [33m    VERIFIED_CLEAR: unverifiable sample → UNVERIFIABLE, routed through the[39;49;00m
+    [33m    configured stale_policy (never a silent safety pass)."""[39;49;00m[90m[39;49;00m
+        cells = np.zeros(([94m60[39;49;00m, [94m60[39;49;00m))[90m[39;49;00m
+        [90m# the unknown patch sits ON the +x path from (0,0) toward (0.5, 0)[39;49;00m[90m[39;49;00m
+        [94mfor[39;49;00m col [95min[39;49;00m [96mrange[39;49;00m([94m6[39;49;00m, [94m14[39;49;00m):[90m[39;49;00m
+            [94mfor[39;49;00m row [95min[39;49;00m [96mrange[39;49;00m([94m28[39;49;00m, [94m32[39;49;00m):[90m[39;49;00m
+                cells[row, col] = CostValues.UNKNOWN[90m[39;49;00m
+        skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m))[90m[39;49;00m
+        adapter = VlnExecutionAdapter(_Cache(_grid(cells)), config=ExecutionAdapterConfig())[90m[39;49;00m
+        res = adapter.execute(_req(skill, _FWD, [94m50.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+>       [94massert[39;49;00m res.safety_status != SafetyStatus.VERIFIED_CLEAR, ([90m[39;49;00m
+            [33m"[39;49;00m[33man UNKNOWN path segment was silently verified clear[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+[1m[31mE       AssertionError: an UNKNOWN path segment was silently verified clear[0m
+[1m[31mE       assert <SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'> != <SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>[0m
+[1m[31mE        +  where <SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'> = VlnActionResult(status=<ExecutionStatus.BLOCKED: 'BLOCKED'>, commanded_action={'action_id': 1, 'action_magnitude': 50....atus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason='pd_drive: stuck', outcome_reason='stuck').safety_status[0m
+[1m[31mE        +  and   <SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'> = SafetyStatus.VERIFIED_CLEAR[0m
+
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434b1905d00>
+cells      = array([[0., 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.],
+    ... 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.]], shape=(60, 60))
+col        = 13
+res        = VlnActionResult(status=<ExecutionStatus.BLOCKED: 'BLOCKED'>, commanded_action={'action_id': 1, 'action_magnitude': 50....atus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason='pd_drive: stuck', outcome_reason='stuck')
+row        = 31
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434b1905d60>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:202: AssertionError
+----------------------------- Captured stdout call -----------------------------
+22:22:05.410 [inf][perimental/active_vln/skill.py] ActiveVLN drive blocked (no progress); letting the policy re-decide
+[31m[1m______________ test_p1b2_out_of_map_target_is_not_verified_clear _______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1b2_out_of_map_target_is_not_verified_clear[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A target beyond the map edge: cell_value returns UNKNOWN out of[39;49;00m
+    [33m    bounds — must be UNVERIFIABLE, not VERIFIED_CLEAR."""[39;49;00m[90m[39;49;00m
+        skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m))[90m[39;49;00m
+        adapter = VlnExecutionAdapter(_Cache(_free_grid(size=[94m10[39;49;00m)), config=ExecutionAdapterConfig())[90m[39;49;00m
+        [90m# 10 cells * 0.05 = 0.5 m map: a 2 m forward action leaves the map[39;49;00m[90m[39;49;00m
+        res = adapter.execute(_req(skill, _FWD, [94m200.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+>       [94massert[39;49;00m res.safety_status == SafetyStatus.UNVERIFIABLE, res.safety_status[90m[39;49;00m
+[1m[31mE       AttributeError: type object 'SafetyStatus' has no attribute 'UNVERIFIABLE'[0m
+
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434b234fa10>
+res        = VlnActionResult(status=<ExecutionStatus.BLOCKED: 'BLOCKED'>, commanded_action={'action_id': 1, 'action_magnitude': 200...atus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason='pd_drive: stuck', outcome_reason='stuck')
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434b4567d10>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:215: AttributeError
+----------------------------- Captured stdout call -----------------------------
+22:22:08.527 [inf][perimental/active_vln/skill.py] ActiveVLN drive blocked (no progress); letting the policy re-decide
+[31m[1m_______________ test_p1b3_unverifiable_follows_the_refuse_policy _______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1b3_unverifiable_follows_the_refuse_policy[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The explicit stale_policy governs unverifiable segments: refuse mode[39;49;00m
+    [33m    must SAFETY_REJECT (no silent upgrade), proceed mode must run with[39;49;00m
+    [33m    safety_verified=False."""[39;49;00m[90m[39;49;00m
+        cells = np.zeros(([94m60[39;49;00m, [94m60[39;49;00m))[90m[39;49;00m
+        cells[[94m28[39;49;00m:[94m32[39;49;00m, [94m6[39;49;00m:[94m14[39;49;00m] = CostValues.UNKNOWN[90m[39;49;00m
+        [94mfor[39;49;00m policy, expect_status [95min[39;49;00m ([90m[39;49;00m
+            ([33m"[39;49;00m[33mproceed_unverified[39;49;00m[33m"[39;49;00m, ExecutionStatus.COMPLETED),[90m[39;49;00m
+            ([33m"[39;49;00m[33mrefuse[39;49;00m[33m"[39;49;00m, ExecutionStatus.SAFETY_REJECTED),[90m[39;49;00m
+        ):[90m[39;49;00m
+            skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m), end=_pose([94m0.2[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m))[90m[39;49;00m
+            adapter = VlnExecutionAdapter([90m[39;49;00m
+                _Cache(_grid(cells)),[90m[39;49;00m
+                config=ExecutionAdapterConfig(stale_policy=policy),[90m[39;49;00m
+            )[90m[39;49;00m
+            [90m# replace the real drive with the crafted end pose[39;49;00m[90m[39;49;00m
+            [94mimport[39;49;00m[90m [39;49;00m[04m[96mdimos[39;49;00m[04m[96m.[39;49;00m[04m[96mnavigation[39;49;00m[04m[96m.[39;49;00m[04m[96mexperimental[39;49;00m[04m[96m.[39;49;00m[04m[96mactive_vln[39;49;00m[04m[96m.[39;49;00m[04m[96mskill[39;49;00m[90m [39;49;00m[94mas[39;49;00m[90m [39;49;00m[04m[96m_mod[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            _orig = _mod._pd_drive[90m[39;49;00m
+            _mod._pd_drive = [94mlambda[39;49;00m *a, **k: (skill.move_to_end(), [94mTrue[39;49;00m)[[94m1[39;49;00m]  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+            [94mtry[39;49;00m:[90m[39;49;00m
+                res = adapter.execute(_req(skill, _FWD, [94m50.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+            [94mfinally[39;49;00m:[90m[39;49;00m
+                _mod._pd_drive = _orig  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m res.status == expect_status, (policy, res.status)[90m[39;49;00m
+>           [94massert[39;49;00m res.safety_verified [95mis[39;49;00m [94mFalse[39;49;00m[90m[39;49;00m
+[1m[31mE           AssertionError: assert True is False[0m
+[1m[31mE            +  where True = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done').safety_verified[0m
+
+_mod       = <module 'dimos.navigation.experimental.active_vln.skill' from '/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/active_vln/skill.py'>
+_orig      = <function _pd_drive at 0x7434b1a87920>
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434a8068350>
+cells      = array([[0., 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.],
+    ... 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.],
+       [0., 0., 0., ..., 0., 0., 0.]], shape=(60, 60))
+expect_status = <ExecutionStatus.COMPLETED: 'COMPLETED'>
+policy     = 'proceed_unverified'
+res        = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done')
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434a8068110>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:243: AssertionError
+[31m[1m________________ test_p1b4_frame_mismatch_is_not_verified_clear ________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1b4_frame_mismatch_is_not_verified_clear[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A grid whose frame_id disagrees with the robot's odom frame cannot[39;49;00m
+    [33m    be trusted for the robot's own path: UNVERIFIABLE (the two frames may[39;49;00m
+    [33m    be arbitrarily offset)."""[39;49;00m[90m[39;49;00m
+        grid = _free_grid()[90m[39;49;00m
+        grid.frame_id = [33m"[39;49;00m[33msome_other_frame[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m))[90m[39;49;00m
+        adapter = VlnExecutionAdapter(_Cache(grid), config=ExecutionAdapterConfig())[90m[39;49;00m
+        res = adapter.execute(_req(skill, _FWD, [94m25.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+>       [94massert[39;49;00m res.safety_status == SafetyStatus.UNVERIFIABLE, res.safety_status[90m[39;49;00m
+[1m[31mE       AttributeError: type object 'SafetyStatus' has no attribute 'UNVERIFIABLE'[0m
+
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434a8069100>
+grid       = OccupancyGrid(width=60, height=60, resolution=0.05, frame_id='some_other_frame', occupied=0, free=3600, unknown=0)
+res        = VlnActionResult(status=<ExecutionStatus.BLOCKED: 'BLOCKED'>, commanded_action={'action_id': 1, 'action_magnitude': 25....atus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason='pd_drive: stuck', outcome_reason='stuck')
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434a8068e60>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:255: AttributeError
+----------------------------- Captured stdout call -----------------------------
+22:22:11.570 [inf][perimental/active_vln/skill.py] ActiveVLN drive blocked (no progress); letting the policy re-decide
+[31m[1m________________ test_p1c_forward_projects_onto_initial_heading ________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1c_forward_projects_onto_initial_heading[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Start (0,0,0°), end (0.25, 0.25, 90°) on a 25 cm forward request:[39;49;00m
+    [33m    forward-along-initial = 0.25 (not 0 — the M2-01 code projected onto the[39;49;00m
+    [33m    END heading and reported ~0); lateral = +0.25; heading drift = +90°."""[39;49;00m[90m[39;49;00m
+        skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m), end=_pose([94m0.25[39;49;00m, [94m0.25[39;49;00m, [94m90.0[39;49;00m))[90m[39;49;00m
+        adapter = VlnExecutionAdapter(_Cache(_free_grid()), config=ExecutionAdapterConfig())[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96mdimos[39;49;00m[04m[96m.[39;49;00m[04m[96mnavigation[39;49;00m[04m[96m.[39;49;00m[04m[96mexperimental[39;49;00m[04m[96m.[39;49;00m[04m[96mactive_vln[39;49;00m[04m[96m.[39;49;00m[04m[96mskill[39;49;00m[90m [39;49;00m[94mas[39;49;00m[90m [39;49;00m[04m[96m_mod[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        _orig = _mod._pd_drive[90m[39;49;00m
+        _mod._pd_drive = [94mlambda[39;49;00m *a, **k: (skill.move_to_end(), [94mTrue[39;49;00m)[[94m1[39;49;00m]  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            res = adapter.execute(_req(skill, _FWD, [94m25.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+        [94mfinally[39;49;00m:[90m[39;49;00m
+            _mod._pd_drive = _orig  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        [94massert[39;49;00m res.status == ExecutionStatus.COMPLETED[90m[39;49;00m
+        [94massert[39;49;00m res.position_error_m [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m [96mabs[39;49;00m(res.position_error_m - ([94m0.25[39;49;00m - [94m0.25[39;49;00m)) < [94m0.01[39;49;00m, res.position_error_m[90m[39;49;00m
+[1m[31mE       AssertionError: 0.25[0m
+[1m[31mE       assert 0.25 < 0.01[0m
+[1m[31mE        +  where 0.25 = abs((0.25 - (0.25 - 0.25)))[0m
+[1m[31mE        +    where 0.25 = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done').position_error_m[0m
+
+_mod       = <module 'dimos.navigation.experimental.active_vln.skill' from '/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/active_vln/skill.py'>
+_orig      = <function _pd_drive at 0x7434b1a87920>
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434a80419d0>
+res        = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done')
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434a8041760>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:277: AssertionError
+[31m[1m____________________ test_p1c2_goal_position_error_reported ____________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1c2_goal_position_error_reported[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The end pose's distance to the requested target (the target is[39;49;00m
+    [33m    0.25 m ahead of start) must be reported as goal_position_error_m."""[39;49;00m[90m[39;49;00m
+        skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m), end=_pose([94m0.10[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m))[90m[39;49;00m
+        adapter = VlnExecutionAdapter(_Cache(_free_grid()), config=ExecutionAdapterConfig())[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96mdimos[39;49;00m[04m[96m.[39;49;00m[04m[96mnavigation[39;49;00m[04m[96m.[39;49;00m[04m[96mexperimental[39;49;00m[04m[96m.[39;49;00m[04m[96mactive_vln[39;49;00m[04m[96m.[39;49;00m[04m[96mskill[39;49;00m[90m [39;49;00m[94mas[39;49;00m[90m [39;49;00m[04m[96m_mod[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        _orig = _mod._pd_drive[90m[39;49;00m
+        _mod._pd_drive = [94mlambda[39;49;00m *a, **k: (skill.move_to_end(), [94mTrue[39;49;00m)[[94m1[39;49;00m]  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            res = adapter.execute(_req(skill, _FWD, [94m25.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+        [94mfinally[39;49;00m:[90m[39;49;00m
+            _mod._pd_drive = _orig  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m res.goal_position_error_m [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+[1m[31mE       AttributeError: 'VlnActionResult' object has no attribute 'goal_position_error_m'. Did you mean: 'position_error_m'?[0m
+
+_mod       = <module 'dimos.navigation.experimental.active_vln.skill' from '/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/active_vln/skill.py'>
+_orig      = <function _pd_drive at 0x7434b1a87920>
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434a8042a50>
+res        = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done')
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434a80425d0>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:295: AttributeError
+[31m[1m_________________ test_p1d_result_carries_correlation_identity _________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1d_result_carries_correlation_identity[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m), end=_pose([94m0.25[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m))[90m[39;49;00m
+        adapter = VlnExecutionAdapter(_Cache(_free_grid()), config=ExecutionAdapterConfig())[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96mdimos[39;49;00m[04m[96m.[39;49;00m[04m[96mnavigation[39;49;00m[04m[96m.[39;49;00m[04m[96mexperimental[39;49;00m[04m[96m.[39;49;00m[04m[96mactive_vln[39;49;00m[04m[96m.[39;49;00m[04m[96mskill[39;49;00m[90m [39;49;00m[94mas[39;49;00m[90m [39;49;00m[04m[96m_mod[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        _orig = _mod._pd_drive[90m[39;49;00m
+        _mod._pd_drive = [94mlambda[39;49;00m *a, **k: (skill.move_to_end(), [94mTrue[39;49;00m)[[94m1[39;49;00m]  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            res = adapter.execute(_req(skill, _FWD, [94m25.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-7[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                                       turn_id=[94m3[39;49;00m, idx=[94m2[39;49;00m))[90m[39;49;00m
+        [94mfinally[39;49;00m:[90m[39;49;00m
+            _mod._pd_drive = _orig  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m res.run_id == [33m"[39;49;00m[33mrun-7[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AttributeError: 'VlnActionResult' object has no attribute 'run_id'[0m
+
+_mod       = <module 'dimos.navigation.experimental.active_vln.skill' from '/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/active_vln/skill.py'>
+_orig      = <function _pd_drive at 0x7434b1a87920>
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434a8043b30>
+res        = VlnActionResult(status=<ExecutionStatus.COMPLETED: 'COMPLETED'>, commanded_action={'action_id': 1, 'action_magnitude':...atus=<SafetyStatus.VERIFIED_CLEAR: 'VERIFIED_CLEAR'>, safety_verified=True, failure_reason=None, outcome_reason='done')
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434a8043710>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:314: AttributeError
+[31m[1m__________________ test_p1d2_streak_does_not_leak_across_runs __________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_p1d2_streak_does_not_leak_across_runs[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The adapter is cached per skill: run A ends with two BLOCKED actions,[39;49;00m
+    [33m    run B starts fresh — its first result must not carry run A's streak."""[39;49;00m[90m[39;49;00m
+        skill = _CraftedSkill(_pose([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m))[90m[39;49;00m
+        adapter = VlnExecutionAdapter(_Cache(_free_grid()),[90m[39;49;00m
+                                      config=ExecutionAdapterConfig(blocked_streak_limit=[94m2[39;49;00m))[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96mdimos[39;49;00m[04m[96m.[39;49;00m[04m[96mnavigation[39;49;00m[04m[96m.[39;49;00m[04m[96mexperimental[39;49;00m[04m[96m.[39;49;00m[04m[96mactive_vln[39;49;00m[04m[96m.[39;49;00m[04m[96mskill[39;49;00m[90m [39;49;00m[94mas[39;49;00m[90m [39;49;00m[04m[96m_mod[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        _orig = _mod._pd_drive[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92m_frozen[39;49;00m(*a: Any, **k: Any) -> [96mbool[39;49;00m:[90m[39;49;00m
+            [94mreturn[39;49;00m [94mFalse[39;49;00m  [90m# every drive fails as blocked/stuck-like[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        _mod._pd_drive = _frozen  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            adapter.execute(_req(skill, _FWD, [94m25.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-a[39;49;00m[33m"[39;49;00m, turn_id=[94m1[39;49;00m))[90m[39;49;00m
+            r2 = adapter.execute(_req(skill, _FWD, [94m25.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-a[39;49;00m[33m"[39;49;00m, turn_id=[94m1[39;49;00m))[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mstreak 2[39;49;00m[33m"[39;49;00m [95min[39;49;00m (r2.failure_reason [95mor[39;49;00m [33m"[39;49;00m[33m"[39;49;00m), [33m"[39;49;00m[33mstreak must accumulate within a run[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [90m# a NEW run on the SAME cached adapter must start from zero:[39;49;00m[90m[39;49;00m
+            rb = adapter.execute(_req(skill, _FWD, [94m25.0[39;49;00m, [33m"[39;49;00m[33mcm[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-b[39;49;00m[33m"[39;49;00m, turn_id=[94m1[39;49;00m))[90m[39;49;00m
+>           [94massert[39;49;00m [33m"[39;49;00m[33mstreak[39;49;00m[33m"[39;49;00m [95mnot[39;49;00m [95min[39;49;00m (rb.failure_reason [95mor[39;49;00m [33m"[39;49;00m[33m"[39;49;00m), ([90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mthe previous run[39;49;00m[33m'[39;49;00m[33ms streak leaked into the new run: [39;49;00m[33m{[39;49;00mrb.failure_reason[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            )[90m[39;49;00m
+[1m[31mE           AssertionError: the previous run's streak leaked into the new run: pd_drive: timeout; consecutive blocked/timeout streak 3 >= 2 — recovery budget exceeded, report to brain[0m
+[1m[31mE           assert 'streak' not in 'pd_drive: t...ort to brain'[0m
+[1m[31mE             [0m
+[1m[31mE             'streak' is contained here:[0m
+[1m[31mE               d/timeout streak 3 >= 2 — recovery budget exceeded, report to brain[0m
+[1m[31mE             ?           ++++++[0m
+
+_frozen    = <function test_p1d2_streak_does_not_leak_across_runs.<locals>._frozen at 0x7434a80613a0>
+_mod       = <module 'dimos.navigation.experimental.active_vln.skill' from '/home/zjf/workspace/dimos_ws/dimos/dimos/navigation/experimental/active_vln/skill.py'>
+_orig      = <function _pd_drive at 0x7434b1a87920>
+adapter    = <dimos.navigation.experimental.vln_execution_adapter.VlnExecutionAdapter object at 0x7434a8080740>
+r2         = VlnActionResult(status=<ExecutionStatus.TIMEOUT: 'TIMEOUT'>, commanded_action={'action_id': 1, 'action_magnitude': 25....: timeout; consecutive blocked/timeout streak 2 >= 2 — recovery budget exceeded, report to brain', outcome_reason=None)
+rb         = VlnActionResult(status=<ExecutionStatus.TIMEOUT: 'TIMEOUT'>, commanded_action={'action_id': 1, 'action_magnitude': 25....: timeout; consecutive blocked/timeout streak 3 >= 2 — recovery budget exceeded, report to brain', outcome_reason=None)
+skill      = <dimos.navigation.experimental.test_p1_feedback_gaps._CraftedSkill object at 0x7434a80803b0>
+
+[1m[31mdimos/navigation/experimental/test_p1_feedback_gaps.py[0m:341: AssertionError
+============================= slowest 10 durations =============================
+3.34s call     dimos/navigation/experimental/test_p1_feedback_gaps.py::test_p1b_unknown_cells_are_not_verified_clear
+3.01s call     dimos/navigation/experimental/test_p1_feedback_gaps.py::test_p1b2_out_of_map_target_is_not_verified_clear
+3.00s call     dimos/navigation/experimental/test_p1_feedback_gaps.py::test_p1b4_frame_mismatch_is_not_verified_clear
+0.01s call     dimos/navigation/experimental/test_p1_feedback_gaps.py::test_p1a_skills_declare_the_costmap_in_port
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1a_skills_declare_the_costmap_in_port[0m - AssertionError: ActiveVlnSkill declares no global_costmap In port
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1a2_real_skill_start_subscribes_the_cache[0m - AttributeError: 'NoneType' object has no attribute 'subscribe'
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1b_unknown_cells_are_not_verified_clear[0m - AssertionError: an UNKNOWN path segment was silently verified clear
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1b2_out_of_map_target_is_not_verified_clear[0m - AttributeError: type object 'SafetyStatus' has no attribute 'UNVERIFIABLE'
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1b3_unverifiable_follows_the_refuse_policy[0m - AssertionError: assert True is False
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1b4_frame_mismatch_is_not_verified_clear[0m - AttributeError: type object 'SafetyStatus' has no attribute 'UNVERIFIABLE'
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1c_forward_projects_onto_initial_heading[0m - AssertionError: 0.25
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1c2_goal_position_error_reported[0m - AttributeError: 'VlnActionResult' object has no attribute 'goal_position_er...
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1d_result_carries_correlation_identity[0m - AttributeError: 'VlnActionResult' object has no attribute 'run_id'
+[31mFAILED[0m dimos/navigation/experimental/test_p1_feedback_gaps.py::[1mtest_p1d2_streak_does_not_leak_across_runs[0m - AssertionError: the previous run's streak leaked into the new run: pd_drive...
+[31m============================== [31m[1m10 failed[0m[31m in 9.96s[0m[31m ==============================[0m
