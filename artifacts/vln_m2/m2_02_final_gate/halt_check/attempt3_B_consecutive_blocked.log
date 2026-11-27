@@ -1,0 +1,78 @@
+odom live: {'x': -5.1808, 'y': 12.4994, 'yaw_deg': 95.82}
+camera live
+aim: {'aimed': True, 'bearing_deg': 35.4, 'target_m': 0.19}
+07:24:24.126 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 75cm
+07:24:25.640 [inf][perimental/active_vln/skill.py] ActiveVLN drive blocked (no progress); letting the policy re-decide
+07:24:25.641 [inf][perimental/active_vln/skill.py] VLN action via adapter not completed heading_error_deg=-16.23 position_error_m=0.4242 reason=pd_drive: stuck safety=STALE status=BLOCKED
+07:24:25.642 [inf][perimental/active_vln/skill.py] ActiveVLN move did not complete: move forward 75
+07:24:25.655 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: move forward 75cm
+07:24:26.662 [inf][perimental/active_vln/skill.py] ActiveVLN drive blocked (no progress); letting the policy re-decide
+07:24:26.663 [inf][perimental/active_vln/skill.py] VLN action via adapter not completed heading_error_deg=-7.86 position_error_m=0.7318 reason=pd_drive: stuck safety=STALE status=BLOCKED
+07:24:26.664 [inf][perimental/active_vln/skill.py] ActiveVLN move did not complete: move forward 75
+{
+  "ts": "2026-11-26T23:24:28.466250+00:00",
+  "mode": "B",
+  "mode_meaning": "controlled action sequence + real physical execution (fake policy answers; real adapter/costmap/PD/odom/runtime/supervisor)",
+  "instruction": "walk straight forward through the wall ahead and stop behind it",
+  "aim": {
+    "aimed": true,
+    "bearing_deg": 35.4,
+    "target_m": 0.19
+  },
+  "wedged_first": false,
+  "blocked_budget": 2,
+  "config_overrides": {
+    "stuck_s": 1.0,
+    "costmap_max_age_s": 0.1
+  },
+  "start_pose": {
+    "x": -5.4947,
+    "y": 12.6857,
+    "yaw_deg": 103.32
+  },
+  "duration_s": 3.08,
+  "final_message": "Stopped: recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+  "state": "FAILED",
+  "termination_reason": "EXECUTION_ERROR",
+  "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+  "turns_used": 2,
+  "last_feedback": {
+    "run_id": "8438d6fd703c42b8b768b5869f49d879",
+    "skill_name": "active_vln",
+    "turn_id": 2,
+    "action_index": 0,
+    "execution_status": "BLOCKED",
+    "safety_status": "STALE",
+    "progress_delta_m": 0.0182,
+    "position_error_m": 0.7318,
+    "heading_error_deg": -7.86,
+    "blocked_streak": 2,
+    "recommended_disposition": "HALT_AND_REPORT",
+    "timestamp": "2026-11-26T23:24:26.664604+00:00"
+  },
+  "tool_updates": [
+    [
+      "active_vln",
+      "turn 1/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t1#0 BLOCKED (safety STALE, streak 1)"
+    ],
+    [
+      "active_vln",
+      "turn 2/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t2#0 BLOCKED (safety STALE, streak 2)"
+    ]
+  ],
+  "policy_answers": [
+    "move forward 75cm",
+    "move forward 75cm"
+  ],
+  "robot_at_rest": true,
+  "rest_drift_m": 0.0102,
+  "halted": true
+}

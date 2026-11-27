@@ -55,11 +55,13 @@ from dimos.core.module import Module, ModuleConfig
 from dimos.core.stream import In, Out
 from dimos.msgs.geometry_msgs.PoseStamped import PoseStamped
 from dimos.msgs.geometry_msgs.Twist import Twist
+from dimos.msgs.nav_msgs.OccupancyGrid import OccupancyGrid
 from dimos.msgs.sensor_msgs.Image import Image
 from dimos.navigation.experimental.active_vln.skill import (
     _FORWARD,
     _LEFT,
     _STOP,
+    ActiveVlnSkill,
     _coalesce,
     _image_to_bgr_jpeg,
     _pd_drive,
@@ -91,6 +93,42 @@ logger = setup_logger()
 class StreamVlnConfig(ModuleConfig):
     server_url: str = "http://localhost:5801/eval_vln"
     """The StreamVLN real-world server's /eval_vln endpoint."""
+    # M2-01: the execution path selection for micro-actions.
+    execution_mode: str = "legacy"
+    """legacy = the V0 path (direct _pd_drive, byte-identical to M1).
+    supervised = route each action through VlnExecutionAdapter: costmap
+    feasibility pre-check (honest about data age), structured per-action
+    result (errors/blocked/cancelled), bounded blocked-streak reporting.
+    Default legacy — zero behavior change until opted in."""
+    costmap_max_age_s: float = 3.0
+    """Supervised mode: costmap content older than this is STALE (measured
+    update period 2.5 s + pipeline ~0.5 s on the live stack)."""
+    stale_policy: str = "proceed_unverified"
+    """Supervised mode with missing/stale safety data: proceed_unverified
+    (default — the action runs but its result says safety_verified=False,
+    NO avoidance claim) or refuse (SAFETY_REJECTED — for stricter setups)."""
+    safety_margin_m: float = 0.15
+    """Supervised mode: segment sampling inflation beyond the goal line."""
+    blocked_streak_limit: int = 3
+    """Supervised mode: report (never loop) when this many consecutive
+    actions end BLOCKED/TIMEOUT — the policy's re-observation turn is the
+    recovery; this only flags the streak to the brain."""
+    # M2-02: bounded task recovery (only active with execution_mode=
+    # supervised). V1 = supervised without this; V2 = supervised + this.
+    recovery_enabled: bool = False
+    """Route each action's structured result through the RecoverySupervisor:
+    single BLOCKED re-observes (existing behavior), consecutive blocks /
+    safety rejections / no-progress turns / time budget halt the run with an
+    explicit reason instead of looping. Advice-only: it never grants motion,
+    never starts tools, never touches CAP_MOVEMENT."""
+    recovery_blocked_budget: int = 3
+    recovery_safety_reject_budget: int = 3
+    recovery_no_progress_turn_budget: int = 5
+    recovery_min_progress_m: float = 0.05
+    recovery_min_turn_progress_deg: float = 15.0
+    recovery_time_budget_s: float = 180.0
+
+
     max_turns: int = 60
     """Steps posted to the server per instruction; beyond it the robot stops."""
     request_timeout: float = 150.0
@@ -154,6 +192,9 @@ class StreamVlnSkill(Module):
 
     color_image: In[Image]
     odom: In[PoseStamped]
+    # M2-02: the live costmap for the supervised pre-check (see
+    # active_vln's twin declaration).
+    global_costmap: In[OccupancyGrid]
     # Velocity channel like active_vln's: MovementManager gives teleop
     # precedence, and the PD homing controller drives the micro-goals here.
     tele_cmd_vel: Out[Twist]
@@ -179,7 +220,10 @@ class StreamVlnSkill(Module):
 
         self.register_disposable(Disposable(self.color_image.subscribe(self._on_color_image)))
         self.register_disposable(Disposable(self.odom.subscribe(self._on_odom)))
+        self._wire_costmap_cache()
         self._running.clear()
+
+    _wire_costmap_cache: Any = ActiveVlnSkill._wire_costmap_cache
 
     @rpc
     def stop(self) -> None:
@@ -337,17 +381,37 @@ class StreamVlnSkill(Module):
             self.tool_update(
                 "stream_vln", f"turn {turn}/{handle.max_turns}: {len(actions)} actions"
             )
-            for action_id, magnitude in actions:
+            for action_index, (action_id, magnitude) in enumerate(actions):
                 if handle.cancelled or action_id == _STOP:
                     if action_id == _STOP:
                         handle.finish(COMPLETED, POLICY_STOP)
                         return "Policy said stop."
                     handle.finish(CANCELLED, USER_CANCELLED)
                     return "Stopped by stop_stream_vln, stop_navigation or stop_movement."
-                if not self._execute(action_id, magnitude, handle):
+                if not self._execute(
+                    action_id, magnitude, handle, turn_id=turn, action_index=action_index
+                ):
                     logger.info("stream_vln move did not complete: %s %.0f", action_id, magnitude)
+                    # M2-02 V2: bounded recovery — a HALT ends the run with
+                    # the budget reason; the rest of the batch is dropped
+                    # here (the loop breaks), the server's frame cadence is
+                    # untouched (the sequence protocol keeps whole-batch
+                    # semantics; the next frame is never posted on HALT).
+                    sup = self._recovery_supervisor()
+                    if sup is not None:
+                        self._publish_execution_feedback_stream(handle)
+                        from dimos.navigation.experimental.vln_execution_adapter import (
+                            Disposition,
+                        )
+
+                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
+                            reason = sup.halt_reason()
+                            handle.finish(FAILED, EXECUTION_ERROR, reason)
+                            return f"Stopped: {reason}"
                     self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
                     break  # next frame shows the blocked view; the policy re-decides
+                if self._recovery_supervisor() is not None:
+                    self._publish_execution_feedback_stream(handle)
 
         handle.finish(COMPLETED, TURN_BUDGET_EXHAUSTED)
         return f"Step budget ({handle.max_turns}) spent; stopped where the robot is."
@@ -387,18 +451,34 @@ class StreamVlnSkill(Module):
     # -- shared execution (identical semantics to active_vln) ------------------
 
     def _execute(
-        self, action_id: int, magnitude: float, handle: VlnRunHandle | None = None
+        self,
+        action_id: int,
+        magnitude: float,
+        handle: VlnRunHandle | None = None,
+        turn_id: int | None = None,
+        action_index: int | None = None,
     ) -> bool:
         """One coalesced action via the shared PD velocity homing (see
         active_vln's _pd_drive): the VLN's micro-goals (25 cm / 15 deg) sit at
         or below the A* planner's arrival tolerances, so they drive as direct
         velocity commands instead, like the official real-world deployment.
         The run's cancel event is threaded through so a stop mid-drive
-        unblocks the PD loop within one cycle."""
+        unblocks the PD loop within one cycle.
+
+        M2-01: execution_mode="supervised" routes through active_vln's
+        shared _execute_via_adapter (same adapter for both policies —
+        identical structured results); "legacy" (default) is this V0 path."""
         pose = self._latest_odom
         if pose is None:
             return False
         cancel = handle.cancel if handle is not None else None
+        if getattr(self.config, "execution_mode", "legacy") == "supervised":
+            return bool(
+                self._execute_via_adapter(
+                    handle, action_id, magnitude, cancel,
+                    turn_id=turn_id, action_index=action_index,
+                )
+            )
         if action_id == _FORWARD:
             target = _relative_goal(pose, magnitude / 100.0, 0.0)
             return _pd_drive(self, target, cancel=cancel)
@@ -408,6 +488,60 @@ class StreamVlnSkill(Module):
         degrees = magnitude if action_id == _LEFT else -abs(magnitude)
         target = _relative_goal(pose, 0.0, degrees)
         return _pd_drive(self, target, turn_only=True, cancel=cancel)
+
+    # The supervised path is shared with active_vln (one adapter, both
+    # policies — the "double policy consistency" invariant). Bound to the
+    # sibling class at import time below.
+    _execute_via_adapter: Any = ActiveVlnSkill._execute_via_adapter
+    _adapter_costmap: Any = ActiveVlnSkill._adapter_costmap
+    _recovery_supervisor: Any = ActiveVlnSkill._recovery_supervisor
+    _publish_execution_feedback = None  # set below (needs the stream name)
+
+
+    def _publish_execution_feedback_stream(self, handle: Any) -> None:
+        """The stream_vln twin of the feedback bridge (identical projection;
+        skill_name 'stream_vln'; tool_update targets 'stream_vln')."""
+        result = getattr(self, "_last_execution_result", None)
+        if result is None or handle is None:
+            return
+        sup = getattr(self, "_recovery_sup", None)
+        import datetime as _dt
+
+        from dimos.navigation.experimental.vln_execution_adapter import (
+            Disposition,
+            VlnExecutionFeedback,
+        )
+
+        disposition = Disposition.CONTINUE
+        blocked_streak = 0
+        if sup is not None:
+            disposition = getattr(sup, "last_disposition", Disposition.CONTINUE)
+            blocked_streak = sup.blocked_streak()
+        feedback = VlnExecutionFeedback(
+            run_id=result.run_id or handle.run_id,
+            skill_name="stream_vln",
+            turn_id=result.turn_id,
+            action_index=result.action_index,
+            execution_status=result.status.name if hasattr(result.status, "name") else str(result.status),
+            safety_status=result.safety_status.name if hasattr(result.safety_status, "name") else str(result.safety_status),
+            # M2-02-GATE: action-level displacement progress (the achieved
+            # forward displacement, floored at zero) — never task-goal
+            # progress; JSON key kept, value semantics corrected.
+            progress_delta_m=None if getattr(result, "forward_progress_m", None) is None
+            else round(max(0.0, result.forward_progress_m), 4),
+            position_error_m=result.position_error_m,
+            heading_error_deg=result.heading_error_deg if result.heading_error_deg is not None else result.heading_drift_deg,
+            blocked_streak=blocked_streak,
+            recommended_disposition=disposition.value if hasattr(disposition, "value") else str(disposition),
+            timestamp=_dt.datetime.now(_dt.timezone.utc).isoformat(),
+        )
+        self._runtime.set_feedback(handle.run_id, feedback.as_dict())
+        if feedback.execution_status != "COMPLETED":
+            self.tool_update(
+                "stream_vln",
+                f"action t{feedback.turn_id}#{feedback.action_index} {feedback.execution_status}"
+                f" (safety {feedback.safety_status}, streak {feedback.blocked_streak})",
+            )
 
 
 stream_vln_skill = StreamVlnSkill.blueprint()

@@ -105,6 +105,10 @@ class TaskSnapshot:
     finished_at: float | None = None
     termination_reason: str | None = None
     error_message: str | None = None
+    # M2-02: the most recent structured execution feedback (read-only brain
+    # path; None before the first action). Never part of the state machine —
+    # advisory supervision data only.
+    last_feedback: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """The snapshot as a plain JSON-able dict (the status skill's payload)."""
@@ -127,6 +131,7 @@ class TaskSnapshot:
             "finished_at": self.finished_at,
             "termination_reason": self.termination_reason,
             "error_message": self.error_message,
+            "last_feedback": self.last_feedback,
             # Non-null when a live-looking snapshot has not been refreshed
             # within STALE_AFTER_S — the worker may be wedged; the caller
             # must not treat a stale entry as a healthy RUNNING task.
@@ -227,6 +232,17 @@ class VlnTaskRuntime:
     def current_run_id(self) -> str | None:
         with self._lock:
             return self._current.run_id if self._current is not None else None
+
+    def set_feedback(self, run_id: str, feedback: dict[str, Any]) -> None:
+        """Record the latest execution feedback on the run's snapshot
+        (M2-02). Advisory only — never touches state/stage/termination; the
+        brain reads it via get_vln_task_status. A late result for a run
+        that already finished is still recorded (post-hoc evidence for the
+        status query) but cannot move anything."""
+        with self._lock:
+            snapshot = self._snapshots.get(run_id)
+            if snapshot is not None:
+                snapshot.last_feedback = feedback
 
     def request_cancel(self) -> None:
         """Ask the executing run to stop (idempotent; no run is a no-op).

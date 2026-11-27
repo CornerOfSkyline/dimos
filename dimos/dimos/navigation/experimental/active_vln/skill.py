@@ -55,6 +55,7 @@ from dimos.msgs.geometry_msgs.PoseStamped import PoseStamped
 from dimos.msgs.geometry_msgs.Quaternion import Quaternion
 from dimos.msgs.geometry_msgs.Twist import Twist
 from dimos.msgs.geometry_msgs.Vector3 import Vector3, make_vector3
+from dimos.msgs.nav_msgs.OccupancyGrid import OccupancyGrid
 from dimos.msgs.sensor_msgs.Image import Image, ImageFormat
 from dimos.navigation.experimental.vln_task import (
     ACTION_EXECUTION,
@@ -110,6 +111,46 @@ _ACTION_NAMES = {_STOP: "stop", _FORWARD: "move forward", _LEFT: "turn left", _R
 class ActiveVlnConfig(ModuleConfig):
     base_url: str = "http://localhost:8003/v1"
     """OpenAI-compatible endpoint serving the ActiveVLN checkpoint (vllm serve)."""
+    # M2-01: the execution path selection for micro-actions.
+    execution_mode: str = "legacy"
+    """legacy = the V0 path (direct _pd_drive, byte-identical to M1).
+    supervised = route each action through VlnExecutionAdapter: costmap
+    feasibility pre-check (honest about data age), structured per-action
+    result (errors/blocked/cancelled), bounded blocked-streak reporting.
+    Default legacy — zero behavior change until opted in."""
+    costmap_max_age_s: float = 3.0
+    """Supervised mode: costmap content older than this is STALE (measured
+    update period 2.5 s + pipeline ~0.5 s on the live stack)."""
+    stale_policy: str = "proceed_unverified"
+    """Supervised mode with missing/stale safety data: proceed_unverified
+    (default — the action runs but its result says safety_verified=False,
+    NO avoidance claim) or refuse (SAFETY_REJECTED — for stricter setups)."""
+    safety_margin_m: float = 0.15
+    """Supervised mode: segment sampling inflation beyond the goal line."""
+    blocked_streak_limit: int = 3
+    """Supervised mode: report (never loop) when this many consecutive
+    actions end BLOCKED/TIMEOUT — the policy's re-observation turn is the
+    recovery; this only flags the streak to the brain."""
+    # M2-02: bounded task recovery (only active with execution_mode=
+    # supervised). V1 = supervised without this; V2 = supervised + this.
+    recovery_enabled: bool = False
+    """Route each action's structured result through the RecoverySupervisor:
+    single BLOCKED re-observes (existing behavior), consecutive blocks /
+    safety rejections / no-progress turns / time budget halt the run with an
+    explicit reason instead of looping. Advice-only: it never grants motion,
+    never starts tools, never touches CAP_MOVEMENT."""
+    recovery_blocked_budget: int = 3
+    recovery_safety_reject_budget: int = 3
+    recovery_no_progress_turn_budget: int = 5
+    recovery_min_progress_m: float = 0.05
+    recovery_min_turn_progress_deg: float = 15.0
+    """M2-02-GATE: net rotation (deg) since the motion anchor that counts as
+    motion progress — 15° = the smallest VLN turn step, so one effective
+    in-place turn registers. A left/right oscillation netting back to zero
+    never advances the ratchet and stays bounded."""
+    recovery_time_budget_s: float = 180.0
+
+
     api_key: str = "EMPTY"
     model: str | None = None
     """Model name at the endpoint; None takes the first model it lists."""
@@ -303,6 +344,11 @@ class ActiveVlnSkill(Module):
 
     color_image: In[Image]
     odom: In[PoseStamped]
+    # M2-02: the live costmap for the supervised pre-check. autoconnect
+    # wires this to the stack's CostMapper by (name, type); in stacks
+    # without a producer the port simply never delivers and the adapter
+    # stays honestly NO_DATA.
+    global_costmap: In[OccupancyGrid]
     # Velocity channel: MovementManager gives teleop precedence over nav
     # planner goals, so the micro-step homing controller drives through here.
     # (The planner path is gone: its 0.2 m / 15-deg arrival tolerances swallow
@@ -329,7 +375,20 @@ class ActiveVlnSkill(Module):
         super().start()
         self.register_disposable(Disposable(self.color_image.subscribe(self._on_color_image)))
         self.register_disposable(Disposable(self.odom.subscribe(self._on_odom)))
+        self._wire_costmap_cache()
         self._running.clear()
+
+    def _wire_costmap_cache(self) -> None:
+        """M2-02: feed the adapter's costmap cache from the live port (the
+        supervised pre-check was blind in M2-01 — the port was never
+        declared, so getattr(self, "global_costmap", None) was always None
+        and every pre-check degraded to NO_DATA). Guarded: in stacks without
+        a costmap producer the transport is None and this is a no-op (the
+        adapter stays honestly NO_DATA there)."""
+        costmap_port = getattr(self, "global_costmap", None)
+        if costmap_port is not None and getattr(costmap_port, "transport", None) is not None:
+            cache = self._adapter_costmap()
+            self.register_disposable(Disposable(costmap_port.subscribe(cache.on_grid)))
 
     @rpc
     def stop(self) -> None:
@@ -534,14 +593,16 @@ class ActiveVlnSkill(Module):
             self.tool_update(
                 "active_vln", f"turn {turn}/{handle.max_turns}: {len(actions)} actions"
             )
-            for action_id, magnitude in actions:
+            for action_index, (action_id, magnitude) in enumerate(actions):
                 if handle.cancelled or action_id == _STOP:
                     if action_id == _STOP:
                         handle.finish(COMPLETED, POLICY_STOP)
                         return "Policy said stop."
                     handle.finish(CANCELLED, USER_CANCELLED)
                     return "Stopped by stop_active_vln, stop_navigation or stop_movement."
-                if not self._run_action(action_id, magnitude, handle):
+                if not self._run_action(
+                    action_id, magnitude, handle, turn_id=turn, action_index=action_index
+                ):
                     # The planner failed on this move; the next observation
                     # shows the unchanged view, and the policy re-decides.
                     logger.info(
@@ -549,14 +610,38 @@ class ActiveVlnSkill(Module):
                         _ACTION_NAMES[action_id],
                         magnitude,
                     )
+                    # M2-02 V2: bounded recovery — a HALT disposition ends the
+                    # run with the budget reason (a task-level terminal
+                    # state, honestly reported; the supervisor itself never
+                    # moves the robot).
+                    sup = self._recovery_supervisor()
+                    if sup is not None:
+                        self._publish_execution_feedback(handle)
+                        from dimos.navigation.experimental.vln_execution_adapter import (
+                            Disposition,
+                        )
+
+                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
+                            reason = sup.halt_reason()
+                            handle.finish(FAILED, EXECUTION_ERROR, reason)
+                            return f"Stopped: {reason}"
                     self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
                     break
+                # M2-02: publish the feedback on the success path too (the
+                # bridge updates the runtime slot + cockpit every action).
+                if self._recovery_supervisor() is not None:
+                    self._publish_execution_feedback(handle)
 
         handle.finish(COMPLETED, TURN_BUDGET_EXHAUSTED)
         return f"Turn budget ({handle.max_turns}) spent; stopped where the robot is."
 
     def _run_action(
-        self, action_id: int, magnitude: float, handle: VlnRunHandle | None = None
+        self,
+        action_id: int,
+        magnitude: float,
+        handle: VlnRunHandle | None = None,
+        turn_id: int | None = None,
+        action_index: int | None = None,
     ) -> bool:
         """One coalesced action as a PD velocity homing run; True when done.
 
@@ -568,11 +653,19 @@ class ActiveVlnSkill(Module):
         this is that controller, on tele_cmd_vel. The run's cancel event is
         threaded through so a stop mid-drive unblocks the PD loop within one
         cycle.
+
+        M2-01: execution_mode="supervised" routes the action through
+        VlnExecutionAdapter first (costmap pre-check + structured result);
+        "legacy" (default) runs the identical V0 path below.
         """
         pose = self._latest_odom
         if pose is None:
             return False
         cancel = handle.cancel if handle is not None else None
+        if getattr(self.config, "execution_mode", "legacy") == "supervised":
+            return self._execute_via_adapter(
+                handle, action_id, magnitude, cancel, turn_id=turn_id, action_index=action_index
+            )
         if action_id == _FORWARD:
             target = _relative_goal(pose, magnitude / 100.0, 0.0)
             return _pd_drive(self, target, cancel=cancel)
@@ -581,12 +674,192 @@ class ActiveVlnSkill(Module):
         target = _relative_goal(pose, 0.0, degrees)
         return _pd_drive(self, target, turn_only=True, cancel=cancel)
 
+    def _recovery_supervisor(self) -> Any:
+        """The per-run RecoverySupervisor (M2-02, V2). Built lazily; None
+        unless execution_mode=supervised AND recovery_enabled. Kept on the
+        handle's run_id: a new run gets a fresh supervisor (begin_run
+        resets every budget)."""
+        if not getattr(self.config, "recovery_enabled", False):
+            return None
+        sup = getattr(self, "_recovery_sup", None)
+        if sup is None:
+            from dimos.navigation.experimental.vln_execution_adapter import (
+                RecoveryConfig,
+                RecoverySupervisor,
+            )
+
+            sup = RecoverySupervisor(RecoveryConfig(
+                blocked_budget=int(getattr(self.config, "recovery_blocked_budget", 3)),
+                safety_reject_budget=int(getattr(self.config, "recovery_safety_reject_budget", 3)),
+                no_progress_turn_budget=int(getattr(self.config, "recovery_no_progress_turn_budget", 5)),
+                min_progress_m=float(getattr(self.config, "recovery_min_progress_m", 0.05)),
+                min_turn_progress_deg=float(getattr(self.config, "recovery_min_turn_progress_deg", 15.0)),
+                recovery_time_budget_s=float(getattr(self.config, "recovery_time_budget_s", 180.0)),
+            ))
+            self._recovery_sup = sup  # type: ignore[attr-defined]
+        return sup
+
+    def _publish_execution_feedback(self, handle: VlnRunHandle | None) -> None:
+        """The feedback bridge (M2-02): project the last structured action
+        result + supervisor state into (a) the runtime's read-only
+        last_feedback slot (the brain's get_vln_task_status JSON) and (b) a
+        human-readable tool_update line (the cockpit's progress channel —
+        M1-01B telemetry, never LLM input). Never a motion authorization.
+
+        M2-02-GATE: progress_delta_m is the ACTION-LEVEL DISPLACEMENT
+        progress — the forward displacement this action actually achieved
+        (initial-heading projection, floored at zero). It is never "task
+        goal progress": free-form route instructions carry no goal
+        coordinate, so nothing here may be read as distance-to-goal.
+        (The pre-GATE formula reported only the overshoot amount; the JSON
+        key is kept for compatibility, the value's semantics corrected.)"""
+        result = getattr(self, "_last_execution_result", None)
+        if result is None or handle is None:
+            return
+        sup = getattr(self, "_recovery_sup", None)
+        from dimos.navigation.experimental.vln_execution_adapter import (
+            Disposition,
+            VlnExecutionFeedback,
+        )
+
+        disposition = Disposition.CONTINUE
+        blocked_streak = 0
+        if sup is not None:
+            disposition = sup.last_disposition
+            blocked_streak = sup.blocked_streak()
+        feedback = VlnExecutionFeedback(
+            run_id=result.run_id or handle.run_id,
+            skill_name="active_vln",
+            turn_id=result.turn_id,
+            action_index=result.action_index,
+            execution_status=result.status.name if hasattr(result.status, "name") else str(result.status),
+            safety_status=result.safety_status.name if hasattr(result.safety_status, "name") else str(result.safety_status),
+            progress_delta_m=None if getattr(result, "forward_progress_m", None) is None
+            else round(max(0.0, result.forward_progress_m), 4),
+            position_error_m=result.position_error_m,
+            heading_error_deg=getattr(result, "heading_error_deg", None)
+            if getattr(result, "heading_error_deg", None) is not None
+            else getattr(result, "heading_drift_deg", None),
+            blocked_streak=blocked_streak,
+            recommended_disposition=disposition.value if hasattr(disposition, "value") else str(disposition),
+            timestamp=__import__("datetime").datetime.now(
+                __import__("datetime").timezone.utc
+            ).isoformat(),
+        )
+        self._runtime.set_feedback(handle.run_id, feedback.as_dict())
+        if feedback.execution_status != "COMPLETED":
+            self.tool_update(
+                "active_vln",
+                f"action t{feedback.turn_id}#{feedback.action_index} {feedback.execution_status}"
+                f" (safety {feedback.safety_status}, streak {feedback.blocked_streak})",
+            )
+
+    def _execute_via_adapter(
+        self,
+        handle: VlnRunHandle | None,
+        action_id: int,
+        magnitude: float,
+        cancel: threading.Event | None,
+        turn_id: int | None = None,
+        action_index: int | None = None,
+    ) -> bool:
+        """The supervised execution path (M2-01/02). Same drive underneath;
+        the adapter adds the feasibility pre-check and the structured
+        per-action result. The bool to the loop is unchanged — only
+        COMPLETED counts as done, matching legacy semantics; the full
+        result lands on self._last_execution_result for the feedback
+        bridge / Recovery Supervisor (both policies share this method)."""
+        from dimos.navigation.experimental.vln_execution_adapter import (
+            VlnActionRequest,
+            VlnExecutionAdapter,
+        )
+
+        adapter = getattr(self, "_vln_adapter", None)
+        if adapter is None:
+            adapter = VlnExecutionAdapter(
+                self._adapter_costmap(), config=self.config
+            )
+            self._vln_adapter = adapter  # type: ignore[attr-defined]
+        request = VlnActionRequest(
+            run_id=handle.run_id if handle is not None else "unknown",
+            turn_id=turn_id if turn_id is not None else 0,
+            action_id=action_id,
+            action_index=action_index if action_index is not None else 0,
+            action_magnitude=magnitude,
+            action_unit="cm" if action_id == _FORWARD else "deg",
+            skill=self,
+            cancel=cancel,
+        )
+        result = adapter.execute(request)
+        self._last_execution_result = result  # type: ignore[attr-defined]
+        # M2-02 V2: fold the result into the recovery budgets (advice only —
+        # the disposition is consulted by the run loop; this never moves).
+        sup = self._recovery_supervisor()
+        if sup is not None:
+            if getattr(self, "_recovery_run_id", None) != request.run_id:
+                self._recovery_run_id = request.run_id  # type: ignore[attr-defined]
+                sup.begin_run(result.start_pose)
+            from dimos.navigation.experimental.vln_execution_adapter import Disposition
+
+            sup.last_disposition = sup.observe(result, result.end_pose)
+            if sup.last_disposition == Disposition.CANCELLED:
+                result.cancelled = True
+        if result.status.name != "COMPLETED":
+            logger.info(
+                "VLN action via adapter not completed",
+                status=result.status.name,
+                reason=result.failure_reason,
+                safety=result.safety_status.name
+                if hasattr(result.safety_status, "name")
+                else str(result.safety_status),
+                position_error_m=result.position_error_m,
+                heading_error_deg=getattr(result, "heading_error_deg", None)
+                if getattr(result, "heading_error_deg", None) is not None
+                else getattr(result, "heading_drift_deg", None),
+            )
+        return result.status.name == "COMPLETED"
+
+    def _adapter_costmap(self) -> Any:
+        """The adapter's costmap view: the latest global_costmap this module
+        has seen (subscribed from the stack's CostMapper; None before the
+        first frame — the adapter treats that as NO_DATA honestly)."""
+        cache = getattr(self, "_vln_costmap_cache", None)
+        if cache is None:
+            grid_ref: dict[str, Any] = {"grid": None, "wall": None}
+
+            class _Cache:
+                def on_grid(self, grid: Any) -> None:
+                    grid_ref["grid"] = grid
+                    grid_ref["wall"] = time.time()
+
+                def latest(self, now: float) -> Any:
+                    grid, wall = grid_ref["grid"], grid_ref["wall"]
+                    if grid is None or wall is None:
+                        return None
+                    return grid, now - float(grid.ts), now - wall
+
+            cache = _Cache()
+            self._vln_costmap_cache = cache  # type: ignore[attr-defined]
+            # subscribe once to the stack's costmap topic if this module has
+            # a live costmap stream port (agentic stacks wire it; standalone
+            # unit tests simply never deliver, which stays NO_DATA).
+            costmap_port = getattr(self, "global_costmap", None)
+            if costmap_port is not None:
+                try:
+                    self.register_disposable(
+                        Disposable(costmap_port.subscribe(cache.on_grid))
+                    )
+                except Exception:
+                    logger.debug("costmap subscribe unavailable; adapter stays NO_DATA")
+        return cache
+
 
 def _pd_drive(
     skill: ActiveVlnSkill | Any,
     target: PoseStamped,
     turn_only: bool = False,
     cancel: threading.Event | None = None,
+    outcome: dict[str, str] | None = None,
 ) -> bool:
     """PD velocity homing to *target* — the official deployment's controller.
 
@@ -600,6 +873,11 @@ def _pd_drive(
     happened by construction; no planner arrival state to trust. False on
     stop (urgent stop clears the running flag), odom loss, or timeout,
     always leaving a zero twist.
+
+    *outcome* (M2-01) is a pure observation hook: pass a dict and it records
+    WHY the drive ended — "done" | "stuck" | "timeout" | "odom_lost" |
+    "cancelled" — without changing one byte of control. The V0/legacy path
+    (and every pre-M2 caller) leaves it None and is unaffected.
 
     The command rate is part of the stability story on plants that track
     faster than commanded: the MuJoCo Go2 runs ~2-5x the commanded rate
@@ -639,6 +917,8 @@ def _pd_drive(
     while time.monotonic() < deadline and not _cancelled():
         pose = skill._latest_odom
         if pose is None:
+            if outcome is not None:
+                outcome["reason"] = "odom_lost"
             break
         now = time.monotonic()
         yaw = pose.orientation.to_euler().yaw
@@ -659,6 +939,8 @@ def _pd_drive(
         if turn_only:
             if abs(e_r) <= done_rad:
                 skill.tele_cmd_vel.publish(Twist.zero())
+                if outcome is not None:
+                    outcome["reason"] = "done"
                 return True
             v = 0.0
         else:
@@ -667,6 +949,8 @@ def _pd_drive(
             e_p = dx * math.cos(yaw) + dy * math.sin(yaw)  # forward-axis error
             if abs(e_p) <= cfg.done_m and abs(e_r) <= done_rad:
                 skill.tele_cmd_vel.publish(Twist.zero())
+                if outcome is not None:
+                    outcome["reason"] = "done"
                 return True
             v = cfg.kp_trans * max(-1.0, min(1.0, e_p)) - cfg.kd_trans * v_meas
             v = max(-cfg.max_v, min(cfg.max_v, v))
@@ -682,6 +966,8 @@ def _pd_drive(
                         logger.info(
                             "ActiveVLN drive blocked (no progress); letting the policy re-decide"
                         )
+                        if outcome is not None:
+                            outcome["reason"] = "stuck"
                         break
                 else:
                     stuck_since = None
@@ -691,6 +977,11 @@ def _pd_drive(
         skill.tele_cmd_vel.publish(Twist(linear=Vector3(v, 0.0, 0.0), angular=Vector3(0.0, 0.0, w)))
         time.sleep(dt)
     skill.tele_cmd_vel.publish(Twist.zero())
+    # Fallthrough reason (do not overwrite a reason the loop already set —
+    # stuck/odom_lost break out and land here too). Cancelled outranks
+    # timeout: the cancel check IS the while condition.
+    if outcome is not None and "reason" not in outcome:
+        outcome["reason"] = "cancelled" if _cancelled() else "timeout"
     return False
 
 

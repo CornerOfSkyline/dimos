@@ -146,7 +146,8 @@ def _skill(scripted_answers: list[Any], executed: list[tuple[int, float]]) -> St
     skill.stop_tool = lambda name: skill.tools_closed.append(name)  # type: ignore[method-assign]
     skill.tool_update = lambda name, msg: skill.tool_updates.append((name, msg))  # type: ignore[method-assign]
 
-    def fake_execute(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def fake_execute(action_id: int, magnitude: float, handle: Any = None,
+                        **_ignored: Any) -> bool:
         executed.append((action_id, magnitude))
         return True
 
@@ -247,7 +248,8 @@ def test_blocked_move_lets_the_policy_re_decide(monkeypatch: Any) -> None:
     executed: list[tuple[int, float]] = []
     skill = _skill([], executed)
 
-    def blocked_execute(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def blocked_execute(action_id: int, magnitude: float, handle: Any = None,
+                           **_ignored: Any) -> bool:
         executed.append((action_id, magnitude))
         return False  # the drive gave up (obstacle): policy re-decides
 
@@ -267,7 +269,8 @@ def test_stop_mid_run_interrupts_execution(monkeypatch: Any) -> None:
     executed: list[tuple[int, float]] = []
     skill = _skill([], executed)
 
-    def execute_then_stop(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def execute_then_stop(action_id: int, magnitude: float, handle: Any = None,
+                             **_ignored: Any) -> bool:
         executed.append((action_id, magnitude))
         if len(executed) >= 2:
             # urgent stop arrives mid-batch: the stop skill's own signal

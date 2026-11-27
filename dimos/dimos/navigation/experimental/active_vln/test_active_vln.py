@@ -404,7 +404,8 @@ def _chat_skill(answers: list[str]) -> tuple[ActiveVlnSkill, list[Any], list[tup
         captured.append(list(messages))  # snapshot: the skill mutates it per turn
         return remaining.pop(0)
 
-    def fake_run_action(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def fake_run_action(action_id: int, magnitude: float, handle: Any = None,
+                         **_ignored: Any) -> bool:
         executed.append((action_id, magnitude))
         return True
 
@@ -440,7 +441,8 @@ def test_camera_loss_mid_run_releases_the_run_state() -> None:
     # the try/finally: the next active_vln call would think one is running).
     skill, captured, executed = _chat_skill(["turn left 15 degrees", "stop"])
 
-    def fake_run_action(action_id: int, magnitude: float, handle: Any = None) -> bool:
+    def fake_run_action(action_id: int, magnitude: float, handle: Any = None,
+                         **_ignored: Any) -> bool:
         executed.append((action_id, magnitude))
         skill._latest_image = None  # camera drops after the first move
         return True

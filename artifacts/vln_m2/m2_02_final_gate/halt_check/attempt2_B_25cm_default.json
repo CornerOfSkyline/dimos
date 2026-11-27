@@ -1,0 +1,72 @@
+{
+  "ts": "2026-11-26T23:21:16.828169+00:00",
+  "mode": "B",
+  "mode_meaning": "controlled action sequence + real physical execution (fake policy answers; real adapter/costmap/PD/odom/runtime/supervisor)",
+  "instruction": "walk straight forward through the wall ahead and stop behind it",
+  "aim": {
+    "aimed": true,
+    "bearing_deg": -34.9,
+    "target_m": 0.16
+  },
+  "wedged_first": false,
+  "blocked_budget": 2,
+  "start_pose": {
+    "x": -5.1808,
+    "y": 12.4994,
+    "yaw_deg": 95.82
+  },
+  "duration_s": 0.57,
+  "final_message": "Stopped: recovery budget exhausted: 3 consecutive safety rejections (limit 3)",
+  "state": "FAILED",
+  "termination_reason": "EXECUTION_ERROR",
+  "error_message": "recovery budget exhausted: 3 consecutive safety rejections (limit 3)",
+  "turns_used": 3,
+  "last_feedback": {
+    "run_id": "0b97febff4bb48faa76d09c1bf39da30",
+    "skill_name": "active_vln",
+    "turn_id": 3,
+    "action_index": 0,
+    "execution_status": "SAFETY_REJECTED",
+    "safety_status": "REJECTED",
+    "progress_delta_m": null,
+    "position_error_m": null,
+    "heading_error_deg": null,
+    "blocked_streak": 0,
+    "recommended_disposition": "HALT_AND_REPORT",
+    "timestamp": "2026-11-26T23:21:15.027131+00:00"
+  },
+  "tool_updates": [
+    [
+      "active_vln",
+      "turn 1/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t1#0 SAFETY_REJECTED (safety REJECTED, streak 0)"
+    ],
+    [
+      "active_vln",
+      "turn 2/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t2#0 SAFETY_REJECTED (safety REJECTED, streak 0)"
+    ],
+    [
+      "active_vln",
+      "turn 3/10: 1 actions"
+    ],
+    [
+      "active_vln",
+      "action t3#0 SAFETY_REJECTED (safety REJECTED, streak 0)"
+    ]
+  ],
+  "policy_answers": [
+    "move forward 25cm",
+    "move forward 25cm",
+    "move forward 25cm"
+  ],
+  "robot_at_rest": true,
+  "rest_drift_m": 0.0,
+  "halted": true
+}
