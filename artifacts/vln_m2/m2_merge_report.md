@@ -101,7 +101,10 @@ Chrome WebTransport pinning 的既有运维模式）。内容审查（实测）�
 ## 八、最终状态
 
 - 最终 main SHA（合并后、报告提交前）：`f7043512e5a02b28c229bebb573288e16a774ae1`（三方验证一致）；
-- 本报告提交后的最终 SHA：`（提交后回填）`
+- 报告首次提交：`c0a0c6af84e5058e14369c79a29b99fcc8227443`（推送后三方复核一致：
+  本地 == ls-remote == GitHub API）；
+- 本行所在的 SHA 回填为其后的最终提交——**一个文件不能包含自己的提交 SHA**，该最终 main HEAD
+  于推送后在完成报告中以三方独立核对给出（本地 HEAD == `git ls-remote` == GitHub API）；
 - 工作区：干净（仅用户未跟踪 `dimos_repo_git_backup/`）；
 - 运行栈：未停止（office_555 同一组进程）；
 - 机器人：静止（合并后复测 odom 零漂移）。
