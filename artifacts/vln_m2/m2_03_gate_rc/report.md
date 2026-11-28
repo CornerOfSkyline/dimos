@@ -90,6 +90,8 @@ M1/M2 原有源码零修改（改动仅在 `mission_planner.py` 纯库、其测�
 
 ## Git
 
-- 分支 `task/vln-m2-03-gate-rc`；提交后独立双通道验证（GitHub API +
-  `git ls-remote`）== 本地 HEAD（SHA 推送后回填）。
+- 分支 `task/vln-m2-03-gate-rc`；**双通道字节级验证**：GitHub API
+  `git/ref/heads/task/vln-m2-03-gate-rc` == `git ls-remote origin` == 本地 HEAD ==
+  **`6e388e6c29059e5783c743aa003a76c133365ddd`**（内容提交）；
+  main 未动（两端均 `4864aeb`）；无 --force。
 - 停止等待最终合并审核。不合并 main。
