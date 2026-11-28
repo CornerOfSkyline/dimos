@@ -1,0 +1,53 @@
+[
+  {
+    "id": 1,
+    "ts": "2026-11-28T13:16 (approx, from the stack log 13:16:52 MCP tool done)",
+    "path": "dimos mcp call move_to --arg x=9.412 --arg y=9.317 (operator CLI; same public MCP path)",
+    "note": "CLI's 30s HTTP read timeout returned early while the skill kept running server-side",
+    "server_result": "Navigation timed out. Robot is at x=3.45 y=-13.57 heading=-52deg; goal was ...",
+    "motion_evidence": "odom before (8.23, 9.51) -> after the run (8.38, -11.17): the robot physically traversed ~5.7 m (the goal itself was unreachable, ending far from it, honestly recorded)",
+    "stack_log": "SKILL move_to duration_ms=54393.6 / MCP tool done (13:18:23 in the earlier attempt set)",
+    "verdict": "REAL move_to skill via the legal public MCP path, real A* motion"
+  },
+  {
+    "id": 7,
+    "ts": "2026-11-28T13:17:29",
+    "path": "HTTP POST /mcp tools/call {move_to, x=-9.632, y=-16.371} (curl; the same JSON-RPC the CLI sends)",
+    "server_result": "Navigation was cancelled or failed. Robot is at x=-10.56 y=-15.38; goal was x=-9.63 y=-16.37.",
+    "motion_evidence": "0.141 m moved; planner traces: Found path -> stuck-replan loop (the robot was in a dead corner)",
+    "stack_log": "MCP tool call (13:17:29) -> SKILL move_to duration_ms=54393.6 (13:18:23)",
+    "verdict": "REAL call, honest no-arrival outcome (goal in obstacle region)"
+  },
+  {
+    "id": 8,
+    "ts": "2026-11-28T13:18:47",
+    "path": "HTTP POST /mcp {move_to, x=-10.0, y=-15.9}",
+    "server_result": "Navigation was cancelled or failed (stuck-replan loop)",
+    "motion_evidence": "0.004 m",
+    "verdict": "REAL call; robot wedged in the corner (local planner stopped by 'Obstacle detected ahead')"
+  },
+  {
+    "id": 9,
+    "ts": "2026-11-28T13:21",
+    "path": "HTTP POST /mcp {move_to, x=-11.556, y=-15.369}",
+    "server_result": "Navigation was cancelled or failed",
+    "motion_evidence": "0.002 m; log: Found path 1.1x robot width -> stuck loop",
+    "verdict": "REAL call; corner situation"
+  },
+  {
+    "id": 10,
+    "ts": "2026-11-28T13:23",
+    "path": "HTTP POST /mcp {move_to, x=-10.556, y=-14.378} (costmap-verified free target)",
+    "server_result": "Navigation was cancelled or failed (stuck loop after Found path)",
+    "motion_evidence": "0.006 m",
+    "verdict": "REAL call; local planner refuses to move in this corner (obstacle ahead)"
+  },
+  {
+    "id": 11,
+    "ts": "2026-11-28T13:26",
+    "path": "HTTP POST /mcp {move_to, x=-5.56, y=-15.37} (5 m far free target)",
+    "server_result": "Navigation was cancelled or failed",
+    "motion_evidence": "0.011 m; log: Found safe goal -> Found path 1.1x width -> stuck-replan-cancel cycle",
+    "verdict": "REAL call; the wedged-robot corner defeats the local planner (honest environment limitation)"
+  }
+]

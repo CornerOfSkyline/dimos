@@ -70,6 +70,12 @@ class SkillSpec:
     (move_to returns the end pose; a VLN skill's return string cannot)."""
     reads_feedback: bool = False
     notes: str = ""
+    # M2-03-GATE: parameter validation metadata. required wins over
+    # optional; types are the primitive shape the signature declares;
+    # ranges bound the finite legal domain (meters/degrees/seconds).
+    required: tuple[str, ...] = ()
+    types: dict[str, str] = field(default_factory=dict)
+    ranges: dict[str, tuple[float, float]] = field(default_factory=dict)
 
 
 #: The default table for this codebase (built from the source audit:
@@ -81,6 +87,8 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
         SkillSpec(
             name="active_vln",
             takes=("instruction",),
+            required=("instruction",),
+            types={"instruction": "str"},
             returns="end-reason string (not a success proof)",
             motion=True,
             background=True,
@@ -91,6 +99,8 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
         SkillSpec(
             name="stream_vln",
             takes=("instruction",),
+            required=("instruction",),
+            types={"instruction": "str"},
             returns="end-reason string (not a success proof)",
             motion=True,
             background=True,
@@ -101,6 +111,8 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
         SkillSpec(
             name="navigate_with_text",
             takes=("query",),
+            required=("query",),
+            types={"query": "str"},
             returns="departure string; arrival via tool_update",
             motion=True,
             background=True,
@@ -111,6 +123,11 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
         SkillSpec(
             name="move_to",
             takes=("x", "y", "degrees", "relative"),
+            required=("x", "y"),
+            types={"x": "float", "y": "float", "degrees": "float",
+                   "relative": "bool"},
+            ranges={"x": (-100.0, 100.0), "y": (-100.0, 100.0),
+                    "degrees": (-360.0, 360.0)},
             returns="blocking: outcome + end pose + goal",
             motion=True,
             background=False,
@@ -130,6 +147,8 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
         SkillSpec(
             name="look_out_for",
             takes=("description_of_things", "then"),
+            required=("description_of_things",),
+            types={"description_of_things": "list", "then": "dict"},
             returns="SkillResult; detection notifications",
             motion=False,
             background=True,
@@ -139,6 +158,8 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
         SkillSpec(
             name="tag_location",
             takes=("location_name",),
+            required=("location_name",),
+            types={"location_name": "str"},
             returns="success string",
             motion=False,
             background=False,
@@ -148,6 +169,7 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
         SkillSpec(
             name="get_vln_task_status",
             takes=("run_id",),
+            types={"run_id": "str"},
             returns="task snapshot JSON incl. last_feedback",
             motion=False,
             background=False,
@@ -186,6 +208,27 @@ DEFAULT_SKILLS: dict[str, SkillSpec] = {
 }
 
 
+def _primitive_type_name(value: Any) -> str:
+    """The primitive shape of a value for signature checking.
+
+    bool BEFORE int/float (bool is an int subclass); the numeric check
+    also excludes NaN/inf (finite only — a NaN coordinate is a routing
+    error, not a legal float)."""
+    if isinstance(value, bool):
+        return "bool"
+    if isinstance(value, str):
+        return "str"
+    if isinstance(value, (int, float)):
+        import math
+
+        return "float" if math.isfinite(float(value)) else "nonfinite"
+    if isinstance(value, list):
+        return "list"
+    if isinstance(value, dict):
+        return "dict"
+    return type(value).__name__
+
+
 class SkillCapabilityTable:
     """The read-only registry the planner/selector validate against."""
 
@@ -206,6 +249,15 @@ class SkillCapabilityTable:
 
         The LLM's proposal means nothing until this passes — a fabricated
         parameter is a routing error, not a skill call.
+
+        M2-03-GATE hardening (four layers):
+        1. the skill exists and the parameter NAME is in the signature;
+        2. REQUIRED parameters are present (a motion call without its
+           coordinates/instruction is refused before it exists);
+        3. primitive TYPES match (str/float/bool/list/dict; a str where a
+           coordinate belongs is a routing error, not a runtime cast);
+        4. RANGES hold for bounded values (finite, within the legal
+           domain — NaN/inf are out by construction).
         """
         spec = self._specs.get(name)
         if spec is None:
@@ -213,6 +265,29 @@ class SkillCapabilityTable:
         unknown = [a for a in args if a not in spec.takes]
         if unknown:
             return False, f"'{name}' takes {list(spec.takes)}; unknown {unknown}"
+        missing = [r for r in spec.required if r not in args or args[r] is None]
+        if missing:
+            return False, f"'{name}' requires {list(spec.required)}; missing {missing}"
+        for key, value in args.items():
+            if value is None:
+                continue
+            want = spec.types.get(key)
+            if want is None:
+                continue
+            got = _primitive_type_name(value)
+            if got != want:
+                return False, (
+                    f"'{name}' parameter '{key}' must be {want}, got {got}"
+                    f" ({value!r:.60})"
+                )
+            rng = spec.ranges.get(key)
+            if rng is not None and got == "float":
+                low, high = rng
+                if not (low <= float(value) <= high):
+                    return False, (
+                        f"'{name}' parameter '{key}'={float(value)} outside "
+                        f"[{low}, {high}]"
+                    )
         return True, ""
 
 
@@ -263,6 +338,45 @@ class Subtask:
     last_reason: str | None = None
     evidence: list[str] = field(default_factory=list)
     """Human-readable evidence trail (selection reasons, outcomes, checks)."""
+    # M2-03-GATE: the run this subtask's CURRENT attempt executes under.
+    # A snapshot may only adjudicate the attempt it belongs to: its run_id
+    # must match AND it must not predate the attempt (the mission-layer
+    # STOP-RACE lesson — a late or cross-run snapshot is never evidence).
+    bound_run_id: str | None = None
+    bound_at: float | None = None
+
+    def bind_run(self, run_id: str, at: float | None = None) -> None:
+        """Bind the CURRENT attempt to a VlnTaskRuntime run (the brain
+        calls this when it starts the run; a rebind for a new attempt
+        supersedes the old binding — the old run's late snapshots then
+        fail the identity check)."""
+        self.bound_run_id = run_id
+        self.bound_at = at if at is not None else time.time()
+
+    def snapshot_is_current(self, snapshot: dict[str, Any]) -> tuple[bool, str]:
+        """Identity + freshness check of a run snapshot against this
+        attempt's binding. False + reason when the snapshot cannot serve
+        as evidence (missing identity, wrong run, or finished before the
+        attempt started)."""
+        run_id = snapshot.get("run_id")
+        if not run_id:
+            return False, "snapshot has no run_id (identity unknown)"
+        if self.bound_run_id is not None and run_id != self.bound_run_id:
+            return False, (
+                f"run_id mismatch: snapshot {run_id!r} != bound {self.bound_run_id!r} "
+                "(cross-run snapshot is not evidence)"
+            )
+        finished_at = snapshot.get("finished_at")
+        if (
+            self.bound_at is not None
+            and isinstance(finished_at, (int, float))
+            and float(finished_at) < self.bound_at
+        ):
+            return False, (
+                f"stale snapshot: finished {self.bound_at - float(finished_at):.0f}s "
+                "before the current attempt started"
+            )
+        return True, ""
 
     def record(self, line: str) -> None:
         self.evidence.append(f"[{time.strftime('%H:%M:%S')}] {line}")
@@ -327,16 +441,79 @@ class MissionPlan:
         return None
 
     def overall_state(self) -> str:
+        """The mission-level terminal view (M2-03-GATE: honest states).
+
+        in_progress        some subtask is executing/pending and nothing
+                           needs a human right now
+        waiting_user       a subtask FAILED/UNCERTAIN with an ask_user
+                           policy — the robot is standing still WAITING;
+                           showing in_progress would misrepresent it
+        succeeded          every subtask SUCCEEDED
+        succeeded_partial  only SUCCEEDED and CANCELLED remain (the user
+                           stopped after some stages succeeded)
+        failed             a subtask FAILED with abort (or failed with no
+                           pending left) — the mission is over as failed
+        cancelled          the user cancelled and no subtask is running
+
+        Namespaces stay separate by design: these describe the MISSION
+        bookkeeping; the VlnTaskRuntime states describe a RUN. A
+        waiting_user mission has no live run at all.
+        """
         states = {s.state for s in self.subtasks}
         if states and states <= {SubtaskState.SUCCEEDED}:
             return "succeeded"
-        if SubtaskState.FAILED in states and SubtaskState.PENDING not in states:
-            return "failed"
-        if SubtaskState.CANCELLED in states and SubtaskState.PENDING not in states:
+        if SubtaskState.RUNNING in states:
+            return "in_progress"
+        # a user stop while anything was still executing/pending: over.
+        if SubtaskState.CANCELLED in states:
+            if states <= {SubtaskState.SUCCEEDED, SubtaskState.CANCELLED}:
+                return "succeeded_partial"
             return "cancelled"
-        if states and states <= {SubtaskState.SUCCEEDED, SubtaskState.CANCELLED}:
-            return "succeeded_partial"
+        if SubtaskState.FAILED in states or SubtaskState.UNRESOLVED in states:
+            # FAILED splits by policy: abort means the mission is over
+            # (failed); ask_user means the robot stands still waiting for
+            # a human — showing running would misrepresent that.
+            ask = any(
+                s.state in (SubtaskState.FAILED, SubtaskState.UNCERTAIN,
+                            SubtaskState.BLOCKED)
+                and s.failure_policy == FailurePolicy.ASK_USER
+                for s in self.subtasks
+            )
+            abort = any(
+                s.state in (SubtaskState.FAILED, SubtaskState.UNRESOLVED)
+                and s.failure_policy != FailurePolicy.ASK_USER
+                for s in self.subtasks
+            )
+            if abort:
+                return "failed"
+            if ask:
+                return "waiting_user"
+            return "failed"
+        # nothing running, nothing terminal-failed. PENDING work with no
+        # failure/uncertainty is genuinely not-started (in_progress);
+        # BLOCKED/UNCERTAIN stages await a routing or user decision
+        # (waiting_user — the robot stands still).
+        if SubtaskState.PENDING in states and not (
+            states & {SubtaskState.BLOCKED, SubtaskState.UNCERTAIN}
+        ):
+            return "in_progress"
+        if states & {SubtaskState.PENDING, SubtaskState.BLOCKED,
+                     SubtaskState.UNCERTAIN}:
+            return "waiting_user"
         return "in_progress"
+
+
+def _proposal_is_wellformed(proposal: Any) -> bool:
+    """The proposal's minimal shape: a dict whose subtasks (if any) are
+    dicts. Anything else degrades to the template — never an exception."""
+    if not isinstance(proposal, dict):
+        return False
+    subtasks = proposal.get("subtasks", [])
+    if subtasks is None:
+        return True  # an empty-but-valid proposal
+    if not isinstance(subtasks, list):
+        return False
+    return all(isinstance(s, dict) for s in subtasks)
 
 
 # -- the planner ---------------------------------------------------------------
@@ -382,6 +559,12 @@ class MissionPlanner:
                 proposal = self._llm(user_task, self._table.names()) or None
             except Exception as e:
                 llm_error = f"{type(e).__name__}: {e}"
+        # M2-03-GATE: a malformed proposal (not a dict / wrong shape) is
+        # not an exception — it safely degrades to the deterministic
+        # template with the reason recorded.
+        if proposal is not None and not _proposal_is_wellformed(proposal):
+            llm_error = f"malformed proposal shape ({type(proposal).__name__})"
+            proposal = None
         if proposal is None:
             plan = self._template_plan(user_task)
             if llm_error:
@@ -497,10 +680,32 @@ class MissionPlanner:
             goal=str(proposal.get("goal", user_task)),
             success_conditions=[str(c) for c in proposal.get("success_conditions", [])],
             subtasks=subtasks,
-            time_budget_s=float(proposal.get("time_budget_s", self._time_budget_s)),
-            max_subtask_attempts=int(proposal.get("max_subtask_attempts", self._max_attempts)),
+            time_budget_s=self._valid_budget(
+                proposal.get("time_budget_s"), self._time_budget_s, 1.0, 86400.0,
+                name="time_budget_s"),
+            max_subtask_attempts=self._valid_budget(
+                proposal.get("max_subtask_attempts"), self._max_attempts, 1, 10,
+                name="max_subtask_attempts", integer=True),
             plan_reason=str(proposal.get("reason", "LLM proposal, validated")),
         )
+
+    @staticmethod
+    def _valid_budget(
+        raw: Any, default: int | float, low: float, high: float, *,
+        name: str, integer: bool = False,
+    ) -> Any:
+        """An LLM-proposed budget only enters the plan as a finite value
+        inside the legal range; anything else (wrong type, NaN/inf, out of
+        range, absurd) falls back to the default and is NOT an exception."""
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            return default
+        if not (low <= value <= high):
+            return default
+        if integer:
+            return int(value)
+        return value
 
 
 # -- the selector ---------------------------------------------------------------
@@ -570,13 +775,29 @@ class SkillSelector:
         ``execution_result``: the brain-side observation of the attempt —
         for VLN skills this is the get_vln_task_status snapshot (the
         auditable read path; action-level M2 fields ride inside as
-        last_feedback), for move_to the tool's own outcome text. The
-        selector itself never calls an endpoint.
+        last_feedback), for move_to the tool's own outcome. The selector
+        itself never calls an endpoint.
 
         ``criterion_check``: the subtask's EXTERNAL success criterion as a
-        predicate over the observation (the brain supplies the pose /
-        detection check; the selector refuses to treat a bare COMPLETED as
-        success — scenario D's core rule).
+        predicate over the observation.
+
+        M2-03-GATE order of authority (a failed ending can never be
+        papered over by a coincidentally satisfied criterion):
+
+        1. identity: the snapshot must belong to THIS attempt (run_id
+           match + not predating the binding) — otherwise UNCERTAIN with
+           the identity reason (never success).
+        2. CANCELLED: user cancellation beats every criterion.
+        3. RUNNING/STOPPING: still executing — no early success.
+        4. terminal failure evidence: state FAILED, or M2
+           HALT_AND_REPORT, or (for the non-verifiable tools) an
+           execution ending without settled completion — FAILED/HALT/
+           UNCERTAIN respectively, EVEN IF the criterion passes; a
+           passing criterion alongside failure evidence is recorded as a
+           CONFLICT (auditable), not as success.
+        5. success: ONLY with a sane terminal state (COMPLETED, or the
+           verifiable tools' own proof) AND the external criterion.
+           POLICY_STOP / TURN_BUDGET_EXHAUSTED alone are never success.
         """
         subtask.attempts += 1
         subtask.last_skill = skill
@@ -587,45 +808,116 @@ class SkillSelector:
         disposition = str(feedback.get("recommended_disposition", ""))
         spec = self._table.get(skill)
 
+        # 1) identity: a snapshot that is not THIS attempt's cannot be
+        # evidence for anything (cross-run or stale). EXCEPT cancellation:
+        # a user stop is globally authoritative — if any run says the user
+        # cancelled, the mission stage honours it (the M1 stop semantics
+        # propagate across runs by design).
+        ok_identity, identity_reason = subtask.snapshot_is_current(execution_result)
+        if (
+            not ok_identity
+            and state_str not in ("RUNNING", "STOPPING", "CANCELLED")
+        ):
+            # a RUNNING interim report without identity is simply ignored
+            # (the brain polls; only terminal snapshots need proof)
+            subtask.state = SubtaskState.UNCERTAIN
+            subtask.record(f"{skill}: snapshot rejected — {identity_reason}")
+            return SubtaskState.UNCERTAIN, f"no evidence: {identity_reason}"
+
+        # 2) cancellation beats every criterion
         if state_str == "CANCELLED":
             subtask.state = SubtaskState.CANCELLED
             subtask.record(f"{skill}: cancelled by the user")
             return SubtaskState.CANCELLED, "user cancelled"
-        if state_str == "RUNNING" or state_str == "STOPPING":
+
+        # 3) still executing: no early success
+        if state_str in ("RUNNING", "STOPPING"):
             subtask.state = SubtaskState.RUNNING
             return SubtaskState.RUNNING, "still executing"
 
-        # Scenario D: completion requires the EXTERNAL criterion, never the
-        # tool's own claim. POLICY_STOP / TURN_BUDGET_EXHAUSTED / bare
-        # COMPLETED are execution endings, not success.
-        if spec is not None and spec.success_verifiable:
-            # the verifiable tools carry their own proof (move_to's end pose)
-            verified = criterion_check(execution_result)
-        else:
-            verified = bool(criterion_check(execution_result)) and state_str == "COMPLETED"
-        if verified:
+        criterion_ok = bool(criterion_check(execution_result))
+
+        # 4) terminal failure evidence — authoritative over the criterion.
+        # The run-level FAILED + action-level feedback subdivide: HALT is
+        # the recovery budget exhausted (FAILED, no more attempts);
+        # BLOCKED/TIMEOUT/SAFETY_REJECTED are route problems (BLOCKED —
+        # the failure policy may re-route); a bare run FAILED is FAILED.
+        halt = disposition == "HALT_AND_REPORT"
+        if state_str == "FAILED":
+            if criterion_ok:
+                subtask.record(
+                    f"{skill}: CONFLICT — external criterion satisfied but the run "
+                    f"ended FAILED ({reason_str or 'HALT'}); the execution verdict "
+                    "stands (a coincidentally satisfied tolerance is not success)"
+                )
+            if halt:
+                subtask.record(f"{skill}: supervisor HALT ({reason_str})")
+                subtask.state = SubtaskState.FAILED
+                return SubtaskState.FAILED, "recovery budget exhausted (M2 HALT)"
+            if action_status in ("BLOCKED", "TIMEOUT"):
+                subtask.record(
+                    f"{skill}: blocked ({action_status})" +
+                    (" [criterion also satisfied — CONFLICT]" if criterion_ok else "")
+                )
+                subtask.state = SubtaskState.BLOCKED
+                return SubtaskState.BLOCKED, "blocked; re-route candidate per policy"
+            if action_status == "SAFETY_REJECTED":
+                subtask.record(
+                    f"{skill}: safety-rejected ({feedback.get('safety_status')!s})"
+                    + (" [criterion also satisfied — CONFLICT]" if criterion_ok else "")
+                )
+                subtask.state = SubtaskState.BLOCKED
+                return SubtaskState.BLOCKED, "safety rejected; alternate route"
+            subtask.record(f"{skill}: failed ({reason_str})")
+            subtask.state = SubtaskState.FAILED
+            return SubtaskState.FAILED, f"failed: {reason_str}"
+        if halt:
+            # HALT without a run-FAILED state (advisory path): still
+            # authoritative failure evidence.
+            if criterion_ok:
+                subtask.record(
+                    f"{skill}: CONFLICT — criterion satisfied but M2 halted the run")
+            subtask.record(f"{skill}: supervisor HALT ({reason_str})")
+            subtask.state = SubtaskState.FAILED
+            return SubtaskState.FAILED, "recovery budget exhausted (M2 HALT)"
+
+        # 5) success needs BOTH a sane terminal state AND the criterion.
+        # The tool must be success-VERIFIABLE (its own return carries the
+        # proof, like move_to's end pose) AND the snapshot must say the run
+        # settled COMPLETED — a policy-stop/budget-exhausted ending from a
+        # non-verifiable skill (VLN) is the policy GIVING UP, not proof of
+        # arrival, so it lands UNCERTAIN even with the criterion text
+        # nominally satisfied (the criterion's real evidence — the pose
+        # check — is what the brain must supply for the verifiable path).
+        spec = self._table.get(skill)
+        verifiable = spec is not None and spec.success_verifiable
+        settled = (
+            state_str == "COMPLETED"
+            and reason_str not in ("TURN_BUDGET_EXHAUSTED",)
+            and (verifiable or reason_str != "POLICY_STOP")
+        )
+        if criterion_ok and settled:
             subtask.state = SubtaskState.SUCCEEDED
-            subtask.record(f"{skill}: success criterion verified")
+            subtask.record(f"{skill}: success criterion verified (state={state_str})")
             return SubtaskState.SUCCEEDED, "criterion verified"
 
-        # Scenario C: blocked / no-progress / safety evidence from M2
-        if action_status in ("BLOCKED", "TIMEOUT") or disposition == "HALT_AND_REPORT":
-            if subtask.attempts >= 1 and disposition == "HALT_AND_REPORT":
-                subtask.state = SubtaskState.FAILED
-                subtask.record(f"{skill}: supervisor HALT ({reason_str or action_status})")
-                return SubtaskState.FAILED, "recovery budget exhausted (M2 HALT)"
+        # ended without proof either way (POLICY_STOP, budget exhausted…) —
+        # with action-level blocked evidence on a non-terminal state, that
+        # is route trouble (BLOCKED); otherwise UNCERTAIN.
+        if action_status in ("BLOCKED", "TIMEOUT"):
             subtask.state = SubtaskState.BLOCKED
-            subtask.record(f"{skill}: blocked ({action_status or reason_str})")
+            subtask.record(
+                f"{skill}: blocked ({action_status})" +
+                (" [criterion also satisfied — CONFLICT]" if criterion_ok else "")
+            )
             return SubtaskState.BLOCKED, "blocked; re-route candidate per policy"
         if action_status == "SAFETY_REJECTED":
             subtask.state = SubtaskState.BLOCKED
-            subtask.record(f"{skill}: safety-rejected ({feedback.get('safety_status')!s})")
+            subtask.record(
+                f"{skill}: safety-rejected ({feedback.get('safety_status')!s})")
             return SubtaskState.BLOCKED, "safety rejected; alternate route"
-        if state_str == "FAILED":
-            subtask.state = SubtaskState.FAILED
-            subtask.record(f"{skill}: failed ({reason_str})")
-            return SubtaskState.FAILED, f"failed: {reason_str}"
-        # ended without proof either way (POLICY_STOP, TURN_BUDGET_EXHAUSTED…)
+
+        # ended without proof either way (POLICY_STOP, budget exhausted…)
         subtask.state = SubtaskState.UNCERTAIN
         subtask.record(
             f"{skill}: ended without criterion proof (state={state_str}, reason={reason_str})"

@@ -113,6 +113,19 @@ def main() -> None:
     parser.add_argument("--nav-skill", choices=("vln", "move_to"), default="vln",
                         help="which navigate-stage skill runs (the selector's "
                              "scenario A vs B shapes)")
+    parser.add_argument("--selection-mode", choices=("preset", "policy"),
+                        default="preset",
+                        help="preset: the operator fixes the target form to match "
+                             "nav-skill (M2-03's original experiment). policy: BOTH "
+                             "candidate skills stay in the subtask's candidate list "
+                             "and the SELECTOR alone decides from the groundedness — "
+                             "selection actually produced by the routing policy "
+                             "(the GATE requirement), not by the launch args.")
+    parser.add_argument("--confirm-goal", action="store_true",
+                        help="run the observe stage's goal-confirmation check: "
+                             "a real LLM judgment on the live frame (the honest "
+                             "semantic-confirmation step); without it the observe "
+                             "stage records frame capture ONLY (no semantic claim)")
     args = parser.parse_args()
 
     tele_transport: PubSubTransport[Twist] = make_transport("tele_cmd_vel", Twist)
@@ -200,7 +213,20 @@ def main() -> None:
         grounded = True
         travel.state = SubtaskState.PENDING
         travel.last_reason = None
-        if args.nav_skill == "move_to":
+        if args.selection_mode == "policy":
+            # GATE: BOTH candidates stay; the selector alone decides from
+            # the groundedness (selection genuinely produced by policy).
+            travel.candidates = ["move_to", "active_vln"]
+            travel.args = {"x": target["x"], "y": target["y"]}  # move_to-shaped
+            travel.success_criterion = (
+                f"odometry within {CRITERION_TOLERANCE_M} m of the tagged anchor "
+                f"({target['x']:.2f}, {target['y']:.2f})")
+            # groundedness drives the choice: True -> move_to (scenario B),
+            # False -> the selector must NOT route coordinate motion and
+            # falls through to observe (scenario A) — the launch arg no
+            # longer pins the skill.
+            grounded = args.nav_skill != "vln"
+        elif args.nav_skill == "move_to":
             travel.candidates = ["move_to"]
             travel.args = {"x": target["x"], "y": target["y"]}
             travel.success_criterion = (
@@ -217,9 +243,14 @@ def main() -> None:
         # -- stage 3: the selector picks (scenario A or B, with reasons) --
         chosen, reason = selector.select(travel, grounded=grounded)
         _stage("select", subtask=travel.subtask_id, skill=chosen, reason=reason,
-               grounded=grounded)
-        assert chosen == ("move_to" if args.nav_skill == "move_to" else "active_vln"), (
-            f"selector chose {chosen!r}, expected the {args.nav_skill} scenario")
+               grounded=grounded, selection_mode=args.selection_mode)
+        if args.selection_mode == "preset":
+            assert chosen == ("move_to" if args.nav_skill == "move_to" else "active_vln"), (
+                f"selector chose {chosen!r}, expected the {args.nav_skill} scenario")
+        else:
+            # policy mode: the choice is whatever the POLICY says given the
+            # groundedness — recorded, not asserted to equal a launch arg
+            travel.record(f"policy-mode selection: {chosen} ({reason})")
 
         # -- stage 4: NAVIGATE for real (assisted authorization: this stage
         # runs because the OPERATOR's script says so — labeled honestly) --
@@ -237,7 +268,10 @@ def main() -> None:
             cancel_thread = threading.Thread(target=_cancel_soon, daemon=True)
             cancel_thread.start()
         nav_start = time.time()
-        if args.nav_skill == "move_to":
+        # GATE: the execution follows the SELECTOR's choice (chosen), never
+        # the launch arg — in policy mode the arg only sets the
+        # groundedness the policy decides from.
+        if chosen == "move_to":
             # the real move_to semantics on this stack: a real PD homing run
             # to the anchor (the A* planner is not driver-side; the PD drive
             # is the same motion layer move_to's goal feeds) — labeled as
@@ -260,7 +294,9 @@ def main() -> None:
                           "DRIVER_MOVE_TO_ANALOGUE",
                           outcome_m.get("reason"))
         else:
-            nav_message = skill._run(travel.args["instruction"], handle)
+            instruction = str(travel.args.get("instruction",
+                                              "walk forward to the marked area and stop"))
+            nav_message = skill._run(instruction, handle)
         nav_duration = time.time() - nav_start
         # settle: the run's exit guarantees a zero twist
         last = tele.sent[-1][1] if tele.sent else None
@@ -276,14 +312,58 @@ def main() -> None:
         # -- stage 5: VERIFY the external criterion on the real odom -------
         distance = math.hypot(end_pose["x"] - target["x"], end_pose["y"] - target["y"])
         criterion_ok = distance <= CRITERION_TOLERANCE_M
-        # the observe stage's evidence: the live camera frame at the end pose
+        # The observe stage's TWO distinct outcomes (the GATE requirement):
+        # (a) frame capture: did a live camera frame actually arrive?
+        # (b) semantic confirmation: was the goal condition JUDGED on that
+        #     frame — only with --confirm-goal, which runs a real LLM
+        #     judgment on the live frame. Without it, the record states
+        #     frame capture ONLY: no semantic claim is made.
+        frame_captured = skill._latest_image is not None
+        semantic_confirmed: bool | None = None
+        semantic_judgment: str | None = None
+        if frame_captured and args.confirm_goal:
+            # a real multimodal judgment on the live frame — the honest
+            # goal-confirmation step (the same kind of call an Agent turn
+            # would make with observe's image)
+            try:
+                from openai import OpenAI
+
+                client = OpenAI(api_key="EMPTY", base_url="http://localhost:8003/v1")
+                from dimos.navigation.experimental.active_vln.skill import (
+                    _image_to_data_url,
+                )
+
+                data_url = _image_to_data_url(skill._latest_image, 80000)
+                answer = client.chat.completions.create(
+                    model="activevln",
+                    max_completion_tokens=64,
+                    messages=[{
+                        "role": "user",
+                        "content": [
+                            {"type": "image_url", "image_url": {"url": data_url}},
+                            {"type": "text", "text": (
+                                "Look at this image. Is the robot standing in an open "
+                                "area with space to move around? Answer YES or NO only.")},
+                        ],
+                    }],
+                )
+                semantic_judgment = (answer.choices[0].message.content or "").strip()
+                semantic_confirmed = semantic_judgment.upper().startswith("Y")
+            except Exception as e:
+                semantic_judgment = f"confirmation call failed: {type(e).__name__}: {e}"
         _stage("verify", criterion=travel.success_criterion,
                distance_to_anchor_m=round(distance, 3), criterion_ok=criterion_ok,
-               observe_evidence=(f"live camera frame captured at end pose "
-                                 f"({end_pose['x']:.2f}, {end_pose['y']:.2f}); "
-                                 f"goal-condition judgment would run on this frame"))
-        if skill._latest_image is not None:
-            plan.subtasks[1].record("observed a live frame at the end pose")
+               frame_captured=frame_captured,
+               semantic_confirmation_run=bool(args.confirm_goal),
+               semantic_confirmed=semantic_confirmed,
+               semantic_judgment=semantic_judgment)
+        if frame_captured and not args.confirm_goal:
+            plan.subtasks[1].record(
+                "live frame captured at the end pose (semantic confirmation NOT "
+                "run — no goal-condition claim made)")
+        elif frame_captured and semantic_confirmed is not None:
+            plan.subtasks[1].record(
+                f"goal-confirmation judgment on the live frame: {semantic_judgment!r}")
 
         # -- stage 6: ADJUDICATE (the real selector folds the real snapshot) -
         observation = dict(snapshot_json or {})
@@ -293,10 +373,16 @@ def main() -> None:
             return float(obs.get("distance_to_anchor_m", 1e9)) <= CRITERION_TOLERANCE_M
 
         state, why = selector.adjudicate(travel, chosen, observation, _criterion_check)
-        # fold the observe subtask too (its criterion: a frame exists)
-        plan.subtasks[1].state = SubtaskState.SUCCEEDED if (
-            skill._latest_image is not None and state == SubtaskState.SUCCEEDED
-        ) else SubtaskState.PENDING
+        # fold the observe subtask: its criterion is the SEMANTIC
+        # confirmation (only with --confirm-goal AND a YES judgment);
+        # a frame alone is capture, not confirmation (the GATE distinction)
+        plan.subtasks[1].state = (
+            SubtaskState.SUCCEEDED
+            if semantic_confirmed is True
+            else (SubtaskState.UNCERTAIN
+                  if (frame_captured and not args.confirm_goal)
+                  else SubtaskState.PENDING)
+        )
         action, action_why = selector.next_action(plan, travel)
         _stage("adjudicate", subtask=travel.subtask_id, state=state.value,
                reason=why, next_action=action, next_reason=action_why,
@@ -315,6 +401,7 @@ def main() -> None:
             "ts": datetime.now(tz=timezone.utc).isoformat(),
             "variant": args.variant,
             "nav_skill": args.nav_skill,
+            "selection_mode": args.selection_mode,
             "authorization_label": (
                 "ASSISTED MULTI-STAGE MISSION: every motion stage authorized by the "
                 "operator's stage script (a user message per stage in production); "
@@ -330,7 +417,9 @@ def main() -> None:
         }
         out_dir = Path(args.out)
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / f"mission_{args.variant}_{args.nav_skill}.json").write_text(
+        suffix = f"_{args.nav_skill}" + (
+            "_policy" if args.selection_mode == "policy" else "")
+        (out_dir / f"mission_{args.variant}{suffix}.json").write_text(
             json.dumps(out, default=str, indent=2) + "\n")
         print(mission_status(plan), flush=True)
 

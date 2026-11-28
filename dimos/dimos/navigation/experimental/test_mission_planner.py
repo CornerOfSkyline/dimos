@@ -257,6 +257,14 @@ def test_vln_with_instruction_routes() -> None:
 # scenario D: completion requires external evidence
 
 
+def _bound_snapshot(st: Subtask, **fields: Any) -> dict[str, Any]:
+    """Bind the subtask's current attempt to a fresh run and return a
+    snapshot carrying that run's id (the M2-03-GATE identity contract:
+    adjudication only accepts snapshots of THIS attempt's run)."""
+    st.bind_run("run-test")
+    return {"run_id": "run-test", **fields}
+
+
 def test_scenario_d_policy_stop_is_not_success() -> None:
     """POLICY_STOP + COMPLETED state WITHOUT criterion proof -> UNCERTAIN,
     never SUCCEEDED (the M2-03 core rule)."""
@@ -264,8 +272,8 @@ def test_scenario_d_policy_stop_is_not_success() -> None:
     st = _travel()
     state, why = sel.adjudicate(
         st, "move_to",
-        {"state": "COMPLETED", "termination_reason": "POLICY_STOP",
-         "last_feedback": {"execution_status": "COMPLETED"}},
+        _bound_snapshot(st, state="COMPLETED", termination_reason="POLICY_STOP",
+                        last_feedback={"execution_status": "COMPLETED"}),
         criterion_check=lambda obs: False,
     )
     assert state == SubtaskState.UNCERTAIN
@@ -277,7 +285,8 @@ def test_scenario_d_turn_budget_is_not_success() -> None:
     st = _travel()
     state, _ = sel.adjudicate(
         st, "move_to",
-        {"state": "COMPLETED", "termination_reason": "TURN_BUDGET_EXHAUSTED"},
+        _bound_snapshot(st, state="COMPLETED",
+                        termination_reason="TURN_BUDGET_EXHAUSTED"),
         criterion_check=lambda obs: False,
     )
     assert state == SubtaskState.UNCERTAIN
@@ -290,7 +299,8 @@ def test_scenario_d_success_only_with_criterion() -> None:
     st = _travel()
     state, _ = sel.adjudicate(
         st, "move_to",
-        {"state": "COMPLETED", "termination_reason": "POLICY_STOP"},
+        _bound_snapshot(st, state="COMPLETED",
+                        termination_reason="NAVIGATION_ARRIVED"),
         criterion_check=lambda obs: True,
     )
     assert state == SubtaskState.SUCCEEDED
@@ -302,8 +312,9 @@ def test_user_cancel_beats_everything() -> None:
     st = _travel()
     state, why = sel.adjudicate(
         st, "move_to",
-        {"state": "CANCELLED", "termination_reason": "USER_CANCELLED",
-         "last_feedback": {"execution_status": "CANCELLED"}},
+        _bound_snapshot(st, state="CANCELLED",
+                        termination_reason="USER_CANCELLED",
+                        last_feedback={"execution_status": "CANCELLED"}),
         criterion_check=lambda obs: True,  # even with proof: cancelled wins
     )
     assert state == SubtaskState.CANCELLED
@@ -321,7 +332,8 @@ def test_scenario_c_blocked_reroutes_alternate() -> None:
     st.failure_policy = FailurePolicy.RETRY_ALTERNATE
     state, _ = sel.adjudicate(
         st, "move_to",
-        {"state": "FAILED", "last_feedback": {"execution_status": "BLOCKED"}},
+        _bound_snapshot(st, state="FAILED",
+                        last_feedback={"execution_status": "BLOCKED"}),
         criterion_check=lambda obs: False,
     )
     assert state == SubtaskState.BLOCKED
@@ -337,9 +349,9 @@ def test_scenario_c_supervisor_halt_fails_the_subtask() -> None:
     st = _travel()
     state, why = sel.adjudicate(
         st, "move_to",
-        {"state": "FAILED", "termination_reason": "EXECUTION_ERROR",
-         "last_feedback": {"execution_status": "BLOCKED",
-                            "recommended_disposition": "HALT_AND_REPORT"}},
+        _bound_snapshot(st, state="FAILED", termination_reason="EXECUTION_ERROR",
+                        last_feedback={"execution_status": "BLOCKED",
+                                        "recommended_disposition": "HALT_AND_REPORT"}),
         criterion_check=lambda obs: False,
     )
     assert state == SubtaskState.FAILED
@@ -351,8 +363,9 @@ def test_scenario_c_safety_rejected_blocks_with_alternate() -> None:
     st = _travel()
     state, why = sel.adjudicate(
         st, "move_to",
-        {"state": "FAILED", "last_feedback": {"execution_status": "SAFETY_REJECTED",
-                                                "safety_status": "REJECTED"}},
+        _bound_snapshot(st, state="FAILED",
+                        last_feedback={"execution_status": "SAFETY_REJECTED",
+                                        "safety_status": "REJECTED"}),
         criterion_check=lambda obs: False,
     )
     assert state == SubtaskState.BLOCKED
@@ -366,7 +379,8 @@ def test_retry_same_respects_attempt_budget() -> None:
     plan = _plan_with([st])
     plan.max_subtask_attempts = 1
     sel.adjudicate(st, "move_to",
-                   {"state": "FAILED", "last_feedback": {"execution_status": "BLOCKED"}},
+                   _bound_snapshot(st, state="FAILED",
+                                   last_feedback={"execution_status": "BLOCKED"}),
                    criterion_check=lambda obs: False)
     skill, why = sel.next_action(plan, st)
     assert skill == "ask_user" and "budget" in why
@@ -377,7 +391,9 @@ def test_uncertain_gets_one_more_attempt_then_user() -> None:
     st = _travel()
     plan = _plan_with([st])
     plan.max_subtask_attempts = 1
-    sel.adjudicate(st, "move_to", {"state": "COMPLETED", "termination_reason": "POLICY_STOP"},
+    sel.adjudicate(st, "move_to",
+                   _bound_snapshot(st, state="COMPLETED",
+                                   termination_reason="POLICY_STOP"),
                    criterion_check=lambda obs: False)
     skill, why = sel.next_action(plan, st)
     assert skill == "move_to" or (skill == "ask_user" and "budget" in why)
@@ -390,8 +406,9 @@ def test_uncertain_gets_one_more_attempt_then_user() -> None:
 
 
 def test_mission_level_state_aggregation() -> None:
-    """Subtask SUCCEEDED + second SUCCEEDED -> mission succeeded; any
-    pending -> in_progress; failed with no pending -> failed."""
+    """Subtask SUCCEEDED + second SUCCEEDED -> mission succeeded; pending
+    with nothing failed -> in_progress; failed-ask_user -> waiting_user;
+    failed-abort -> failed (the M2-03-GATE terminal-state semantics)."""
     p = _plan_with([_travel(), Subtask(subtask_id="st-2", goal="look",
                                         candidates=["observe"], args={},
                                         success_criterion="see it")])
@@ -400,6 +417,9 @@ def test_mission_level_state_aggregation() -> None:
     p.subtasks[1].state = SubtaskState.SUCCEEDED
     assert p.overall_state() == "succeeded"
     p.subtasks[1].state = SubtaskState.FAILED
+    # default policy is ask_user -> the robot stands still waiting
+    assert p.overall_state() == "waiting_user"
+    p.subtasks[1].failure_policy = FailurePolicy.ABORT
     assert p.overall_state() == "failed"
 
 
@@ -419,6 +439,9 @@ def test_mission_status_is_human_readable() -> None:
     text = mission_status(p)
     assert p.mission_id in text and "in_progress" in text
     assert "st-1" in text
+    # the GATE terminal states render too
+    p.subtasks[0].state = SubtaskState.FAILED
+    assert "waiting_user" in mission_status(p)
 
 
 def test_selector_records_selection_reason_and_evidence() -> None:
@@ -428,7 +451,7 @@ def test_selector_records_selection_reason_and_evidence() -> None:
     st = _travel()
     _skill, reason = sel.select(st, grounded=True)
     assert reason
-    sel.adjudicate(st, "move_to", {"state": "COMPLETED"},
+    sel.adjudicate(st, "move_to", _bound_snapshot(st, state="COMPLETED"),
                    criterion_check=lambda obs: True)
     assert st.evidence and st.attempts == 1 and st.last_skill == "move_to"
 
