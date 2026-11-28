@@ -103,8 +103,10 @@ ruff/mypy/diff-check 全净。LCM 环境性失败单列（历轮口径）。
 
 ## Git
 
-分支 `task/vln-m2-03-final-gate`；提交后独立双通道验证（ls-remote + GitHub API）
-== 本地 HEAD（SHA 推送后回填至下）；main 未动（`4864aeb`）；无 --force；工作区干净
-（仅用户未跟踪备份）；机器人静止。
+分支 `task/vln-m2-03-final-gate`；**双通道字节级验证**：GitHub API
+`git/ref/heads/task/vln-m2-03-final-gate` == `git ls-remote origin` == 本地 HEAD ==
+**`76630d1f7339db99def353c3f7a052547fd829bc`**（内容提交，含全部代码/测试/证据）；
+main 未动（两端均 `4864aeb`）；无 --force；工作区干净（仅用户未跟踪备份）；机器人静止。
+（推送过程遇网络超时多次，独立重试成功；"Everything up-to-date" 未用作证据。）
 
 本轮完成，停止等待审核。不合并 main，不进入 M2-04。
