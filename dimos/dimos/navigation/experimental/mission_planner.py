@@ -344,6 +344,12 @@ class Subtask:
     # STOP-RACE lesson — a late or cross-run snapshot is never evidence).
     bound_run_id: str | None = None
     bound_at: float | None = None
+    # M2-03-GATE-RC: a SYNCHRONOUS tool call (move_to blocks and returns
+    # its own outcome) has no VLN run identity — its attempt is bound as a
+    # CALL instead. The driver previously fabricated a VLN run
+    # ("DRIVER_MOVE_TO_ANALOGUE") to squeeze through the run gate; the
+    # call binding is the honest identity for blocking tools.
+    bound_call: bool = False
 
     def bind_run(self, run_id: str, at: float | None = None) -> None:
         """Bind the CURRENT attempt to a VlnTaskRuntime run (the brain
@@ -352,29 +358,70 @@ class Subtask:
         fail the identity check)."""
         self.bound_run_id = run_id
         self.bound_at = at if at is not None else time.time()
+        self.bound_call = False
+
+    def bind_call(self, at: float | None = None) -> None:
+        """Bind the CURRENT attempt as a SYNCHRONOUS tool call (move_to):
+        the result that may adjudicate it is the call's own return, not a
+        VLN run snapshot — a run-snapshot for a call-bound attempt is a
+        fabricated identity (masquerade) and is rejected."""
+        self.bound_run_id = None
+        self.bound_at = at if at is not None else time.time()
+        self.bound_call = True
 
     def snapshot_is_current(self, snapshot: dict[str, Any]) -> tuple[bool, str]:
-        """Identity + freshness check of a run snapshot against this
-        attempt's binding. False + reason when the snapshot cannot serve
-        as evidence (missing identity, wrong run, or finished before the
-        attempt started)."""
+        """Identity + freshness check of a VLN RUN snapshot against this
+        attempt's binding (RC). Three outcomes, three reasons:
+
+        - call-bound attempt: a run snapshot is a MASQUERADE (a blocking
+          tool never had a run identity — the archived
+          'DRIVER_MOVE_TO_ANALOGUE' runs were exactly this fabrication);
+        - unbound attempt: no attempt identity exists — nothing may be
+          adjudicated from this snapshot;
+        - run-bound attempt: run_id must match, and a TERMINAL snapshot
+          must carry time evidence (finished_at) that does not predate
+          the binding. An interim snapshot (no finished_at) is allowed
+          only while it matches the run.
+        """
+        if self.bound_call:
+            return False, (
+                "run-snapshot masquerade: this attempt is a synchronous tool "
+                "call, not a VLN run — the call's own result is its identity"
+            )
+        if self.bound_run_id is None:
+            return False, "no attempt binding (neither run nor call) — not evidence"
         run_id = snapshot.get("run_id")
         if not run_id:
             return False, "snapshot has no run_id (identity unknown)"
-        if self.bound_run_id is not None and run_id != self.bound_run_id:
+        if run_id != self.bound_run_id:
             return False, (
                 f"run_id mismatch: snapshot {run_id!r} != bound {self.bound_run_id!r} "
                 "(cross-run snapshot is not evidence)"
             )
         finished_at = snapshot.get("finished_at")
-        if (
-            self.bound_at is not None
-            and isinstance(finished_at, (int, float))
-            and float(finished_at) < self.bound_at
-        ):
+        if finished_at is None:
+            return True, "interim (no finished_at — terminal claims will need time evidence)"
+        if not isinstance(finished_at, (int, float)):
+            return False, "finished_at is not a number (no usable time evidence)"
+        if self.bound_at is not None and float(finished_at) < self.bound_at:
             return False, (
                 f"stale snapshot: finished {self.bound_at - float(finished_at):.0f}s "
                 "before the current attempt started"
+            )
+        return True, ""
+
+    def call_result_is_current(self, result: dict[str, Any]) -> tuple[bool, str]:
+        """Identity check for a SYNCHRONOUS tool call's own result (RC):
+        valid only for a call-bound attempt. A call result never carries a
+        VLN run_id — and if one does appear, that is a fabrication."""
+        if not self.bound_call:
+            return False, (
+                "call result for a run-bound (or unbound) attempt — identity mismatch"
+            )
+        if result.get("run_id") is not None:
+            return False, (
+                "call result carries a run_id — a synchronous tool has no run "
+                "identity; this is a fabricated result"
             )
         return True, ""
 
@@ -727,39 +774,57 @@ class SkillSelector:
         a tagged anchor, or an in-view object) — the brain's factual claim,
         which the selector can only take as input, never invent.
 
-        Returns (skill_name, reason). Scenario A (semantic, ungrounded) ->
-        observation/vln first; Scenario B (grounded explicit target) ->
-        the verifiable coordinate navigation.
+        RC rules (the task's P1, hardened from the GATE behavior):
+        - grounded=False NEVER routes COORDINATE motion (move_to /
+          any verifiable-coordinate tool) — regardless of whether the
+          subtask is PENDING or UNRESOLVED (the GATE only guarded
+          UNRESOLVED; the archived policy-mode live run routed move_to
+          on grounded=False, which this fixes).
+        - semantic VLN IS allowed ungrounded — that is its whole point —
+          but only with a LEGAL instruction (blank/whitespace is not one).
+        - when no candidate yields an executable route, the answer is
+          ``observe`` (gather facts / await clarification), never an
+          empty string.
+
+        Returns (skill_name, reason).
         """
         if subtask.state not in (SubtaskState.PENDING, SubtaskState.UNRESOLVED):
             return subtask.last_skill or subtask.candidates[0], "subtask already settled"
         if not subtask.candidates:
-            return "", "no candidates (planner validation failed)"
-        if subtask.state == SubtaskState.UNRESOLVED and not grounded:
-            return (
-                "observe",
-                "Scenario A: target not grounded — observe first; no fabricated targets",
-            )
+            return "observe", "no candidates (planner validation failed) — observe/clarify"
+        fallback_reason = (
+            "no executable route (ungrounded target without a legal instruction) "
+            "— observe/await clarification"
+        )
         for cand in subtask.candidates:
             spec = self._table.get(cand)
             if spec is None:
                 continue
-            if spec.motion and subtask.state == SubtaskState.UNRESOLVED and not grounded:
-                continue  # never route motion onto an ungrounded target
-            if spec.motion and not subtask.args and not spec.success_verifiable:
-                # a semantic-route motion skill needs its instruction
-                if "instruction" in spec.takes and not subtask.args.get("instruction"):
+            # RC: coordinate motion requires groundedness — ANY state
+            if spec.motion and spec.success_verifiable and not grounded:
+                continue
+            if not grounded and spec.motion and not spec.success_verifiable:
+                # semantic VLN is allowed ungrounded ONLY with a legal
+                # instruction (non-blank, resolvable to a route)
+                instruction = subtask.args.get("instruction")
+                if "instruction" in spec.takes and (
+                    not isinstance(instruction, str)
+                    or not instruction.strip()
+                ):
                     continue
             ok, _err = self._table.validate_call(cand, subtask.args)
             if ok:
-                why = (
-                    "Scenario B: explicit grounded target — prefer the self-verifiable "
-                    "coordinate navigation"
-                    if (spec.motion and spec.success_verifiable and grounded)
-                    else "first valid candidate in preference order (table-validated)"
+                if spec.motion and spec.success_verifiable and grounded:
+                    return cand, (
+                        "Scenario B: explicit grounded target — prefer the "
+                        "self-verifiable coordinate navigation"
+                    )
+                return cand, (
+                    f"route via {cand} (table-validated; "
+                    + ("semantic target — VLN grounds it visually"
+                       if not grounded else "grounded target") + ")"
                 )
-                return cand, why
-        return "", "no candidate passes validation for the current subtask state"
+        return "observe", fallback_reason
 
     # -- outcome adjudication (task §P2 C/D) -------------------------------------
 
@@ -782,25 +847,30 @@ class SkillSelector:
         predicate over the observation.
 
         M2-03-GATE order of authority (a failed ending can never be
-        papered over by a coincidentally satisfied criterion):
+        papered over by a coincidentally satisfied criterion); RC
+        hardens the identity layer and adds the call-identity path:
 
-        1. identity: the snapshot must belong to THIS attempt (run_id
-           match + not predating the binding) — otherwise UNCERTAIN with
-           the identity reason (never success).
-        2. CANCELLED: user cancellation beats every criterion.
-        3. RUNNING/STOPPING: still executing — no early success.
-        4. terminal failure evidence: state FAILED, or M2
-           HALT_AND_REPORT, or (for the non-verifiable tools) an
-           execution ending without settled completion — FAILED/HALT/
-           UNCERTAIN respectively, EVEN IF the criterion passes; a
-           passing criterion alongside failure evidence is recorded as a
-           CONFLICT (auditable), not as success.
-        5. success: ONLY with a sane terminal state (COMPLETED, or the
-           verifiable tools' own proof) AND the external criterion.
-           POLICY_STOP / TURN_BUDGET_EXHAUSTED alone are never success.
+        0. identity FIRST (RC): every observation — interim, terminal,
+           even cancellations — must belong to THIS attempt (a run
+           snapshot for the run binding, the call's own result for a
+           call binding). An identity-rejected observation does NOT
+           consume an attempt (a stray poll must not eat the retry
+           budget) and returns UNCERTAIN/"ignored" without touching
+           the subtask state. A user CANCELLED is honored ONLY from
+           the attempt's OWN run — an unrelated run's CANCELLED cannot
+           forge this task's cancellation.
+        1. CANCELLED (identity-valid): user cancellation beats every
+           criterion.
+        2. RUNNING/STOPPING (identity-valid): still executing — no
+           early success.
+        3. terminal failure evidence: authoritative over the criterion
+           (FAILED / M2 HALT / blocked / safety — with CONFLICT lines
+           when the criterion disagrees).
+        4. success: ONLY with a sane terminal state AND the external
+           criterion (and, on the call path, the call's own
+           completion claim); POLICY_STOP / TURN_BUDGET_EXHAUSTED
+           alone are never success.
         """
-        subtask.attempts += 1
-        subtask.last_skill = skill
         state_str = str(execution_result.get("state", ""))
         reason_str = str(execution_result.get("termination_reason", ""))
         feedback = execution_result.get("last_feedback") or {}
@@ -808,32 +878,71 @@ class SkillSelector:
         disposition = str(feedback.get("recommended_disposition", ""))
         spec = self._table.get(skill)
 
-        # 1) identity: a snapshot that is not THIS attempt's cannot be
-        # evidence for anything (cross-run or stale). EXCEPT cancellation:
-        # a user stop is globally authoritative — if any run says the user
-        # cancelled, the mission stage honours it (the M1 stop semantics
-        # propagate across runs by design).
-        ok_identity, identity_reason = subtask.snapshot_is_current(execution_result)
-        if (
-            not ok_identity
-            and state_str not in ("RUNNING", "STOPPING", "CANCELLED")
-        ):
-            # a RUNNING interim report without identity is simply ignored
-            # (the brain polls; only terminal snapshots need proof)
-            subtask.state = SubtaskState.UNCERTAIN
-            subtask.record(f"{skill}: snapshot rejected — {identity_reason}")
-            return SubtaskState.UNCERTAIN, f"no evidence: {identity_reason}"
+        # 0) identity FIRST (RC): every observation must belong to THIS
+        # attempt — a run snapshot serves a run-bound attempt (run match,
+        # not predating the binding; terminal success claims also need
+        # time evidence), the call's OWN result serves a call-bound
+        # attempt. An identity-rejected observation does NOT consume an
+        # attempt and does NOT touch the subtask state: it is a stray
+        # poll, not evidence.
+        if subtask.bound_call:
+            ok_identity, identity_reason = subtask.call_result_is_current(execution_result)
+        else:
+            ok_identity, identity_reason = subtask.snapshot_is_current(execution_result)
+        if not ok_identity:
+            subtask.record(f"{skill}: observation rejected — {identity_reason}")
+            return SubtaskState.UNCERTAIN, f"ignored: {identity_reason}"
 
-        # 2) cancellation beats every criterion
+        # identity-valid from here: the observation IS this attempt's.
+        subtask.attempts += 1
+        subtask.last_skill = skill
+
+        # call-identity path (synchronous tools, e.g. move_to): the call's
+        # own completion claim + the external criterion; a failed call
+        # stays failed even when the pose tolerance is coincidentally
+        # satisfied (the same anti-overturn rule as runs).
+        if subtask.bound_call:
+            completed = bool(execution_result.get("call_completed"))
+            criterion_ok = bool(criterion_check(execution_result))
+            if completed and criterion_ok:
+                subtask.state = SubtaskState.SUCCEEDED
+                subtask.record(f"{skill}: call completed + criterion verified")
+                return SubtaskState.SUCCEEDED, "criterion verified (call identity)"
+            if not completed:
+                if criterion_ok:
+                    subtask.record(
+                        f"{skill}: CONFLICT — external criterion satisfied but the "
+                        "call did not complete; the execution verdict stands"
+                    )
+                subtask.state = SubtaskState.FAILED
+                return SubtaskState.FAILED, "call did not complete"
+            subtask.state = SubtaskState.UNCERTAIN
+            subtask.record(f"{skill}: call completed without criterion proof")
+            return SubtaskState.UNCERTAIN, "uncertain: no criterion evidence"
+
+        # run-identity path continues below. A CANCELLED is honored ONLY
+        # from this attempt's own run (an unrelated run's cancellation
+        # cannot forge this task's cancellation).
         if state_str == "CANCELLED":
             subtask.state = SubtaskState.CANCELLED
-            subtask.record(f"{skill}: cancelled by the user")
+            subtask.record(f"{skill}: cancelled by the user (run identity verified)")
             return SubtaskState.CANCELLED, "user cancelled"
 
-        # 3) still executing: no early success
+        # still executing: no early success (identity already verified)
         if state_str in ("RUNNING", "STOPPING"):
             subtask.state = SubtaskState.RUNNING
             return SubtaskState.RUNNING, "still executing"
+
+        # terminal claims need time evidence (finished_at): a snapshot
+        # without it cannot prove success (an interim report can say
+        # COMPLETED only when the run actually settled).
+        if state_str == "COMPLETED" and execution_result.get("finished_at") is None:
+            subtask.state = SubtaskState.UNCERTAIN
+            subtask.record(
+                f"{skill}: terminal claim without time evidence (finished_at) "
+                "— not success evidence"
+            )
+            return SubtaskState.UNCERTAIN, "no time evidence (finished_at missing)"
 
         criterion_ok = bool(criterion_check(execution_result))
 

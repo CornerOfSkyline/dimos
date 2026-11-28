@@ -148,7 +148,11 @@ def test_wrong_args_for_all_candidates_refuses_to_route() -> None:
         success_criterion="c",
     )
     skill, reason = sel.select(st, grounded=True)
-    assert skill == ""  # no candidate accepts these args -> NO route
+    # RC: no candidate accepts these args -> the observe/clarify fallback
+    # (an empty-string route was a no-op the caller could mistake for
+    # 'no opinion'; the fallback is an executable, safe answer)
+    assert skill == "observe"
+    assert "no executable route" in reason
 
 
 # -- 5. ungrounded target -> no coordinate motion ------------------------------------

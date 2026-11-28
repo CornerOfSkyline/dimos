@@ -71,18 +71,27 @@ def _plan_with(subtasks: list[Subtask]) -> MissionPlan:
 
 
 def _travel(policy: FailurePolicy = FailurePolicy.ASK_USER) -> Subtask:
-    return Subtask(
+    st = Subtask(
         subtask_id="st-1", goal="travel to target",
         candidates=["move_to", "navigate_with_text"],
         args={"x": 1.0, "y": 2.0},
         success_criterion="pose within 0.5 m of target",
         failure_policy=policy,
     )
+    # RC: every adjudication needs an attempt binding; the old tests
+    # predate it — bind the run they all use.
+    st.bind_run("run-A", at=time.time() - 1.0)
+    return st
 
 
 def _snapshot(state: str, reason: str = "", run_id: str = "run-A",
               feedback: dict[str, Any] | None = None,
               finished_at: float | None = None) -> dict[str, Any]:
+    # RC: terminal snapshots carry time evidence by default (a terminal
+    # claim without finished_at is not success evidence); the caller
+    # can still pass None explicitly to test that rule.
+    if finished_at is None and state in ("COMPLETED", "FAILED", "CANCELLED"):
+        finished_at = time.time() + 1.0
     return {
         "run_id": run_id,
         "state": state,

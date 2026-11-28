@@ -32,6 +32,7 @@ Covers the task §3/§4 requirements:
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from dimos.navigation.experimental.mission_planner import (
@@ -204,7 +205,8 @@ def test_scenario_a_ungrounded_routes_to_observation() -> None:
     st.state = SubtaskState.UNRESOLVED
     skill, reason = sel.select(st, grounded=False)
     assert skill == "observe"
-    assert "not grounded" in reason
+    # RC wording: the reason names the ungrounded route situation
+    assert "ungrounded" in reason
 
 
 def test_scenario_a_ungrounded_motion_candidate_skipped() -> None:
@@ -241,7 +243,7 @@ def test_scenario_b_vln_needs_its_instruction() -> None:
         success_criterion="x",
     )
     skill, _ = sel.select(Subtravel, grounded=False)
-    assert skill == ""  # nothing valid: motion without args -> no route
+    assert skill == "observe"  # RC: no legal route falls back to observe/clarify
 
 
 def test_vln_with_instruction_routes() -> None:
@@ -260,8 +262,11 @@ def test_vln_with_instruction_routes() -> None:
 def _bound_snapshot(st: Subtask, **fields: Any) -> dict[str, Any]:
     """Bind the subtask's current attempt to a fresh run and return a
     snapshot carrying that run's id (the M2-03-GATE identity contract:
-    adjudication only accepts snapshots of THIS attempt's run)."""
+    adjudication only accepts snapshots of THIS attempt's run).
+    RC: terminal snapshots carry time evidence (finished_at) — a
+    terminal claim without settlement time is not proof."""
     st.bind_run("run-test")
+    fields.setdefault("finished_at", time.time() + 1.0)
     return {"run_id": "run-test", **fields}
 
 
