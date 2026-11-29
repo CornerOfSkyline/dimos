@@ -1,0 +1,92 @@
+/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:299: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+___________________ test_valid_plus_malformed_record_blocks ____________________
+scripts/collaboration/tests/test_rework04.py:154: in test_valid_plus_malformed_record_blocks
+    assert "payload" in out.lower(), out[-300:]
+E   AssertionError: [BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).
+E     
+E   assert 'payload' in '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n'
+E    +  where '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n' = <built-in method lower of str object at 0x74a03bcbcd50>()
+E    +    where <built-in method lower of str object at 0x74a03bcbcd50> = '[BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n'.lower
+_______________________ test_invalid_record_shape_blocks _______________________
+scripts/collaboration/tests/test_rework04.py:166: in test_invalid_record_shape_blocks
+    assert "payload" in out.lower(), out[-300:]
+E   AssertionError: [BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).
+E     
+E   assert 'payload' in '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n'
+E    +  where '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n' = <built-in method lower of str object at 0x74a03bcbd2f0>()
+E    +    where <built-in method lower of str object at 0x74a03bcbd2f0> = '[BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n'.lower
+_________________________ test_cli_flag_is_not_trusted _________________________
+scripts/collaboration/tests/test_rework04.py:191: in test_cli_flag_is_not_trusted
+    assert "VLN_TRUSTED_REVIEWERS" in out, out[-300:]
+E   AssertionError: [BLOCKED] no Gate Review: all 2 authoritative channel(s) are EMPTY (data is empty — not a read failure)
+E     
+E   assert 'VLN_TRUSTED_REVIEWERS' in '[BLOCKED] no Gate Review: all 2 authoritative channel(s) are EMPTY (data is empty — not a read failure)\n'
+________________ test_env_allowlist_trusts_independent_reviewer ________________
+scripts/collaboration/tests/test_rework04.py:211: in test_env_allowlist_trusts_independent_reviewer
+    assert rc == 0, capsys.readouterr().out
+E   AssertionError: [BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).
+E     
+E   assert 2 == 0
+_____________________ test_reviewer_equal_pr_author_blocks _____________________
+scripts/collaboration/tests/test_rework04.py:223: in test_reviewer_equal_pr_author_blocks
+    assert "distinct" in out.lower() or "independen" in out.lower(), out[-300:]
+E   AssertionError: [BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).
+E     
+E   assert ('distinct' in '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n' or 'independen' in '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n')
+E    +  where '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n' = <built-in method lower of str object at 0x74a03bcbd4d0>()
+E    +    where <built-in method lower of str object at 0x74a03bcbd4d0> = '[BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n'.lower
+E    +  and   '[blocked] no reviewer allow-list configured — author association alone is not trust. the user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n' = <built-in method lower of str object at 0x74a03bcbd4d0>()
+E    +    where <built-in method lower of str object at 0x74a03bcbd4d0> = '[BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).\n'.lower
+______________________ test_allowlist_multiple_env_logins ______________________
+scripts/collaboration/tests/test_rework04.py:241: in test_allowlist_multiple_env_logins
+    assert rc == 0
+E   assert 2 == 0
+----------------------------- Captured stdout call -----------------------------
+[BLOCKED] no reviewer allow-list configured — author association alone is not trust. The user must confirm the trusted reviewer login(s), then pass --trusted-reviewer <login> (repeatable/comma-separated).
+----------------------------- Captured stderr call -----------------------------
+[channel] pr_conversation: ok, records=1
+[channel] pr_reviews: ok, records=0
+[channel] inline_comments (non-authoritative): ok, records=0
+_______________ test_parser_accepts_reviewed_pr_head_sha_format ________________
+scripts/collaboration/tests/test_rework04.py:260: in test_parser_accepts_reviewed_pr_head_sha_format
+    assert rec is not None
+E   assert None is not None
+______________ test_validator_rejects_empty_implementation_commit ______________
+scripts/collaboration/tests/test_rework04.py:304: in test_validator_rejects_empty_implementation_commit
+    impl = _git_commit(repo, "empty", {}, allow_empty=True)
+scripts/collaboration/tests/test_rework04.py:280: in _git_commit
+    subprocess.run(cmd, cwd=repo, check=True)
+../../miniforge3/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['git', '-c', 'user.email=t@e.c', '-c', '--allow-empty', 'user.name=t', 'commit', '-q', '-m', 'empty']' returned non-zero exit status 128.
+----------------------------- Captured stderr call -----------------------------
+error: 键名没有包含一个小节名称：--allow-empty
+fatal: 无法解析命令行中的配置
+__________________ test_validator_rejects_uninspectable_diff ___________________
+scripts/collaboration/tests/test_rework04.py:320: in test_validator_rejects_uninspectable_diff
+    assert any("inspect" in e.lower() for e in errs), errs
+E   AssertionError: []
+E   assert False
+E    +  where False = any(<generator object test_validator_rejects_uninspectable_diff.<locals>.<genexpr> at 0x74a03bb7aa80>)
+____________________ test_skill_references_protected_config ____________________
+scripts/collaboration/tests/test_rework04.py:329: in test_skill_references_protected_config
+    assert "VLN_TRUSTED_REVIEWERS" in skill, (
+E   AssertionError: the Skill must consume the protected reviewer configuration
+E   assert 'VLN_TRUSTED_REVIEWERS' in "---\nname: vln-revise\ndescription: Apply a Gate Review's must-fix items on the existing task branch — bounded to the...en if the old verdict was ACCEPTED — a new head\n  needs a new review, and merges need explicit user authorization).\n"
+=========================== short test summary info ============================
+FAILED scripts/collaboration/tests/test_rework04.py::test_valid_plus_malformed_record_blocks
+FAILED scripts/collaboration/tests/test_rework04.py::test_invalid_record_shape_blocks
+FAILED scripts/collaboration/tests/test_rework04.py::test_cli_flag_is_not_trusted
+FAILED scripts/collaboration/tests/test_rework04.py::test_env_allowlist_trusts_independent_reviewer
+FAILED scripts/collaboration/tests/test_rework04.py::test_reviewer_equal_pr_author_blocks
+FAILED scripts/collaboration/tests/test_rework04.py::test_allowlist_multiple_env_logins
+FAILED scripts/collaboration/tests/test_rework04.py::test_parser_accepts_reviewed_pr_head_sha_format
+FAILED scripts/collaboration/tests/test_rework04.py::test_validator_rejects_empty_implementation_commit
+FAILED scripts/collaboration/tests/test_rework04.py::test_validator_rejects_uninspectable_diff
+FAILED scripts/collaboration/tests/test_rework04.py::test_skill_references_protected_config
+10 failed in 0.62s

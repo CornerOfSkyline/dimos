@@ -10,10 +10,10 @@
 | Task | VLN-COLLAB-00（含 REWORK-01/02/03 整改链） |
 | PR | https://github.com/CornerOfSkyline/dimos/pull/1（OPEN，未合并） |
 | Base | `main @ 4f1487930afbd286f60dbda4396cd8606df2be08` |
-| implementation_sha | `79ec3a32beec0e640c79d4be7c692371d44e698d`（真实代码/测试/配置提交） |
+| implementation_sha | `2fd08cb7df03e28ce70179288553d9dd7988d61c`（REVIEW-04 真实代码/测试/配置提交） |
 | head_sha | 同上（报告所描述的实现提交；最终报告提交按收窄豁免叠加） |
 | 最终 PR Head | 推送后三方验证（ls-remote == API == PR head），见完成回复——不预填 |
-| 本地测试 | `pytest scripts/collaboration/tests -q` → **101 passed / 0 failed**（离线确定性，传输边界 mock） |
+| 本地测试 | `pytest scripts/collaboration/tests -q` → **112 passed / 0 failed**（离线确定性，传输边界 mock） |
 | CI（本轮） | 推送后真实运行，run id 与结果见完成回复（不预填、不宣称） |
 | Execution Status | **REVIEW_READY** |
 | Merge Authorization | **NOT AUTHORIZED** |
@@ -41,6 +41,24 @@
 - live Issue→PR→review→revision 生命周期、远程标签初始化、Smoke Issue：**未授权，未执行**（NOT_RUN）
 - Windows 实测：NOT_RUN（部署目标为 Ubuntu）
 - reviewer allow-list 账号：需用户确认（未确认前生产 Gate 保持 BLOCKED 设计）
+
+### REVIEW-04 revision（评审 7256771830，bound to `0856f38`）
+
+| 项 | 状态 | 要点 |
+|---|---|---|
+| R4 畸形记录 (P0) | PASS | 任一畸形/非法记录行 → 整个通道 payload 失败（拒绝部分成功）；有效+畸形同通道 → rc=2 |
+| R4 独立评审身份 (P0) | **强制生效 / 生产身份 BLOCKED** | allow-list 仅来自操作者设置的 `VLN_TRUSTED_REVIEWERS`（CLI 参数被拒绝）；可信评审者必须与 PR 作者**不同**——当前唯一已知身份即 PR 作者，故 Gate 正确 BLOCKED，等待用户配置独立评审账号 |
+| R5 空/不可检 diff (P0/P1) | PASS | validator 检查 diff 返回码：git 失败 → fail-closed 拒绝；空提交 → 拒绝 |
+| P1 Skill | PASS | /vln-revise 记录受保护配置与独立性要求，无硬编码账号 |
+| 解析器 | PASS | `Reviewed PR Head SHA:` 真实格式可解析、四条 findings 全提取（该评审此前完全未被识别） |
+
+证据：`rework04_red.log`（修复前 10 项真实失败）、
+`rework04_unit_tests_green.log`（112 passed）、
+`rework04_live_no_allowlist.log`、`rework04_live_author_identity_blocked.log`、
+`rework04_live_parse_new_review.log`。
+
+**用户需确认的事项**：配置一个与 PR 作者不同的独立评审账号（`VLN_TRUSTED_REVIEWERS`），
+在此之前生产 Gate 保持 BLOCKED（设计如此）。
 
 ---
 
