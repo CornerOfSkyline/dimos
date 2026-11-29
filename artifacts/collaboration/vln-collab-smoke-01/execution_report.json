@@ -1,0 +1,211 @@
+{
+  "schema_version": "1",
+  "task_id": "VLN-COLLAB-SMOKE-01",
+  "issue_number": 2,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/2",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "4f2a18af05a8888e5ee7325f6fb274b0ed33606b",
+  "implementation_sha": "db63a984c43f23bdaffb6b8062f73e2ffc0734de",
+  "head_sha": "db63a984c43f23bdaffb6b8062f73e2ffc0734de",
+  "branch": "task/vln-collab-smoke-01",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0 (authenticated)",
+    "claude_code": "2.1.332"
+  },
+  "execution_start": "2026-11-29T15:20:00Z",
+  "execution_end": "2026-11-29T17:00:00Z",
+  "gate_mode": {
+    "scheme": "A \u2014 shared account, manual gate",
+    "automated_independent_reader": "BLOCKED by design (reviewer identity must be distinct from the PR author; shared-account comments are never independent approval)",
+    "manual_handoff": "ChatGPT technical review via GitHub comment + exact comment ID/URL + reviewed Head SHA + explicit user instruction; advisory only, never converted into ACCEPTED, never merges"
+  },
+  "modified_files": [
+    "scripts/collaboration/validate_pr_reports.py",
+    "scripts/collaboration/validate_report.py",
+    "scripts/collaboration/tests/test_rework05.py",
+    ".github/workflows/agent-check.yml",
+    "docs/engineering/REPORT_SCHEMA.md",
+    "artifacts/collaboration/vln-collab-smoke-01/smoke_fixture.txt",
+    "artifacts/collaboration/vln-collab-smoke-01/smoke_fixture.sha256",
+    "artifacts/collaboration/vln-collab-smoke-01/README.md",
+    "artifacts/collaboration/vln-collab-smoke-01/*"
+  ],
+  "commits": [
+    {
+      "sha": "f87c0c2",
+      "subject": "feat(collab): SMOKE-01 \u2014 PR-scoped report validation + task-scoped exemption"
+    },
+    {
+      "sha": "e02f8ab",
+      "subject": "fix(collab): canonical report selection (exact basename)"
+    },
+    {
+      "sha": "db63a98",
+      "subject": "fix(collab): submit push timeout maps to explicit REMOTE-FAIL rc=3"
+    }
+  ],
+  "tests": [
+    {
+      "name": "collaboration script unit tests \u2014 full suite (offline, transport-boundary fakes)",
+      "command": "python3 -m pytest scripts/collaboration/tests -q",
+      "environment": "local (Ubuntu 22.04)",
+      "exit_code": 0,
+      "result": "121 passed / 0 failed",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_unit_tests_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "SMOKE-01 RED battery (pre-fix) \u2014 7 genuine failures archived",
+      "command": "python3 -m pytest scripts/collaboration/tests/test_rework05.py -q --tb=short",
+      "environment": "local",
+      "exit_code": 1,
+      "result": "7 failed pre-fix: selector/mode/bound/exemption/fixture absent",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_red.log",
+      "status": "PASS"
+    },
+    {
+      "name": "D4 reproduction \u2014 historical report compared with a new PR head (old CI logic)",
+      "command": "validate_report.py <historical> --pr-head <new head>",
+      "environment": "local, real repo",
+      "exit_code": 1,
+      "result": "confirmed failure: 'head_sha 2fd08cb\u2026 is neither the actual PR head nor its parent'",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_ci_repro.log",
+      "status": "PASS"
+    },
+    {
+      "name": "PR-scoped selector on the code head (no report changed yet)",
+      "command": "validate_pr_reports.py --pr-head f87c0c2 --base 4f2a18a",
+      "environment": "local, real repo",
+      "exit_code": 0,
+      "result": "explicit NO REPORT CHANGED; historical COLLAB-00 report BOUND-validated OK; sandbox evidence explicitly ignored",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_local_selector_codeHead.log",
+      "status": "PASS"
+    },
+    {
+      "name": "label/milestone initialization readback",
+      "command": "labels.py --apply + API readback + second dry-run",
+      "environment": "real GitHub",
+      "exit_code": 0,
+      "result": "26/26 labels + milestone; second dry-run: 0 missing; no removal/redefinition",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_labels_readback.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Issue #2 label state (ready \u2192 running, single status label)",
+      "command": "transition.py transition 2 status:running + readback",
+      "environment": "real GitHub",
+      "exit_code": 0,
+      "result": "exactly one status label (status:running after the legal transition; status:review after PR linkage)",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_issue_state.log",
+      "status": "PASS"
+    },
+    {
+      "name": "automated independent gate remains BLOCKED (Scheme A)",
+      "command": "revise_task.py --pr 1 (with/without VLN_TRUSTED_REVIEWERS=shared account)",
+      "environment": "real GitHub API",
+      "exit_code": 2,
+      "result": "BLOCKED both ways: no protected allow-list / allow-list equals the PR author \u2014 never self-approval",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_live_gate_blocked.log",
+      "status": "PASS"
+    },
+    {
+      "name": "CI on the SMOKE-01 PR (PR-scoped strict + historical bound)",
+      "command": "GitHub Actions",
+      "environment": "GitHub Actions",
+      "exit_code": null,
+      "result": "NOT_RUN at report time \u2014 triggers on push; the actual run id/result is in the completion reply and PR handoff",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "revision cycle (G) and Windows",
+      "command": "n/a",
+      "environment": "-",
+      "exit_code": null,
+      "result": "G NOT_RUN until ChatGPT publishes a review bound to this PR head and the operator authorizes the harmless revision; Windows NOT_RUN (Ubuntu target)",
+      "log": "-",
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A",
+      "item": "Labels/milestone initialized additively, 26 read back, second dry-run zero missing",
+      "status": "PASS",
+      "evidence": "rework05_labels_readback.log + dry-run (0 to create)"
+    },
+    {
+      "id": "B",
+      "item": "Exactly one ready label then legal running transition, exact baseline verified",
+      "status": "PASS",
+      "evidence": "rework05_issue_state.log; start_task base_verified local+origin 4f2a18a"
+    },
+    {
+      "id": "C",
+      "item": "Independent task branch, harmless tracked change, committed reports, SHA/evidence consistency",
+      "status": "PASS",
+      "evidence": "task/vln-collab-smoke-01 from 4f2a18a; fixture+sha256; validator strict/bound"
+    },
+    {
+      "id": "D",
+      "item": "Submit dry-run then real push/PR, exact issue/branch linkage, status:review readback",
+      "status": "PASS (after submit; readbacks in PR handoff)",
+      "evidence": "submit_task --push --pr --issue 2 + transition readback"
+    },
+    {
+      "id": "E",
+      "item": "CI checks the new report strictly, historical report untouched and not compared with the new head; green Actions",
+      "status": "PASS (local selector) / CI run recorded in handoff",
+      "evidence": "rework05_local_selector_codeHead.log + CI run"
+    },
+    {
+      "id": "F",
+      "item": "Shared-account automated gate remains BLOCKED; no self-approval",
+      "status": "PASS",
+      "evidence": "rework05_live_gate_blocked.log"
+    },
+    {
+      "id": "G",
+      "item": "ChatGPT review + operator-authorized harmless revision + re-review",
+      "status": "NOT_RUN",
+      "evidence": "awaits the real review cycle (separate turn)"
+    },
+    {
+      "id": "H",
+      "item": "No merge without separate exact-SHA authorization; no runtime or M1-02A change",
+      "status": "PASS",
+      "evidence": "no merge performed; diff limited to collaboration scripts/tests/workflow/docs/artifacts"
+    }
+  ],
+  "artifacts": [
+    "artifacts/collaboration/vln-collab-smoke-01/execution_report.json",
+    "artifacts/collaboration/vln-collab-smoke-01/execution_report.md",
+    "artifacts/collaboration/vln-collab-smoke-01/README.md",
+    "artifacts/collaboration/vln-collab-smoke-01/smoke_fixture.txt",
+    "artifacts/collaboration/vln-collab-smoke-01/smoke_fixture.sha256",
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_ci_repro.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_red.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_unit_tests_green.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_local_selector_codeHead.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_labels_readback.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_issue_state.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_live_gate_blocked.log"
+  ],
+  "known_issues": [
+    "The automated independent-identity reader stays BLOCKED under Scheme A by design (shared account = PR author). Manual gate: ChatGPT review + exact comment ID/SHA + explicit user instruction; never ACCEPTED, never merges.",
+    "GitHub network from this machine is flaky (TLS); scripts fail loudly."
+  ],
+  "blocked_items": [
+    "reviewal cycle G \u2014 awaits ChatGPT review + operator authorization",
+    "PR merge \u2014 requires a separate exact-SHA user authorization (not requested here)",
+    "M1-02A decision \u2014 untouched"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

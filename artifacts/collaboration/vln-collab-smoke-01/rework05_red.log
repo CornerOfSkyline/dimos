@@ -1,0 +1,48 @@
+/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:299: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+__________________ test_selector_new_strict_historical_bound ___________________
+scripts/collaboration/tests/test_rework05.py:79: in test_selector_new_strict_historical_bound
+    import validate_pr_reports as vpr
+E   ModuleNotFoundError: No module named 'validate_pr_reports'
+__________________ test_changed_report_with_wrong_head_fails ___________________
+scripts/collaboration/tests/test_rework05.py:92: in test_changed_report_with_wrong_head_fails
+    import validate_pr_reports as vpr
+E   ModuleNotFoundError: No module named 'validate_pr_reports'
+______________________ test_no_changed_report_is_explicit ______________________
+scripts/collaboration/tests/test_rework05.py:105: in test_no_changed_report_is_explicit
+    import validate_pr_reports as vpr
+E   ModuleNotFoundError: No module named 'validate_pr_reports'
+__________________________ test_deleted_report_fails ___________________________
+scripts/collaboration/tests/test_rework05.py:116: in test_deleted_report_fails
+    import validate_pr_reports as vpr
+E   ModuleNotFoundError: No module named 'validate_pr_reports'
+________ test_bound_mode_skips_head_comparison_but_keeps_object_checks _________
+scripts/collaboration/tests/test_rework05.py:136: in test_bound_mode_skips_head_comparison_but_keeps_object_checks
+    errs = vr.validate(rep, repo, tree, pr_head=None, report_path=REPORT_NEW,
+E   TypeError: validate() got an unexpected keyword argument 'bound_mode'
+______________________ test_evidence_path_is_task_scoped _______________________
+scripts/collaboration/tests/test_rework05.py:146: in test_evidence_path_is_task_scoped
+    assert vr.is_evidence_path(EVID_NEW, smoke_rel)
+E   AssertionError: assert False
+E    +  where False = <function is_evidence_path at 0x7898088c65c0>('artifacts/collaboration/vln-collab-smoke-01/evidence.log', 'artifacts/collaboration/vln-collab-smoke-01/execution_report.json')
+E    +    where <function is_evidence_path at 0x7898088c65c0> = <module 'validate_report' from '/home/zjf/workspace/dimos_ws/scripts/collaboration/validate_report.py'>.is_evidence_path
+___________________ test_smoke_fixture_is_tracked_and_stable ___________________
+scripts/collaboration/tests/test_rework05.py:160: in test_smoke_fixture_is_tracked_and_stable
+    assert fixture.is_file(), f"missing smoke fixture: {fixture}"
+E   AssertionError: missing smoke fixture: /home/zjf/workspace/dimos_ws/artifacts/collaboration/vln-collab-smoke-01/smoke_fixture.txt
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = PosixPath('/home/zjf/workspace/dimos_ws/artifacts/collaboration/vln-collab-smoke-01/smoke_fixture.txt').is_file
+=========================== short test summary info ============================
+FAILED scripts/collaboration/tests/test_rework05.py::test_selector_new_strict_historical_bound
+FAILED scripts/collaboration/tests/test_rework05.py::test_changed_report_with_wrong_head_fails
+FAILED scripts/collaboration/tests/test_rework05.py::test_no_changed_report_is_explicit
+FAILED scripts/collaboration/tests/test_rework05.py::test_deleted_report_fails
+FAILED scripts/collaboration/tests/test_rework05.py::test_bound_mode_skips_head_comparison_but_keeps_object_checks
+FAILED scripts/collaboration/tests/test_rework05.py::test_evidence_path_is_task_scoped
+FAILED scripts/collaboration/tests/test_rework05.py::test_smoke_fixture_is_tracked_and_stable
+7 failed in 0.33s

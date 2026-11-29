@@ -1,0 +1,6 @@
+=== REPRODUCTION: current CI logic on a NEW PR head ===
+Historical report: artifacts/collaboration/vln-collab-00/execution_report.json (bound head_sha=2fd08cb)
+Simulated new PR head: 4f2a18af05a8888e5ee7325f6fb274b0ed33606b
+Command: validate_report.py <historical> --pr-head <new pr head>
+[FAIL] artifacts/collaboration/vln-collab-00/execution_report.json: head_sha 2fd08cb7df03 is neither the actual PR head (4f2a18af05a8) nor its parent
+rc=1

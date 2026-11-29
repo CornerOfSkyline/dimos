@@ -1,0 +1,9 @@
+=== automated independent gate (Scheme A: must stay BLOCKED) ===
+--- no allow-list configured:
+[channel] pr_reviews: ok, records=0
+[channel] inline_comments (non-authoritative): ok, records=0
+[BLOCKED] no reviewer allow-list configured — author association alone is not trust. The operator must set the protected environment variable VLN_TRUSTED_REVIEWERS (comma-separated logins) to an identity DISTINCT from the PR author/executor.
+--- shared account as reviewer (independence check):
+[channel] pr_reviews: ok, records=0
+[channel] inline_comments (non-authoritative): ok, records=0
+[BLOCKED] the trusted reviewer(s) ['CornerOfSkyline'] equal the PR author 'CornerOfSkyline' — the reviewer must be DISTINCT from the PR author/executor for an independent Gate Review. Configure VLN_TRUSTED_REVIEWERS with the independent reviewer identity.

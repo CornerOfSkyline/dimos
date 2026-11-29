@@ -181,3 +181,31 @@ def test_noncanonical_sandbox_evidence_is_explicitly_ignored(tmp_path) -> None:
     assert rc == 0, blob
     assert sandbox in info["ignored"], info
     assert any("NOT a canonical task report" in m for m in msgs), msgs
+
+
+def test_submit_push_timeout_is_remote_fail(monkeypatch, tmp_path) -> None:
+    """SMOKE-01: a hung push maps to the explicit REMOTE-FAIL contract via
+    the REAL production helper (no uncaught TimeoutExpired)."""
+    import subprocess as sp
+    import submit_task as st
+
+    def boom(*a, **k):
+        raise sp.TimeoutExpired(cmd="git push", timeout=180)
+    monkeypatch.setattr(sp, "run", boom)
+    ok, detail = st._push_branch(tmp_path, "task/x")
+    assert ok is False
+    assert "timed out" in detail, detail
+
+    class _P:
+        returncode = 1
+        stderr = "fatal: TLS connection terminated"
+    monkeypatch.setattr(sp, "run", lambda *a, **k: _P())
+    ok, detail = st._push_branch(tmp_path, "task/x")
+    assert ok is False and "TLS" in detail
+
+    class _OK:
+        returncode = 0
+        stderr = ""
+    monkeypatch.setattr(sp, "run", lambda *a, **k: _OK())
+    ok, detail = st._push_branch(tmp_path, "task/x")
+    assert ok is True and detail == ""
