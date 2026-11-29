@@ -76,5 +76,5 @@ see **`docs/engineering/VLN_STATE_REVIEW.md`** (Issue #4).
 
 In-flight task state lives in GitHub Issues (enabled) with `status:*` labels;
 this file is the verified snapshot. Collaboration V1.0 is frozen; the running
-sim stack (office_555) was not touched by this review and the last verified
-robot rest state stands.
+sim stack (office_555) was not touched by this review; the last observed robot
+rest state is historical (no new observation in this revision).
