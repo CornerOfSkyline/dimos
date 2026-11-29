@@ -1,0 +1,213 @@
+{
+  "ts": "2026-11-28T13:33:42.931268+00:00",
+  "variant": "normal",
+  "nav_skill": "vln",
+  "selection_mode": "policy",
+  "authorization_label": "ASSISTED MULTI-STAGE MISSION: every motion stage authorized by the operator's stage script (a user message per stage in production); plan/selector recommend only; NOT an autonomous multi-motion loop",
+  "mission_task": "go to the target area, then observe and confirm what is there",
+  "start_pose": {
+    "x": -11.0015,
+    "y": -15.2055,
+    "yaw_deg": 6.42
+  },
+  "target_anchor": {
+    "x": -10.4611,
+    "y": -15.2108,
+    "yaw_deg": 5.45
+  },
+  "final_plan": {
+    "mission_id": "8ab322395c38",
+    "user_task": "go to the target area, then observe and confirm what is there",
+    "goal": "Reach the target area and verify the goal condition by observation",
+    "success_conditions": [
+      "The robot is at the target area (pose evidence)",
+      "The observation confirms the goal condition"
+    ],
+    "subtasks": [
+      {
+        "subtask_id": "st-1",
+        "goal": "Travel to the target area named in the mission",
+        "candidates": [
+          "move_to",
+          "active_vln"
+        ],
+        "args": {
+          "x": -10.4611,
+          "y": -15.2108
+        },
+        "success_criterion": "odometry within 0.6 m of the tagged anchor (-10.46, -15.21)",
+        "state": "succeeded",
+        "failure_policy": "ask_user",
+        "attempts": 1,
+        "last_skill": "move_to",
+        "last_reason": null,
+        "evidence": [
+          "[21:33:40] grounded by operator anchor at (-10.46, -15.21)",
+          "[21:33:40] policy-mode selection: move_to (first valid candidate in preference order (table-validated))",
+          "[21:33:41] move_to: success criterion verified (state=COMPLETED)"
+        ]
+      },
+      {
+        "subtask_id": "st-2",
+        "goal": "Observe the target and confirm the mission's goal condition",
+        "candidates": [
+          "observe"
+        ],
+        "args": {},
+        "success_criterion": "An observation of the target exists and satisfies the mission's stated goal condition (e.g. the object is visible in the frame)",
+        "state": "uncertain",
+        "failure_policy": "ask_user",
+        "attempts": 0,
+        "last_skill": null,
+        "last_reason": null,
+        "evidence": [
+          "[21:33:41] live frame captured at the end pose (semantic confirmation NOT run \u2014 no goal-condition claim made)"
+        ]
+      }
+    ],
+    "time_budget_s": 600.0,
+    "max_subtask_attempts": 2,
+    "version": 1,
+    "created_at": 1795872811.9994156,
+    "plan_reason": "deterministic template (navigate-then-observe)"
+  },
+  "mission_state": "waiting_user",
+  "stages": [
+    {
+      "stage": "plan",
+      "ts": "2026-11-28T13:33:31.999533+00:00",
+      "plan": {
+        "mission_id": "8ab322395c38",
+        "user_task": "go to the target area, then observe and confirm what is there",
+        "goal": "Reach the target area and verify the goal condition by observation",
+        "success_conditions": [
+          "The robot is at the target area (pose evidence)",
+          "The observation confirms the goal condition"
+        ],
+        "subtasks": [
+          {
+            "subtask_id": "st-1",
+            "goal": "Travel to the target area named in the mission",
+            "candidates": [
+              "navigate_with_text",
+              "active_vln"
+            ],
+            "args": {},
+            "success_criterion": "The robot's odometry shows it at the target area (distance to the area's known anchor within tolerance), or the navigation tool's own arrival report for a verifiable goal",
+            "state": "unresolved",
+            "failure_policy": "ask_user",
+            "attempts": 0,
+            "last_skill": null,
+            "last_reason": "target area not grounded (no coordinates or tagged anchor given)",
+            "evidence": []
+          },
+          {
+            "subtask_id": "st-2",
+            "goal": "Observe the target and confirm the mission's goal condition",
+            "candidates": [
+              "observe"
+            ],
+            "args": {},
+            "success_criterion": "An observation of the target exists and satisfies the mission's stated goal condition (e.g. the object is visible in the frame)",
+            "state": "pending",
+            "failure_policy": "ask_user",
+            "attempts": 0,
+            "last_skill": null,
+            "last_reason": null,
+            "evidence": []
+          }
+        ],
+        "time_budget_s": 600.0,
+        "max_subtask_attempts": 2,
+        "version": 1,
+        "created_at": 1795872811.9994156,
+        "plan_reason": "deterministic template (navigate-then-observe)"
+      },
+      "status": "mission 8ab322395c38 v1 [failed]\ntask: go to the target area, then observe and confirm what is there\ngoal: Reach the target area and verify the goal condition by observation\n  st-1 [unresolved] Travel to the target area named in the mission \u2014 target area not grounded (no coordinates or tagged anchor given)\n  st-2 [pending] Observe the target and confirm the mission's goal condition"
+    },
+    {
+      "stage": "ground",
+      "ts": "2026-11-28T13:33:36.849799+00:00",
+      "method": "real 1.5 m PD move; tag the landing pose",
+      "pd_outcome": "stuck",
+      "moved_m": 0.54,
+      "target_pose": {
+        "x": -10.4611,
+        "y": -15.2108,
+        "yaw_deg": 5.45
+      }
+    },
+    {
+      "stage": "reset",
+      "ts": "2026-11-28T13:33:40.366971+00:00",
+      "method": "real PD move back to the mission start",
+      "pd_outcome": "stuck",
+      "pose": {
+        "x": -11.0417,
+        "y": -15.2059,
+        "yaw_deg": 7.67
+      }
+    },
+    {
+      "stage": "select",
+      "ts": "2026-11-28T13:33:40.367219+00:00",
+      "subtask": "st-1",
+      "skill": "move_to",
+      "reason": "first valid candidate in preference order (table-validated)",
+      "grounded": false,
+      "selection_mode": "policy"
+    },
+    {
+      "stage": "navigate",
+      "ts": "2026-11-28T13:33:41.930862+00:00",
+      "skill": "move_to",
+      "duration_s": 0.76,
+      "message": "done (done=True)",
+      "end_pose": {
+        "x": -10.5259,
+        "y": -15.197,
+        "yaw_deg": 2.63
+      },
+      "at_rest": true,
+      "runtime_snapshot": {
+        "run_id": "d71fda4a42034ea79fada4f0fc3c002a",
+        "policy_name": "active_vln",
+        "instruction": "go to the target area, then observe and confirm what is there",
+        "state": "COMPLETED",
+        "current_turn": 0,
+        "max_turns": 40,
+        "current_stage": null,
+        "started_at": 1795872820.367448,
+        "updated_at": 1795872821.130537,
+        "finished_at": 1795872821.130537,
+        "termination_reason": "DRIVER_MOVE_TO_ANALOGUE",
+        "error_message": "done",
+        "last_feedback": null,
+        "stale_s": null
+      }
+    },
+    {
+      "stage": "verify",
+      "ts": "2026-11-28T13:33:41.930994+00:00",
+      "criterion": "odometry within 0.6 m of the tagged anchor (-10.46, -15.21)",
+      "distance_to_anchor_m": 0.066,
+      "criterion_ok": true,
+      "frame_captured": true,
+      "semantic_confirmation_run": false,
+      "semantic_confirmed": null,
+      "semantic_judgment": null
+    },
+    {
+      "stage": "adjudicate",
+      "ts": "2026-11-28T13:33:41.931117+00:00",
+      "subtask": "st-1",
+      "state": "succeeded",
+      "reason": "criterion verified",
+      "next_action": "continue",
+      "next_reason": "proceed to the next pending subtask",
+      "mission_state": "waiting_user"
+    }
+  ],
+  "robot_at_rest": true,
+  "rest_drift_m": 0.0065
+}

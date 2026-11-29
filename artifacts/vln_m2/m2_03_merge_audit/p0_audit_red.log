@@ -1,0 +1,190 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2687889 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 9 items
+
+dimos/navigation/experimental/test_merge_audits.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[31m             [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m______________ test_failed_subtask_select_returns_no_motion_skill ______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_failed_subtask_select_returns_no_motion_skill[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A FAILED subtask polling select() must NOT get back a motion skill[39;49;00m
+    [33m    name (RED: the pre-MERGE code returned last_skill='move_to')."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+        sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            {[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrun-A[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mEXECUTION_ERROR[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+             [33m"[39;49;00m[33mfinished_at[39;49;00m[33m"[39;49;00m: time.time() + [94m1.0[39;49;00m},[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mFalse[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        [94massert[39;49;00m st.state == SubtaskState.FAILED[90m[39;49;00m
+        skill, reason = sel.select(st, grounded=[94mTrue[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m skill [95mnot[39;49;00m [95min[39;49;00m ([33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m), ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33msettled subtask re-offered motion skill [39;49;00m[33m{[39;49;00mskill[33m!r}[39;49;00m[33m: [39;49;00m[33m{[39;49;00mreason[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+[1m[31mE       AssertionError: settled subtask re-offered motion skill 'move_to': subtask already settled[0m
+[1m[31mE       assert 'move_to' not in ('move_to', 'active_vln')[0m
+
+reason     = 'subtask already settled'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7af5b48efdd0>
+skill      = 'move_to'
+st         = Subtask(subtask_id='st-1', goal='travel', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, success_cri...=['[09:57:33] move_to: failed (EXECUTION_ERROR)'], bound_run_id='run-A', bound_at=1795917452.7218437, bound_call=False)
+
+[1m[31mdimos/navigation/experimental/test_merge_audits.py[0m:77: AssertionError
+[31m[1m____________ test_cancelled_subtask_select_returns_no_motion_skill _____________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_cancelled_subtask_select_returns_no_motion_skill[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+        sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            {[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrun-A[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCANCELLED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mUSER_CANCELLED[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+             [33m"[39;49;00m[33mfinished_at[39;49;00m[33m"[39;49;00m: time.time() + [94m1.0[39;49;00m},[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mFalse[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill, _ = sel.select(st, grounded=[94mTrue[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m skill [95mnot[39;49;00m [95min[39;49;00m ([33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'move_to' not in ('move_to', 'active_vln')[0m
+
+_          = 'subtask already settled'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7af5b3fe5f40>
+skill      = 'move_to'
+st         = Subtask(subtask_id='st-1', goal='travel', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, success_cri...: cancelled by the user (run identity verified)'], bound_run_id='run-A', bound_at=1795917452.8954608, bound_call=False)
+
+[1m[31mdimos/navigation/experimental/test_merge_audits.py[0m:92: AssertionError
+[31m[1m_____________ test_blocked_subtask_select_returns_no_motion_skill ______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_blocked_subtask_select_returns_no_motion_skill[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""BLOCKED is a routing-question state, but re-offering the SAME motion[39;49;00m
+    [33m    skill from select() bypasses the failure-policy path (next_action is[39;49;00m
+    [33m    the sanctioned re-route API). The audit's rule: select() answers[39;49;00m
+    [33m    ROUTING questions for unsettled work only."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+        sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            {[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrun-A[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mEXECUTION_ERROR[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+             [33m"[39;49;00m[33mlast_feedback[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mexecution_status[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+             [33m"[39;49;00m[33mfinished_at[39;49;00m[33m"[39;49;00m: time.time() + [94m1.0[39;49;00m},[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mFalse[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        [94massert[39;49;00m st.state == SubtaskState.BLOCKED[90m[39;49;00m
+        skill, _ = sel.select(st, grounded=[94mTrue[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m skill [95mnot[39;49;00m [95min[39;49;00m ([33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'move_to' not in ('move_to', 'active_vln')[0m
+
+_          = 'subtask already settled'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7af5b3fe6d20>
+skill      = 'move_to'
+st         = Subtask(subtask_id='st-1', goal='travel', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, success_cri...vidence=['[09:57:33] move_to: blocked (BLOCKED)'], bound_run_id='run-A', bound_at=1795917452.9027948, bound_call=False)
+
+[1m[31mdimos/navigation/experimental/test_merge_audits.py[0m:111: AssertionError
+[31m[1m____________ test_succeeded_subtask_select_returns_no_motion_skill _____________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_succeeded_subtask_select_returns_no_motion_skill[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+        sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            {[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrun-A[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCOMPLETED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mGOAL[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+             [33m"[39;49;00m[33mfinished_at[39;49;00m[33m"[39;49;00m: time.time() + [94m1.0[39;49;00m},[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill, _ = sel.select(st, grounded=[94mTrue[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m skill [95mnot[39;49;00m [95min[39;49;00m ([33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'move_to' not in ('move_to', 'active_vln')[0m
+
+_          = 'subtask already settled'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7af5b3fe7b00>
+skill      = 'move_to'
+st         = Subtask(subtask_id='st-1', goal='travel', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, success_cri...o: success criterion verified (state=COMPLETED)'], bound_run_id='run-A', bound_at=1795917452.9093194, bound_call=False)
+
+[1m[31mdimos/navigation/experimental/test_merge_audits.py[0m:124: AssertionError
+[31m[1m_____________________ test_call_result_cannot_be_fed_twice _____________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_call_result_cannot_be_fed_twice[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The same call result adjudicating twice: the second feed must be[39;49;00m
+    [33m    rejected (RED: the pre-MERGE code adjudicated it again, consuming[39;49;00m
+    [33m    another attempt)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+        st.bind_call(at=time.time())[90m[39;49;00m
+        result = _call_result([94mTrue[39;49;00m)[90m[39;49;00m
+        s1, _ = sel.adjudicate(st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, result,[90m[39;49;00m
+                               criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m s1 == SubtaskState.SUCCEEDED[90m[39;49;00m
+        [90m# a second poll feeds the SAME result:[39;49;00m[90m[39;49;00m
+        s2, why = sel.adjudicate(st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, result,[90m[39;49;00m
+                                 criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m s2 == SubtaskState.UNCERTAIN[90m[39;49;00m
+[1m[31mE       AssertionError: assert <SubtaskState...: 'succeeded'> == <SubtaskState...: 'uncertain'>[0m
+[1m[31mE         [0m
+[1m[31mE         - uncertain[0m
+[1m[31mE         + succeeded[0m
+
+_          = 'criterion verified (call identity)'
+result     = {'call_completed': True, 'distance_to_anchor_m': 0.1}
+s1         = <SubtaskState.SUCCEEDED: 'succeeded'>
+s2         = <SubtaskState.SUCCEEDED: 'succeeded'>
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7af5b3fe6000>
+st         = Subtask(subtask_id='st-1', goal='travel', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, success_cri...57:33] move_to: call completed + criterion verified'], bound_run_id=None, bound_at=1795917453.9177392, bound_call=True)
+why        = 'criterion verified (call identity)'
+
+[1m[31mdimos/navigation/experimental/test_merge_audits.py[0m:159: AssertionError
+[31m[1m___________ test_old_call_result_cannot_adjudicate_a_retried_attempt ___________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_old_call_result_cannot_adjudicate_a_retried_attempt[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A retry attempt rebinds (bind_call again): the OLD attempt's call[39;49;00m
+    [33m    result must not adjudicate the NEW attempt (cross-retry reuse — RED[39;49;00m
+    [33m    pre-MERGE: bound_call stayed true and the old result passed)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+        st.bind_call(at=time.time())[90m[39;49;00m
+        s1, _ = sel.adjudicate(st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, _call_result([94mFalse[39;49;00m),[90m[39;49;00m
+                               criterion_check=[94mlambda[39;49;00m obs: [94mFalse[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m s1 == SubtaskState.FAILED[90m[39;49;00m
+        [90m# the retry: a NEW synchronous call[39;49;00m[90m[39;49;00m
+        st.bind_call(at=time.time())[90m[39;49;00m
+        [90m# but the caller feeds the OLD attempt's result by mistake:[39;49;00m[90m[39;49;00m
+        s2, why = sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            {[33m"[39;49;00m[33mcall_completed[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m, [33m"[39;49;00m[33mdistance_to_anchor_m[39;49;00m[33m"[39;49;00m: [94m0.1[39;49;00m,[90m[39;49;00m
+             [33m"[39;49;00m[33mcall_finished_at[39;49;00m[33m"[39;49;00m: time.time() - [94m5.0[39;49;00m},  [90m# finished BEFORE the rebind[39;49;00m[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+>       [94massert[39;49;00m s2 == SubtaskState.UNCERTAIN[90m[39;49;00m
+[1m[31mE       AssertionError: assert <SubtaskState...: 'succeeded'> == <SubtaskState...: 'uncertain'>[0m
+[1m[31mE         [0m
+[1m[31mE         - uncertain[0m
+[1m[31mE         + succeeded[0m
+
+_          = 'call did not complete'
+s1         = <SubtaskState.FAILED: 'failed'>
+s2         = <SubtaskState.SUCCEEDED: 'succeeded'>
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7af5b48ef920>
+st         = Subtask(subtask_id='st-1', goal='travel', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, success_cri...57:33] move_to: call completed + criterion verified'], bound_run_id=None, bound_at=1795917453.9249747, bound_call=True)
+why        = 'criterion verified (call identity)'
+
+[1m[31mdimos/navigation/experimental/test_merge_audits.py[0m:183: AssertionError
+============================= slowest 10 durations =============================
+
+(10 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/test_merge_audits.py::[1mtest_failed_subtask_select_returns_no_motion_skill[0m - AssertionError: settled subtask re-offered motion skill 'move_to': subtask ...
+[31mFAILED[0m dimos/navigation/experimental/test_merge_audits.py::[1mtest_cancelled_subtask_select_returns_no_motion_skill[0m - AssertionError: assert 'move_to' not in ('move_to', 'active_vln')
+[31mFAILED[0m dimos/navigation/experimental/test_merge_audits.py::[1mtest_blocked_subtask_select_returns_no_motion_skill[0m - AssertionError: assert 'move_to' not in ('move_to', 'active_vln')
+[31mFAILED[0m dimos/navigation/experimental/test_merge_audits.py::[1mtest_succeeded_subtask_select_returns_no_motion_skill[0m - AssertionError: assert 'move_to' not in ('move_to', 'active_vln')
+[31mFAILED[0m dimos/navigation/experimental/test_merge_audits.py::[1mtest_call_result_cannot_be_fed_twice[0m - AssertionError: assert <SubtaskState...: 'succeeded'> == <SubtaskState...: ...
+[31mFAILED[0m dimos/navigation/experimental/test_merge_audits.py::[1mtest_old_call_result_cannot_adjudicate_a_retried_attempt[0m - AssertionError: assert <SubtaskState...: 'succeeded'> == <SubtaskState...: ...
+[31m========================= [31m[1m6 failed[0m, [32m3 passed[0m[31m in 0.35s[0m[31m ==========================[0m

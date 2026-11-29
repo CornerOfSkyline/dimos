@@ -1,0 +1,309 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 326994 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 17 items
+
+dimos/navigation/experimental/test_gate_rc.py [31mF[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31m          [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m________ test_pending_ungrounded_subtask_never_routes_coordinate_motion ________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_pending_ungrounded_subtask_never_routes_coordinate_motion[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""PENDING (grounded by the planner, then the brain reports the target[39;49;00m
+    [33m    is NOT actually grounded): coordinate motion must be refused. The GATE[39;49;00m
+    [33m    code only guarded UNRESOLVED — a PENDING subtask routed move_to[39;49;00m
+    [33m    (RED)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel(SubtaskState.PENDING)[90m[39;49;00m
+        skill, reason = sel.select(st, grounded=[94mFalse[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m skill != [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, [33mf[39;49;00m[33m"[39;49;00m[33mungrounded coordinate motion routed: [39;49;00m[33m{[39;49;00mreason[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: ungrounded coordinate motion routed: first valid candidate in preference order (table-validated)[0m
+[1m[31mE       assert 'move_to' != 'move_to'[0m
+
+reason     = 'first valid candidate in preference order (table-validated)'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764f06f1ee0>
+skill      = 'move_to'
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:76: AssertionError
+[31m[1m______________ test_blank_instruction_is_not_a_legal_instruction _______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_blank_instruction_is_not_a_legal_instruction[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A whitespace-only instruction is not legal: the VLN candidate is[39;49;00m
+    [33m    refused and the selector falls back to observe (RED: the GATE code[39;49;00m
+    [33m    validated only name/type, so '   ' passed)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = Subtask([90m[39;49;00m
+            subtask_id=[33m"[39;49;00m[33mst-1[39;49;00m[33m"[39;49;00m, goal=[33m"[39;49;00m[33mgo somewhere[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            candidates=[[33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+            args={[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33m   [39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            success_criterion=[33m"[39;49;00m[33mc[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill, reason = sel.select(st, grounded=[94mFalse[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m skill == [33m"[39;49;00m[33mobserve[39;49;00m[33m"[39;49;00m, [33mf[39;49;00m[33m"[39;49;00m[33mblank instruction routed [39;49;00m[33m{[39;49;00mskill[33m!r}[39;49;00m[33m: [39;49;00m[33m{[39;49;00mreason[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: blank instruction routed 'active_vln': first valid candidate in preference order (table-validated)[0m
+[1m[31mE       assert 'active_vln' == 'observe'[0m
+[1m[31mE         [0m
+[1m[31mE         - observe[0m
+[1m[31mE         + active_vln[0m
+
+reason     = 'first valid candidate in preference order (table-validated)'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764f06f24b0>
+skill      = 'active_vln'
+st         = Subtask(subtask_id='st-1', goal='go somewhere', candidates=['active_vln'], args={'instruction': '   '}, success_criter...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:106: AssertionError
+[31m[1m________________ test_no_executable_route_falls_back_to_observe ________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_no_executable_route_falls_back_to_observe[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Nothing validates (coords but ungrounded, no VLN instruction):[39;49;00m
+    [33m    the routing answer is observe / await clarification — never an empty[39;49;00m
+    [33m    skill the caller might mistake for 'no opinion' (RED: returned '')."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = Subtask([90m[39;49;00m
+            subtask_id=[33m"[39;49;00m[33mst-1[39;49;00m[33m"[39;49;00m, goal=[33m"[39;49;00m[33mgo[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            candidates=[[33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+            args={[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m: [94m1.0[39;49;00m, [33m"[39;49;00m[33my[39;49;00m[33m"[39;49;00m: [94m2.0[39;49;00m},[90m[39;49;00m
+            success_criterion=[33m"[39;49;00m[33mc[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill, reason = sel.select(st, grounded=[94mFalse[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m skill == [33m"[39;49;00m[33mobserve[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'move_to' == 'observe'[0m
+[1m[31mE         [0m
+[1m[31mE         - observe[0m
+[1m[31mE         + move_to[0m
+
+reason     = 'first valid candidate in preference order (table-validated)'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764f06f3410>
+skill      = 'move_to'
+st         = Subtask(subtask_id='st-1', goal='go', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, success_criteri...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:121: AssertionError
+[31m[1m___________________ test_dual_candidate_grounding_divergence ___________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_dual_candidate_grounding_divergence[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""The real dual-candidate subtask (move_to + active_vln, move_to[39;49;00m
+    [33m    args): grounded=True routes the verifiable coordinate navigation;[39;49;00m
+    [33m    grounded=False refuses it and falls back to observe — the SAME[39;49;00m
+    [33m    subtask routes differently by the grounding fact alone."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st_grounded = _travel(SubtaskState.PENDING)[90m[39;49;00m
+        skill_true, reason_true = sel.select(st_grounded, grounded=[94mTrue[39;49;00m)[90m[39;49;00m
+        st_ungrounded = _travel(SubtaskState.PENDING)[90m[39;49;00m
+        skill_false, _ = sel.select(st_ungrounded, grounded=[94mFalse[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m skill_true == [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        [94massert[39;49;00m [33m"[39;49;00m[33mScenario B[39;49;00m[33m"[39;49;00m [95min[39;49;00m reason_true[90m[39;49;00m
+>       [94massert[39;49;00m skill_false == [33m"[39;49;00m[33mobserve[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'move_to' == 'observe'[0m
+[1m[31mE         [0m
+[1m[31mE         - observe[0m
+[1m[31mE         + move_to[0m
+
+_          = 'first valid candidate in preference order (table-validated)'
+reason_true = 'Scenario B: explicit grounded target — prefer the self-verifiable coordinate navigation'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efd47c50>
+skill_false = 'move_to'
+skill_true = 'move_to'
+st_grounded = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+st_ungrounded = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:137: AssertionError
+[31m[1m__________________ test_running_snapshot_identity_is_checked ___________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_running_snapshot_identity_is_checked[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""An unrelated run's RUNNING report must not flip this subtask to[39;49;00m
+    [33m    RUNNING (RED: the GATE exempted RUNNING/STOPPING from identity)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _bound(_travel())[90m[39;49;00m
+        state, why = sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            _snap([33m"[39;49;00m[33mRUNNING[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-B[39;49;00m[33m"[39;49;00m),  [90m# interim, wrong run[39;49;00m[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mFalse[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+>       [94massert[39;49;00m state != SubtaskState.RUNNING[90m[39;49;00m
+[1m[31mE       AssertionError: assert <SubtaskState.RUNNING: 'running'> != <SubtaskState.RUNNING: 'running'>[0m
+[1m[31mE        +  where <SubtaskState.RUNNING: 'running'> = SubtaskState.RUNNING[0m
+
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efd44e00>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s... attempts=1, last_skill='active_vln', last_reason=None, evidence=[], bound_run_id='run-A', bound_at=1795881171.3652236)
+state      = <SubtaskState.RUNNING: 'running'>
+why        = 'still executing'
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:178: AssertionError
+[31m[1m___________ test_cancel_from_unrelated_run_cannot_forge_cancellation ___________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_cancel_from_unrelated_run_cannot_forge_cancellation[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A CANCELLED snapshot from a DIFFERENT run must not cancel THIS[39;49;00m
+    [33m    subtask (RED: the GATE honored any CANCELLED regardless of identity —[39;49;00m
+    [33m    a leftover run's cancellation could kill the current mission)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _bound(_travel())[90m[39;49;00m
+        state, _ = sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            _snap([33m"[39;49;00m[33mCANCELLED[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-B[39;49;00m[33m"[39;49;00m, termination_reason=[33m"[39;49;00m[33mUSER_CANCELLED[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+>       [94massert[39;49;00m state != SubtaskState.CANCELLED[90m[39;49;00m
+[1m[31mE       AssertionError: assert <SubtaskState.CANCELLED: 'cancelled'> != <SubtaskState.CANCELLED: 'cancelled'>[0m
+[1m[31mE        +  where <SubtaskState.CANCELLED: 'cancelled'> = SubtaskState.CANCELLED[0m
+
+_          = 'user cancelled'
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efd459d0>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...son=None, evidence=['[23:52:51] active_vln: cancelled by the user'], bound_run_id='run-A', bound_at=1795881171.3732424)
+state      = <SubtaskState.CANCELLED: 'cancelled'>
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:194: AssertionError
+[31m[1m___________________ test_unbound_result_adjudicates_nothing ____________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_unbound_result_adjudicates_nothing[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""No binding (neither run nor call) -> the result belongs to no[39;49;00m
+    [33m    attempt of this subtask: not evidence for anything (RED: the GATE[39;49;00m
+    [33m    adjudicated unbound snapshots)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+        state, why = sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            _snap([33m"[39;49;00m[33mCOMPLETED[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-X[39;49;00m[33m"[39;49;00m, termination_reason=[33m"[39;49;00m[33mPOLICY_STOP[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        [94massert[39;49;00m state == SubtaskState.UNCERTAIN[90m[39;49;00m
+>       [94massert[39;49;00m [33m"[39;49;00m[33mbinding[39;49;00m[33m"[39;49;00m [95min[39;49;00m why[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'binding' in 'uncertain: no criterion evidence'[0m
+
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efd46d80>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...1] active_vln: ended without criterion proof (state=COMPLETED, reason=POLICY_STOP)'], bound_run_id=None, bound_at=None)
+state      = <SubtaskState.UNCERTAIN: 'uncertain'>
+why        = 'uncertain: no criterion evidence'
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:224: AssertionError
+[31m[1m_________________ test_terminal_success_requires_time_evidence _________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_terminal_success_requires_time_evidence[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A COMPLETED snapshot without finished_at lacks the time evidence[39;49;00m
+    [33m    tying it to this attempt: never success (RED)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _bound(_travel())[90m[39;49;00m
+        state, why = sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mmove_to[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            {[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrun-A[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCOMPLETED[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+             [33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mGOAL_REACHED[39;49;00m[33m"[39;49;00m},  [90m# no finished_at[39;49;00m[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+>       [94massert[39;49;00m state != SubtaskState.SUCCEEDED[90m[39;49;00m
+[1m[31mE       AssertionError: assert <SubtaskState.SUCCEEDED: 'succeeded'> != <SubtaskState.SUCCEEDED: 'succeeded'>[0m
+[1m[31mE        +  where <SubtaskState.SUCCEEDED: 'succeeded'> = SubtaskState.SUCCEEDED[0m
+
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efd47fe0>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...'[23:52:51] move_to: success criterion verified (state=COMPLETED)'], bound_run_id='run-A', bound_at=1795881171.3918884)
+state      = <SubtaskState.SUCCEEDED: 'succeeded'>
+why        = 'criterion verified'
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:238: AssertionError
+[31m[1m______________ test_rejected_snapshot_does_not_consume_an_attempt ______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rejected_snapshot_does_not_consume_an_attempt[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""An identity-rejected snapshot is not an attempt: a stray poll from[39;49;00m
+    [33m    a wrong run must not eat the retry budget (RED: attempts incremented[39;49;00m
+    [33m    before the identity gate)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _bound(_travel())[90m[39;49;00m
+        before = st.attempts[90m[39;49;00m
+        sel.adjudicate([90m[39;49;00m
+            st, [33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            _snap([33m"[39;49;00m[33mCOMPLETED[39;49;00m[33m"[39;49;00m, run_id=[33m"[39;49;00m[33mrun-B[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            criterion_check=[94mlambda[39;49;00m obs: [94mTrue[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+>       [94massert[39;49;00m st.attempts == before[90m[39;49;00m
+[1m[31mE       assert 1 == 0[0m
+[1m[31mE        +  where 1 = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...shot 'run-B' != bound 'run-A' (cross-run snapshot is not evidence)"], bound_run_id='run-A', bound_at=1795881171.402318).attempts[0m
+
+before     = 0
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efc30830>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...shot 'run-B' != bound 'run-A' (cross-run snapshot is not evidence)"], bound_run_id='run-A', bound_at=1795881171.402318)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:269: AssertionError
+[31m[1m____________________ test_move_to_call_identity_adjudicates ____________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_move_to_call_identity_adjudicates[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A synchronous tool result (bound as a CALL, no VLN run): completed[39;49;00m
+    [33m    + criterion -> SUCCEEDED via call identity. The GATE driver achieved[39;49;00m
+    [33m    this only by FABRICATING a VLN run ('DRIVER_MOVE_TO_ANALOGUE') —[39;49;00m
+    [33m    bind_call makes the honest path first-class (RED: no bind_call)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+>       st.bind_call(at=time.time())[90m[39;49;00m
+[1m[31mE       AttributeError: 'Subtask' object has no attribute 'bind_call'[0m
+
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efc31460>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:287: AttributeError
+[31m[1m__________ test_move_to_call_failure_stays_failed_even_with_criterion __________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_move_to_call_failure_stays_failed_even_with_criterion[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A synchronous call that did not complete stays FAILED even when[39;49;00m
+    [33m    the pose criterion is satisfied (the same anti-overturn rule as VLN[39;49;00m
+    [33m    runs, on the call-identity path)."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+>       st.bind_call(at=time.time())[90m[39;49;00m
+[1m[31mE       AttributeError: 'Subtask' object has no attribute 'bind_call'[0m
+
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efc31f70>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:303: AttributeError
+[31m[1m______________ test_move_to_call_rejects_run_snapshot_masquerade _______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_move_to_call_rejects_run_snapshot_masquerade[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""A CALL-bound attempt fed a VLN run snapshot is a fabricated[39;49;00m
+    [33m    identity (the archived 'DRIVER_MOVE_TO_ANALOGUE' runs were exactly[39;49;00m
+    [33m    this shape): rejected, never success."""[39;49;00m[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+>       st.bind_call(at=time.time())[90m[39;49;00m
+[1m[31mE       AttributeError: 'Subtask' object has no attribute 'bind_call'[0m
+
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efc33650>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:320: AttributeError
+[31m[1m___________________ test_call_without_criterion_is_uncertain ___________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_call_without_criterion_is_uncertain[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        sel = SkillSelector()[90m[39;49;00m
+        st = _travel()[90m[39;49;00m
+>       st.bind_call(at=time.time())[90m[39;49;00m
+[1m[31mE       AttributeError: 'Subtask' object has no attribute 'bind_call'[0m
+
+sel        = <dimos.navigation.experimental.mission_planner.SkillSelector object at 0x7764efc01490>
+st         = Subtask(subtask_id='st-1', goal='travel to target', candidates=['move_to', 'active_vln'], args={'x': 1.0, 'y': 2.0}, s...cy.ASK_USER: 'ask_user'>, attempts=0, last_skill=None, last_reason=None, evidence=[], bound_run_id=None, bound_at=None)
+
+[1m[31mdimos/navigation/experimental/test_gate_rc.py[0m:334: AttributeError
+============================= slowest 10 durations =============================
+
+(10 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_pending_ungrounded_subtask_never_routes_coordinate_motion[0m - AssertionError: ungrounded coordinate motion routed: first valid candidate ...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_blank_instruction_is_not_a_legal_instruction[0m - AssertionError: blank instruction routed 'active_vln': first valid candidat...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_no_executable_route_falls_back_to_observe[0m - AssertionError: assert 'move_to' == 'observe'
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_dual_candidate_grounding_divergence[0m - AssertionError: assert 'move_to' == 'observe'
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_running_snapshot_identity_is_checked[0m - AssertionError: assert <SubtaskState.RUNNING: 'running'> != <SubtaskState.R...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_cancel_from_unrelated_run_cannot_forge_cancellation[0m - AssertionError: assert <SubtaskState.CANCELLED: 'cancelled'> != <SubtaskSta...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_unbound_result_adjudicates_nothing[0m - AssertionError: assert 'binding' in 'uncertain: no criterion evidence'
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_terminal_success_requires_time_evidence[0m - AssertionError: assert <SubtaskState.SUCCEEDED: 'succeeded'> != <SubtaskSta...
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_rejected_snapshot_does_not_consume_an_attempt[0m - assert 1 == 0
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_move_to_call_identity_adjudicates[0m - AttributeError: 'Subtask' object has no attribute 'bind_call'
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_move_to_call_failure_stays_failed_even_with_criterion[0m - AttributeError: 'Subtask' object has no attribute 'bind_call'
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_move_to_call_rejects_run_snapshot_masquerade[0m - AttributeError: 'Subtask' object has no attribute 'bind_call'
+[31mFAILED[0m dimos/navigation/experimental/test_gate_rc.py::[1mtest_call_without_criterion_is_uncertain[0m - AttributeError: 'Subtask' object has no attribute 'bind_call'
+[31m========================= [31m[1m13 failed[0m, [32m4 passed[0m[31m in 0.45s[0m[31m =========================[0m
