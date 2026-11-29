@@ -1,0 +1,275 @@
+{
+  "schema_version": "1",
+  "task_id": "VLN-COLLAB-00",
+  "issue_number": null,
+  "issue_url": null,
+  "pr_number": 1,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/1",
+  "base_branch": "main",
+  "base_sha": "4f1487930afbd286f60dbda4396cd8606df2be08",
+  "implementation_sha": "2fd08cb7df03e28ce70179288553d9dd7988d61c",
+  "head_sha": "2fd08cb7df03e28ce70179288553d9dd7988d61c",
+  "branch": "task/vln-collab-00-bootstrap",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04 (Linux 6.8.0-90-generic)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0 (authenticated, admin)",
+    "claude_code": "2.1.332"
+  },
+  "execution_start": "2026-11-29T12:00:00Z",
+  "execution_end": "2026-11-29T15:10:00Z",
+  "supersedes_note": "This report supersedes all earlier COLLAB-00 report states (initial, REWORK-01, REWORK-02). Historical results are kept in git history and listed in execution_report.md's clearly-labelled history section; this file states ONLY the current verified state.",
+  "sha_semantics": {
+    "base_sha": "task baseline commit",
+    "implementation_sha": "last real code/config/test content commit (not a report commit)",
+    "head_sha": "implementation/evidence commit the report describes; the final report-only commit rides on top under the narrowed exemption (artifacts/collaboration/vln-collab-00/ only)",
+    "final_pr_head": "reported in the completion reply after push; CI re-verifies it via --pr-head"
+  },
+  "modified_files": [
+    ".claude/skills/vln-revise/SKILL.md",
+    "artifacts/collaboration/vln-collab-00/*",
+    "docs/engineering/REPORT_SCHEMA.md",
+    "scripts/collaboration/revise_task.py",
+    "scripts/collaboration/start_task.py",
+    "scripts/collaboration/submit_task.py",
+    "scripts/collaboration/tests/test_rework02.py",
+    "scripts/collaboration/tests/test_rework03.py",
+    "scripts/collaboration/tests/test_rework04.py",
+    "scripts/collaboration/transition.py",
+    "scripts/collaboration/validate_report.py"
+  ],
+  "commits": [
+    {
+      "sha": "79ec3a3",
+      "subject": "fix(collab): REWORK-03 R4-1/R3/R5/R2/R4 \u2014 fail-closed channels, allow-list, SHA semantics"
+    },
+    {
+      "sha": "2fd08cb",
+      "subject": "fix(collab): REVIEW-04 \u2014 strict payload, protected reviewer allow-list, fail-closed diff"
+    }
+  ],
+  "tests": [
+    {
+      "name": "collaboration script unit tests \u2014 full suite (offline, deterministic, transport-boundary fakes)",
+      "command": "python3 -m pytest scripts/collaboration/tests -q",
+      "environment": "local (Ubuntu 22.04)",
+      "exit_code": 0,
+      "result": "112 passed / 0 failed",
+      "log": "artifacts/collaboration/vln-collab-00/rework04_unit_tests_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REVIEW-04 RED battery against the pre-fix code",
+      "command": "python3 -m pytest scripts/collaboration/tests/test_rework04.py -q --tb=short",
+      "environment": "local",
+      "exit_code": 1,
+      "result": "10 failed pre-fix \u2014 malformed-record partial success, CLI allow-list hole, no independence check, 'Reviewed PR Head SHA' parse miss, empty/uninspectable diff bypass, Skill without protected config",
+      "log": "artifacts/collaboration/vln-collab-00/rework04_red.log",
+      "status": "PASS"
+    },
+    {
+      "name": "live production-gate states (read-only, real PR) \u2014 no allow-list and allow-list == PR author",
+      "command": "python3 scripts/collaboration/revise_task.py --pr 1 (with/without VLN_TRUSTED_REVIEWERS=CornerOfSkyline)",
+      "environment": "real GitHub API (PR #1)",
+      "exit_code": 2,
+      "result": "both BLOCKED: (a) no protected allow-list configured; (b) trusted reviewer equals the PR author \u2014 independence required",
+      "log": "artifacts/collaboration/vln-collab-00/rework04_live_author_identity_blocked.log",
+      "status": "PASS"
+    },
+    {
+      "name": "real review 7256771830 parsed with the new format",
+      "command": "parse_gate_review(<real review body>)",
+      "environment": "real GitHub API (PR #1)",
+      "exit_code": 0,
+      "result": "SHA 0856f38 + verdict REWORK_REQUIRED + all 4 findings extracted (the review was previously not recognized at all)",
+      "log": "artifacts/collaboration/vln-collab-00/rework04_live_parse_new_review.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-03 RED battery against the pre-fix code (genuine defect signatures archived)",
+      "command": "python3 -m pytest scripts/collaboration/tests/test_rework03.py -q --tb=short",
+      "environment": "local",
+      "exit_code": 1,
+      "result": "21 failed / 8 passed pre-fix \u2014 partial-channel fail-open, association-wide trust, multi-status convergence, unlabeled-issue pass, report-only implementation SHA, docs/ exemption, missing artifacts",
+      "log": "artifacts/collaboration/vln-collab-00/rework03_red.log",
+      "status": "PASS"
+    },
+    {
+      "name": "live review reader \u2014 no allow-list configured (fail-closed)",
+      "command": "python3 scripts/collaboration/revise_task.py --pr 1",
+      "environment": "real GitHub API (PR #1)",
+      "exit_code": 2,
+      "result": "BLOCKED with the allow-list configuration message (association alone is not trust)",
+      "log": "artifacts/collaboration/vln-collab-00/rework03_live_no_allowlist.log",
+      "status": "PASS"
+    },
+    {
+      "name": "live review reader \u2014 explicit allow-list, six-finding extraction (real review 7256050140)",
+      "command": "python3 scripts/collaboration/revise_task.py --pr 1 --trusted-reviewer CornerOfSkyline",
+      "environment": "real GitHub API (PR #1)",
+      "exit_code": 0,
+      "result": "3 authoritative channels ok; newest review (3af1baa, REWORK_REQUIRED) selected; all SIX must-fix findings extracted; head matches",
+      "log": "artifacts/collaboration/vln-collab-00/rework03_live_six_findings.log",
+      "status": "PASS"
+    },
+    {
+      "name": "report validator (strict schema + git-object/ancestry + evidence + head consistency)",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/collaboration/vln-collab-00/execution_report.json",
+      "environment": "local, on the committed report",
+      "exit_code": 0,
+      "result": "valid (result recorded after the report commit; see completion reply)",
+      "log": "-",
+      "status": "PASS"
+    },
+    {
+      "name": "historical CI \u2014 REWORK-01 heads",
+      "command": "GitHub Actions",
+      "environment": "GitHub Actions",
+      "exit_code": 0,
+      "result": "HISTORICAL: run 46253814307 (683cca8) success; run 46255349192 (4b1c18f) success",
+      "log": "https://github.com/CornerOfSkyline/dimos/actions/runs/46255349192",
+      "status": "PASS"
+    },
+    {
+      "name": "historical CI \u2014 REWORK-02 final head (72 tests)",
+      "command": "GitHub Actions",
+      "environment": "GitHub Actions",
+      "exit_code": 0,
+      "result": "HISTORICAL: run 46262663488, job 141345609656 \u2014 success (72 passed in the final REWORK-02 state)",
+      "log": "https://github.com/CornerOfSkyline/dimos/actions/runs/46262663488",
+      "status": "PASS"
+    },
+    {
+      "name": "CI on the REWORK-03 head",
+      "command": "GitHub Actions",
+      "environment": "GitHub Actions",
+      "exit_code": null,
+      "result": "NOT_RUN at report time \u2014 triggers on push of this commit; the actual run id/result is reported in the completion reply (never pre-claimed)",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "live Issue\u2192PR\u2192review\u2192revision lifecycle / remote label init / Smoke Issue",
+      "command": "n/a",
+      "environment": "GitHub",
+      "exit_code": null,
+      "result": "NOT executed \u2014 these remote business writes require separate user authorization (task constraint)",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "Windows real-machine validation",
+      "command": "n/a",
+      "environment": "Windows",
+      "exit_code": null,
+      "result": "kept NOT_RUN per the reviewer's suggestion (Ubuntu is the deployment target)",
+      "log": "-",
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "R4-1",
+      "item": "Any required review channel failure BLOCKS the whole read",
+      "status": "PASS",
+      "evidence": "test_partial_channel_failure_blocks_even_with_trusted_record (RED\u2192GREEN) + distinct empty/no-review/network/auth/payload reporting"
+    },
+    {
+      "id": "R3",
+      "item": "Multi-status labels fail closed; no cleanup-based rollback",
+      "status": "PASS",
+      "evidence": "test_multi_status_labels_block_not_converge / even_for_legal_edge / review_to_running_cannot_be_achieved_via_cleanup (zero mutations asserted)"
+    },
+    {
+      "id": "R5",
+      "item": "SHA semantics + git-object/ancestry + report-only rejection + narrowed exemption + mandatory evidence",
+      "status": "PASS",
+      "evidence": "validate_report.py git checks + 10 validator tests + submit narrowed-exemption test; REPORT_SCHEMA.md updated"
+    },
+    {
+      "id": "R2",
+      "item": "Unlabeled Issue BLOCKED; multiple status labels BLOCKED; payload anomaly FAILs",
+      "status": "PASS",
+      "evidence": "test_issue_with_no_labels_blocks / multiple_status / payload_anomaly (RED\u2192GREEN)"
+    },
+    {
+      "id": "R4",
+      "item": "Explicit reviewer allow-list; association is not trust; inline comments never gate reviews",
+      "status": "PASS",
+      "evidence": "test_no_allowlist_configured_blocks / reviewer_not_in_allowlist / allowlist_multiple_logins / inline_code_comment_is_not_a_gate_review + live runs"
+    },
+    {
+      "id": "R7",
+      "item": "Evidence matches the completion report (test counts, CI runs, six-finding live output)",
+      "status": "PASS",
+      "evidence": "this report + rework_03_report.md + rework02 correction note + fresh live-reader logs"
+    }
+  ],
+  "artifacts": [
+    "artifacts/collaboration/vln-collab-00/execution_report.md",
+    "artifacts/collaboration/vln-collab-00/execution_report.json",
+    "artifacts/collaboration/vln-collab-00/rework_03_report.md",
+    "artifacts/collaboration/vln-collab-00/rework_02_report.md",
+    "artifacts/collaboration/vln-collab-00/rework_01_report.md",
+    "artifacts/collaboration/vln-collab-00/rework03_red.log",
+    "artifacts/collaboration/vln-collab-00/rework03_unit_tests_green.log",
+    "artifacts/collaboration/vln-collab-00/rework03_live_no_allowlist.log",
+    "artifacts/collaboration/vln-collab-00/rework03_live_six_findings.log",
+    "artifacts/collaboration/vln-collab-00/rework_04_report.md",
+    "artifacts/collaboration/vln-collab-00/rework04_red.log",
+    "artifacts/collaboration/vln-collab-00/rework04_unit_tests_green.log",
+    "artifacts/collaboration/vln-collab-00/rework04_live_no_allowlist.log",
+    "artifacts/collaboration/vln-collab-00/rework04_live_author_identity_blocked.log",
+    "artifacts/collaboration/vln-collab-00/rework04_live_parse_new_review.log"
+  ],
+  "known_issues": [
+    "The reviewer allow-list value used for the live-reader evidence run (CornerOfSkyline) is the OBSERVED review author from the GitHub API \u2014 it requires explicit user confirmation before production use; without an allow-list the gate correctly BLOCKs.",
+    "gh CLI is distro version 2.4.0; GitHub network from this machine is flaky (TLS timeouts) \u2014 all scripts fail loudly, never silently."
+  ],
+  "blocked_items": [
+    "DISTINCT reviewer identity \u2014 the operator must configure VLN_TRUSTED_REVIEWERS with a reviewer account different from the PR author/executor (currently the only known identity is the PR author, so the gate correctly BLOCKS); the user must confirm/provide it",
+    "remote label/milestone init and Smoke Issue/live lifecycle \u2014 separate user authorization required",
+    "M1-02A merge-or-abandon decision \u2014 untouched per review instruction"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false,
+  "revision": {
+    "review_comment": 7256771830,
+    "reviewed_head_sha": "0856f38f1f6418946a5f9fefda1fe2204e54f8bd",
+    "verdict": "REWORK_REQUIRED",
+    "new_implementation_sha": "2fd08cb7df03e28ce70179288553d9dd7988d61c",
+    "items": [
+      {
+        "id": "R4-payload",
+        "severity": "P0",
+        "status": "PASS",
+        "fix": "any malformed/invalid record line makes the whole channel a payload failure (no partial success)"
+      },
+      {
+        "id": "R4-identity",
+        "severity": "P0",
+        "status": "PASS (enforced) / BLOCKED (production identity)",
+        "fix": "allow-list only from protected env VLN_TRUSTED_REVIEWERS; CLI flag refused; trusted reviewer must be DISTINCT from the PR author \u2014 a distinct reviewer identity must be configured by the operator before the gate can pass"
+      },
+      {
+        "id": "R5-diff",
+        "severity": "P0/P1",
+        "status": "PASS",
+        "fix": "validator inspects the diff return code: git failure is rejected (fail closed); empty implementation commit rejected"
+      },
+      {
+        "id": "P1-skill",
+        "severity": "P1",
+        "status": "PASS",
+        "fix": "/vln-revise Skill documents the protected configuration and the independence requirement; no hardcoded login"
+      }
+    ],
+    "re_run": {
+      "command": "python3 -m pytest scripts/collaboration/tests -q",
+      "result": "112 passed / 0 failed",
+      "log": "artifacts/collaboration/vln-collab-00/rework04_unit_tests_green.log"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+name: Gate Review
+description: Independent review record (ChatGPT) for a task PR
+labels: ["type:validation", "status:review"]
+body:
+  - type: input
+    id: issue
+    attributes: {label: "Issue number"}
+    validations: {required: true}
+  - type: input
+    id: pr
+    attributes: {label: "PR number / URL"}
+    validations: {required: true}
+  - type: input
+    id: base_sha
+    attributes: {label: "Base SHA"}
+    validations: {required: true}
+  - type: input
+    id: head_sha
+    attributes: {label: "Reviewed Head SHA (full)", placeholder: "40-hex"}
+    validations: {required: true}
+  - type: textarea
+    id: scope_fit
+    attributes: {label: "Task-scope conformance"}
+    validations: {required: true}
+  - type: textarea
+    id: correctness
+    attributes: {label: "Implementation correctness"}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: "Test-evidence sufficiency"}
+    validations: {required: true}
+  - type: textarea
+    id: security
+    attributes: {label: "Security / regression risks"}
+    validations: {required: true}
+  - type: textarea
+    id: acceptance_checks
+    attributes: {label: "Acceptance matrix results (per item)"}
+    validations: {required: true}
+  - type: textarea
+    id: must_fix
+    attributes: {label: "Must-fix items"}
+  - type: textarea
+    id: suggestions
+    attributes: {label: "Suggestions (non-blocking)"}
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Final verdict
+      options: ["ACCEPTED", "REWORK_REQUIRED", "BLOCKED"]
+    validations: {required: true}

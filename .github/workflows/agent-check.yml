@@ -1,0 +1,81 @@
+name: agent-check
+# Dimos-VLN collaboration infrastructure checks (minimal, no DimOS runtime tests).
+# Scope per VLN-COLLAB-00 §I: script unit tests, template syntax, report
+# schema, doc structure. Least privilege: read-only repo contents.
+on:
+  pull_request:
+    paths:
+      - "scripts/collaboration/**"
+      - ".github/**"
+      - ".claude/**"
+      - "docs/engineering/**"
+      - "artifacts/collaboration/**"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  infra-check:
+    runs-on: ubuntu-latest
+    steps:
+      # checkout the EXACT PR head (default pull_request checkout is the
+      # ephemeral merge ref; the SHA-consistency gate must see the real
+      # head and its real parent). fetch-depth: 0 because the gate runs
+      # `git rev-parse <pr_head>^` and `git diff` — a depth-1 shallow
+      # clone has no parent objects (the real CI failure in run
+      # 46259581839, fixed honestly rather than relaxed).
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collaboration script unit tests (offline, deterministic)
+        run: python3 -m pip install pytest PyYAML -q && python3 -m pytest scripts/collaboration/tests -q
+      - name: Issue templates are valid YAML
+        run: |
+          python3 - <<'EOF'
+          import yaml, glob, sys
+          files = glob.glob(".github/ISSUE_TEMPLATE/*.yml")
+          assert files, "no issue templates found"
+          for f in files:
+              data = yaml.safe_load(open(f))
+              assert "name" in data, f"{f}: missing name"
+              assert "body" in data, f"{f}: missing body"
+          print(f"{len(files)} templates OK")
+          EOF
+      - name: Execution reports match strict schema v1 + SHA consistency
+        # REWORK-02 R5.4: replaced the loose inline key-list check with the
+        # production validator (validate_report.py — required keys INCLUDING
+        # implementation_sha, full 40-hex SHAs, status enums, merge guard,
+        # committed artifacts, and head_sha consistency against the ACTUAL
+        # PR head, with the documented report-commit exemption).
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -e
+          # Canonical task reports for THIS repo (the smoke sandbox evidence
+          # JSON keeps the distinct name smoke_execution_report.json and is
+          # NOT gated here: its SHAs describe the isolated /tmp sandbox repo,
+          # not this repository's object store).
+          reports=$(find artifacts -name 'execution_report.json' | sort)
+          if [ -z "$reports" ]; then echo "no reports found"; exit 1; fi
+          for r in $reports; do
+            if [ -n "$PR_HEAD" ]; then
+              python3 scripts/collaboration/validate_report.py "$r" --pr-head "$PR_HEAD"
+            else
+              python3 scripts/collaboration/validate_report.py "$r"
+            fi
+          done
+      - name: Engineering docs exist
+        run: |
+          for f in docs/engineering/COLLABORATION.md docs/engineering/PROJECT_STATE.md \
+                   docs/engineering/ROADMAP.md docs/engineering/DECISIONS.md \
+                   docs/engineering/ACCEPTANCE.md AGENTS.md CLAUDE.md; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+          done
+          echo "engineering docs OK"

@@ -1,0 +1,60 @@
+name: Engineering Task
+description: A Dimos-VLN engineering task for Claude Code execution (ChatGPT/user designed)
+labels: ["type:feature", "status:ready", "executor:claude"]
+body:
+  - type: input
+    id: task_id
+    attributes: {label: "Task ID", placeholder: "VLN-M2-04-A"}
+    validations: {required: true}
+  - type: input
+    id: stage
+    attributes: {label: "Engineering stage", placeholder: "M2-04"}
+    validations: {required: true}
+  - type: textarea
+    id: background
+    attributes: {label: "Background"}
+    validations: {required: true}
+  - type: textarea
+    id: goals
+    attributes: {label: "Task goals"}
+    validations: {required: true}
+  - type: textarea
+    id: preconditions
+    attributes: {label: "Preconditions"}
+  - type: input
+    id: base_branch
+    attributes: {label: "Base branch", value: "main"}
+    validations: {required: true}
+  - type: input
+    id: base_sha
+    attributes: {label: "Base commit SHA (full)", placeholder: "40-hex"}
+    validations: {required: true}
+  - type: textarea
+    id: scope
+    attributes: {label: "Implementation scope"}
+    validations: {required: true}
+  - type: textarea
+    id: allowed
+    attributes: {label: "Allowed modifications"}
+  - type: textarea
+    id: forbidden
+    attributes: {label: "Forbidden modifications"}
+    validations: {required: true}
+  - type: textarea
+    id: requirements
+    attributes: {label: "Specific implementation requirements"}
+  - type: textarea
+    id: tests
+    attributes: {label: "Test requirements"}
+    validations: {required: true}
+  - type: textarea
+    id: acceptance
+    attributes: {label: "Acceptance conditions (matrix)"}
+    validations: {required: true}
+  - type: textarea
+    id: outputs
+    attributes: {label: "Deliverables / outputs"}
+  - type: textarea
+    id: merge_rules
+    attributes: {label: "Commit & merge authorization rules", value: "No merge without explicit user authorization; Gate Review required."}
+    validations: {required: true}

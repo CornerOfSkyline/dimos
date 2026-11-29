@@ -1,0 +1,236 @@
+FFFFFF..FFFFFFFFFFFF.FFFFF.FFFFF                                         [100%]
+=================================== FAILURES ===================================
+________________ test_api_transport_executes_each_request_once _________________
+scripts/collaboration/tests/test_rework02.py:157: in test_api_transport_executes_each_request_once
+    assert len(gh_api_calls) == 1, (
+E   AssertionError: mutating request executed 2 times — each remote change must fire exactly once: [(['gh', 'api', 'repos/CornerOfSkyline/dimos/issues/42/labels', '-X', 'POST', '--input', '-'], None), (['gh', 'api', 'repos/CornerOfSkyline/dimos/issues/42/labels', '-X', 'POST', '--input', '-'], '{"labels": ["status:review"]}')]
+E   assert 2 == 1
+E    +  where 2 = len([(['gh', 'api', 'repos/CornerOfSkyline/dimos/issues/42/labels', '-X', 'POST', '--input', ...], None), (['gh', 'api', 'repos/CornerOfSkyline/dimos/issues/42/labels', '-X', 'POST', '--input', ...], '{"labels": ["status:review"]}')])
+___________________ test_api_transport_carries_stdin_payload ___________________
+scripts/collaboration/tests/test_rework02.py:176: in test_api_transport_carries_stdin_payload
+    assert len(gh_calls) == 1
+E   assert 2 == 1
+E    +  where 2 = len([(['gh', 'api', 'repos/CornerOfSkyline/dimos/issues/42/labels', '-X', 'POST', '--input', ...], None), (['gh', 'api', 'repos/CornerOfSkyline/dimos/issues/42/labels', '-X', 'POST', '--input', ...], '{"labels": ["status:review"]}')])
+____________________ test_transition_illegal_edge_rejected _____________________
+scripts/collaboration/tests/test_rework02.py:198: in test_transition_illegal_edge_rejected
+    with pytest.raises(RuntimeError, match="illegal transition|state machine"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE RuntimeError
+___________________ test_transition_requires_a_status_label ____________________
+scripts/collaboration/tests/test_rework02.py:208: in test_transition_requires_a_status_label
+    with pytest.raises(RuntimeError, match="no status|status:ready"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE RuntimeError
+____________________ test_transition_refuses_setting_ready _____________________
+scripts/collaboration/tests/test_rework02.py:218: in test_transition_refuses_setting_ready
+    with pytest.raises(RuntimeError, match="author"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE RuntimeError
+_______________ test_transition_fast_path_enforces_single_label ________________
+scripts/collaboration/tests/test_rework02.py:233: in test_transition_fast_path_enforces_single_label
+    assert [l for l in labels if l.startswith("status:")] == ["status:running"], (
+E   AssertionError: duplicate status labels left in place: ['status:running', 'status:review']
+E   assert ['status:runn...tatus:review'] == ['status:running']
+E     
+E     Left contains one more item: 'status:review'
+E     Use -v to get more diff
+__________________ test_review_requires_pr_number_and_branch ___________________
+scripts/collaboration/tests/test_rework02.py:272: in test_review_requires_pr_number_and_branch
+    with pytest.raises(RuntimeError, match="PR number|branch required"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE RuntimeError
+_____________________ test_review_rejects_wrong_pr_number ______________________
+scripts/collaboration/tests/test_rework02.py:283: in test_review_rejects_wrong_pr_number
+    tr.transition(42, "status:review", verify_pr=True, pr=9,
+E   TypeError: transition() got an unexpected keyword argument 'branch'
+________________________ test_review_rejects_closed_pr _________________________
+scripts/collaboration/tests/test_rework02.py:294: in test_review_rejects_closed_pr
+    tr.transition(42, "status:review", verify_pr=True, pr=7,
+E   TypeError: transition() got an unexpected keyword argument 'branch'
+_____________________ test_review_rejects_unrelated_branch _____________________
+scripts/collaboration/tests/test_rework02.py:306: in test_review_rejects_unrelated_branch
+    tr.transition(42, "status:review", verify_pr=True, pr=7,
+E   TypeError: transition() got an unexpected keyword argument 'branch'
+______________________ test_review_accepts_bound_open_pr _______________________
+scripts/collaboration/tests/test_rework02.py:316: in test_review_accepts_bound_open_pr
+    result = tr.transition(42, "status:review", verify_pr=True, pr=7,
+E   TypeError: transition() got an unexpected keyword argument 'branch'
+__________________ test_link_pr_single_api_call_per_mutation ___________________
+scripts/collaboration/tests/test_rework02.py:331: in test_link_pr_single_api_call_per_mutation
+    assert len(patch_calls) == 1, patch_calls
+E   AssertionError: ['api repos/CornerOfSkyline/dimos/issues/42 -X PATCH --input -', 'api repos/CornerOfSkyline/dimos/issues/42 -X PATCH --input -']
+E   assert 2 == 1
+E    +  where 2 = len(['api repos/CornerOfSkyline/dimos/issues/42 -X PATCH --input -', 'api repos/CornerOfSkyline/dimos/issues/42 -X PATCH --input -'])
+________________ test_stale_review_blocks_against_current_head _________________
+scripts/collaboration/tests/test_rework02.py:367: in test_stale_review_blocks_against_current_head
+    rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
+         ^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'revise_task' has no attribute 'main_with_args'
+________________ test_current_head_review_passes_and_is_latest _________________
+scripts/collaboration/tests/test_rework02.py:403: in test_current_head_review_passes_and_is_latest
+    rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
+         ^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'revise_task' has no attribute 'main_with_args'
+__________________ test_channel_parses_each_record_separately __________________
+scripts/collaboration/tests/test_rework02.py:441: in test_channel_parses_each_record_separately
+    assert len(records) == 2, (
+E   AssertionError: fetcher must return one record per comment, got 1: ['"{\\"body\\": \\"Some intro prose.\\\\n- Reviewed Head SHA: `2222']
+E   assert 1 == 2
+E    +  where 1 = len(['"{\\"body\\": \\"Some intro prose.\\\\n- Reviewed Head SHA: `2222222222222222222222222222222222222222`\\\\n- Verdict...created_at\\": \\"2026-11-29T11:00:00Z\\", \\"author_association\\": \\"OWNER\\", \\"user\\": \\"CornerOfSkyline\\"}"'])
+__________ test_conflicting_verdicts_inside_one_comment_are_rejected ___________
+scripts/collaboration/tests/test_rework02.py:455: in test_conflicting_verdicts_inside_one_comment_are_rejected
+    assert rt.parse_gate_review(blob) is None
+E   AssertionError: assert {'reviewed_head_sha': '2222222222222222222222222222222222222222', 'verdict': 'REWORK_REQUIRED', 'must_fix': [], 'suggestions': []} is None
+E    +  where {'reviewed_head_sha': '2222222222222222222222222222222222222222', 'verdict': 'REWORK_REQUIRED', 'must_fix': [], 'suggestions': []} = <function parse_gate_review at 0x7695518b0c20>('- Reviewed Head SHA: `2222222222222222222222222222222222222222`\n- Verdict: REWORK_REQUIRED\n- Verdict: ACCEPTED\n')
+E    +    where <function parse_gate_review at 0x7695518b0c20> = <module 'revise_task' from '/home/zjf/workspace/dimos_ws/scripts/collaboration/revise_task.py'>.parse_gate_review
+____________ test_conflicting_shas_inside_one_comment_are_rejected _____________
+scripts/collaboration/tests/test_rework02.py:463: in test_conflicting_shas_inside_one_comment_are_rejected
+    assert rt.parse_gate_review(blob) is None
+E   AssertionError: assert {'reviewed_head_sha': '5555555555555555555555555555555555555555', 'verdict': 'REWORK_REQUIRED', 'must_fix': [], 'suggestions': []} is None
+E    +  where {'reviewed_head_sha': '5555555555555555555555555555555555555555', 'verdict': 'REWORK_REQUIRED', 'must_fix': [], 'suggestions': []} = <function parse_gate_review at 0x7695518b0c20>('- Reviewed Head SHA: `5555555555555555555555555555555555555555`\n- Reviewed Head SHA: `2222222222222222222222222222222222222222`\n- Verdict: REWORK_REQUIRED\n')
+E    +    where <function parse_gate_review at 0x7695518b0c20> = <module 'revise_task' from '/home/zjf/workspace/dimos_ws/scripts/collaboration/revise_task.py'>.parse_gate_review
+____________________ test_markdown_bold_review_lines_parse _____________________
+scripts/collaboration/tests/test_rework02.py:478: in test_markdown_bold_review_lines_parse
+    assert rec is not None
+E   assert None is not None
+___________________ test_untrusted_identity_review_rejected ____________________
+scripts/collaboration/tests/test_rework02.py:514: in test_untrusted_identity_review_rejected
+    rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
+         ^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'revise_task' has no attribute 'main_with_args'
+__________________ test_latest_by_timestamp_not_channel_order __________________
+scripts/collaboration/tests/test_rework02.py:549: in test_latest_by_timestamp_not_channel_order
+    rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
+         ^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'revise_task' has no attribute 'main_with_args'
+________________ test_submit_requires_implementation_sha_field _________________
+scripts/collaboration/tests/test_rework02.py:632: in test_submit_requires_implementation_sha_field
+    assert out.returncode != 0, out.stdout
+E   AssertionError: [OK] validations passed: task/vln-x-1, 2 commit(s), base ancestor-verified, evidence committed
+E     [DRY-RUN] no push/PR performed. Re-run with --push (and --pr) after approval.
+E     {
+E       "branch": "task/vln-x-1",
+E       "head": "e5bc37368680b8263a857f58a52abe4c9f710128",
+E       "commits": 2,
+E       "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_requires_implement0/r/execution_report.json"
+E     }
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['/home/zjf/miniforge3/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/collaboration/submit_...,\n  "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_requires_implement0/r/execution_report.json"\n}\n', stderr='').returncode
+____________________ test_submit_head_sha_must_be_full_sha _____________________
+scripts/collaboration/tests/test_rework02.py:641: in test_submit_head_sha_must_be_full_sha
+    assert out.returncode != 0, out.stdout
+E   AssertionError: [OK] validations passed: task/vln-x-1, 2 commit(s), base ancestor-verified, evidence committed
+E     [DRY-RUN] no push/PR performed. Re-run with --push (and --pr) after approval.
+E     {
+E       "branch": "task/vln-x-1",
+E       "head": "0ae4abe26830e8e86715a8d48964891c7e36097d",
+E       "commits": 2,
+E       "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_head_sha_must_be_f0/r/execution_report.json"
+E     }
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['/home/zjf/miniforge3/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/collaboration/submit_...,\n  "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_head_sha_must_be_f0/r/execution_report.json"\n}\n', stderr='').returncode
+_________________ test_submit_head_sha_must_match_current_head _________________
+scripts/collaboration/tests/test_rework02.py:653: in test_submit_head_sha_must_match_current_head
+    assert out.returncode != 0, out.stdout
+E   AssertionError: [OK] validations passed: task/vln-x-1, 2 commit(s), base ancestor-verified, evidence committed
+E     [DRY-RUN] no push/PR performed. Re-run with --push (and --pr) after approval.
+E     {
+E       "branch": "task/vln-x-1",
+E       "head": "e11c9dc38b821cdafb6c9877ba69260af0ae467d",
+E       "commits": 2,
+E       "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_head_sha_must_matc0/r/execution_report.json"
+E     }
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['/home/zjf/miniforge3/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/collaboration/submit_...,\n  "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_head_sha_must_matc0/r/execution_report.json"\n}\n', stderr='').returncode
+_____________ test_submit_modified_files_glob_must_match_something _____________
+scripts/collaboration/tests/test_rework02.py:679: in test_submit_modified_files_glob_must_match_something
+    assert out.returncode != 0, out.stdout
+E   AssertionError: [OK] validations passed: task/vln-x-1, 2 commit(s), base ancestor-verified, evidence committed
+E     [DRY-RUN] no push/PR performed. Re-run with --push (and --pr) after approval.
+E     {
+E       "branch": "task/vln-x-1",
+E       "head": "41edab69c2bdc20442094fe1792d0697ff5c6d02",
+E       "commits": 2,
+E       "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_modified_files_glo0/r/execution_report.json"
+E     }
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['/home/zjf/miniforge3/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/collaboration/submit_...,\n  "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_modified_files_glo0/r/execution_report.json"\n}\n', stderr='').returncode
+___________________ test_submit_artifacts_must_be_committed ____________________
+scripts/collaboration/tests/test_rework02.py:692: in test_submit_artifacts_must_be_committed
+    assert out.returncode != 0, out.stdout
+E   AssertionError: [OK] validations passed: task/vln-x-1, 2 commit(s), base ancestor-verified, evidence committed
+E     [DRY-RUN] no push/PR performed. Re-run with --push (and --pr) after approval.
+E     {
+E       "branch": "task/vln-x-1",
+E       "head": "871b79dddbe756af63f9d1554bc75ad7af85edcc",
+E       "commits": 2,
+E       "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_artifacts_must_be_0/r/execution_report.json"
+E     }
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['/home/zjf/miniforge3/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/collaboration/submit_...,\n  "report": "/tmp/pytest-of-zjf/pytest-71/test_submit_artifacts_must_be_0/r/execution_report.json"\n}\n', stderr='').returncode
+_______________ test_submit_report_file_itself_must_be_committed _______________
+scripts/collaboration/tests/test_rework02.py:705: in test_submit_report_file_itself_must_be_committed
+    assert "report" in (out.stdout + out.stderr).lower()
+E   AssertionError: assert 'report' in '[fail] worktree dirty (non-user files); commit first\n'
+E    +  where '[fail] worktree dirty (non-user files); commit first\n' = <built-in method lower of str object at 0x76955180e910>()
+E    +    where <built-in method lower of str object at 0x76955180e910> = ('[FAIL] worktree dirty (non-user files); commit first\n' + '').lower
+E    +      where '[FAIL] worktree dirty (non-user files); commit first\n' = CompletedProcess(args=['/home/zjf/miniforge3/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/collaboration/submit_...f0/r/execution_report.json'], returncode=1, stdout='[FAIL] worktree dirty (non-user files); commit first\n', stderr='').stdout
+E    +      and   '' = CompletedProcess(args=['/home/zjf/miniforge3/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/collaboration/submit_...f0/r/execution_report.json'], returncode=1, stdout='[FAIL] worktree dirty (non-user files); commit first\n', stderr='').stderr
+____________________ test_start_task_empty_ls_remote_blocks ____________________
+scripts/collaboration/tests/test_rework02.py:748: in test_start_task_empty_ls_remote_blocks
+    assert rc == 2, "missing remote base ref must BLOCK (currently proceeds)"
+E   AssertionError: missing remote base ref must BLOCK (currently proceeds)
+E   assert 0 == 2
+----------------------------- Captured stdout call -----------------------------
+{
+  "mode": "resume (base reachable \u2014 ancestry verified)",
+  "branch": "task/vln-test-9",
+  "base_branch": null,
+  "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "base_verified": {
+    "local": true,
+    "origin": true
+  },
+  "issue": null,
+  "next": "implement within scope; no push/PR/merge from this script"
+}
+_______________ test_doctor_backup_match_is_exact_not_substring ________________
+scripts/collaboration/tests/test_rework02.py:779: in test_doctor_backup_match_is_exact_not_substring
+    untracked, other = doctor.split_dirty(status_out)
+                       ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'doctor' has no attribute 'split_dirty'
+=========================== short test summary info ============================
+FAILED scripts/collaboration/tests/test_rework02.py::test_api_transport_executes_each_request_once
+FAILED scripts/collaboration/tests/test_rework02.py::test_api_transport_carries_stdin_payload
+FAILED scripts/collaboration/tests/test_rework02.py::test_transition_illegal_edge_rejected
+FAILED scripts/collaboration/tests/test_rework02.py::test_transition_requires_a_status_label
+FAILED scripts/collaboration/tests/test_rework02.py::test_transition_refuses_setting_ready
+FAILED scripts/collaboration/tests/test_rework02.py::test_transition_fast_path_enforces_single_label
+FAILED scripts/collaboration/tests/test_rework02.py::test_review_requires_pr_number_and_branch
+FAILED scripts/collaboration/tests/test_rework02.py::test_review_rejects_wrong_pr_number
+FAILED scripts/collaboration/tests/test_rework02.py::test_review_rejects_closed_pr
+FAILED scripts/collaboration/tests/test_rework02.py::test_review_rejects_unrelated_branch
+FAILED scripts/collaboration/tests/test_rework02.py::test_review_accepts_bound_open_pr
+FAILED scripts/collaboration/tests/test_rework02.py::test_link_pr_single_api_call_per_mutation
+FAILED scripts/collaboration/tests/test_rework02.py::test_stale_review_blocks_against_current_head
+FAILED scripts/collaboration/tests/test_rework02.py::test_current_head_review_passes_and_is_latest
+FAILED scripts/collaboration/tests/test_rework02.py::test_channel_parses_each_record_separately
+FAILED scripts/collaboration/tests/test_rework02.py::test_conflicting_verdicts_inside_one_comment_are_rejected
+FAILED scripts/collaboration/tests/test_rework02.py::test_conflicting_shas_inside_one_comment_are_rejected
+FAILED scripts/collaboration/tests/test_rework02.py::test_markdown_bold_review_lines_parse
+FAILED scripts/collaboration/tests/test_rework02.py::test_untrusted_identity_review_rejected
+FAILED scripts/collaboration/tests/test_rework02.py::test_latest_by_timestamp_not_channel_order
+FAILED scripts/collaboration/tests/test_rework02.py::test_submit_requires_implementation_sha_field
+FAILED scripts/collaboration/tests/test_rework02.py::test_submit_head_sha_must_be_full_sha
+FAILED scripts/collaboration/tests/test_rework02.py::test_submit_head_sha_must_match_current_head
+FAILED scripts/collaboration/tests/test_rework02.py::test_submit_modified_files_glob_must_match_something
+FAILED scripts/collaboration/tests/test_rework02.py::test_submit_artifacts_must_be_committed
+FAILED scripts/collaboration/tests/test_rework02.py::test_submit_report_file_itself_must_be_committed
+FAILED scripts/collaboration/tests/test_rework02.py::test_start_task_empty_ls_remote_blocks
+FAILED scripts/collaboration/tests/test_rework02.py::test_doctor_backup_match_is_exact_not_substring
+28 failed, 4 passed in 2.18s
