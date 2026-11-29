@@ -1,11 +1,12 @@
 # VLN-STATE-REVIEW 执行报告（Issue #4）
 
 - **Issue**：#4 — https://github.com/CornerOfSkyline/dimos/issues/4
-- **PR**：推送后创建（见完成回复 / PR handoff）
+- **PR**：#5 — https://github.com/CornerOfSkyline/dimos/pull/5
 - **Base**：`main @ f662ece6c344fc91a9ca0ae1d65947180af07d15`（协作 V1.0）
-- **Implementation SHA**：`4a7ee910c4d1e406e88de4825322bdb91d1d2300`（文档提交）
+- **Implementation SHA**：`a57be161d39d51a7a81870bb5f64fb6e07add30a`（R1 文档修订提交）
 - **Branch**：`task/vln-state-review`
-- **Execution Status**：REVIEW_READY（等待 ChatGPT 技术评审；Scheme A 人工门禁）
+- **Execution Status**：REVIEW_READY（R1 修订完成，等待 ChatGPT 复审新 head；Scheme A 人工门禁）
+- **Revision**：评审 7264538008（Reviewed SHA `1da6981`）→ R1 文档纠正（共享适配器/恢复、V0/V1/V2、Blueprint 选择、接口表、路径分离、次要盘点修正）
 
 ## 交付物
 

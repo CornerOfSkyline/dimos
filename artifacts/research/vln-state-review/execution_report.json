@@ -7,8 +7,8 @@
   "pr_url": null,
   "base_branch": "main",
   "base_sha": "f662ece6c344fc91a9ca0ae1d65947180af07d15",
-  "implementation_sha": "4a7ee910c4d1e406e88de4825322bdb91d1d2300",
-  "head_sha": "4a7ee910c4d1e406e88de4825322bdb91d1d2300",
+  "implementation_sha": "a57be161d39d51a7a81870bb5f64fb6e07add30a",
+  "head_sha": "a57be161d39d51a7a81870bb5f64fb6e07add30a",
   "branch": "task/vln-state-review",
   "executor": "claude-code",
   "execution_environment": {
@@ -29,6 +29,10 @@
     {
       "sha": "4a7ee91",
       "subject": "docs(vln): VLN-STATE-REVIEW \u2014 M0\u2013M2 baseline & capability inventory; PROJECT_STATE V1.0 update"
+    },
+    {
+      "sha": "a57be16",
+      "subject": "docs(vln): STATE-REVIEW R1 \u2014 correct runtime architecture and default/opt-in semantics"
     }
   ],
   "tests": [
@@ -85,6 +89,15 @@
       "result": "NOT_RUN at report time \u2014 triggers on push; run id/result quoted in the completion reply and PR handoff",
       "log": "-",
       "status": "NOT_RUN"
+    },
+    {
+      "name": "documentation-only revision (R1)",
+      "command": "n/a \u2014 no runtime change",
+      "environment": "-",
+      "exit_code": 0,
+      "result": "no new runtime tests claimed; the 109 focused VLN results remain historical to the unchanged runtime base; report/selector checks and CI run on the new head",
+      "log": "-",
+      "status": "PASS"
     }
   ],
   "acceptance_checks": [
@@ -98,13 +111,13 @@
       "id": "B",
       "item": "Evidence-backed M0\u2013M2 capability matrix with integration/default distinction",
       "status": "PASS",
-      "evidence": "VLN_STATE_REVIEW \u00a72\u20133; runtime_symbols.log/wiring.log"
+      "evidence": "VLN_STATE_REVIEW \u00a72\u20133 revised per review 7264538008 (shared adapter/modes/blueprint/interfaces/path separation)"
     },
     {
       "id": "C",
       "item": "Architecture/interface mapping with concrete paths/symbols + one end-to-end flow",
       "status": "PASS",
-      "evidence": "VLN_STATE_REVIEW \u00a72 (Mermaid + symbol table + traced flow)"
+      "evidence": "VLN_STATE_REVIEW \u00a72\u20133 revised per review 7264538008 (shared adapter/modes/blueprint/interfaces/path separation)"
     },
     {
       "id": "D",
@@ -150,7 +163,10 @@
     "artifacts/research/vln-state-review/m1_02a_compat.log",
     "artifacts/research/vln-state-review/env_tests_meta.log",
     "artifacts/research/vln-state-review/offline_tests.log",
-    "artifacts/research/vln-state-review/vln_unit_tests.log"
+    "artifacts/research/vln-state-review/vln_unit_tests.log",
+    "artifacts/research/vln-state-review/rework_r1_evidence.log",
+    "artifacts/research/vln-state-review/rework_r1_evidence2.log",
+    "artifacts/research/vln-state-review/rework_r1_interfaces.log"
   ],
   "known_issues": [
     "M1-02A is unmerged with HIGH-risk hook conflicts (+297/+142 line drift on the skill loops since its merge-base).",
@@ -164,5 +180,26 @@
     "M1-02A/live-sim/robot/LCM/Windows execution \u2014 NOT_RUN as scoped"
   ],
   "execution_status": "REVIEW_READY",
-  "merge_authorized": false
+  "merge_authorized": false,
+  "revision": {
+    "round": 1,
+    "gate_mode": "A \u2014 manual gate (operator-authorized revision)",
+    "review_comment_id": 7264538008,
+    "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/5#issuecomment-7264538008",
+    "reviewed_head_sha": "1da69815069bd09b5e1fdabad59ee6c449b7497c",
+    "verified_binding": "local head == PR #5 head == reviewed SHA at revision start",
+    "items": [
+      {
+        "id": "R1",
+        "severity": "P1",
+        "status": "PASS (documentation)",
+        "fix": "\u00a72/\u00a73 corrected: shared adapter+recovery for BOTH policies (one adapter, both policies; stream delegates at stream_vln/skill.py:494-500); V0 legacy (default) / V1 supervised (opt-in) / V2 supervised+recovery (default False); blueprint selects ONE policy via global_config.vln_policy (default ActiveVLN); new concrete layer-interface table (inputs, model endpoints :8003/v1 vs /eval_vln :5801, MCP tools, snapshot/feedback fields, planner library calls); path separation (VLN PD vs conventional move_to/A* vs MCP arbitration vs Agent guard; six move_to calls were operator CLI/direct MCP); minor corrections (M1-02A 16 = 4+12, diffstat vs net, predicted conflict, historical rest state)",
+        "evidence": "rework_r1_evidence.log, rework_r1_evidence2.log, rework_r1_interfaces.log"
+      }
+    ],
+    "re_run": {
+      "command": "validate_pr_reports.py at the new PR head + collaboration suite via CI",
+      "result": "local selector PASS (recorded in rework_r1_selector.log); CI run on the new head quoted in the handoff"
+    }
+  }
 }

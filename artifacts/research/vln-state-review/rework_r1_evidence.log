@@ -1,0 +1,112 @@
+=== active_vln execution mode / recovery defaults ===
+_ACTION_NAMES = {_STOP: "stop", _FORWARD: "move forward", _LEFT: "turn left", _RIGHT: "turn right"}
+
+
+class ActiveVlnConfig(ModuleConfig):
+    base_url: str = "http://localhost:8003/v1"
+    """OpenAI-compatible endpoint serving the ActiveVLN checkpoint (vllm serve)."""
+    # M2-01: the execution path selection for micro-actions.
+    execution_mode: str = "legacy"
+    """legacy = the V0 path (direct _pd_drive, byte-identical to M1).
+    supervised = route each action through VlnExecutionAdapter: costmap
+    feasibility pre-check (honest about data age), structured per-action
+    result (errors/blocked/cancelled), bounded blocked-streak reporting.
+    Default legacy — zero behavior change until opted in."""
+    costmap_max_age_s: float = 3.0
+    """Supervised mode: costmap content older than this is STALE (measured
+    update period 2.5 s + pipeline ~0.5 s on the live stack)."""
+    stale_policy: str = "proceed_unverified"
+    """Supervised mode with missing/stale safety data: proceed_unverified
+    (default — the action runs but its result says safety_verified=False,
+    NO avoidance claim) or refuse (SAFETY_REJECTED — for stricter setups)."""
+    safety_margin_m: float = 0.15
+    """Supervised mode: segment sampling inflation beyond the goal line."""
+    blocked_streak_limit: int = 3
+    """Supervised mode: report (never loop) when this many consecutive
+    actions end BLOCKED/TIMEOUT — the policy's re-observation turn is the
+    recovery; this only flags the streak to the brain."""
+    # M2-02: bounded task recovery (only active with execution_mode=
+    # supervised). V1 = supervised without this; V2 = supervised + this.
+    recovery_enabled: bool = False
+    """Route each action's structured result through the RecoverySupervisor:
+    single BLOCKED re-observes (existing behavior), consecutive blocks /
+    safety rejections / no-progress turns / time budget halt the run with an
+    explicit reason instead of looping. Advice-only: it never grants motion,
+... :660-672
+        """
+        pose = self._latest_odom
+        if pose is None:
+            return False
+        cancel = handle.cancel if handle is not None else None
+        if getattr(self.config, "execution_mode", "legacy") == "supervised":
+            return self._execute_via_adapter(
+                handle, action_id, magnitude, cancel, turn_id=turn_id, action_index=action_index
+            )
+        if action_id == _FORWARD:
+            target = _relative_goal(pose, magnitude / 100.0, 0.0)
+            return _pd_drive(self, target, cancel=cancel)
+        # Turns carry their sign through _coalesce (left +, right -).
+=== stream_vln defaults ===
+
+class StreamVlnConfig(ModuleConfig):
+    server_url: str = "http://localhost:5801/eval_vln"
+    """The StreamVLN real-world server's /eval_vln endpoint."""
+    # M2-01: the execution path selection for micro-actions.
+    execution_mode: str = "legacy"
+    """legacy = the V0 path (direct _pd_drive, byte-identical to M1).
+    supervised = route each action through VlnExecutionAdapter: costmap
+    feasibility pre-check (honest about data age), structured per-action
+    result (errors/blocked/cancelled), bounded blocked-streak reporting.
+    Default legacy — zero behavior change until opted in."""
+    costmap_max_age_s: float = 3.0
+    """Supervised mode: costmap content older than this is STALE (measured
+    update period 2.5 s + pipeline ~0.5 s on the live stack)."""
+    stale_policy: str = "proceed_unverified"
+    """Supervised mode with missing/stale safety data: proceed_unverified
+    (default — the action runs but its result says safety_verified=False,
+    NO avoidance claim) or refuse (SAFETY_REJECTED — for stricter setups)."""
+    safety_margin_m: float = 0.15
+    """Supervised mode: segment sampling inflation beyond the goal line."""
+    blocked_streak_limit: int = 3
+    """Supervised mode: report (never loop) when this many consecutive
+    actions end BLOCKED/TIMEOUT — the policy's re-observation turn is the
+    recovery; this only flags the streak to the brain."""
+    # M2-02: bounded task recovery (only active with execution_mode=
+    # supervised). V1 = supervised without this; V2 = supervised + this.
+    recovery_enabled: bool = False
+    """Route each action's structured result through the RecoverySupervisor:
+    single BLOCKED re-observes (existing behavior), consecutive blocks /
+    safety rejections / no-progress turns / time budget halt the run with an
+    explicit reason instead of looping. Advice-only: it never grants motion,
+... :470-500
+        identical structured results); "legacy" (default) is this V0 path."""
+        pose = self._latest_odom
+        if pose is None:
+            return False
+        cancel = handle.cancel if handle is not None else None
+        if getattr(self.config, "execution_mode", "legacy") == "supervised":
+            return bool(
+                self._execute_via_adapter(
+                    handle, action_id, magnitude, cancel,
+                    turn_id=turn_id, action_index=action_index,
+                )
+            )
+        if action_id == _FORWARD:
+            target = _relative_goal(pose, magnitude / 100.0, 0.0)
+            return _pd_drive(self, target, cancel=cancel)
+        # Turns drive the yaw loop alone (turn_only): a quadruped turning in
+        # place drifts positionally, and correcting that drift makes it orbit
+        # the target instead of turning. See active_vln's _pd_drive.
+        degrees = magnitude if action_id == _LEFT else -abs(magnitude)
+        target = _relative_goal(pose, 0.0, degrees)
+        return _pd_drive(self, target, turn_only=True, cancel=cancel)
+
+    # The supervised path is shared with active_vln (one adapter, both
+    # policies — the "double policy consistency" invariant). Bound to the
+    # sibling class at import time below.
+    _execute_via_adapter: Any = ActiveVlnSkill._execute_via_adapter
+    _adapter_costmap: Any = ActiveVlnSkill._adapter_costmap
+    _recovery_supervisor: Any = ActiveVlnSkill._recovery_supervisor
+    _publish_execution_feedback = None  # set below (needs the stream name)
+
+

@@ -1,0 +1,91 @@
+=== skill inputs (subscriptions) ===
+345:    color_image: In[Image]
+346:    odom: In[PoseStamped]
+351:    global_costmap: In[OccupancyGrid]
+360:    _latest_odom: PoseStamped | None = None
+376:        self.register_disposable(Disposable(self.color_image.subscribe(self._on_color_image)))
+377:        self.register_disposable(Disposable(self.odom.subscribe(self._on_odom)))
+384:        declared, so getattr(self, "global_costmap", None) was always None
+388:        costmap_port = getattr(self, "global_costmap", None)
+391:            self.register_disposable(Disposable(costmap_port.subscribe(cache.on_grid)))
+419:    def _on_color_image(self, image: Image) -> None:
+422:    def _on_odom(self, odom: PoseStamped) -> None:
+423:        self._latest_odom = odom
+492:        if not self._latest_image or not self._latest_odom:
+493:            return "No camera or odometry data yet; cannot start active_vln."
+---stream:
+36:like `active_vln`, and reuses its coalescing and odom-verified execution
+183:    goals, coalesced actions, odom-verified moves); the difference is the
+193:    color_image: In[Image]
+194:    odom: In[PoseStamped]
+197:    global_costmap: In[OccupancyGrid]
+203:    _latest_odom: PoseStamped | None = None
+221:        self.register_disposable(Disposable(self.color_image.subscribe(self._on_color_image)))
+222:        self.register_disposable(Disposable(self.odom.subscribe(self._on_odom)))
+255:    def _on_color_image(self, image: Image) -> None:
+258:    def _on_odom(self, odom: PoseStamped) -> None:
+
+=== MCP tool entry points (skill methods exposed) ===
+dimos/dimos/navigation/experimental/stream_vln/skill.py:241:    def stop_stream_vln(self) -> str:
+dimos/dimos/navigation/experimental/stream_vln/skill.py:262:    def get_vln_task_status(self, run_id: str | None = None) -> str:
+dimos/dimos/navigation/experimental/stream_vln/skill.py:287:    def stream_vln(self, instruction: str) -> str:
+dimos/dimos/navigation/experimental/active_vln/skill.py:406:    def stop_active_vln(self) -> str:
+dimos/dimos/navigation/experimental/active_vln/skill.py:426:    def get_vln_task_status(self, run_id: str | None = None) -> str:
+dimos/dimos/navigation/experimental/active_vln/skill.py:474:    def active_vln(self, instruction: str) -> str:
+
+=== VlnExecutionFeedback fields ===
+423:class VlnExecutionFeedback:
+424-    """The light supervision view of one executed action (the brain reads
+425-    this via get_vln_task_status; the cockpit gets a human summary via
+426-    tool_update). A projection of VlnActionResult + supervisor state —
+427-    deliberately small and JSON-able."""
+428-
+429-    run_id: str
+430-    skill_name: str
+431-    turn_id: int
+432-    action_index: int
+433-    execution_status: str
+434-    safety_status: str
+435-    progress_delta_m: float | None
+436-    position_error_m: float | None
+437-    heading_error_deg: float | None
+438-    blocked_streak: int
+439-    recommended_disposition: str
+440-    timestamp: str
+441-
+442-    def as_dict(self) -> dict[str, Any]:
+443-        return {
+
+=== TaskSnapshot fields ===
+class TaskSnapshot:
+    """The queryable state of one VLN task run (see design.md for fields)."""
+
+    run_id: str
+    policy_name: str
+    instruction: str
+    state: str
+    current_turn: int = 0
+    max_turns: int = 0
+    current_stage: str | None = None
+    started_at: float | None = None
+    updated_at: float = float("nan")
+    finished_at: float | None = None
+    termination_reason: str | None = None
+    error_message: str | None = None
+    # M2-02: the most recent structured execution feedback (read-only brain
+    # path; None before the first action). Never part of the state machine —
+    # advisory supervision data only.
+    last_feedback: dict[str, Any] | None = None
+
+
+=== planner library interfaces ===
+628:    def plan(self, user_task: str) -> MissionPlan:
+797:    def select(self, subtask: Subtask, grounded: bool) -> tuple[str, str]:
+868:    def adjudicate(
+
+=== conventional move_to ===
+dimos/dimos/navigation/experimental/test_p1_feedback_gaps.py:99:    def move_to_end(self) -> None:
+dimos/dimos/manipulation/manipulation_skills.py:149:    def move_to_pose(
+dimos/dimos/manipulation/manipulation_skills.py:197:    def move_to_joints(
+dimos/dimos/manipulation/sdk.py:256:    def move_to_preset(
+dimos/dimos/robot/unitree/unitree_skill_container.py:237:    def move_to(
