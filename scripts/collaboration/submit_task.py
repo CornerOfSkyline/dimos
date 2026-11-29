@@ -195,11 +195,13 @@ def main() -> int:
         return fail("no commits between base and HEAD")
 
     # -- committed evidence (R5.2): report file itself, artifacts, globs --
+    rp = report_path.resolve()
     try:
-        rel_report = report_path.relative_to(repo)
+        rel_report = rp.relative_to(repo.resolve())
     except ValueError:
         return fail(f"the report file must live INSIDE the repository "
-                    f"(got {report_path}) — evidence must be committed")
+                    f"(got {report_path}; repo {repo}) — evidence must be "
+                    "committed")
     if not _tree_has(repo, str(rel_report)):
         return fail(f"the report file itself is not committed in HEAD: "
                     f"{rel_report} (evidence must be committed, not "
