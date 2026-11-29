@@ -1,0 +1,24 @@
+name: Bug Report (VLN engineering)
+description: A reproducible defect in the merged VLN engineering code
+labels: ["type:bugfix", "status:ready"]
+body:
+  - type: textarea
+    id: symptom
+    attributes: {label: "Symptom / wrong behavior"}
+    validations: {required: true}
+  - type: textarea
+    id: reproduce
+    attributes: {label: "Reproduction steps / command"}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: "Evidence (log path / RED test)"}
+    validations: {required: true}
+  - type: input
+    id: base_sha
+    attributes: {label: "Affected commit / branch"}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: "Expected behavior"}
+    validations: {required: true}
