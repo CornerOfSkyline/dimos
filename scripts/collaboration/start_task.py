@@ -192,7 +192,16 @@ def main() -> int:
         return 1
     remote_lines = (remote.stdout or "").strip().splitlines()
     remote_shas = {ln.split("\t")[0].strip() for ln in remote_lines if "\t" in ln}
-    if remote_shas and base_sha not in remote_shas:
+    # REWORK-02 R2: an empty result is a MISSING remote ref — BLOCKED,
+    # never fail-open (the previous code proceeded and reported
+    # base_verified.origin=true when the ref simply was not there).
+    if not remote_shas:
+        print(f"[BLOCKED] ls-remote returned no ref for {base_branch!r} on "
+              "origin — the base branch does not exist remotely; reconcile "
+              "the issue baseline (this is a missing ref, distinct from a "
+              "network failure)")
+        return 2
+    if base_sha not in remote_shas:
         print(f"[BLOCKED] base SHA {base_sha[:12]} exists locally but NOT at "
               f"origin/{base_branch} (remote: {sorted(s[:12] for s in remote_shas)}) "
               "— stale issue baseline; reconcile with the issue author")

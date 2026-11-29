@@ -303,90 +303,11 @@ def test_snapshot_dirty_report_is_exact_not_substring(monkeypatch, tmp_path) -> 
     assert "https://" not in blob
 
 
-# -- transition (R3) — offline with mocked API --------------------------------------
-
-def test_transition_single_status_label_and_readback(monkeypatch) -> None:
-    import transition as tr
-
-    state = {"labels": ["status:ready", "type:feature"]}
-
-    def fake_issue(issue):
-        return {"state": "OPEN",
-                "labels": [{"name": l} for l in state["labels"]]}
-    monkeypatch.setattr(tr, "_issue", fake_issue)
-
-    def fake_add(issue, label):
-        state["labels"].append(label)
-    monkeypatch.setattr(tr, "_add_label", fake_add)
-
-    def fake_remove(issue, label):
-        state["labels"].remove(label)
-    monkeypatch.setattr(tr, "_remove_label", fake_remove)
-
-    result = tr.transition(42, "status:running")
-    assert result["read_back"] == "verified"
-    assert state["labels"].count("status:running") == 1
-    assert "status:ready" not in state["labels"]
-
-
-def test_transition_refuses_accepted_and_merged() -> None:
-    import transition as tr
-    with pytest.raises(RuntimeError, match="reviewer/user"):
-        tr.transition(42, "status:accepted")
-    with pytest.raises(RuntimeError, match="reviewer/user"):
-        tr.transition(42, "status:merged")
-
-
-def test_transition_is_idempotent(monkeypatch) -> None:
-    import transition as tr
-    state = {"labels": ["status:running"]}
-
-    def fake_issue(issue):
-        return {"state": "OPEN",
-                "labels": [{"name": l} for l in state["labels"]]}
-    monkeypatch.setattr(tr, "_issue", fake_issue)
-    result = tr.transition(42, "status:running")
-    assert result["note"].startswith("already in state")
-    assert result["labels_after"] == ["status:running"]
-
-
-def test_transition_review_requires_open_pr(monkeypatch) -> None:
-    import transition as tr
-    state = {"labels": ["status:running"]}
-
-    def fake_issue(issue):
-        return {"state": "OPEN",
-                "labels": [{"name": l} for l in state["labels"]]}
-    monkeypatch.setattr(tr, "_issue", fake_issue)
-    monkeypatch.setattr(tr, "_labels", lambda i: state["labels"])
-
-    def fake_gh(*a, timeout=25):
-        return _proc(0, "[]")  # zero PRs
-    monkeypatch.setattr(tr.gitmeta, "gh", fake_gh)
-    with pytest.raises(RuntimeError, match="no OPEN PR"):
-        tr.transition(42, "status:review", verify_pr=True)
-
-
-def test_link_pr_appends_and_readbacks(monkeypatch) -> None:
-    import transition as tr
-    state = {"body": "original body\n"}
-
-    def fake_issue(issue):
-        return {"state": "OPEN", "labels": [], "body": state["body"]}
-    monkeypatch.setattr(tr, "_issue", fake_issue)
-
-    def fake_api(path, *args, input=None):
-        if "-X" in args and "PATCH" in args:
-            state["body"] = json.loads(input)["body"]
-            return "{}"
-        return "{}"
-    monkeypatch.setattr(tr, "_api", fake_api)
-    result = tr.link_pr(42, 7)
-    assert "verified" in result["note"]
-    assert "#7" in state["body"]
-    # and the PRODUCTION matcher accepts the appended form (exercised
-    # through the production function, not a duplicated regex)
-    assert tr._pr_mentioned(state["body"], 7)
+# -- transition (R3) — moved to test_rework02.py (transport-level suite) --
+# REWORK-02 R3.5: the previous tests mocked _issue/_add_label/_remove_label
+# and never exercised the real transport. The transport-level equivalents
+# (state machine, single-label convergence, PR binding, duplicate-call
+# guard, read-backs) live in test_rework02.py and run the production code.
 
 
 # -- submit validation constants (R5) --------------------------------------------------

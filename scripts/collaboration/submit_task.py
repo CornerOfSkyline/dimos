@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
 """submit_task.py — validate & (on request) push/PR for the current task.
 
-Rework (REWORK-01 R3/R5):
-- SHA validation for real: base_sha and head must be full 40-hex commits
-  and the base must be an ANCESTOR of the head (docstring previously
-  claimed validation it did not do);
-- verified repo cwd: every git call runs against the CURRENT working
-  directory's repo (the caller's), with an explicit git-rev-parse root
-  check — no mixed roots;
-- PR base is read from the PR itself on update (never hardcoded main);
-- PR list READ failures are errors, not empty lists;
-- Issue linkage + status transition (status:review) via transition.py
-  when an issue number is given (single-label, read-back, retry-safe);
-- evidence validation: the report's modified_files must exist in the
-  head commit (committed evidence), fail closed;
-- merge_authorized=true remains BLOCKED (never merges; refuses to carry
-  the claim);
-- every remote mutation is read-back verified; failures are explicit
-  (rc=3), never silent success.
+REWORK-02 (review comment 7255006293, R5 fixes):
+- `implementation_sha` is REQUIRED (was missing from REPORT_REQUIRED);
+  must be a full 40-hex commit and an ancestor of HEAD.
+- `head_sha` must be a full 40-hex SHA AND consistent with the current
+  HEAD: either equal to it, or equal to HEAD~1 when the only difference
+  between them is report/evidence files (the documented convention: a
+  report cannot contain its own commit SHA, so the final report-only
+  commit is exempt — see REPORT_SCHEMA.md).
+- Committed-evidence checks: the report file ITSELF, every artifacts[]
+  entry, and every modified_files entry must exist in HEAD's tree;
+  glob entries are expanded and must match >= 1 path (previously all
+  '*' entries were skipped).
+- Issue transition binds the EXACT PR number and the task branch
+  (transition.transition(..., pr=N, branch=...)).
+- Fail closed everywhere: read failures are errors, never empty.
 
 Exit codes: 0 ok (or dry-run) / 1 validation failure / 2 blocked /
 3 remote failure (explicitly reported).
@@ -29,6 +27,7 @@ import json
 import re
 import subprocess
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,10 +35,18 @@ import gitmeta  # noqa: E402
 import transition  # noqa: E402
 
 REPORT_REQUIRED = [
-    "schema_version", "task_id", "base_branch", "base_sha", "branch",
-    "head_sha", "executor", "tests", "execution_status",
+    "schema_version", "task_id", "base_branch", "base_sha",
+    "implementation_sha", "branch", "head_sha", "executor", "tests",
+    "execution_status",
 ]
 TEST_STATUSES = {"PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"}
+EXECUTION_STATUSES = {"REVIEW_READY", "PARTIAL", "BLOCKED"}
+_FULL_SHA = re.compile(r"[0-9a-f]{40}")
+# paths that may differ between head_sha and HEAD under the report-commit
+# exemption (report/evidence-only trailing commit):
+_REPORT_ONLY_PREFIXES = ("artifacts/", "docs/")
+# the report file itself is report/evidence by definition:
+_REPORT_FILE_NAMES = {"execution_report.json"}
 
 
 def fail(msg: str, code: int = 1) -> int:
@@ -47,17 +54,63 @@ def fail(msg: str, code: int = 1) -> int:
     return code
 
 
+def _tree_has(repo: Path, path: str) -> bool:
+    """Does HEAD's tree contain this exact path?"""
+    p = subprocess.run(["git", "ls-tree", "--name-only", "HEAD", "--", path],
+                       cwd=repo, capture_output=True, text=True)
+    return (p.stdout or "").strip() != ""
+
+
+def _glob_in_tree(repo: Path, pattern: str) -> list[str]:
+    """All HEAD-tree paths matching a glob pattern (path-aware fnmatch)."""
+    p = subprocess.run(["git", "ls-tree", "-r", "--name-only", "HEAD"],
+                       cwd=repo, capture_output=True, text=True)
+    return [l for l in (p.stdout or "").splitlines()
+            if fnmatch(l, pattern)]
+
+
+def _paths_between(repo: Path, frm: str, to: str) -> list[str]:
+    p = subprocess.run(["git", "diff", "--name-only", frm, to],
+                       cwd=repo, capture_output=True, text=True)
+    return [l for l in (p.stdout or "").splitlines() if l.strip()]
+
+
+def _head_consistent(repo: Path, head_sha: str) -> tuple[bool, str]:
+    """head_sha vs current HEAD: equal, or the documented report-commit
+    exemption (head_sha == HEAD~1 and the diff is report/evidence-only)."""
+    cur = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                          capture_output=True, text=True).stdout.strip()
+    if head_sha == cur:
+        return True, "head_sha == current HEAD"
+    parent = subprocess.run(["git", "rev-parse", "--verify", "--quiet",
+                             "HEAD~1"], cwd=repo, capture_output=True,
+                            text=True)
+    if parent.returncode == 0 and parent.stdout.strip() == head_sha:
+        paths = _paths_between(repo, head_sha, cur)
+        rogue = [p for p in paths
+                 if not p.startswith(_REPORT_ONLY_PREFIXES)
+                 and p not in _REPORT_FILE_NAMES]
+        if not rogue:
+            return True, ("head_sha == HEAD~1 and the trailing commit is "
+                         "report/evidence-only (documented convention)")
+        return False, (f"head_sha == HEAD~1 but the trailing commit changes "
+                      f"non-report files: {rogue[:3]}")
+    return False, (f"head_sha {head_sha[:12]} is neither the current HEAD "
+                   f"({cur[:12]}) nor HEAD~1 under the report-commit "
+                   "convention")
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--report", required=True, help="execution_report.json path")
     ap.add_argument("--push", action="store_true", help="actually push (default: dry-run)")
     ap.add_argument("--pr", action="store_true", help="create/update PR after push")
     ap.add_argument("--task-id", help="PR title when Issues are disabled")
     ap.add_argument("--issue", type=int, help="link + transition this issue "
-                    "(status:review with PR verification)")
+                    "(status:review bound to the PR and this branch)")
     args = ap.parse_args()
 
-    # -- verified repo cwd: the caller's working dir IS a git repo root --
+    # -- verified repo cwd: the caller's working dir IS a git work tree --
     root = subprocess.run(["git", "rev-parse", "--show-toplevel"],
                           capture_output=True, text=True)
     if root.returncode != 0:
@@ -72,8 +125,7 @@ def main() -> int:
     head = git("rev-parse", "HEAD").stdout.strip()
     porcelain = git("status", "--porcelain").stdout
     dirty = [l for l in porcelain.splitlines()
-             if l.strip() and not l[3:].strip('"').strip()
-             .startswith("dimos_repo_git_backup/")]
+             if l.strip() and not gitmeta.is_user_backup(l[3:])]
 
     if not branch.startswith("task/"):
         return fail(f"current branch {branch!r} is not a task branch")
@@ -95,29 +147,46 @@ def main() -> int:
            if t.get("status") not in TEST_STATUSES]
     if bad:
         return fail(f"invalid test statuses: {bad} (allowed {sorted(TEST_STATUSES)})")
+    if report.get("execution_status") not in EXECUTION_STATUSES:
+        return fail(f"invalid execution_status: "
+                    f"{report.get('execution_status')!r} "
+                    f"(allowed {sorted(EXECUTION_STATUSES)})")
     if report.get("branch") != branch:
         return fail(f"report branch {report.get('branch')!r} != current {branch!r}")
     if report.get("merge_authorized") is True:
         print("[BLOCKED] merge_authorized=true in report — this tool never "
-              "merges and refuses to carry that claim; fix the report "
-              "(merge authorization is a user decision recorded out-of-band)")
+              "merges and refuses to carry that claim")
         return 2
 
-    # -- SHA validation (R5): full 40-hex, real commits, base is ancestor --
+    # -- SHA validation (R5): full 40-hex, real commits, ancestry --
     base_sha = report.get("base_sha", "")
-    if not re.fullmatch(r"[0-9a-f]{40}", base_sha or ""):
+    if not _FULL_SHA.fullmatch(base_sha or ""):
         return fail("report base_sha is not a full 40-hex SHA — refuse "
                     "ambiguous baselines")
-    v = git("rev-parse", "--verify", "--quiet", f"{base_sha}^{{commit}}")
-    if v.returncode != 0:
-        return fail(f"base_sha {base_sha[:12]} is not a commit in this repo")
-    v = git("rev-parse", "--verify", "--quiet", f"{head}^{{commit}}")
-    if v.returncode != 0:
-        return fail("current HEAD is not a commit object")
+    impl_sha = report.get("implementation_sha", "")
+    if not _FULL_SHA.fullmatch(impl_sha or ""):
+        return fail("report implementation_sha is not a full 40-hex SHA")
+    head_sha = report.get("head_sha", "")
+    if not _FULL_SHA.fullmatch(head_sha or ""):
+        return fail("report head_sha is not a full 40-hex SHA")
+    for name, sha in (("base_sha", base_sha), ("implementation_sha", impl_sha),
+                      ("head_sha", head_sha)):
+        v = git("rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}")
+        if v.returncode != 0:
+            return fail(f"{name} {sha[:12]} is not a commit in this repo")
     anc = git("merge-base", "--is-ancestor", base_sha, head)
     if anc.returncode != 0:
         return fail("base_sha is NOT an ancestor of HEAD — the branch "
                     "diverged from its recorded baseline; refuse submission")
+    anc = git("merge-base", "--is-ancestor", impl_sha, head)
+    if anc.returncode != 0:
+        return fail("implementation_sha is NOT an ancestor of HEAD — the "
+                    "report does not describe the submitted history")
+
+    # -- head_sha consistency with the current repo HEAD (R5.2) --
+    consistent, why = _head_consistent(repo, head_sha)
+    if not consistent:
+        return fail(f"report head_sha inconsistent with current HEAD: {why}")
 
     # -- commits exist between base and head --
     log = git("log", "--oneline", f"{base_sha}..HEAD")
@@ -125,18 +194,35 @@ def main() -> int:
     if n_commits == 0:
         return fail("no commits between base and HEAD")
 
-    # -- committed-evidence check: modified_files exist in HEAD's tree --
-    for f in (report.get("modified_files") or []):
-        f_clean = f.replace("\\", "/")
-        if f_clean.endswith("*"):
-            continue  # glob entries — checked by existence below
-        ls = git("ls-tree", "--name-only", "HEAD", "--", f_clean)
-        if (ls.stdout or "").strip() == "":
-            return fail(f"modified_files entry not committed in HEAD: {f_clean} "
-                        "(evidence must be committed, not working-tree only)")
+    # -- committed evidence (R5.2): report file itself, artifacts, globs --
+    try:
+        rel_report = report_path.relative_to(repo)
+    except ValueError:
+        return fail(f"the report file must live INSIDE the repository "
+                    f"(got {report_path}) — evidence must be committed")
+    if not _tree_has(repo, str(rel_report)):
+        return fail(f"the report file itself is not committed in HEAD: "
+                    f"{rel_report} (evidence must be committed, not "
+                    "working-tree only)")
+    for entry in (report.get("artifacts") or []):
+        e = str(entry).replace("\\", "/")
+        if "*" in e:
+            if not _glob_in_tree(repo, e):
+                return fail(f"artifacts glob matched nothing in HEAD: {e}")
+        elif not _tree_has(repo, e):
+            return fail(f"artifacts entry not committed in HEAD: {e}")
+    for entry in (report.get("modified_files") or []):
+        e = str(entry).replace("\\", "/")
+        if "*" in e:
+            # globs are no longer skipped (R5.2): must match >= 1 path
+            if not _glob_in_tree(repo, e):
+                return fail(f"modified_files glob matched nothing in HEAD: {e}")
+        elif e and not _tree_has(repo, e):
+            return fail(f"modified_files entry not committed in HEAD: {e}")
 
     print(f"[OK] validations passed: {branch}, {n_commits} commit(s), "
-          f"base ancestor-verified, evidence committed")
+          f"base+implementation ancestry verified, head consistent "
+          f"({why}), evidence committed")
 
     if not (args.push or args.pr):
         print("[DRY-RUN] no push/PR performed. Re-run with --push (and "
@@ -163,6 +249,7 @@ def main() -> int:
     print(f"[OK] pushed & read-back verified: {branch} -> {remote_head[:12]}")
 
     # -- PR create/update (base read from the PR, never hardcoded) --
+    pr_number: int | None = None
     pr_url: str | None = None
     if args.pr:
         p = subprocess.run(
@@ -176,19 +263,21 @@ def main() -> int:
         existing = json.loads(p.stdout or "[]")
         title = args.task_id or f"{branch}: execution for review"
         if existing:
-            num = existing[0]["number"]
+            pr_number = existing[0]["number"]
             pr_base = existing[0].get("baseRefName")
             if pr_base and pr_base != report.get("base_branch"):
-                print(f"[BLOCKED] PR #{num} base {pr_base!r} != report "
+                print(f"[BLOCKED] PR #{pr_number} base {pr_base!r} != report "
                       f"base_branch {report.get('base_branch')!r} — refusing "
                       "to submit against a differently-based PR")
                 return 2
-            pr_url = f"https://github.com/{gitmeta.REPO_SLUG}/pull/{num}"
-            print(f"[OK] PR #{num} updated (push); base verified: {pr_base}")
+            pr_url = (f"https://github.com/{gitmeta.REPO_SLUG}"
+                      f"/pull/{pr_number}")
+            print(f"[OK] PR #{pr_number} updated (push); base verified: {pr_base}")
         else:
             body = (f"Task ID: {args.task_id or branch}\n"
                     f"Base: {report['base_branch']} @ {base_sha[:12]}\n"
-                    f"Implementation/Head: {head}\n"
+                    f"Implementation: {impl_sha}\n"
+                    f"Head: {head}\n"
                     f"Execution report: {args.report}\n"
                     f"Merge authorization: NOT AUTHORIZED (user decision)")
             create = subprocess.run(
@@ -201,16 +290,22 @@ def main() -> int:
                       f"{create.stderr.strip()[:160]}")
                 return 3
             pr_url = create.stdout.strip()
+            m = re.search(r"/pull/(\d+)", pr_url)
+            if m:
+                pr_number = int(m.group(1))
             print(f"[OK] PR created: {pr_url}")
 
-    # -- issue linkage + status:review (R3) --
+    # -- issue linkage + status:review bound to the exact PR + branch (R3.4) --
     if args.issue:
         try:
-            link = transition.link_pr(args.issue, int(pr_url.rstrip("/").split("/")[-1])) if pr_url else None
-            if link:
-                print(json.dumps(link))
+            if pr_number is None:
+                raise RuntimeError("no PR number known — status:review "
+                                   "requires the bound PR; pass --pr")
+            link = transition.link_pr(args.issue, pr_number)
+            print(json.dumps(link))
             t = transition.transition(args.issue, "status:review",
-                                      verify_pr=True)
+                                      verify_pr=True, pr=pr_number,
+                                      branch=branch)
             print(json.dumps(t))
         except (RuntimeError, ValueError) as e:
             print(f"[REMOTE-FAIL] issue linkage/transition failed "

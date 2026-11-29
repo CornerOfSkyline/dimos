@@ -26,8 +26,27 @@ def git(args: list[str], cwd: Path | None = None, timeout: int = 30) -> subproce
                           capture_output=True, text=True, timeout=timeout)
 
 
-def gh(args: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
-    return subprocess.run(["gh", *args], capture_output=True, text=True, timeout=timeout)
+def gh(args: list[str], timeout: int = 30,
+       input: str | None = None) -> subprocess.CompletedProcess:
+    """gh with list args (no shell), captured. `input` carries JSON
+    payloads for --input - calls. REWORK-02 R3.1: THE single transport for
+    every gh API call — callers must not spawn their own gh processes."""
+    return subprocess.run(["gh", *args], input=input, capture_output=True,
+                          text=True, timeout=timeout)
+
+
+USER_BACKUP_DIR = "dimos_repo_git_backup/"
+
+
+def is_user_backup(path: str) -> bool:
+    """EXACT match for the user's untracked backup directory (R6): only
+    the top-level `dimos_repo_git_backup/` (and paths inside it) are the
+    known user-owned backup. A path merely CONTAINING the substring is NOT
+    the backup (e.g. docs/not_the_dimos_repo_git_backup_notes.md) and
+    must be reported as real dirty state. Shared by gitmeta.snapshot and
+    doctor so the two can never diverge again."""
+    p = (path or "").strip().strip('"').strip()
+    return p == USER_BACKUP_DIR or p.startswith(USER_BACKUP_DIR)
 
 
 def snapshot() -> dict:
@@ -39,8 +58,6 @@ def snapshot() -> dict:
     scheme://host (no credentials, no paths) in `remote_hosts`, while
     `remotes` keeps names only.
     """
-    KNOWN_USER_UNTRACKED = "dimos_repo_git_backup/"
-
     def out(proc: subprocess.CompletedProcess) -> str:
         return ((proc.stdout or "") + (proc.stderr or "")).strip()
     branch = out(git(["rev-parse", "--abbrev-ref", "HEAD"])) or "?"
@@ -51,7 +68,7 @@ def snapshot() -> dict:
         if not line.strip():
             continue
         path = line[3:].strip('"').strip()
-        if path == KNOWN_USER_UNTRACKED or path.startswith(KNOWN_USER_UNTRACKED):
+        if is_user_backup(path):
             user_untracked.append(line)
         else:
             dirty.append(line)

@@ -42,6 +42,24 @@ def sanitize(text: str) -> str:
     return text
 
 
+def split_dirty(porcelain: str) -> tuple[list[str], list[str]]:
+    """Split a porcelain listing into (user_backup_lines, real_dirty_lines)
+    using gitmeta.is_user_backup — the SAME exact predicate as
+    gitmeta.snapshot (REWORK-02 R6: doctor previously excluded any path
+    containing the substring, hiding e.g. docs/not_the_..._notes.md)."""
+    import gitmeta as gm
+    user_lines: list[str] = []
+    other: list[str] = []
+    for line in porcelain.splitlines():
+        if not line.strip():
+            continue
+        if gm.is_user_backup(line[3:]):
+            user_lines.append(line)
+        else:
+            other.append(line)
+    return user_lines, other
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
@@ -69,11 +87,19 @@ def main(argv: list[str] | None = None) -> int:
     branch = out.strip()
     rc2, sha = run(["git", "rev-parse", "HEAD"], REPO_ROOT)
     rc3, dirty = run(["git", "status", "--short"], REPO_ROOT)
-    untracked_user = [l for l in dirty.splitlines() if "dimos_repo_git_backup" in l]
+    # R6 (REWORK-02): exact backup predicate (shared with gitmeta) AND
+    # honest reporting — real non-user dirty files FAIL, no longer hide
+    # behind 'the status command ran'.
+    user_lines, other_dirty = split_dirty(dirty if rc3 == 0 else "")
     check("current branch/HEAD", rc == 0 and rc2 == 0, f"{branch} @ {sanitize(sha)}")
-    check("worktree state", rc3 == 0,
-          f"clean except user files ({len(untracked_user)} untracked-user entries kept)",
-          warn=bool(untracked_user))
+    if other_dirty:
+        check("worktree state (non-user files)", False,
+              f"{len(other_dirty)} uncommitted non-user file(s) — "
+              f"commit or stash first: {[l[3:].strip() for l in other_dirty[:3]]}")
+    else:
+        check("worktree state (non-user files)", True,
+              f"clean; user backup preserved ({len(user_lines)} entries)",
+              warn=bool(user_lines))
 
     rc, out = run(["gh", "--version"])
     check("gh CLI", rc == 0, out.splitlines()[0] if out else "not found", warn=rc != 0)

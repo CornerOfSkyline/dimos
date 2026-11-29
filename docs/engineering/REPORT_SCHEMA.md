@@ -13,8 +13,8 @@ human `execution_report.md`. Field set (task spec §五.11):
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/12",
   "base_branch": "main",
   "base_sha": "4f1487930afbd286f60dbda4396cd8606df2be08",
-  "head_sha": "<final PR head AFTER the report commit>",
-  "implementation_sha": "<SHA of the code-content commit, before report/docs>",
+  "head_sha": "<LAST implementation/evidence commit (report-commit convention; see Constraints>",
+  "implementation_sha": "<SHA of the last code-content commit (ancestor of HEAD)>",
   "branch": "task/vln-collab-00-bootstrap",
   "executor": "claude-code",
   "execution_environment": {
@@ -53,8 +53,20 @@ Constraints:
 - `tests[].status` ∈ {PASS, FAIL, SKIPPED, NOT_RUN, BLOCKED} — from real
   executions only.
 - `execution_status` ∈ {REVIEW_READY, PARTIAL, BLOCKED}.
-- `head_sha` vs `implementation_sha`: the report commit changes the head, so
-  the SHA of the *tested* implementation is recorded separately; the final
-  `head_sha` is written in the completion reply (and verified three-way),
-  avoiding JSON self-reference (the file cannot contain its own commit SHA).
-- `merge_authorized` is `false` until the user explicitly authorizes.
+- `head_sha` vs `implementation_sha` (REWORK-02 convention, validated
+  fail-closed by `scripts/collaboration/validate_report.py` and
+  `submit_task.py`): a report cannot contain its own commit SHA. Therefore
+  `head_sha` records the LAST implementation/evidence commit — the commit
+  the report describes — and the final report-only commit on top of it is
+  exempt: validation accepts `head_sha == HEAD` OR (`head_sha == HEAD~1`
+  AND the `head_sha..HEAD` diff touches only `artifacts/`, `docs/`, or
+  the report file itself). `implementation_sha` (full 40-hex, REQUIRED)
+  is an ancestor of HEAD — the last code-content commit. The FINAL pushed
+  head (including trailing report commits) is stated in the completion
+  reply and verified three-way (ls-remote == API == PR head).
+- `base_sha`, `implementation_sha`, `head_sha` MUST be full 40-hex SHAs —
+  no shorthand, no placeholders, no prose.
+- Every `artifacts[]` entry must exist in HEAD's tree (globs must match
+  ≥ 1 path); the report file itself must be committed.
+- `merge_authorized` is `false` until the user explicitly authorizes; a
+  report carrying `true` is rejected (BLOCKED) by the tooling and CI.

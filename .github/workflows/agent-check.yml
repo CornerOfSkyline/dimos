@@ -39,23 +39,29 @@ jobs:
               assert "body" in data, f"{f}: missing body"
           print(f"{len(files)} templates OK")
           EOF
-      - name: Execution reports match schema v1
+      - name: Execution reports match strict schema v1 + SHA consistency
+        # REWORK-02 R5.4: replaced the loose inline key-list check with the
+        # production validator (validate_report.py — required keys INCLUDING
+        # implementation_sha, full 40-hex SHAs, status enums, merge guard,
+        # committed artifacts, and head_sha consistency against the ACTUAL
+        # PR head, with the documented report-commit exemption).
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 - <<'EOF'
-          import glob, json, sys
-          required = ["schema_version", "task_id", "base_branch", "base_sha",
-                      "branch", "head_sha", "executor", "tests", "execution_status"]
-          statuses = {"PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"}
-          reports = glob.glob("artifacts/collaboration/**/execution_report.json", recursive=True)
-          for r in reports:
-              d = json.load(open(r))
-              missing = [k for k in required if k not in d]
-              assert not missing, f"{r}: missing {missing}"
-              assert d["schema_version"] == "1", f"{r}: schema_version"
-              bad = [t.get("status") for t in d["tests"] if t.get("status") not in statuses]
-              assert not bad, f"{r}: bad test statuses {bad}"
-          print(f"{len(reports)} report(s) OK")
-          EOF
+          set -e
+          # Canonical task reports for THIS repo (the smoke sandbox evidence
+          # JSON keeps the distinct name smoke_execution_report.json and is
+          # NOT gated here: its SHAs describe the isolated /tmp sandbox repo,
+          # not this repository's object store).
+          reports=$(find artifacts -name 'execution_report.json' | sort)
+          if [ -z "$reports" ]; then echo "no reports found"; exit 1; fi
+          for r in $reports; do
+            if [ -n "$PR_HEAD" ]; then
+              python3 scripts/collaboration/validate_report.py "$r" --pr-head "$PR_HEAD"
+            else
+              python3 scripts/collaboration/validate_report.py "$r"
+            fi
+          done
       - name: Engineering docs exist
         run: |
           for f in docs/engineering/COLLABORATION.md docs/engineering/PROJECT_STATE.md \

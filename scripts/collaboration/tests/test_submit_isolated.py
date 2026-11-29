@@ -47,11 +47,16 @@ def run_submit(repo: Path, report_path: Path, *extra: str) -> subprocess.Complet
 
 def _report(repo: Path, **over: object) -> dict:
     base = (repo / "__base__").read_text().strip()
+    # real repo SHAs: implementation_sha == the work commit (HEAD before
+    # the report commit); head_sha follows the report-commit convention
+    # (== HEAD~1 at validation time, report-only trailing commit)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                          capture_output=True, text=True).stdout.strip()
     r = {
         "schema_version": "1", "task_id": "T", "issue_number": None,
         "issue_url": None, "pr_number": None, "pr_url": None,
-        "base_branch": "main", "base_sha": base, "head_sha": "x" * 40,
-        "implementation_sha": "y" * 40, "branch": "task/collab-x",
+        "base_branch": "main", "base_sha": base, "head_sha": head,
+        "implementation_sha": head, "branch": "task/collab-x",
         "executor": "claude-code", "execution_environment": {},
         "execution_start": "t", "execution_end": "t",
         "modified_files": [], "commits": [],
@@ -65,10 +70,12 @@ def _report(repo: Path, **over: object) -> dict:
     return r
 
 
-def _write(repo: Path, report: dict, name: str = "r.json") -> Path:
-    """Write the report file and commit it (a report is part of the task's
-    committed work in real flows). __base__ is already committed."""
+def _write(repo: Path, report: dict, name: str = "artifacts/collab/t/r.json") -> Path:
+    """Write the report file under artifacts/ (the real project convention:
+    reports are evidence and live under artifacts/ or docs/) and commit it.
+    __base__ is already committed."""
     p = repo / name
+    p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(report))
     subprocess.run(["git", "add", name], cwd=repo, capture_output=True, text=True)
     subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t",
