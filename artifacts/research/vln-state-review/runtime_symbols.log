@@ -1,0 +1,63 @@
+=== key symbols (file:line) ===
+dimos/dimos/navigation/experimental/vln_execution_adapter.py:57:class ExecutionStatus(str, Enum):
+dimos/dimos/navigation/experimental/vln_execution_adapter.py:69:class SafetyStatus(str, Enum):
+dimos/dimos/navigation/experimental/vln_execution_adapter.py:491:class RecoverySupervisor:
+dimos/dimos/navigation/experimental/vln_task.py:174:class VlnTaskRuntime:
+dimos/dimos/navigation/experimental/mission_planner.py:232:class SkillCapabilityTable:
+dimos/dimos/navigation/experimental/mission_planner.py:297:class SubtaskState(str, Enum):
+dimos/dimos/navigation/experimental/mission_planner.py:316:class Subtask:
+dimos/dimos/navigation/experimental/mission_planner.py:460:class MissionPlan:
+dimos/dimos/navigation/experimental/mission_planner.py:596:class MissionPlanner:
+dimos/dimos/navigation/experimental/mission_planner.py:788:class SkillSelector:
+dimos/dimos/manipulation/manipulation_spec.py:52:class ExecutionStatus(Enum):
+
+=== authorization / motion gates ===
+dimos/dimos/perception/experimental/perceive_loop_skill.py:120:                # _mcp_tool_call), so a refused arming can never mint
+dimos/dimos/agents/capabilities.py:26:`CAP_MOVEMENT`. New capabilities should be added as constants here so they are
+dimos/dimos/agents/capabilities.py:37:CAP_MOVEMENT = "movement"
+dimos/dimos/agents/agent.py:81:#   * tools/list's _meta["dimos/uses"] containing CAP_MOVEMENT with
+dimos/dimos/agents/agent.py:84:#   * tools that move the robot without declaring CAP_MOVEMENT => explicit
+dimos/dimos/agents/agent.py:88:#     CAP_MOVEMENT, as an instant tool, to preempt the holder) stays
+dimos/dimos/agents/agent.py:93:    # Direct robot motion that does not (yet) declare CAP_MOVEMENT in its
+dimos/dimos/agents/agent.py:237:    # The product-turn motion guard reads it (see _mcp_tool_call).
+dimos/dimos/agents/agent.py:238:    _turn_origin: str | None
+dimos/dimos/agents/agent.py:240:    # name -> "starts a motion task" (CAP_MOVEMENT + lifecycle=background).
+dimos/dimos/agents/agent.py:274:        self._turn_origin = None
+dimos/dimos/agents/agent.py:337:                self._mcp_tool_call(stop_tool, {})
+dimos/dimos/agents/agent.py:349:           CAP_MOVEMENT with lifecycle="background" starts a motion task.
+dimos/dimos/agents/agent.py:351:           motion tools that do not declare CAP_MOVEMENT yet (move_to,
+dimos/dimos/agents/agent.py:359:            return True  # server-declared: CAP_MOVEMENT background starter
+
+=== VLN skill classes ===
+193:def _image_to_data_url(image: Image, max_pixels: int) -> str:
+214:def _image_to_bgr_jpeg(image: Image, quality: int = 90) -> bytes:
+234:def _parse_actions(text: str) -> list[tuple[int, float]]:
+264:def _coalesce(actions: list[tuple[int, float]]) -> list[tuple[int, float]]:
+314:def _relative_goal(pose: PoseStamped, forward_m: float, degrees: float) -> PoseStamped:
+331:class ActiveVlnSkill(Module):
+368:    def __init__(self, **kwargs: Any) -> None:
+374:    def start(self) -> None:
+381:    def _wire_costmap_cache(self) -> None:
+394:    def stop(self) -> None:
+406:    def stop_active_vln(self) -> str:
+419:    def _on_color_image(self, image: Image) -> None:
+---
+156:def _parse_server_actions(actions: Any) -> list[tuple[int, float]]:
+179:class StreamVlnSkill(Module):
+211:    def __init__(self, **kwargs: Any) -> None:
+217:    def start(self) -> None:
+229:    def stop(self) -> None:
+241:    def stop_stream_vln(self) -> str:
+255:    def _on_color_image(self, image: Image) -> None:
+258:    def _on_odom(self, odom: PoseStamped) -> None:
+262:    def get_vln_task_status(self, run_id: str | None = None) -> str:
+287:    def stream_vln(self, instruction: str) -> str:
+338:    def _run(self, instruction: str, handle: VlnRunHandle) -> str:
+419:    def _post_frame(
+
+=== demos/entrypoints ===
+dimos/dimos/navigation/experimental/demo_gate_halt_check.py
+dimos/dimos/navigation/experimental/demo_gate_stop_metrics.py
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py
+dimos/dimos/navigation/experimental/demo_v2_execution_baseline.py
+dimos/dimos/navigation/experimental/demo_v2_recovery_eval.py

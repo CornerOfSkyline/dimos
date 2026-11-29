@@ -1,0 +1,48 @@
+=== remote branches (full) ===
+main f662ece6c344fc91a9ca0ae1d65947180af07d15
+task/vln-collab-00-bootstrap a9a8e516471d7bcc56e9a55411047a2e74b08c87
+task/vln-collab-smoke-01 faf19ccfcccdaa1f862f581ea3b0d1d8dae00b9d
+task/vln-m0-closed-loop-validation 0244d735b6b4456c08e5111c01603bbf4a0c8f17
+task/vln-m1-01b-agent-message-lifecycle 91b5e30d30741fde6622eda04699d43aeeaaba5c
+task/vln-m1-01b-auth-closure c1d5aa94c676f2559a9693f3d7e4126348139f60
+task/vln-m1-01b-auth-gate 0637305f9839c4f5ff6bd47b3c72a1109acfea3a
+task/vln-m1-01b-final-gate ee18731b181d7d2cbd30db457330756244fb88c3
+task/vln-m1-01b-final-rc 960418e1026a775b61c69ffbf59e0ed9df8a97ca
+task/vln-m1-01b-observe-result-fix fbcf6509ae8e2178f7ceee03f68cce9ef82e2d3e
+task/vln-m1-01b-stop-race f8bc1dfc86ea5d896d36d4a12041f8d2b0d392ab
+task/vln-m1-01-task-lifecycle bb28ee064dfebbb7824e2e72360a23ee5d688a63
+task/vln-m1-02a-episode-recording 52ff853b51a7842827be4a54684e9286d9f36cf5
+task/vln-m2-01-brain-cerebellum-adapter 561e6d28c7be38192541e4f0bd7030d34e5ccbc5
+task/vln-m2-02-feedback-recovery a12b992410c9f9bdfdc55cc606b12488ae200742
+task/vln-m2-02-final-gate 6781c8d210a40738ee3694ab80c302bb20caae23
+task/vln-m2-03-final-gate cdf92faeb719e287c98ae43ba1e31a6db9bd1847
+task/vln-m2-03-gate-rc 86603b16c0896a692ee6537ffeadc48e8d86800e
+task/vln-m2-03-mission-planning a7662fc6654d0b35cc05f0ce2a73ace3081b8b4b
+
+=== M1-02A detail ===
+head: 52ff853b51a7842827be4a54684e9286d9f36cf5
+ahead/behind(main...branch): 47	1
+merge-base: 6748b3113180c25a4f963e5a929f5a1bee0b9bc5
+--- unique commit(s):
+52ff853 feat(vln): M1-02A — unified episode recording for active_vln/stream_vln
+--- changed paths vs merge-base:
+A	artifacts/vln_m1/m1_02a/current_data_inventory.md
+A	artifacts/vln_m1/m1_02a/design.md
+A	artifacts/vln_m1/m1_02a/episode_schema_v0.1.json
+A	artifacts/vln_m1/m1_02a/field_mapping.md
+A	artifacts/vln_m1/m1_02a/report.md
+A	artifacts/vln_m1/m1_02a/sample_episodes/active_vln_sample/events.jsonl
+A	artifacts/vln_m1/m1_02a/sample_episodes/active_vln_sample/manifest.json
+A	artifacts/vln_m1/m1_02a/sample_episodes/active_vln_sample/summary.json
+A	artifacts/vln_m1/m1_02a/sample_episodes/stream_vln_sample/events.jsonl
+A	artifacts/vln_m1/m1_02a/sample_episodes/stream_vln_sample/manifest.json
+A	artifacts/vln_m1/m1_02a/sample_episodes/stream_vln_sample/summary.json
+A	artifacts/vln_m1/m1_02a/test_report.md
+M	dimos/dimos/navigation/experimental/active_vln/skill.py
+A	dimos/dimos/navigation/experimental/episode_recorder.py
+M	dimos/dimos/navigation/experimental/stream_vln/skill.py
+A	dimos/dimos/navigation/experimental/test_episode_recorder.py
+count: 16
+
+=== local-only stale refs ===
+remote-main: 8a5020265b7306b1a191ad31a9aef63b2a655bec (main ahead: 82)

@@ -1,0 +1,22 @@
+=== vln_task.py MCP tools ===
+161:    def cancelled(self) -> bool:
+
+=== MCP server files ===
+dimos/dimos/agents/mcp/README.md
+dimos/dimos/agents/mcp/constants.py
+dimos/dimos/agents/mcp/mcp_adapter.py
+dimos/dimos/agents/mcp/mcp_server.py
+dimos/dimos/agents/mcp/spec.py
+dimos/dimos/agents/mcp/tool_stream.py
+dimos/dimos/cli/commands/mcp.py
+dimos/dimos/evals/agents/mcp_client_adapter.py
+
+=== agent.py tool-call path ===
+378:    def _mcp_tool_call(
+
+=== known-issue evidence traces ===
+artifacts/vln_m2/m2_03_merge_report.md
+artifacts/vln_m2/m2_03_gate_rc/l1_displacement_reverification.md
+artifacts/vln_m2/m2_03_gate_rc/report.md
+artifacts/vln_m2/m2_03_final_gate/real_move_to/mcp_move_to_calls.json
+artifacts/vln_m0/call_chain.md

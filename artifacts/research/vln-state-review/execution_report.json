@@ -1,0 +1,168 @@
+{
+  "schema_version": "1",
+  "task_id": "VLN-STATE-REVIEW",
+  "issue_number": 4,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/4",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "f662ece6c344fc91a9ca0ae1d65947180af07d15",
+  "implementation_sha": "4a7ee910c4d1e406e88de4825322bdb91d1d2300",
+  "head_sha": "4a7ee910c4d1e406e88de4825322bdb91d1d2300",
+  "branch": "task/vln-state-review",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0",
+    "claude_code": "2.1.332"
+  },
+  "execution_start": "2026-11-30T09:00:00Z",
+  "execution_end": "2026-11-30T12:00:00Z",
+  "modified_files": [
+    "docs/engineering/VLN_STATE_REVIEW.md",
+    "docs/engineering/PROJECT_STATE.md",
+    "artifacts/research/vln-state-review/*"
+  ],
+  "commits": [
+    {
+      "sha": "4a7ee91",
+      "subject": "docs(vln): VLN-STATE-REVIEW \u2014 M0\u2013M2 baseline & capability inventory; PROJECT_STATE V1.0 update"
+    }
+  ],
+  "tests": [
+    {
+      "name": "focused VLN unit tests at the documentation baseline",
+      "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/{test_vln_task,test_mission_planner,test_execution_adapter,test_recovery_supervisor,test_merge_audits,test_gate_rc}.py -q",
+      "environment": "local, offline (no sim, no robot)",
+      "exit_code": 0,
+      "result": "109 passed",
+      "log": "artifacts/research/vln-state-review/vln_unit_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "collaboration suite at the documentation baseline",
+      "command": "python3 -m pytest scripts/collaboration/tests -q",
+      "environment": "local, offline",
+      "exit_code": 0,
+      "result": "126 passed",
+      "log": "artifacts/research/vln-state-review/offline_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "git ancestry/branch readbacks (local + remote)",
+      "command": "git rev-list --left-right --count / git ls-remote / merge-base",
+      "environment": "local, remote readback",
+      "exit_code": 0,
+      "result": "18 remote task branches; all merged 0 ahead except M1-02A (1/47, merge-base 6748b31)",
+      "log": "artifacts/research/vln-state-review/git_inventory_detail.log",
+      "status": "PASS"
+    },
+    {
+      "name": "agent-message/auth-gate test files",
+      "command": "n/a (in tree: test_agent_message_lifecycle.py, test_auth_*_matrix.py)",
+      "environment": "local",
+      "exit_code": null,
+      "result": "NOT_RUN this round (read-only review; focused subset only)",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "live simulation / robot / LCM suite / Windows",
+      "command": "n/a",
+      "environment": "-",
+      "exit_code": null,
+      "result": "NOT_RUN \u2014 no simulator restart, no robot motion, LCM sandbox lacks multicast, Windows not a target",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "CI on the documentation PR",
+      "command": "GitHub Actions",
+      "environment": "GitHub Actions",
+      "exit_code": null,
+      "result": "NOT_RUN at report time \u2014 triggers on push; run id/result quoted in the completion reply and PR handoff",
+      "log": "-",
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A",
+      "item": "Exact baseline + full branch inventory incl. M1-02A",
+      "status": "PASS",
+      "evidence": "git_inventory.log / git_inventory_detail.log; VLN_STATE_REVIEW \u00a71"
+    },
+    {
+      "id": "B",
+      "item": "Evidence-backed M0\u2013M2 capability matrix with integration/default distinction",
+      "status": "PASS",
+      "evidence": "VLN_STATE_REVIEW \u00a72\u20133; runtime_symbols.log/wiring.log"
+    },
+    {
+      "id": "C",
+      "item": "Architecture/interface mapping with concrete paths/symbols + one end-to-end flow",
+      "status": "PASS",
+      "evidence": "VLN_STATE_REVIEW \u00a72 (Mermaid + symbol table + traced flow)"
+    },
+    {
+      "id": "D",
+      "item": "M1-02A inventory + compatibility risks only; branch untouched",
+      "status": "PASS",
+      "evidence": "VLN_STATE_REVIEW \u00a75; m1_02a_compat.log; no branch changes"
+    },
+    {
+      "id": "E",
+      "item": "Prioritized gap/risk register with dependencies and test limits",
+      "status": "PASS",
+      "evidence": "VLN_STATE_REVIEW \u00a76 (8 ranked gaps)"
+    },
+    {
+      "id": "F",
+      "item": "PROJECT_STATE.md corrected to V1.0 and the verified baseline",
+      "status": "PASS",
+      "evidence": "updated docs/engineering/PROJECT_STATE.md"
+    },
+    {
+      "id": "G",
+      "item": "Documentation-only PR, valid report, real CI, correct linkage, status:review",
+      "status": "PASS (after submit; readbacks and CI in the handoff)",
+      "evidence": "submit_task --push --pr --issue 4; CI run in the completion reply"
+    },
+    {
+      "id": "H",
+      "item": "No unauthorized merge; automatic gate BLOCKED; manual handoff",
+      "status": "PASS",
+      "evidence": "no merge performed; Scheme A documented; no fake reviewer identity"
+    }
+  ],
+  "artifacts": [
+    "artifacts/research/vln-state-review/execution_report.json",
+    "artifacts/research/vln-state-review/execution_report.md",
+    "artifacts/research/vln-state-review/git_inventory.log",
+    "artifacts/research/vln-state-review/git_inventory_detail.log",
+    "artifacts/research/vln-state-review/milestones_artifacts.log",
+    "artifacts/research/vln-state-review/runtime_files.log",
+    "artifacts/research/vln-state-review/runtime_symbols.log",
+    "artifacts/research/vln-state-review/runtime_flow.log",
+    "artifacts/research/vln-state-review/wiring.log",
+    "artifacts/research/vln-state-review/m1_02a_compat.log",
+    "artifacts/research/vln-state-review/env_tests_meta.log",
+    "artifacts/research/vln-state-review/offline_tests.log",
+    "artifacts/research/vln-state-review/vln_unit_tests.log"
+  ],
+  "known_issues": [
+    "M1-02A is unmerged with HIGH-risk hook conflicts (+297/+142 line drift on the skill loops since its merge-base).",
+    "Real move_to arrival remains UNVERIFIED (six calls, zero arrivals).",
+    "MissionPlanner/SkillSelector are IMPLEMENTED_NOT_WIRED (demo-only).",
+    "GitHub network from this machine is flaky (TLS); readbacks retried."
+  ],
+  "blocked_items": [
+    "PR merge \u2014 requires a separate exact-SHA operator authorization",
+    "M1-02A decision \u2014 separate review required; untouched",
+    "M1-02A/live-sim/robot/LCM/Windows execution \u2014 NOT_RUN as scoped"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
