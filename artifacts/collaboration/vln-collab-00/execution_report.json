@@ -7,8 +7,8 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/1",
   "base_branch": "main",
   "base_sha": "4f1487930afbd286f60dbda4396cd8606df2be08",
-  "implementation_sha": "7ff5ee3a907af3d8d5d3a13930c9b9a15b5acb71",
-  "head_sha": "7ff5ee3a907af3d8d5d3a13930c9b9a15b5acb71",
+  "implementation_sha": "95eb6a918280788aadaeab233bb9ccf90cf8ed98",
+  "head_sha": "95eb6a918280788aadaeab233bb9ccf90cf8ed98",
   "branch": "task/vln-collab-00-bootstrap",
   "executor": "claude-code",
   "execution_environment": {
@@ -35,13 +35,42 @@
     "artifacts/collaboration/vln-collab-00/*"
   ],
   "commits": [
-    {"sha": "8a25ff0", "subject": "feat(collab): VLN-COLLAB-00 — GitHub collaboration bootstrap"},
-    {"sha": "c29b0a8", "subject": "docs(collab): final task execution report"},
-    {"sha": "283d7f8", "subject": "docs(collab): smoke sandbox report kept as separate evidence"},
-    {"sha": "683cca8", "subject": "fix(collab): REWORK-01 R1-R7 hardening (review 7254158938)"},
-    {"sha": "4b1c18f", "subject": "docs(collab): REWORK-01 evidence (reviewed by 7255006293)"},
-    {"sha": "0951c88", "subject": "fix(collab): REWORK-02 R3/R4/R5/R2/R6 hardening (review 7255006293)"},
-    {"sha": "7ff5ee3", "subject": "fix(collab): MUST-FIX section-format findings extraction"}
+    {
+      "sha": "8a25ff0",
+      "subject": "feat(collab): VLN-COLLAB-00 \u2014 GitHub collaboration bootstrap"
+    },
+    {
+      "sha": "c29b0a8",
+      "subject": "docs(collab): final task execution report"
+    },
+    {
+      "sha": "283d7f8",
+      "subject": "docs(collab): smoke sandbox report kept as separate evidence"
+    },
+    {
+      "sha": "683cca8",
+      "subject": "fix(collab): REWORK-01 R1-R7 hardening (review 7254158938)"
+    },
+    {
+      "sha": "4b1c18f",
+      "subject": "docs(collab): REWORK-01 evidence (reviewed by 7255006293)"
+    },
+    {
+      "sha": "0951c88",
+      "subject": "fix(collab): REWORK-02 R3/R4/R5/R2/R6 hardening (review 7255006293)"
+    },
+    {
+      "sha": "7ff5ee3",
+      "subject": "fix(collab): MUST-FIX section-format findings extraction"
+    },
+    {
+      "sha": "f44e610",
+      "subject": "docs(collab): REWORK-02 evidence \u2014 reports superseded with real SHAs"
+    },
+    {
+      "sha": "95eb6a9",
+      "subject": "fix(collab): resolve relative report paths against the repo root"
+    }
   ],
   "tests": [
     {
@@ -85,12 +114,12 @@
       "command": "GitHub Actions",
       "environment": "GitHub Actions",
       "exit_code": null,
-      "result": "triggers on push of this commit — result reported in the completion reply (NOT claimed in advance)",
+      "result": "triggers on push of this commit \u2014 result reported in the completion reply (NOT claimed in advance)",
       "log": "-",
       "status": "NOT_RUN"
     },
     {
-      "name": "live Issue→PR→review→revision end-to-end",
+      "name": "live Issue\u2192PR\u2192review\u2192revision end-to-end",
       "command": "n/a",
       "environment": "GitHub",
       "exit_code": null,
@@ -109,12 +138,42 @@
     }
   ],
   "acceptance_checks": [
-    {"id": "R3", "item": "transition.py single transport, state machine, single-label convergence, PR binding", "status": "PASS", "evidence": "test_rework02.py transport-level tests (duplicate-call count=1, illegal edges raise, convergence read-back, PR number+branch binding)"},
-    {"id": "R4", "item": "stale hard-BLOCK vs current HEAD; per-record channels; chronological order; identity; in-record conflicts", "status": "PASS", "evidence": "live red/green logs + rc=2 stale against the real repo; OWNER-association trust; bold-markdown parse of the real review"},
-    {"id": "R5", "item": "implementation_sha required; head_sha full-SHA + HEAD consistency; committed evidence incl. report itself, artifacts, globs; strict validator in CI", "status": "PASS", "evidence": "submit_task validations + validate_report.py + CI step with --pr-head; 71/71 tests"},
-    {"id": "R2", "item": "ls-remote empty-ref fail-closed", "status": "PASS", "evidence": "test_start_task_empty_ls_remote_blocks (RED→GREEN)"},
-    {"id": "R6", "item": "doctor exact backup predicate + honest dirty reporting, shared with gitmeta", "status": "PASS", "evidence": "gitmeta.is_user_backup shared predicate; test_doctor_backup_match_is_exact_not_substring"},
-    {"id": "R7", "item": "evidence internally consistent", "status": "PASS", "evidence": "rework_01_report.md path names corrected with an explicit correction note; this report supersedes the stale one with real SHAs and NOT_RUN items"}
+    {
+      "id": "R3",
+      "item": "transition.py single transport, state machine, single-label convergence, PR binding",
+      "status": "PASS",
+      "evidence": "test_rework02.py transport-level tests (duplicate-call count=1, illegal edges raise, convergence read-back, PR number+branch binding)"
+    },
+    {
+      "id": "R4",
+      "item": "stale hard-BLOCK vs current HEAD; per-record channels; chronological order; identity; in-record conflicts",
+      "status": "PASS",
+      "evidence": "live red/green logs + rc=2 stale against the real repo; OWNER-association trust; bold-markdown parse of the real review"
+    },
+    {
+      "id": "R5",
+      "item": "implementation_sha required; head_sha full-SHA + HEAD consistency; committed evidence incl. report itself, artifacts, globs; strict validator in CI",
+      "status": "PASS",
+      "evidence": "submit_task validations + validate_report.py + CI step with --pr-head; 71/71 tests"
+    },
+    {
+      "id": "R2",
+      "item": "ls-remote empty-ref fail-closed",
+      "status": "PASS",
+      "evidence": "test_start_task_empty_ls_remote_blocks (RED\u2192GREEN)"
+    },
+    {
+      "id": "R6",
+      "item": "doctor exact backup predicate + honest dirty reporting, shared with gitmeta",
+      "status": "PASS",
+      "evidence": "gitmeta.is_user_backup shared predicate; test_doctor_backup_match_is_exact_not_substring"
+    },
+    {
+      "id": "R7",
+      "item": "evidence internally consistent",
+      "status": "PASS",
+      "evidence": "rework_01_report.md path names corrected with an explicit correction note; this report supersedes the stale one with real SHAs and NOT_RUN items"
+    }
   ],
   "artifacts": [
     "artifacts/collaboration/vln-collab-00/execution_report.md",
@@ -131,9 +190,9 @@
     "reviewer-identity trust is association-based (OWNER/COLLABORATOR/MEMBER); an explicit login pin exists via --trusted-reviewer"
   ],
   "blocked_items": [
-    "remote label/milestone init (labels.py --apply) — awaiting separate user authorization",
-    "smoke Issue creation + live Issue→PR→review→revision flow — awaiting separate user authorization (Issues ARE now enabled on the fork, verified)",
-    "M1-02A merge-or-abandon decision — untouched per review instruction"
+    "remote label/milestone init (labels.py --apply) \u2014 awaiting separate user authorization",
+    "smoke Issue creation + live Issue\u2192PR\u2192review\u2192revision flow \u2014 awaiting separate user authorization (Issues ARE now enabled on the fork, verified)",
+    "M1-02A merge-or-abandon decision \u2014 untouched per review instruction"
   ],
   "execution_status": "REVIEW_READY",
   "merge_authorized": false
