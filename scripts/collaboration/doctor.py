@@ -42,7 +42,12 @@ def sanitize(text: str) -> str:
     return text
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    argparse.ArgumentParser(
+        description=__doc__.splitlines()[0] if __doc__ else "doctor",
+    ).parse_args(argv)  # --help support; read-only tool takes no options
     print("== Dimos-VLN collaboration doctor ==")
     check("repo root", REPO_ROOT.is_dir() and (REPO_ROOT / ".git").exists(), str(REPO_ROOT))
     check("dimos package dir", DIMS_PACKAGE.is_dir(), str(DIMS_PACKAGE))
@@ -75,19 +80,24 @@ def main() -> int:
     rc, out = run(["gh", "auth", "status"], timeout=15)
     check("gh auth", rc == 0 and "Logged in" in out,
           "authenticated" if rc == 0 else sanitize(out)[:120])
-    rc, out = run(["gh", "api", "repos/CornerOfSkyline/dimos", "--jq",
-                   '{has_issues: .has_issues, fork: .fork, perms: .permissions.push}'], timeout=25)
-    check("repo capability read", rc == 0, sanitize(out)[:120] if rc == 0 else sanitize(out)[:120])
-    if rc == 0 and '"has_issues": false' in (out or "").lower().replace("false", "false"):
-        pass  # reported verbatim below
     rc, out = run(["gh", "api", "repos/CornerOfSkyline/dimos", "--jq", ".has_issues"], timeout=25)
-    issues_on = rc == 0 and out.strip().lower() == "true"
-    check("GitHub Issues enabled", issues_on,
-          "ENABLED" if issues_on else "DISABLED on this fork (issue flow blocked; user action requested)",
-          warn=not issues_on)
+    if rc != 0:
+        # R6: a failed API check is a NETWORK/ENV failure, not the same
+        # as "Issues disabled" — reported distinctly, never as success.
+        check("GitHub Issues state", False,
+              "UNKNOWN — API call failed (network/auth); NOT conflated with disabled",
+              warn=True)
+    else:
+        issues_on = out.strip().lower() == "true"
+        check("GitHub Issues enabled", issues_on,
+              "ENABLED" if issues_on else
+              "DISABLED on this fork (issue flow blocked; user action requested)",
+              warn=not issues_on)
 
     rc, out = run(["gh", "pr", "list", "-R", "CornerOfSkyline/dimos", "--limit", "3"], timeout=25)
-    check("GitHub PR capability", rc == 0, "PR list query ok" if rc == 0 else sanitize(out)[:100])
+    check("GitHub PR capability", rc == 0,
+          "PR list query ok" if rc == 0 else
+          f"PR READ FAILED (network/auth) — not reported as empty: {sanitize(out)[:80]}")
 
     rc, out = run(["claude", "--version"])
     check("Claude Code", rc == 0, out.splitlines()[0] if out else "not found", warn=rc != 0)

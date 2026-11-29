@@ -31,18 +31,43 @@ def gh(args: list[str], timeout: int = 30) -> subprocess.CompletedProcess:
 
 
 def snapshot() -> dict:
-    """Read-only repo snapshot (branch, head, dirty, remotes, base)."""
+    """Read-only repo snapshot (branch, head, dirty, remotes, base).
+
+    Rework (REWORK-01 R6): the dirty filter matches the user's known
+    untracked backup EXACTLY (top-level `dimos_repo_git_backup/`), not any
+    path containing the substring; remote URLs are summarized to
+    scheme://host (no credentials, no paths) in `remote_hosts`, while
+    `remotes` keeps names only.
+    """
+    KNOWN_USER_UNTRACKED = "dimos_repo_git_backup/"
+
     def out(proc: subprocess.CompletedProcess) -> str:
         return ((proc.stdout or "") + (proc.stderr or "")).strip()
     branch = out(git(["rev-parse", "--abbrev-ref", "HEAD"])) or "?"
     head = out(git(["rev-parse", "HEAD"])) or "?"
-    dirty = [l for l in out(git(["status", "--porcelain"])).splitlines()
-             if l.strip() and "dimos_repo_git_backup" not in l]
+    dirty = []
+    user_untracked = []
+    for line in out(git(["status", "--porcelain"])).splitlines():
+        if not line.strip():
+            continue
+        path = line[3:].strip('"').strip()
+        if path == KNOWN_USER_UNTRACKED or path.startswith(KNOWN_USER_UNTRACKED):
+            user_untracked.append(line)
+        else:
+            dirty.append(line)
     remotes = {}
+    remote_hosts = {}
     for line in out(git(["remote", "-v"])).splitlines():
         parts = line.split()
         if len(parts) == 3:
-            remotes.setdefault(parts[0], {})[parts[2].strip("()")] = parts[1]
+            name, verb, url = parts[0], parts[2].strip("()"), parts[1]
+            remotes.setdefault(name, {})[verb] = "configured"
+            try:
+                scheme, rest = url.split("://", 1)
+                host = rest.split("/", 1)[0].split("@")[-1]
+                remote_hosts.setdefault(name, set()).add(f"{scheme}://{host}")
+            except ValueError:
+                remote_hosts.setdefault(name, set()).add("<non-url>")
     main_sha = out(git(["rev-parse", "main"])) or None
     origin_main = out(git(["rev-parse", "origin/main"])) or None
     return {
@@ -50,7 +75,9 @@ def snapshot() -> dict:
         "branch": branch,
         "head": head,
         "dirty_files": dirty,
+        "user_untracked_backups": user_untracked,
         "remotes": remotes,
+        "remote_hosts": {k: sorted(v) for k, v in remote_hosts.items()},
         "main_local": main_sha,
         "origin_main": origin_main,
         "main_synced": main_sha == origin_main and main_sha is not None,

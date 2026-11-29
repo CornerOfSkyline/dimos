@@ -6,10 +6,12 @@ on:
   pull_request:
     paths:
       - "scripts/collaboration/**"
-      - ".github/ISSUE_TEMPLATE/**"
-      - ".github/pull_request_template.md"
+      - ".github/**"
+      - ".claude/**"
       - "docs/engineering/**"
       - "artifacts/collaboration/**"
+      - "AGENTS.md"
+      - "CLAUDE.md"
   workflow_dispatch:
 
 permissions:
@@ -23,8 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Collaboration script unit tests
-        run: python3 -m pip install pytest -q && python3 -m pytest scripts/collaboration/tests -q
+      - name: Collaboration script unit tests (offline, deterministic)
+        run: python3 -m pip install pytest PyYAML -q && python3 -m pytest scripts/collaboration/tests -q
       - name: Issue templates are valid YAML
         run: |
           python3 - <<'EOF'
