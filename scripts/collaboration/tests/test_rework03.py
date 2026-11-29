@@ -98,6 +98,8 @@ class GhWorld:
                     rc, err = self.failures[ch]
                     return Proc(rc, "", err)
                 return Proc(0, self._tojson_stream(self.issue_comments.get(n, [])))
+            if kind == "pulls" and n and not tail:
+                return Proc(0, "pr-author\n")  # PR author metadata
             if kind == "pulls" and tail == ["reviews"]:
                 if "pr_reviews" in self.failures:
                     rc, err = self.failures["pr_reviews"]
@@ -147,8 +149,11 @@ def _record(body: str, when: str, user: str = "CornerOfSkyline",
             "user": user}
 
 
-def _run_reader(monkeypatch, tmp_path, world, argv_extra, head_sha=None):
+def _run_reader(monkeypatch, tmp_path, world, argv_extra, head_sha=None,
+                allow="CornerOfSkyline"):
     import revise_task as rt
+    if allow is not None:
+        monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", allow)
     repo = _git_repo(tmp_path / "repo")
     if head_sha is not None:
         pass  # caller embeds the real head in review bodies itself
@@ -176,7 +181,7 @@ def test_partial_channel_failure_blocks_even_with_trusted_record(
     world.failures["pr_reviews"] = (1, "TLS handshake timeout")  # channel B
 
     rc, _ = _run_reader(monkeypatch, tmp_path, world,
-                        ["--pr", "1", "--trusted-reviewer", "CornerOfSkyline"])
+                        ["--pr", "1"])
     out = capsys.readouterr().out
     assert rc == 2, f"partial channel failure must BLOCK, rc={rc}: {out[-300:]}"
     assert "TLS handshake timeout" in out, "the real error must be preserved"
@@ -193,11 +198,11 @@ def test_all_channels_ok_single_trusted_review_reads(monkeypatch, tmp_path,
     world.issue_comments[1] = [
         _record(_review_body(head), "2026-11-29T10:00:00Z")]
     world.pr_reviews[1] = []
+    monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "CornerOfSkyline")
     old = os.getcwd()
     monkeypatch.chdir(repo)
     try:
-        rc = rt.main_with_args(["revise_task.py", "--pr", "1",
-                                "--trusted-reviewer", "CornerOfSkyline"])
+        rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
     finally:
         os.chdir(old)
     assert rc == 0, capsys.readouterr().out
@@ -216,12 +221,15 @@ def test_newest_review_by_timestamp_selected(monkeypatch, tmp_path,
         _record(_review_body(head, "REWORK_REQUIRED"), "2026-11-29T11:00:00Z"),
     ]
     world.pr_reviews[1] = []
+    monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "CornerOfSkyline")
     old = os.getcwd()
     monkeypatch.chdir(repo)
     try:
-        rc = rt.main_with_args(["revise_task.py", "--pr", "1",
-                                "--trusted-reviewer", "CornerOfSkyline"])
-        out = capsys.readouterr().out
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
+        out = buf.getvalue()
     finally:
         os.chdir(old)
     assert rc == 0
@@ -235,7 +243,7 @@ def test_stale_review_blocks(monkeypatch, tmp_path, capsys) -> None:
         _record(_review_body(SHA_A), "2026-11-29T10:00:00Z")]
     world.pr_reviews[1] = []
     rc, _ = _run_reader(monkeypatch, tmp_path, world,
-                        ["--pr", "1", "--trusted-reviewer", "CornerOfSkyline"])
+                        ["--pr", "1"])
     assert rc == 2
 
 
@@ -246,7 +254,7 @@ def test_all_channels_empty_is_distinct_from_failure(monkeypatch, tmp_path,
     world = GhWorld()
     world.prs = [{"number": 1, "state": "OPEN", "headRefName": "task/x"}]
     rc, _ = _run_reader(monkeypatch, tmp_path, world,
-                        ["--pr", "1", "--trusted-reviewer", "CornerOfSkyline"])
+                        ["--pr", "1"])
     out = capsys.readouterr().out.lower()
     assert rc == 2
     assert "empty" in out, f"must name the empty-channel distinction: {out[-300:]}"
@@ -257,8 +265,9 @@ def test_all_channels_empty_is_distinct_from_failure(monkeypatch, tmp_path,
 # ============================================================================
 
 def test_no_allowlist_configured_blocks(monkeypatch, tmp_path, capsys) -> None:
-    """RED: association-wide trust accepts the OWNER review with no
-    configured allow-list. GREEN: BLOCKED until the user configures it."""
+    """RED: association-wide trust accepted the OWNER review with no
+    configured allow-list. GREEN: BLOCKED until the operator configures
+    the protected VLN_TRUSTED_REVIEWERS allow-list."""
     world = GhWorld()
     world.prs = [{"number": 1, "state": "OPEN", "headRefName": "task/x"}]
     install_fake(monkeypatch, world)
@@ -268,6 +277,7 @@ def test_no_allowlist_configured_blocks(monkeypatch, tmp_path, capsys) -> None:
     world.issue_comments[1] = [
         _record(_review_body(head), "2026-11-29T10:00:00Z")]
     world.pr_reviews[1] = []
+    monkeypatch.delenv("VLN_TRUSTED_REVIEWERS", raising=False)
     old = os.getcwd()
     monkeypatch.chdir(repo)
     try:
@@ -291,11 +301,11 @@ def test_reviewer_not_in_allowlist_rejected(monkeypatch, tmp_path,
         _record(_review_body(head), "2026-11-29T10:00:00Z",
                 user="someone-else")]
     world.pr_reviews[1] = []
+    monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "CornerOfSkyline")
     old = os.getcwd()
     monkeypatch.chdir(repo)
     try:
-        rc = rt.main_with_args(["revise_task.py", "--pr", "1",
-                                "--trusted-reviewer", "CornerOfSkyline"])
+        rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
         out = capsys.readouterr().out
     finally:
         os.chdir(old)
@@ -313,12 +323,11 @@ def test_allowlist_accepts_multiple_logins(monkeypatch, tmp_path,
     world.issue_comments[1] = [
         _record(_review_body(head), "2026-11-29T10:00:00Z", user="reviewer2")]
     world.pr_reviews[1] = []
+    monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "CornerOfSkyline,reviewer2")
     old = os.getcwd()
     monkeypatch.chdir(repo)
     try:
-        rc = rt.main_with_args(["revise_task.py", "--pr", "1",
-                                "--trusted-reviewer",
-                                "CornerOfSkyline,reviewer2"])
+        rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
     finally:
         os.chdir(old)
     assert rc == 0, "comma-separated allow-list must accept reviewer2"

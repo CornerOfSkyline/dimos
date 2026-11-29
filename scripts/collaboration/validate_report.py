@@ -136,14 +136,27 @@ def validate(report: dict, repo: Path, tree_paths: set[str] | None,
             errs.append(f"implementation_sha {impl[:12]} is not an ancestor "
                         f"of head_sha {head_sha[:12]}")
 
-    # implementation_sha must be a REAL content commit, not a report-only
-    # commit (a report commit cannot masquerade as the implementation).
+    # implementation_sha must be a REAL content commit (REWORK-03 review
+    # R5): the diff inspection is fail-closed — a git failure is NOT
+    # skipped, and an EMPTY commit is explicitly rejected.
     if impl and _is_commit(repo, impl):
-        diff = _git(["diff", "--name-only", f"{impl}^", impl], repo)
-        if diff:
-            paths = [p for p in diff.splitlines() if p.strip()]
-            if paths and all(is_evidence_path(p, report_path)
-                             for p in paths):
+        dp = subprocess.run(["git", "diff", "--name-only", f"{impl}^", impl],
+                            cwd=repo, capture_output=True, text=True,
+                            timeout=30)
+        if dp.returncode != 0:
+            errs.append(
+                f"cannot inspect the implementation_sha {impl[:12]} diff "
+                f"(git rc={dp.returncode}: "
+                f"{(dp.stderr or '').strip()[:100]}) — an uninspectable "
+                "implementation cannot be accepted (failing closed)")
+        else:
+            paths = [x for x in (dp.stdout or "").splitlines() if x.strip()]
+            if not paths:
+                errs.append(
+                    f"implementation_sha {impl[:12]} is an EMPTY commit "
+                    "(no content changes) — implementation_sha must "
+                    "identify a real code/config/test content commit")
+            elif all(is_evidence_path(x, report_path) for x in paths):
                 errs.append(
                     f"implementation_sha {impl[:12]} is a report-only "
                     "commit (its diff touches only evidence paths) — "

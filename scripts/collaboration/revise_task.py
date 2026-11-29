@@ -9,11 +9,12 @@ REWORK-03 (review comment 7256050140, R4 fixes):
   partially-successful read NEVER produces a "latest review". Empty
   data, network errors, auth errors and "reviews exist but none
   trusted" are reported distinctly.
-- REVIEWER ALLOW-LIST: association is NOT trust. The production gate
-  requires an explicit reviewer login allow-list via --trusted-reviewer
-  (repeatable / comma-separated). With no allow-list configured the gate
-  is BLOCKED with a configuration message (the user must confirm the
-  trusted reviewer identity).
+- REVIEWER ALLOW-LIST (protected): association is NOT trust, and a CLI
+  argument is NOT accepted (the executor must not pick the reviewer).
+  The allow-list comes from the operator-set environment variable
+  VLN_TRUSTED_REVIEWERS (comma-separated), and the trusted login must be
+  DISTINCT from the PR author/executor — identity matching is not an
+  independent review. Without this configuration the gate stays BLOCKED.
 - INLINE CODE COMMENTS ARE NOT GATE REVIEWS: pulls/{pr}/comments is
   fetched for information only and can never satisfy the gate; only
   conversation comments and PR review submissions are authoritative —
@@ -50,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -67,7 +69,8 @@ _PR_REVIEWS_JQ = (
     ".[] | {body: .body, submitted_at: .submitted_at, "
     "author_association: .author_association, user: .user.login} | tojson")
 
-_REVIEWED_SHA = re.compile(r"[Rr]eviewed\s+Head\s+SHA\D{0,10}([0-9a-f]{40})")
+_REVIEWED_SHA = re.compile(
+    r"[Rr]eviewed\s+(?:PR\s+)?Head\s+SHA\D{0,10}([0-9a-f]{40})")
 _VERDICT_LINE = re.compile(
     r"^\s*[-*]\s*[`*]*\s*Verdict[`]*\s*[:：]?[\s`*]*"
     r"(ACCEPTED|REWORK_REQUIRED|BLOCKED)[`*]*\s*$", re.M)
@@ -78,7 +81,8 @@ _MUST = re.compile(
 _MUST_SECTION = re.compile(
     r"^#+\s*MUST[- ]FIX.*$|^\*\*MUST[- ]FIX.*\*\*\s*$", re.M | re.I)
 _FINDING_HEADER = re.compile(
-    r"^\s*\*{0,2}(R\d+\s*[—-][^\n]*)\*{0,2}\s*$", re.M)
+    r"^\s*\*{0,2}(R\d+(?:\s*/\s*[^—\n-]+)?\s*[—-][^\n]*)\*{0,2}"
+    r"\s*$", re.M)
 _SUGG = re.compile(
     r"^[-*]\s*(?:\[ \]\s*)?(Suggestion[^.\n]*[.\n]?.*)$", re.M | re.I)
 
@@ -165,12 +169,21 @@ def _fetch_records(path: str, jq: str) -> tuple[list[dict], dict | None]:
             record = json.loads(inner) if isinstance(inner, str) else inner
         except json.JSONDecodeError:
             bad_lines += 1
-            continue                    # skip malformed lines, never merge
-        if isinstance(record, dict) and record.get("body"):
-            records.append(record)
-    if bad_lines and not records:
+            continue
+        if not (isinstance(record, dict) and isinstance(
+                record.get("body"), str)):
+            bad_lines += 1              # wrong shape — not a review record
+            continue
+        records.append(record)
+    if bad_lines:
+        # REWORK-03 review R4 (P0): a malformed line could BE the newest
+        # review — any invalid record line makes the whole channel a
+        # payload failure, even when other records parsed. No partial
+        # success on an authoritative channel, ever.
         return [], {"kind": "payload",
-                    "detail": f"{bad_lines} undecodable record line(s)"}
+                    "detail": f"{bad_lines} malformed/invalid record "
+                              "line(s) in the channel — refusing a partial "
+                              "read"}
     return records, None
 
 
@@ -271,19 +284,29 @@ def main_with_args(argv: list[str]) -> int:
     ap.add_argument("--expect-head",
                     help="secondary cross-check of the repo HEAD")
     ap.add_argument("--trusted-reviewer", action="append",
-                    metavar="LOGIN",
-                    help="trusted reviewer login — repeatable or "
-                         "comma-separated. REQUIRED for the production "
-                         "gate; author association alone is not trust.")
+                    metavar="LOGIN", dest="trusted_reviewer",
+                    help="NOT accepted for the production gate — the "
+                         "allow-list must come from the operator-set "
+                         "VLN_TRUSTED_REVIEWERS environment variable.")
     args = ap.parse_args(argv[1:])
 
     if not args.issue and not args.pr:
         print("[BLOCKED] need an issue number or --pr <n>")
         return 2
 
+    # REWORK-03 review R4 (P0): the allow-list comes from a PROTECTED
+    # source the executor does not control at call time — never a CLI
+    # argument (that would let the executor pick its own login).
+    if args.trusted_reviewer:
+        print("[BLOCKED] --trusted-reviewer is not accepted for the "
+              "production gate — the executor must not select the reviewer "
+              "identity. Configure the operator-set environment variable "
+              "VLN_TRUSTED_REVIEWERS (comma-separated logins) instead.")
+        return 2
+
     allowlist = [x.strip()
-                 for item in (args.trusted_reviewer or [])
-                 for x in str(item).split(",") if x.strip()]
+                 for x in os.environ.get("VLN_TRUSTED_REVIEWERS", "").split(
+                     ",") if x.strip()]
 
     trusted, channel_results, inline_info = collect_trusted_records(
         args.issue, args.pr, allowlist)
@@ -310,13 +333,35 @@ def main_with_args(argv: list[str]) -> int:
             print(f"  - {c['channel']}: [{c['kind']}] {c['detail']}")
         return 2
 
-    # R4 (REWORK-03): explicit allow-list required; association is not trust.
+    # R4 (REWORK-03): protected allow-list required; association is not trust.
     if not allowlist:
         print("[BLOCKED] no reviewer allow-list configured — author "
-              "association alone is not trust. The user must confirm the "
-              "trusted reviewer login(s), then pass "
-              "--trusted-reviewer <login> (repeatable/comma-separated).")
+              "association alone is not trust. The operator must set the "
+              "protected environment variable VLN_TRUSTED_REVIEWERS "
+              "(comma-separated logins) to an identity DISTINCT from the "
+              "PR author/executor.")
         return 2
+
+    # REWORK-03 review R4 (P0): the trusted reviewer must be INDEPENDENT
+    # of the PR author/executor — identity matching is not peer review.
+    if args.pr is not None:
+        pa = gitmeta.gh(["api", f"repos/{gitmeta.REPO_SLUG}/pulls/{args.pr}",
+                         "--jq", ".user.login"], timeout=30)
+        if pa.returncode != 0:
+            print("[BLOCKED] cannot read the PR author — independence of "
+                  "the reviewer cannot be verified: "
+                  f"[{_classify_error(pa.stderr or '', pa.returncode)}] "
+                  f"{(pa.stderr or '').strip()[:160]}")
+            return 2
+        author = (pa.stdout or "").strip()
+        same = [a for a in allowlist if a == author]
+        if same:
+            print(f"[BLOCKED] the trusted reviewer(s) {same} equal the PR "
+                  f"author {author!r} — the reviewer must be DISTINCT from "
+                  "the PR author/executor for an independent Gate Review. "
+                  "Configure VLN_TRUSTED_REVIEWERS with the independent "
+                  "reviewer identity.")
+            return 2
 
     total_records = sum(c["records"] for c in channel_results)
     if not trusted:

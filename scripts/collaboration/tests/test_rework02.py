@@ -107,6 +107,8 @@ class GhState:
                     records = self.comments.get(n, [])
                     stream = "\n".join(json.dumps(json.dumps(r)) for r in records)
                     return Proc(0, stream)
+                if kind == "pulls" and n and not tail:
+                    return Proc(0, "pr-author\n")  # PR author metadata
                 if kind == "pulls" and n:
                     if tail == ["reviews"]:
                         records = self.pr_reviews.get(n, [])
@@ -365,7 +367,8 @@ def test_stale_review_blocks_against_current_head(monkeypatch, tmp_path) -> None
     old_cwd = os.getcwd()
     monkeypatch.chdir(repo)
     try:
-        rc = rt.main_with_args(["revise_task.py", "--pr", "1", "--trusted-reviewer", "CornerOfSkyline"])
+        monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "CornerOfSkyline")
+        rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
     finally:
         os.chdir(old_cwd)
     assert rc == 2, "a stale review (SHA != current HEAD) must BLOCK with rc=2"
@@ -401,7 +404,8 @@ def test_current_head_review_passes_and_is_latest(monkeypatch, tmp_path) -> None
             f"- **Reviewed Head SHA:** `{head}`\n"
             f"- **Verdict:** **REWORK_REQUIRED**\n",
             "2026-11-29T11:00:00Z")
-        rc = rt.main_with_args(["revise_task.py", "--pr", "1", "--trusted-reviewer", "CornerOfSkyline"])
+        monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "CornerOfSkyline")
+        rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
     finally:
         os.chdir(old_cwd)
     assert rc == 0
@@ -512,8 +516,8 @@ def test_untrusted_identity_review_rejected(monkeypatch, tmp_path) -> None:
     old_cwd = os.getcwd()
     monkeypatch.chdir(repo)
     try:
-        rc = rt.main_with_args(["revise_task.py", "--pr", "1",
-                                "--trusted-reviewer", "someone-else"])
+        monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "someone-else")
+        rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
     finally:
         os.chdir(old_cwd)
     assert rc == 2, "a review outside the allow-list must not be trusted"
@@ -547,8 +551,9 @@ def test_latest_by_timestamp_not_channel_order(monkeypatch, tmp_path) -> None:
     try:
         import io, contextlib
         buf = io.StringIO()
+        monkeypatch.setenv("VLN_TRUSTED_REVIEWERS", "CornerOfSkyline")
         with contextlib.redirect_stdout(buf):
-            rc = rt.main_with_args(["revise_task.py", "--pr", "1", "--trusted-reviewer", "CornerOfSkyline"])
+            rc = rt.main_with_args(["revise_task.py", "--pr", "1"])
         out = buf.getvalue()
     finally:
         os.chdir(old_cwd)
@@ -843,22 +848,27 @@ def test_validator_rejects_merge_authorized_true(tmp_path) -> None:
 
 def test_validator_pr_head_consistency(tmp_path) -> None:
     repo = _git_repo(tmp_path / "r")
+    base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                          capture_output=True, text=True).stdout.strip()
+    # a REAL content commit on top of the base (inspectable, non-empty)
+    (repo / "code.py").write_text("x\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.email=t@e.c", "-c", "user.name=t",
+                    "commit", "-q", "-m", "code"], cwd=repo, check=True)
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
                           capture_output=True, text=True).stdout.strip()
-    # single-commit repo: base == impl == head (reflexive ancestry is
-    # valid; the root commit has no parent so the report-only check is
-    # skipped by design)
+    tree = {"base.txt", "code.py"}
     report = {"schema_version": "1", "task_id": "T", "base_branch": "main",
-              "base_sha": head, "implementation_sha": head,
+              "base_sha": base, "implementation_sha": head,
               "branch": "task/x", "head_sha": "f" * 40, "executor": "c",
               "tests": [], "execution_status": "PARTIAL",
               "artifacts": ["base.txt"]}
     # head_sha is neither the PR head nor its parent → invalid
-    errs = vr.validate(report, repo, {"base.txt"}, pr_head=head)
+    errs = vr.validate(report, repo, tree, pr_head=head)
     assert any("head_sha" in e and "PR" in e for e in errs), errs
     # head_sha == PR head → valid
     report["head_sha"] = head
-    assert vr.validate(report, repo, {"base.txt"}, pr_head=head) == []
+    assert vr.validate(report, repo, tree, pr_head=head) == []
 
 
 def test_validator_artifacts_must_exist_in_tree(tmp_path) -> None:
@@ -904,6 +914,11 @@ def test_validator_accepts_parent_of_pr_head_with_report_only_diff(tmp_path) -> 
     """The documented report-commit convention in CI form: head_sha == the
     PARENT of the PR head and the trailing commit is report-only."""
     repo = _git_repo(tmp_path / "r")
+    # a REAL content commit first (the implementation the report describes)
+    (repo / "code.py").write_text("x\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.email=t@e.c", "-c", "user.name=t",
+                    "commit", "-q", "-m", "code"], cwd=repo, check=True)
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
                           capture_output=True, text=True).stdout.strip()
     # report-only trailing commit (narrowed evidence path)

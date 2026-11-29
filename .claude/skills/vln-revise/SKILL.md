@@ -15,6 +15,13 @@ to review state.
 1. **Read the review** — `python3 scripts/collaboration/revise_task.py <n>`
    (or `--pr <n>` when Issues are disabled). It extracts the verdict, the
    reviewed Head SHA, the MUST-FIX items and the suggestions.
+   The trusted reviewer identity is provided ONLY through the protected,
+   operator-set environment variable `VLN_TRUSTED_REVIEWERS`
+   (comma-separated logins). Never hardcode a login and never pass one on
+   the command line — the executor must not select the reviewer. The
+   configured identity must be DISTINCT from the PR author/executor.
+   If the variable is missing the reader BLOCKS: ask the operator which
+   independent reviewer account to configure, then re-run.
 2. **Check the review base** — if `reviewed_head_sha != current head`, the
    review is stale for the new head: note it in the report; after your
    revision commits the PR must be re-reviewed anyway (a review binds to one
