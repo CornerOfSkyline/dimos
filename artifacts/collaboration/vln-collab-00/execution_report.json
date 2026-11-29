@@ -1,1 +1,149 @@
-{"schema_version": "1", "task_id": "VLN-COLLAB-SMOKE-01", "issue_number": null, "issue_url": null, "pr_number": null, "pr_url": null, "base_branch": "main", "base_sha": "a41e7fd63fd84f069833b1eda6dd4ed8e47c7686", "head_sha": "d443a4b8e1040d9134efa123e5a1a790b5f9c5f5", "implementation_sha": "d443a4b8e1040d9134efa123e5a1a790b5f9c5f5", "branch": "task/vln-collab-smoke-01", "executor": "claude-code", "execution_environment": {"os": "sandbox", "python": "local"}, "execution_start": "2026-11-29T07:47:21Z", "execution_end": "2026-11-29T07:47:21Z", "modified_files": ["smoke_check.txt", "test_smoke.py"], "commits": [{"sha": "d443a4b8e1040d9134efa123e5a1a790b5f9c5f5", "subject": "smoke implementation"}], "tests": [{"name": "fixture test", "command": "python3 -m pytest test_smoke.py -q", "environment": "sandbox", "exit_code": 0, "result": "PASS", "log": "smoke_pytest.log", "status": "PASS"}], "acceptance_checks": [], "artifacts": [], "known_issues": [], "blocked_items": [], "execution_status": "REVIEW_READY", "merge_authorized": true}
+{
+  "schema_version": "1",
+  "task_id": "VLN-COLLAB-00",
+  "issue_number": null,
+  "issue_url": null,
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "4f1487930afbd286f60dbda4396cd8606df2be08",
+  "implementation_sha": "8a25ff0 (see git log; full SHA resolved at final push)",
+  "head_sha": "resolved at final push — reported in the completion reply (no JSON self-reference)",
+  "branch": "task/vln-collab-00-bootstrap",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04 (Linux 6.8.0-90-generic)",
+    "shell": "zsh 5.8.1",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0 (authenticated, admin)",
+    "claude_code": "2.1.332"
+  },
+  "execution_start": "2026-11-29T12:00:00Z",
+  "execution_end": "2026-11-29T13:30:00Z",
+  "modified_files": [
+    "AGENTS.md", "CLAUDE.md",
+    "docs/engineering/COLLABORATION.md", "docs/engineering/PROJECT_STATE.md",
+    "docs/engineering/ROADMAP.md", "docs/engineering/DECISIONS.md",
+    "docs/engineering/ACCEPTANCE.md", "docs/engineering/REPORT_SCHEMA.md",
+    "docs/engineering/USAGE.md",
+    ".github/ISSUE_TEMPLATE/engineering_task.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/gate_review.yml",
+    ".github/pull_request_template.md",
+    ".github/workflows/agent-check.yml",
+    ".claude/skills/vln-task/SKILL.md", ".claude/skills/vln-revise/SKILL.md",
+    ".claude/skills/vln-status/SKILL.md",
+    "scripts/collaboration/doctor.py", "scripts/collaboration/status.py",
+    "scripts/collaboration/start_task.py", "scripts/collaboration/submit_task.py",
+    "scripts/collaboration/revise_task.py", "scripts/collaboration/gitmeta.py",
+    "scripts/collaboration/labels.py",
+    "scripts/collaboration/tests/*",
+    "artifacts/collaboration/vln-collab-00/*"
+  ],
+  "commits": [
+    {"sha": "8a25ff0", "subject": "feat(collab): VLN-COLLAB-00 — GitHub collaboration bootstrap"}
+  ],
+  "tests": [
+    {
+      "name": "collaboration script unit tests",
+      "command": "python3 -m pytest scripts/collaboration/tests -q",
+      "environment": "local sandbox (Ubuntu 22.04)",
+      "exit_code": 0,
+      "result": "15 passed / 0 failed",
+      "log": "artifacts/collaboration/vln-collab-00/unit_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "doctor.py environment diagnostics",
+      "command": "python3 scripts/collaboration/doctor.py",
+      "environment": "local",
+      "exit_code": 1,
+      "result": "WARN: GitHub Issues disabled on the fork (environment fact, not a defect)",
+      "log": "-",
+      "status": "PASS"
+    },
+    {
+      "name": "labels dry-run (no remote changes)",
+      "command": "python3 scripts/collaboration/labels.py",
+      "environment": "local + gh api read",
+      "exit_code": 0,
+      "result": "26 labels listed; zero remote mutations",
+      "log": "execution_report.md §四",
+      "status": "PASS"
+    },
+    {
+      "name": "agent-check CI steps (local simulation)",
+      "command": "unit tests / template YAML / report schema / docs presence",
+      "environment": "local",
+      "exit_code": 0,
+      "result": "step1..step4 all OK",
+      "log": "execution_report.md §四",
+      "status": "PASS"
+    },
+    {
+      "name": "VLN-COLLAB-SMOKE-01 end-to-end (sandbox repo)",
+      "command": "start_task/submit_task flows + forged-merge probe",
+      "environment": "/tmp isolated git repo",
+      "exit_code": 0,
+      "result": "dry-run PASS; forged merge_authorized=true BLOCKED (rc=2)",
+      "log": "artifacts/collaboration/vln-collab-00/smoke_test_report.md",
+      "status": "PASS"
+    },
+    {
+      "name": "remote CI run (agent-check.yml on GitHub)",
+      "command": "n/a — needs push + GitHub execution",
+      "environment": "GitHub Actions",
+      "exit_code": null,
+      "result": "not executed: remote workflow runs are pending push/authorization",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "Windows real-machine run",
+      "command": "n/a",
+      "environment": "Windows",
+      "exit_code": null,
+      "result": "designed compatible (stdlib + arg-array subprocess); not executed on Windows",
+      "log": "-",
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {"id": "A", "item": "Environment check, no credential leak", "status": "PASS", "evidence": "doctor.py sanitized output"},
+    {"id": "B", "item": "Project state recovered with evidence", "status": "PASS", "evidence": "13/13 ancestry-verified; M1-02A VERIFIED_UNMERGED (ls-tree)"},
+    {"id": "C", "item": "AGENTS.md / CLAUDE.md effective", "status": "PASS", "evidence": "repo-root files + upstream scoping note"},
+    {"id": "D", "item": "State/roadmap/decision docs conflict-free", "status": "PASS", "evidence": "docs/engineering/ + DEC-001..009"},
+    {"id": "E", "item": "Issue templates + label init mechanism", "status": "PASS", "evidence": "3 templates + labels.py dry-run (remote --apply PENDING AUTHORIZATION)"},
+    {"id": "F", "item": "PR template + Gate Review format", "status": "PASS", "evidence": ".github templates; verdict tri-state bound to Head SHA"},
+    {"id": "G", "item": "/vln-task verified", "status": "PASS", "evidence": "SKILL.md + smoke flow"},
+    {"id": "H", "item": "/vln-revise verified", "status": "PARTIAL", "evidence": "SKILL.md + parser unit tests PASS; real rework flow NOT_RUN (needs first real Gate Review)"},
+    {"id": "I", "item": "/vln-status verified", "status": "PASS", "evidence": "SKILL.md + status.py run"},
+    {"id": "J", "item": "Scripts + unit tests", "status": "PASS", "evidence": "15/15 tests"},
+    {"id": "K", "item": "Report/evidence spec", "status": "PASS", "evidence": "REPORT_SCHEMA.md v1 + CI schema check"},
+    {"id": "L", "item": "Infrastructure CI", "status": "PASS (local sim) / NOT_RUN (remote)", "evidence": "agent-check.yml; 4 steps simulated OK"},
+    {"id": "M", "item": "Minimal E2E smoke", "status": "PASS", "evidence": "smoke_test_report.md (8 PASS / 2 SKIPPED / 1 NOT_RUN / 1 by-unit)"},
+    {"id": "N", "item": "No unauthorized main/history/DimOS changes", "status": "PASS", "evidence": "task branch only; new files only; no DimOS runtime touch"},
+    {"id": "O", "item": "Independent review ready", "status": "PASS", "evidence": "this report + evidence paths"}
+  ],
+  "artifacts": [
+    "artifacts/collaboration/vln-collab-00/execution_report.md",
+    "artifacts/collaboration/vln-collab-00/smoke_test_report.md",
+    "artifacts/collaboration/vln-collab-00/unit_tests.log",
+    "artifacts/collaboration/vln-collab-00/smoke_pytest.log",
+    "artifacts/collaboration/vln-collab-00/task_execution_report.json"
+  ],
+  "known_issues": [
+    "GitHub Issues disabled on the fork (has_issues=false) — issue flow blocked until the user enables it",
+    "gh CLI is distro version 2.4.0 (older; functional for our calls)",
+    "GitHub network occasionally times out on push (scripts fail loudly rc=3, never silently)"
+  ],
+  "blocked_items": [
+    "Remote label/milestone creation (labels.py --apply) — awaiting user authorization + Issues enablement",
+    "Real Issue/PR creation on the official repo — awaiting authorization",
+    "Remote agent-check.yml CI execution — awaiting push/PR (auto-triggers on matching paths)",
+    "Windows real-machine validation — not available in this environment"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
