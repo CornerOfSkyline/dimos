@@ -1,5 +1,12 @@
 # VLN-COLLAB-00 执行报告（execution_report.md）
 
+> **SUPERSEDES NOTE (REWORK-02, 2026-11-29)**: 本文件与 execution_report.json
+> 已在 REWORK-02 中重写为当前真实工程状态（评审 7255006293 的 R5.3/R7 要求）。
+> 初版报告（含 15 项测试与 NOT_RUN CI 的历史状态）保留在 git 历史
+> `4b1c18f` 中。当前状态见文末"REWORK-02 当前状态"节与
+> `execution_report.json`。
+
+
 - **Task ID**: VLN-COLLAB-00（GitHub Collaboration Bootstrap）
 - **Execution Status**: REVIEW_READY
 - **Executor**: Claude Code 2.1.332（GLM-5.3 底层）
@@ -118,3 +125,30 @@ M2-03+GATE+RC+merge-audits）合并于 `f704351` 与 `c0a556a`，报告在
 - implementation SHA 与 final head SHA 区分见 JSON（报告提交会推进 head——无自引用）。
 
 **最终状态：REVIEW_READY**（等待 ChatGPT 独立 Gate Review；不得由 Claude Code 宣布 GATE_ACCEPTED；未获用户授权不得合并 main。）
+
+---
+
+# REWORK-02 当前状态（2026-11-29，评审 7255006293 整改后）
+
+- **PR**: https://github.com/CornerOfSkyline/dimos/pull/1（OPEN，未合并）
+- **Base**: main @ `4f1487930afbd286f60dbda4396cd8606df2be08`
+- **Implementation SHA**: `7ff5ee3a907af3d8d5d3a13930c9b9a15b5acb71`
+- **测试**: `pytest scripts/collaboration/tests -q` → **71 passed / 0 failed**
+  （离线确定性；传输层覆盖 R3/R4/R5/R2/R6 全部发现；RED 证据
+  `rework02_red_detail.log` 28 项真实失败先于修复归档）
+- **真实 CI（已验证）**: run 46253814307（683cca8）success、
+  run 46255349192（4b1c18f）success；REWORK-02 头的 CI 于推送后运行，
+  结果在完成回复中如实给出
+- **live 评审读取（真实 PR）**: 修复前 RED（选中陈旧评审却 rc=0，
+  `rework02_live_review_reader_red.log`）→ 修复后正确选中最新评审、
+  提取全部六条 findings、对当前 HEAD 陈旧硬阻断 rc=2
+  （`rework02_live_review_reader_stale_blocked.log`）
+- **验收 R3/R4/R5 (P0) + R2/R6/R7 (P1)**: 全部 PASS（逐项证据
+  `rework_02_report.md`）
+- **保持 NOT_RUN**（如实）: live Issue→PR→review→revision 全链路（远程
+  标签初始化与 Smoke Issue 创建未获授权，本轮明令禁止）；Windows 实测
+  （按复审建议）
+- **Merge authorization**: NOT AUTHORIZED（等待独立复审 + 用户授权）
+
+机器可读版（schema v1，含真实全 SHA、71 项测试、NOT_RUN 项）：
+`execution_report.json`。

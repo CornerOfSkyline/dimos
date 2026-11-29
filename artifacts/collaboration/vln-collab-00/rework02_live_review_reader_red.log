@@ -1,0 +1,23 @@
+{
+  "reviewed_head_sha": "283d7f8b1f267039811d1ff3543b558433ef99a8",
+  "verdict": "REWORK_REQUIRED",
+  "must_fix": [
+    "MUST-FIX R1: Make unit tests offline and deterministic; mock gh/git network paths; declare PyYAML; obtain green real CI.",
+    "MUST-FIX R2: Parse real Issue Form headings and require all fields; reject stale/invalid base, non-ready state and API failure; verify origin and resume ancestry.",
+    "MUST-FIX R3: Implement Issue status transitions and PR linkage; enforce single status label, read-back, retry safety; never report success on failed API.",
+    "MUST-FIX R4: Parse latest single trusted structured Gate Review, including PR reviews; require SHA/verdict, reject stale/missing/conflicting reviews.",
+    "MUST-FIX R5: Validate report schema, committed evidence, task/Issue/base/implementation SHA and ancestry; use verified repo cwd and PR base; fail closed.",
+    "MUST-FIX R6: Fix labels --repo lookup and pagination/idempotence; status/doctor must distinguish network errors from disabled Issues and accurately report dirty state.",
+    "MUST-FIX R7: Update report A\u2013O honestly; test actual parser and negative paths, Skills and live Issue\u2192PR\u2192review\u2192revision flow after user authorization."
+  ],
+  "suggestions": [
+    "Suggestion: keep this implementation lightweight; no extra service or database.",
+    "Suggestion: Windows live execution can remain explicitly NOT_RUN if Ubuntu is the only deployment target.",
+    "Suggestion: do not merge or abandon M1-02A in this task."
+  ],
+  "current_head": "4b1c18fd54ca80bd3af9362ab9e9f988e70f208b",
+  "head_matches_review": false,
+  "stale": true
+}
+[WARN] the review's SHA differs from the expected head — re-review is required; do not merge on the old verdict
+rc=0

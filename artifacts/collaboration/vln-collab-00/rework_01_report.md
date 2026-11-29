@@ -11,9 +11,9 @@
 
 | 步骤 | 结果 | 证据 |
 |---|---|---|
-| 初次 `revise_task.py --pr 1 --expect-head 283d7f8` | **RED：`gh --json headRefOid` 在 gh 2.4.0 不存在 → PR 通道不可读** | `review_parse_raw.log`（存档） |
-| 修复后第二次 | **RED：verdict 解析为 BLOCKED（从英文散文里抓词，非 Verdict 行）** | `review_parse2.log`（存档） |
-| 行锚定修复后 | GREEN：verdict=REWORK_REQUIRED、SHA 匹配、R1–R7 七条 must-fix + 3 suggestion 全量解析（无截断） | `review_parse3.log`（存档） |
+| 初次 `revise_task.py --pr 1 --expect-head 283d7f8` | **RED：`gh --json headRefOid` 在 gh 2.4.0 不存在 → PR 通道不可读** | `review_parse_attempt1_red.log`（存档，提交于本仓库） |
+| 修复后第二次 | **RED：verdict 解析为 BLOCKED（从英文散文里抓词，非 Verdict 行）** | `review_parse_attempt2_red.log`（存档，提交于本仓库） |
+| 行锚定修复后 | GREEN：verdict=REWORK_REQUIRED、SHA 匹配、R1–R7 七条 must-fix + 3 suggestion 全量解析（无截断） | `review_parse_attempt3_green.log`（存档，提交于本仓库） |
 
 ## R1–R7 逐项整改证据
 
@@ -46,3 +46,11 @@
 - Implementation SHA：`683cca84bc5c2db88b64a3bf4798f233fe545ee9`
 - 推送读回：`git ls-remote` == `683cca84bc5…`（字节一致）；PR #1 head 已更新并验证
 - CI：run 46253814307（job 141317813377）`success`
+
+---
+*Correction (REWORK-02, R7.1): the evidence-path names above were fixed on
+2026-11-29 — the archived logs are `review_parse_attempt1_red.log`,
+`review_parse_attempt2_red.log`, `review_parse_attempt3_green.log` in this
+directory. The final REWORK-01 head including the evidence commit was
+`4b1c18fd54ca80bd3af9362ab9e9f988e70f208b` (this report's 提交与验证 section
+records the implementation-head read-back `683cca8…` taken at that time).*
