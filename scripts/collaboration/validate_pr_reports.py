@@ -11,8 +11,11 @@ This selector fixes that WITHOUT silently skipping anything:
   (`--pr-head`), including the report-commit exemption.
 - BOUND mode — historical reports present in the tree but NOT changed by
   this PR are validated against their OWN recorded head (schema, git
-  objects, ancestry, evidence, report committed) and are NEVER compared
-  with the unrelated PR head.
+  objects, ancestry, evidence presence in the CURRENT tree, report
+  committed) and are NEVER compared with the unrelated PR head. BOUND
+  mode does NOT verify historical byte-level provenance of evidence —
+  it confirms the report is structurally consistent with this
+  repository; historical content immutability is not claimed.
 - EXPLICIT no-report mode — a PR that changes no report prints
   "NO REPORT CHANGED" (no hidden skip) and still bound-validates the
   historical reports.
@@ -70,27 +73,48 @@ def _is_canonical(path: str) -> bool:
     return path.rsplit("/", 1)[-1] == CANONICAL_NAME
 
 
+def _git_checked(repo: Path, args: list[str], what: str) -> str:
+    """Run a discovery command; ANY non-zero exit is a hard failure —
+    failed discovery must never look like an empty change set."""
+    rc, out = _git(repo, *args)
+    if rc != 0:
+        raise RuntimeError(
+            f"git discovery failed ({what}): rc={rc} — a failed discovery "
+            "is NEVER treated as NO REPORT CHANGED")
+    return out
+
+
 def select(repo: Path, base: str, pr_head: str):
-    """Return (strict, bound, deleted, tree_paths, ignored)."""
-    _, added_mod = _git(repo, "diff", "--name-only", "--diff-filter=d",
-                        base, pr_head)
+    """Return (strict, bound, deleted, tree_paths, ignored, missing).
+
+    R1 (review 7257925644): every discovery op is return-code checked;
+    `missing` holds canonical reports listed as CHANGED that are absent
+    at the PR head (detected BEFORE the strict filter).
+    """
+    added_mod = _git_checked(
+        repo, ["diff", "--name-only", "--diff-filter=d", base, pr_head],
+        f"diff {base[:12]}..{pr_head[:12]}")
     # deletion detection must also catch add-then-delete INSIDE the PR
     # range (the endpoint diff cannot see it)
-    _, deleted_out = _git(repo, "log", "--diff-filter=D", "--name-only",
-                          "--format=", f"{base}..{pr_head}", "--",
-                          "*execution_report.json")
+    deleted_out = _git_checked(
+        repo, ["log", "--diff-filter=D", "--name-only", "--format=",
+               f"{base}..{pr_head}", "--", "*execution_report.json"],
+        f"log --diff-filter=D {base[:12]}..{pr_head[:12]}")
+    tree_out = _git_checked(
+        repo, ["ls-tree", "-r", "--name-only", pr_head],
+        f"ls-tree {pr_head[:12]}")
     changed = [p for p in added_mod.splitlines() if _is_canonical(p)]
     deleted = sorted({p for p in deleted_out.splitlines()
                       if _is_canonical(p)})
-    _, tree_out = _git(repo, "ls-tree", "-r", "--name-only", pr_head)
     tree_paths = {p for p in tree_out.splitlines() if p.strip()}
     existing = sorted(p for p in tree_paths if _is_canonical(p))
     ignored = sorted(p for p in tree_paths
                      if not _is_canonical(p)
                      and p.endswith("execution_report.json"))
+    missing = [p for p in changed if p not in tree_paths]
     strict = [p for p in changed if p in tree_paths]
     bound = [p for p in existing if p not in changed]
-    return strict, bound, deleted, tree_paths, ignored
+    return strict, bound, deleted, tree_paths, ignored, missing
 
 
 def run(repo: Path, pr_head: str, base: str | None = None,
@@ -111,9 +135,18 @@ def run(repo: Path, pr_head: str, base: str | None = None,
     if tree_rc != 0:
         return 1, [f"[FAIL] PR head {pr_head[:12]} is not a commit in this "
                    "repository"], info
+    base_rc, _ = _git(repo, "rev-parse", "--verify", "--quiet",
+                      f"{base}^{{commit}}")
+    if base_rc != 0:
+        return 1, [f"[FAIL] base {base[:12]} is not a commit in this "
+                   "repository — refusing to derive an empty change set "
+                   "from an invalid base"], info
 
-    strict, bound, deleted, tree_paths, ignored = select(repo, base,
-                                                          pr_head)
+    try:
+        strict, bound, deleted, tree_paths, ignored, missing = select(
+            repo, base, pr_head)
+    except RuntimeError as e:
+        return 1, [f"[FAIL] {e}"], info
     info["strict"], info["bound"], info["deleted"] = strict, bound, deleted
     info["ignored"] = ignored
     rc = 0
@@ -128,11 +161,10 @@ def run(repo: Path, pr_head: str, base: str | None = None,
         rc = 1
         msgs.append(f"[FAIL] this PR DELETES report {p} — a changed task "
                     "report is never silently skipped")
-    changed_missing = [p for p in strict if p not in tree_paths]
-    for p in changed_missing:
+    for p in missing:
         rc = 1
-        msgs.append(f"[FAIL] report {p} changed by this PR is missing at "
-                    "the PR head")
+        msgs.append(f"[FAIL] report {p} is listed as CHANGED by this PR "
+                    "but is missing at the PR head")
 
     if not strict:
         msgs.append("[NOTICE] NO REPORT CHANGED in this PR — explicit "

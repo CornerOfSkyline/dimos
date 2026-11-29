@@ -33,3 +33,9 @@ in the tree against the current PR head, so the merged COLLAB-00 report
 (strict-for-changed, bound-for-historical, explicit no-report notice,
 explicit failure on deleted reports) + `validate_report.py` gains
 `bound_mode` and a TASK-SCOPED report-commit exemption.
+
+## Revision cycle (R1/R2, review 7257925644)
+
+- **Reviewed SHA**: `aa539c0bab26d68e25782895d475d181560b37bc` (verified: local == PR #3 head at revision time).
+- **R1 fix**: `validate_pr_reports.py` now fails closed on report discovery — the base commit is validated, every `git diff`/`git log`/`git ls-tree` discovery call is return-code checked, a changed-but-missing canonical report is detected BEFORE filtering, and failed discovery is never reported as `NO REPORT CHANGED`. BOUND mode's documented meaning is limited to schema/objects/ancestry/evidence presence in the current tree — it does NOT claim historical byte-level provenance.
+- **R2**: harmless fixture revision (`smoke_fixture.txt` + recomputed `smoke_fixture.sha256`), legal `status:review → status:rework → status:review` with readbacks, automated reader re-run against PR #3 (BLOCKED preserved in both configurations), report updated with PR #3 linkage and revision SHAs.

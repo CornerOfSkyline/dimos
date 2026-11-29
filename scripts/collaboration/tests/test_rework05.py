@@ -209,3 +209,97 @@ def test_submit_push_timeout_is_remote_fail(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(sp, "run", lambda *a, **k: _OK())
     ok, detail = st._push_branch(tmp_path, "task/x")
     assert ok is True and detail == ""
+
+
+# ============================================================================
+# R1 (technical review 7257925644) — the selector must FAIL CLOSED on git
+# read failures: never treat failed discovery as "no report changed".
+# ============================================================================
+
+class _P:
+    def __init__(self, rc: int, out: str = "", err: str = "") -> None:
+        self.returncode = rc
+        self.stdout = out
+        self.stderr = err
+
+
+def _patch_git(monkeypatch, match: str, rc: int = 128):
+    """Process-boundary failure: the FIRST git command containing `match`
+    fails; every other command runs for real."""
+    import subprocess as sp
+    import validate_pr_reports as vpr  # noqa: F401  (ensures module loaded)
+    real = sp.run
+
+    def fake(cmd, *a, **k):
+        if isinstance(cmd, list) and cmd[:1] == ["git"] and match in cmd:
+            return _P(rc, "", f"injected failure for {match}")
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(sp, "run", fake)
+
+
+def test_selector_invalid_base_fails(tmp_path) -> None:
+    """An explicit but non-existent base must FAIL with a diagnostic —
+    the old code silently produced empty change sets and classified
+    everything as BOUND (rc 0)."""
+    import validate_pr_reports as vpr
+    f = _fixture(tmp_path)
+    rc, msgs, info = vpr.run(f["repo"], pr_head=f["c6"], base="f" * 40)
+    blob = "\n".join(msgs)
+    assert rc == 1, blob
+    assert "base" in blob.lower(), blob
+
+
+def test_selector_diff_failure_fails(tmp_path, monkeypatch) -> None:
+    import validate_pr_reports as vpr
+    f = _fixture(tmp_path)
+    _patch_git(monkeypatch, "diff")
+    rc, msgs, info = vpr.run(f["repo"], pr_head=f["c6"], base=f["c4"])
+    blob = "\n".join(msgs)
+    assert rc == 1, blob
+    assert "discovery" in blob.lower() or "git" in blob.lower(), blob
+    assert "[NOTICE] NO REPORT CHANGED" not in blob, (
+        "a failed discovery must never be reported as NO REPORT CHANGED")
+
+
+def test_selector_log_failure_fails(tmp_path, monkeypatch) -> None:
+    import validate_pr_reports as vpr
+    f = _fixture(tmp_path)
+    _patch_git(monkeypatch, "log")
+    rc, msgs, info = vpr.run(f["repo"], pr_head=f["c6"], base=f["c4"])
+    blob = "\n".join(msgs)
+    assert rc == 1, blob
+    assert "[NOTICE] NO REPORT CHANGED" not in blob, blob
+
+
+def test_selector_tree_failure_fails(tmp_path, monkeypatch) -> None:
+    import validate_pr_reports as vpr
+    f = _fixture(tmp_path)
+    _patch_git(monkeypatch, "ls-tree")
+    rc, msgs, info = vpr.run(f["repo"], pr_head=f["c6"], base=f["c4"])
+    blob = "\n".join(msgs)
+    assert rc == 1, blob
+    assert "[NOTICE] NO REPORT CHANGED" not in blob, blob
+
+
+def test_changed_but_missing_report_fails(tmp_path, monkeypatch) -> None:
+    """A canonical report listed as changed by discovery but ABSENT at the
+    PR head must fail explicitly (the old code filtered it out before the
+    missing-check could ever see it)."""
+    import subprocess as sp
+    import validate_pr_reports as vpr
+    f = _fixture(tmp_path)
+    ghost = "artifacts/collaboration/ghost-task/execution_report.json"
+    real = sp.run
+
+    def fake(cmd, *a, **k):
+        if isinstance(cmd, list) and cmd[:1] == ["git"] \
+                and "diff" in cmd and "--name-only" in cmd \
+                and "--diff-filter=d" in cmd:
+            return _P(0, ghost + "\n", "")
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(sp, "run", fake)
+    rc, msgs, info = vpr.run(f["repo"], pr_head=f["c6"], base=f["c4"])
+    blob = "\n".join(msgs)
+    assert rc == 1, blob
+    assert "missing" in blob.lower(), blob
+    assert ghost in blob, blob
