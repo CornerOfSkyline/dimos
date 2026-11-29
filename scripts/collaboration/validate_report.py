@@ -41,18 +41,21 @@ TEST_STATUSES = {"PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"}
 EXECUTION_STATUSES = {"REVIEW_READY", "PARTIAL", "BLOCKED"}
 _FULL_SHA = re.compile(r"[0-9a-f]{40}")
 
-# REWORK-03 R5C: the ONLY paths a trailing report/evidence commit may
-# touch (plus the submitted report file itself, wherever it lives).
-REPORT_EVIDENCE_PREFIX = "artifacts/collaboration/vln-collab-00/"
-
-
+# REWORK-05 (SMOKE-01): the report-commit exemption is TASK-SCOPED — a
+# trailing report/evidence commit may touch only the report file itself
+# and files inside the report's OWN task evidence directory. Another
+# task's evidence and all other docs/artifacts paths are NOT exempt.
 def is_evidence_path(path: str, report_rel: str | None = None) -> bool:
-    """A path is report/evidence-only iff it is inside the COLLAB-00
-    evidence subtree or IS the submitted report file."""
     p = str(path).replace("\\", "/")
-    if p.startswith(REPORT_EVIDENCE_PREFIX):
+    if report_rel is None:
+        return False
+    rp = str(report_rel).replace("\\", "/")
+    if p == rp:
         return True
-    return report_rel is not None and p == str(report_rel).replace("\\", "/")
+    if "/" not in rp:
+        return False
+    task_dir = rp.rsplit("/", 1)[0] + "/"
+    return p.startswith(task_dir)
 
 
 def _git(args: list[str], cwd: Path) -> str:
@@ -76,7 +79,8 @@ def _is_ancestor(repo: Path, a: str, b: str) -> bool:
 
 def validate(report: dict, repo: Path, tree_paths: set[str] | None,
              pr_head: str | None,
-             report_path: str | None = None) -> list[str]:
+             report_path: str | None = None,
+             bound_mode: bool = False) -> list[str]:
     """All findings (empty list == valid).
 
     repo: the git repository. tree_paths: paths in the current tree
@@ -181,7 +185,10 @@ def validate(report: dict, repo: Path, tree_paths: set[str] | None,
                             f"the checkout: {rp}")
 
     # -- head consistency vs the ACTUAL head (report-commit convention) ---
-    if head_sha and _FULL_SHA.fullmatch(head_sha):
+    # bound_mode: a HISTORICAL report is checked against its own recorded
+    # head only (existence/ancestry/evidence above) — it must never be
+    # compared with an unrelated PR head (REWORK-05 SMOKE-01 D4).
+    if head_sha and _FULL_SHA.fullmatch(head_sha) and not bound_mode:
         cur = pr_head or _git(["rev-parse", "HEAD"], repo)
         if cur:
             if head_sha == cur:
@@ -203,9 +210,9 @@ def validate(report: dict, repo: Path, tree_paths: set[str] | None,
                         errs.append(
                             f"head_sha == parent of the actual head but the "
                             f"trailing commit changes non-report/non-"
-                            f"evidence paths: {rogue[:3]} (only "
-                            f"{REPORT_EVIDENCE_PREFIX} and the report file "
-                            "may be exempt)")
+                            f"evidence paths: {rogue[:3]} (only the report "
+                            "file and its own task evidence directory may "
+                            "be exempt)")
         else:
             errs.append("cannot determine the actual head (git failed) — "
                         "consistency check not performed, failing closed")
