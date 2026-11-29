@@ -63,7 +63,12 @@ def _fixture(tmp_path: Path) -> dict:
     c3 = _commit(repo, "old report", {
         REPORT_OLD: _report(c1, c2, c2, [EVID_OLD]),
         EVID_OLD: "old evidence\n"})
-    c4 = _commit(repo, "pr base", {"main_marker.txt": "m\n"})
+    # non-canonical sandbox evidence already on the PR BASE (unchanged by
+    # the PR later) — it must be explicitly ignored, never gated
+    c4 = _commit(repo, "pr base", {
+        "main_marker.txt": "m\n",
+        "artifacts/collaboration/vln-collab-00/smoke_execution_report.json":
+            json.dumps({"merge_authorized": True, "base_sha": "x"})})
     c5 = _commit(repo, "new code", {"scripts_new.py": "y\n"})
     c6 = _commit(repo, "new report", {
         REPORT_NEW: _report(c4, c5, c5, [EVID_NEW]),
@@ -162,3 +167,17 @@ def test_smoke_fixture_is_tracked_and_stable() -> None:
     recorded = (ROOT / "artifacts/collaboration/vln-collab-smoke-01/"
                 "smoke_fixture.sha256").read_text().split()[0]
     assert digest == recorded, f"fixture digest mismatch: {digest} != {recorded}"
+
+
+def test_noncanonical_sandbox_evidence_is_explicitly_ignored(tmp_path) -> None:
+    """Sandbox evidence with a distinct name (smoke_execution_report.json)
+    describes another repository and must be explicitly OUT of the gate —
+    never validated against this repo, never silently dropped."""
+    import validate_pr_reports as vpr
+    f = _fixture(tmp_path)
+    sandbox = "artifacts/collaboration/vln-collab-00/smoke_execution_report.json"
+    rc, msgs, info = vpr.run(f["repo"], pr_head=f["c6"], base=f["c4"])
+    blob = "\n".join(msgs)
+    assert rc == 0, blob
+    assert sandbox in info["ignored"], info
+    assert any("NOT a canonical task report" in m for m in msgs), msgs

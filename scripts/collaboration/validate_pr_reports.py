@@ -18,6 +18,13 @@ This selector fixes that WITHOUT silently skipping anything:
   historical reports.
 - Deleted/changed-but-missing reports are an explicit FAILURE.
 
+CANONICAL REPORT DEFINITION: only files whose basename is exactly
+`execution_report.json` are gated task reports (the pre-existing CI
+contract). Distinct-in-name sandbox evidence (e.g.
+`smoke_execution_report.json`, whose SHAs describe an isolated /tmp
+repository) is deliberately NOT part of the gate and is reported as such
+explicitly, never validated against this repository.
+
 Exit codes: 0 valid / 1 invalid (per-finding messages) / 2 usage.
 """
 from __future__ import annotations
@@ -56,8 +63,15 @@ def _default_base(repo: Path, pr_head: str) -> str:
     return out if rc == 0 else ""
 
 
+CANONICAL_NAME = "execution_report.json"
+
+
+def _is_canonical(path: str) -> bool:
+    return path.rsplit("/", 1)[-1] == CANONICAL_NAME
+
+
 def select(repo: Path, base: str, pr_head: str):
-    """Return (strict, bound, deleted, tree_paths)."""
+    """Return (strict, bound, deleted, tree_paths, ignored)."""
     _, added_mod = _git(repo, "diff", "--name-only", "--diff-filter=d",
                         base, pr_head)
     # deletion detection must also catch add-then-delete INSIDE the PR
@@ -65,17 +79,18 @@ def select(repo: Path, base: str, pr_head: str):
     _, deleted_out = _git(repo, "log", "--diff-filter=D", "--name-only",
                           "--format=", f"{base}..{pr_head}", "--",
                           "*execution_report.json")
-    changed = [p for p in added_mod.splitlines()
-               if p.endswith("execution_report.json")]
+    changed = [p for p in added_mod.splitlines() if _is_canonical(p)]
     deleted = sorted({p for p in deleted_out.splitlines()
-                      if p.endswith("execution_report.json")})
+                      if _is_canonical(p)})
     _, tree_out = _git(repo, "ls-tree", "-r", "--name-only", pr_head)
     tree_paths = {p for p in tree_out.splitlines() if p.strip()}
-    existing = sorted(p for p in tree_paths
-                      if p.endswith("execution_report.json"))
+    existing = sorted(p for p in tree_paths if _is_canonical(p))
+    ignored = sorted(p for p in tree_paths
+                     if not _is_canonical(p)
+                     and p.endswith("execution_report.json"))
     strict = [p for p in changed if p in tree_paths]
     bound = [p for p in existing if p not in changed]
-    return strict, bound, deleted, tree_paths
+    return strict, bound, deleted, tree_paths, ignored
 
 
 def run(repo: Path, pr_head: str, base: str | None = None,
@@ -97,9 +112,17 @@ def run(repo: Path, pr_head: str, base: str | None = None,
         return 1, [f"[FAIL] PR head {pr_head[:12]} is not a commit in this "
                    "repository"], info
 
-    strict, bound, deleted, tree_paths = select(repo, base, pr_head)
+    strict, bound, deleted, tree_paths, ignored = select(repo, base,
+                                                          pr_head)
     info["strict"], info["bound"], info["deleted"] = strict, bound, deleted
+    info["ignored"] = ignored
     rc = 0
+
+    for p in ignored:
+        msgs.append(f"[NOTICE] {p}: NOT a canonical task report "
+                    "(basename != execution_report.json) — sandbox/aux "
+                    "evidence is outside the gate (never validated against "
+                    "this repository)")
 
     for p in deleted:
         rc = 1
