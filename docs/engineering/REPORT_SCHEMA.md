@@ -64,13 +64,20 @@ Constraints:
     describes. A report cannot contain its own commit SHA, so the final
     report/evidence commit on top of it is exempt: validation accepts
     `head_sha == actual head` OR (`head_sha == actual head~1` AND the
-    trailing diff touches ONLY `artifacts/collaboration/vln-collab-00/`
-    or the report file itself). The exemption is NARROW — arbitrary
-    `docs/` or `artifacts/` paths are NOT exempt.
+    trailing diff touches ONLY the report file itself and files inside
+    the report's OWN task evidence directory, e.g.
+    `artifacts/collaboration/<task>/`). The exemption is TASK-SCOPED —
+    another task's evidence and arbitrary `docs/` or `artifacts/` paths
+    are NOT exempt.
   - The FINAL pushed PR head (including trailing report commits) is
     stated in the completion reply and verified three-way
     (ls-remote == API == PR head); CI re-checks it via `--pr-head`
     against the real PR head.
+  - CI selection (REWORK-05): `validate_pr_reports.py` validates the
+    reports CHANGED by a PR strictly against its actual head; historical
+    unchanged reports are validated in BOUND mode against their own
+    recorded head; a PR changing no report gets an explicit
+    NO REPORT CHANGED notice; deleting a report in a PR fails.
 - Every SHA must resolve to a real git object in the repository the
   validator runs in (CI checks out the full history).
 - `base_sha`, `implementation_sha`, `head_sha` MUST be full 40-hex SHAs —

@@ -74,6 +74,21 @@ def _paths_between(repo: Path, frm: str, to: str) -> list[str]:
     return [l for l in (p.stdout or "").splitlines() if l.strip()]
 
 
+def _push_branch(repo: Path, branch: str,
+                 timeout: int = 180) -> tuple[bool, str]:
+    """Push (never force). SMOKE-01: a hung/flaky network must produce the
+    explicit REMOTE-FAIL contract, never an uncaught TimeoutExpired."""
+    try:
+        p = subprocess.run(["git", "push", "-u", "origin", branch],
+                           cwd=repo, capture_output=True, text=True,
+                           timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False, f"push timed out after {timeout}s"
+    if p.returncode != 0:
+        return False, (p.stderr or "").strip()[:160]
+    return True, ""
+
+
 def _head_consistent(repo: Path, head_sha: str,
                      report_rel: str | None = None) -> tuple[bool, str]:
     """head_sha vs current HEAD: equal, or the documented report-commit
@@ -238,11 +253,10 @@ def main() -> int:
         return 0
 
     # -- push (never force; read-back verified) --
-    push = subprocess.run(["git", "push", "-u", "origin", branch],
-                          cwd=repo, capture_output=True, text=True, timeout=180)
-    if push.returncode != 0:
+    ok, detail = _push_branch(repo, branch)
+    if not ok:
         print(f"[REMOTE-FAIL] push failed (NOT reported as success): "
-              f"{push.stderr.strip()[:160]}")
+              f"{detail}")
         return 3
     verify = git("ls-remote", "origin", branch, timeout=90)
     remote_head = (verify.stdout or "").split("\t")[0].strip() \

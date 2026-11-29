@@ -48,29 +48,19 @@ jobs:
               assert "body" in data, f"{f}: missing body"
           print(f"{len(files)} templates OK")
           EOF
-      - name: Execution reports match strict schema v1 + SHA consistency
-        # REWORK-02 R5.4: replaced the loose inline key-list check with the
-        # production validator (validate_report.py — required keys INCLUDING
-        # implementation_sha, full 40-hex SHAs, status enums, merge guard,
-        # committed artifacts, and head_sha consistency against the ACTUAL
-        # PR head, with the documented report-commit exemption).
+      - name: Execution reports — PR-scoped strict + historical bound validation
+        # REWORK-05 (SMOKE-01 D4): reports CHANGED by this PR are validated
+        # strictly against the actual PR head; historical (unchanged) reports
+        # are validated in BOUND mode against their OWN recorded head and are
+        # never compared with an unrelated PR head. A PR changing no report
+        # gets an explicit NO REPORT CHANGED notice (never a silent skip).
         env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -e
-          # Canonical task reports for THIS repo (the smoke sandbox evidence
-          # JSON keeps the distinct name smoke_execution_report.json and is
-          # NOT gated here: its SHAs describe the isolated /tmp sandbox repo,
-          # not this repository's object store).
-          reports=$(find artifacts -name 'execution_report.json' | sort)
-          if [ -z "$reports" ]; then echo "no reports found"; exit 1; fi
-          for r in $reports; do
-            if [ -n "$PR_HEAD" ]; then
-              python3 scripts/collaboration/validate_report.py "$r" --pr-head "$PR_HEAD"
-            else
-              python3 scripts/collaboration/validate_report.py "$r"
-            fi
-          done
+          python3 scripts/collaboration/validate_pr_reports.py \
+            --pr-head "$PR_HEAD" ${PR_BASE:+--base "$PR_BASE"}
       - name: Engineering docs exist
         run: |
           for f in docs/engineering/COLLABORATION.md docs/engineering/PROJECT_STATE.md \
