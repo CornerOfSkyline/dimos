@@ -364,10 +364,17 @@ class Subtask:
         """Bind the CURRENT attempt as a SYNCHRONOUS tool call (move_to):
         the result that may adjudicate it is the call's own return, not a
         VLN run snapshot — a run-snapshot for a call-bound attempt is a
-        fabricated identity (masquerade) and is rejected."""
+        fabricated identity (masquerade) and is rejected.
+
+        Merge-audit 2: each call binding accepts ONE result — the first
+        result that passes adjudication SPENDS the binding (single-use,
+        call-scoped). A rebind for a retry supersedes the old binding:
+        the old attempt's call result (finished before the rebind) can
+        never adjudicate the new attempt."""
         self.bound_run_id = None
         self.bound_at = at if at is not None else time.time()
         self.bound_call = True
+        self._call_result_spent = False
 
     def snapshot_is_current(self, snapshot: dict[str, Any]) -> tuple[bool, str]:
         """Identity + freshness check of a VLN RUN snapshot against this
@@ -411,9 +418,11 @@ class Subtask:
         return True, ""
 
     def call_result_is_current(self, result: dict[str, Any]) -> tuple[bool, str]:
-        """Identity check for a SYNCHRONOUS tool call's own result (RC):
-        valid only for a call-bound attempt. A call result never carries a
-        VLN run_id — and if one does appear, that is a fabrication."""
+        """Identity check for a SYNCHRONOUS tool call's own result (RC +
+        merge-audit 2): valid only for a call-bound attempt, once per
+        binding, and only when the result is not older than the binding
+        (a call result never carries a VLN run_id — if one does, that is
+        a fabrication)."""
         if not self.bound_call:
             return False, (
                 "call result for a run-bound (or unbound) attempt — identity mismatch"
@@ -422,6 +431,24 @@ class Subtask:
             return False, (
                 "call result carries a run_id — a synchronous tool has no run "
                 "identity; this is a fabricated result"
+            )
+        if getattr(self, "_call_result_spent", False):
+            return False, (
+                "this call binding is already spent — one call result "
+                "adjudicates one attempt (single-use); re-feeding a result is "
+                "cross-call reuse"
+            )
+        finished_at = result.get("call_finished_at")
+        if finished_at is None:
+            # the first-generation call results carried no timestamp: they
+            # pass only until spent (the binding's own scoping still holds)
+            return True, ""
+        if not isinstance(finished_at, (int, float)):
+            return False, "call_finished_at is not a number (no usable time evidence)"
+        if self.bound_at is not None and float(finished_at) < self.bound_at:
+            return False, (
+                f"stale call result: finished {self.bound_at - float(finished_at):.0f}s "
+                "before the current attempt started (cross-retry reuse refused)"
             )
         return True, ""
 
@@ -786,10 +813,20 @@ class SkillSelector:
           ``observe`` (gather facts / await clarification), never an
           empty string.
 
-        Returns (skill_name, reason).
+        Returns (skill_name, reason). A SETTLED subtask (FAILED/CANCELLED/
+        SUCCEEDED — any terminal or failed state) routes to ("", "<state>
+        settled") — never a skill name: re-offering last_skill handed
+        callers an executable motion route during waiting_user (the
+        merge-audit's blocking risk). BLOCKED too: re-routing is the
+        failure-policy path's decision (next_action), not select()'s.
         """
-        if subtask.state not in (SubtaskState.PENDING, SubtaskState.UNRESOLVED):
-            return subtask.last_skill or subtask.candidates[0], "subtask already settled"
+        settled = (
+            subtask.state in (SubtaskState.FAILED, SubtaskState.CANCELLED,
+                              SubtaskState.SUCCEEDED, SubtaskState.BLOCKED)
+        )
+        if settled or subtask.state not in (SubtaskState.PENDING,
+                                            SubtaskState.UNRESOLVED):
+            return "", f"subtask already settled ({subtask.state.value}) — no route"
         if not subtask.candidates:
             return "observe", "no candidates (planner validation failed) — observe/clarify"
         fallback_reason = (
@@ -900,8 +937,12 @@ class SkillSelector:
         # call-identity path (synchronous tools, e.g. move_to): the call's
         # own completion claim + the external criterion; a failed call
         # stays failed even when the pose tolerance is coincidentally
-        # satisfied (the same anti-overturn rule as runs).
+        # satisfied (the same anti-overturn rule as runs). The FIRST
+        # identity-valid result SPENDS the call binding (merge-audit 2:
+        # one call result adjudicates one attempt — re-feeds and
+        # cross-retry reuse are refused by call_result_is_current).
         if subtask.bound_call:
+            subtask._call_result_spent = True
             completed = bool(execution_result.get("call_completed"))
             criterion_ok = bool(criterion_check(execution_result))
             if completed and criterion_ok:
