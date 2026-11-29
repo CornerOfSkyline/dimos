@@ -23,10 +23,14 @@ jobs:
     steps:
       # checkout the EXACT PR head (default pull_request checkout is the
       # ephemeral merge ref; the SHA-consistency gate must see the real
-      # head and its real parent)
+      # head and its real parent). fetch-depth: 0 because the gate runs
+      # `git rev-parse <pr_head>^` and `git diff` — a depth-1 shallow
+      # clone has no parent objects (the real CI failure in run
+      # 46259581839, fixed honestly rather than relaxed).
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
