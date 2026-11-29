@@ -3,12 +3,12 @@
   "task_id": "VLN-COLLAB-SMOKE-01",
   "issue_number": 2,
   "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/2",
-  "pr_number": null,
-  "pr_url": null,
+  "pr_number": 3,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/3",
   "base_branch": "main",
   "base_sha": "4f2a18af05a8888e5ee7325f6fb274b0ed33606b",
-  "implementation_sha": "061a1918df092c24908ee4c7d3c93126bbe611f7",
-  "head_sha": "061a1918df092c24908ee4c7d3c93126bbe611f7",
+  "implementation_sha": "c6cd7918ae390f1a3eb4d06e6bc2d37178459bf1",
+  "head_sha": "c6cd7918ae390f1a3eb4d06e6bc2d37178459bf1",
   "branch": "task/vln-collab-smoke-01",
   "executor": "claude-code",
   "execution_environment": {
@@ -48,6 +48,10 @@
     {
       "sha": "061a191",
       "subject": "fix(collab): submit push timeout maps to explicit REMOTE-FAIL rc=3"
+    },
+    {
+      "sha": "c6cd791",
+      "subject": "fix(collab): SMOKE-01 R1 \u2014 fail-closed report discovery + fixture revision"
     }
   ],
   "tests": [
@@ -56,8 +60,26 @@
       "command": "python3 -m pytest scripts/collaboration/tests -q",
       "environment": "local (Ubuntu 22.04)",
       "exit_code": 0,
-      "result": "121 passed / 0 failed",
-      "log": "artifacts/collaboration/vln-collab-smoke-01/rework05_unit_tests_green.log",
+      "result": "126 passed / 0 failed",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework06_unit_tests_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "R1 RED battery (technical review 7257925644) \u2014 pre-fix",
+      "command": "python3 -m pytest scripts/collaboration/tests/test_rework05.py -q --tb=short",
+      "environment": "local",
+      "exit_code": 1,
+      "result": "5 failed pre-fix: invalid base fail-open, diff/log/tree discovery failures treated as empty change sets, ghost changed-report not detected",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework06_r1_red.log",
+      "status": "PASS"
+    },
+    {
+      "name": "automated reader against PR #3 \u2014 Scheme A BLOCKED preserved",
+      "command": "revise_task.py --pr 3 (with/without VLN_TRUSTED_REVIEWERS set to the shared account)",
+      "environment": "real GitHub API",
+      "exit_code": 2,
+      "result": "BLOCKED both ways; manual-gate provenance (exact comment ID + SHA binding) recorded; never forged as approval",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework06_live_gate_blocked_pr3.log",
       "status": "PASS"
     },
     {
@@ -161,7 +183,7 @@
     {
       "id": "E",
       "item": "CI checks the new report strictly, historical report untouched and not compared with the new head; green Actions",
-      "status": "PASS (local selector) / CI run recorded in handoff",
+      "status": "PASS (selector fail-closed fix + local runs; CI on ",
       "evidence": "rework05_local_selector_codeHead.log + CI run"
     },
     {
@@ -173,8 +195,8 @@
     {
       "id": "G",
       "item": "ChatGPT review + operator-authorized harmless revision + re-review",
-      "status": "NOT_RUN",
-      "evidence": "awaits the real review cycle (separate turn)"
+      "status": "PARTIAL",
+      "evidence": "review 7257925644 published; authorized R1/R2 revision implemented and pushed; awaits ChatGPT re-review of the new head"
     },
     {
       "id": "H",
@@ -195,7 +217,10 @@
     "artifacts/collaboration/vln-collab-smoke-01/rework05_local_selector_codeHead.log",
     "artifacts/collaboration/vln-collab-smoke-01/rework05_labels_readback.log",
     "artifacts/collaboration/vln-collab-smoke-01/rework05_issue_state.log",
-    "artifacts/collaboration/vln-collab-smoke-01/rework05_live_gate_blocked.log"
+    "artifacts/collaboration/vln-collab-smoke-01/rework05_live_gate_blocked.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework06_r1_red.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework06_unit_tests_green.log",
+    "artifacts/collaboration/vln-collab-smoke-01/rework06_live_gate_blocked_pr3.log"
   ],
   "known_issues": [
     "The automated independent-identity reader stays BLOCKED under Scheme A by design (shared account = PR author). Manual gate: ChatGPT review + exact comment ID/SHA + explicit user instruction; never ACCEPTED, never merges.",
@@ -207,5 +232,46 @@
     "M1-02A decision \u2014 untouched"
   ],
   "execution_status": "REVIEW_READY",
-  "merge_authorized": false
+  "merge_authorized": false,
+  "revision": {
+    "round": 1,
+    "gate_mode": "A \u2014 manual gate (explicit user authorization)",
+    "review_comment_id": 7257925644,
+    "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/3#issuecomment-7257925644",
+    "reviewed_head_sha": "aa539c0bab26d68e25782895d475d181560b37bc",
+    "verified_binding": "local head == PR #3 head == reviewed SHA at revision start",
+    "items": [
+      {
+        "id": "R1",
+        "severity": "P1",
+        "status": "PASS (fix + RED/GREEN)",
+        "fix": "base commit validated; git diff/log/ls-tree return codes checked (failed discovery = hard FAIL, never NO REPORT CHANGED); changed-but-missing canonical reports detected before filtering; BOUND mode's limited meaning documented",
+        "evidence": "rework06_r1_red.log (5 pre-fix failures)"
+      },
+      {
+        "id": "R2",
+        "severity": "P1",
+        "status": "PASS (handoff executed; G remains PARTIAL until re-review)",
+        "fix": "review retrieved by exact comment ID; binding verified; legal status:review\u2192rework\u2192review with readbacks; automated reader re-run against PR #3 (BLOCKED preserved in both configurations); harmless fixture line + digest; report updated with PR #3 linkage and revision SHAs",
+        "evidence": "rework06_live_gate_blocked_pr3.log"
+      }
+    ],
+    "re_run": {
+      "command": "python3 -m pytest scripts/collaboration/tests -q",
+      "result": "126 passed / 0 failed",
+      "log": "artifacts/collaboration/vln-collab-smoke-01/rework06_unit_tests_green.log"
+    }
+  },
+  "evidence_timing": {
+    "pre_push_local": [
+      "rework06_unit_tests_green.log (126 passed)",
+      "rework06_r1_red.log (RED battery pre-fix)",
+      "rework06_live_gate_blocked_pr3.log (reader BLOCKED, both configs)",
+      "status transitions with readbacks (review\u2192rework recorded; rework\u2192review performed by submit_task with readback)"
+    ],
+    "post_push_remote": [
+      "GitHub Actions on the new head (run id/result quoted in the EXECUTION HANDOFF comment; not pre-filled here)",
+      "PR #3 head readback (three-way)"
+    ]
+  }
 }

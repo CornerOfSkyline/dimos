@@ -1,0 +1,55 @@
+/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:299: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.........FFFFF                                                           [100%]
+=================================== FAILURES ===================================
+_______________________ test_selector_invalid_base_fails _______________________
+scripts/collaboration/tests/test_rework05.py:248: in test_selector_invalid_base_fails
+    assert rc == 1, blob
+E   AssertionError: [NOTICE] artifacts/collaboration/vln-collab-00/smoke_execution_report.json: NOT a canonical task report (basename != execution_report.json) — sandbox/aux evidence is outside the gate (never validated against this repository)
+E     [NOTICE] NO REPORT CHANGED in this PR — explicit no-new-report mode: historical reports are validated in BOUND mode only (schema/objects/ancestry/evidence; no comparison with this PR head)
+E     [OK] artifacts/collaboration/vln-collab-00/execution_report.json: BOUND validation against its own recorded head
+E     [OK] artifacts/collaboration/vln-collab-smoke-01/execution_report.json: BOUND validation against its own recorded head
+E   assert 0 == 1
+_______________________ test_selector_diff_failure_fails _______________________
+scripts/collaboration/tests/test_rework05.py:260: in test_selector_diff_failure_fails
+    assert "NO REPORT CHANGED" not in blob, (
+E   AssertionError: a failed discovery must never be reported as NO REPORT CHANGED
+E   assert 'NO REPORT CHANGED' not in '[NOTICE] ar...ling closed)'
+E     
+E     'NO REPORT CHANGED' is contained here:
+E       
+E       [NOTICE] NO REPORT CHANGED in this PR — explicit no-new-report mode: historical reports are validated in BOUND mode only (schema/objects/ancestry/evidence; no comparison with this PR head)
+E     ?          +++++++++++++++++
+E       [FAIL] artifacts/collaboration/vln-collab-00/execution_report.json (bound, own head): cannot inspect the implementation_sha 689c1eb56b95 diff (git rc=128: injected failure for diff) — an uninspectable implementation cannot be accepted (failing closed)
+E       [FAIL] artifacts/collaboration/vln-collab-smoke-01/execution_report.json...
+E     
+E     ...Full output truncated (1 line hidden), use '-vv' to show
+_______________________ test_selector_log_failure_fails ________________________
+scripts/collaboration/tests/test_rework05.py:270: in test_selector_log_failure_fails
+    assert rc == 1, blob
+E   AssertionError: [NOTICE] artifacts/collaboration/vln-collab-00/smoke_execution_report.json: NOT a canonical task report (basename != execution_report.json) — sandbox/aux evidence is outside the gate (never validated against this repository)
+E     [OK] artifacts/collaboration/vln-collab-smoke-01/execution_report.json: STRICT validation against the PR head
+E     [OK] artifacts/collaboration/vln-collab-00/execution_report.json: BOUND validation against its own recorded head
+E   assert 0 == 1
+_______________________ test_selector_tree_failure_fails _______________________
+scripts/collaboration/tests/test_rework05.py:280: in test_selector_tree_failure_fails
+    assert rc == 1, blob
+E   AssertionError: [NOTICE] NO REPORT CHANGED in this PR — explicit no-new-report mode: historical reports are validated in BOUND mode only (schema/objects/ancestry/evidence; no comparison with this PR head)
+E   assert 0 == 1
+____________________ test_changed_but_missing_report_fails _____________________
+scripts/collaboration/tests/test_rework05.py:303: in test_changed_but_missing_report_fails
+    assert rc == 1, blob
+E   AssertionError: [NOTICE] artifacts/collaboration/vln-collab-00/smoke_execution_report.json: NOT a canonical task report (basename != execution_report.json) — sandbox/aux evidence is outside the gate (never validated against this repository)
+E     [NOTICE] NO REPORT CHANGED in this PR — explicit no-new-report mode: historical reports are validated in BOUND mode only (schema/objects/ancestry/evidence; no comparison with this PR head)
+E     [OK] artifacts/collaboration/vln-collab-00/execution_report.json: BOUND validation against its own recorded head
+E     [OK] artifacts/collaboration/vln-collab-smoke-01/execution_report.json: BOUND validation against its own recorded head
+E   assert 0 == 1
+=========================== short test summary info ============================
+FAILED scripts/collaboration/tests/test_rework05.py::test_selector_invalid_base_fails
+FAILED scripts/collaboration/tests/test_rework05.py::test_selector_diff_failure_fails
+FAILED scripts/collaboration/tests/test_rework05.py::test_selector_log_failure_fails
+FAILED scripts/collaboration/tests/test_rework05.py::test_selector_tree_failure_fails
+FAILED scripts/collaboration/tests/test_rework05.py::test_changed_but_missing_report_fails
+5 failed, 9 passed in 2.93s

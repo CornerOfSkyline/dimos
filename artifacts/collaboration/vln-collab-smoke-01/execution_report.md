@@ -1,13 +1,36 @@
 # VLN-COLLAB-SMOKE-01 执行报告
 
 - **Issue**：#2（https://github.com/CornerOfSkyline/dimos/issues/2）
-- **PR**：见本目录 `execution_report.json` / PR 完成评论（handoff 时确认编号）
+- **PR**：#3 — https://github.com/CornerOfSkyline/dimos/pull/3
 - **Base**：`main @ 4f2a18af05a8888e5ee7325f6fb274b0ed33606b`（PR #1 合并基线）
-- **Implementation SHA**：`061a1918df092c24908ee4c7d3c93126bbe611f7`
+- **Implementation SHA**：`c6cd7918ae390f1a3eb4d06e6bc2d37178459bf1`
 - **Branch**：`task/vln-collab-smoke-01`
-- **本地全量测试**：**121 passed / 0 failed**（`rework05_unit_tests_green.log`）
+- **本地全量测试**：**126 passed / 0 failed**（`rework05_unit_tests_green.log`）
 - **CI**：推送后真实运行，见 PR handoff（不预填）
-- **Execution Status**：**REVIEW_READY**（等待 ChatGPT 技术评审—人工门禁）
+- **Execution Status**：**REVIEW_READY**（修订轮 1 完成，等待 ChatGPT 复审新 head）
+- **Gate Mode**：Scheme A 人工门禁（用户授权整改；自动独立门禁按设计 BLOCKED）
+
+## 修订轮 1（技术评审 7257925644，Reviewed SHA `aa539c0`）
+
+- 门禁：Scheme A 人工门禁；用户明确授权整改；评审通过**精确评论 ID**读取，
+  绑定校验 local == PR #3 head == reviewed SHA。
+- **R1（P1，已修复）**：报告选择器对 Git 发现操作 fail-closed——校验 base 提交；
+  `git diff`/`git log`/`git ls-tree` 返回码全部检查（发现失败 = 硬失败，绝不
+  当作 `NO REPORT CHANGED`）；changed-but-missing 规范报告在过滤前检测；
+  BOUND 模式的含义已明确限定（schema/对象/祖先/当前树中证据存在——不声称
+  历史字节级不可变性）。
+- **R2（P1，交接已执行）**：无害 fixture 行 + 摘要重算；合法
+  `status:review → status:rework → status:review`（真实读回）；自动读取器对
+  PR #3 双配置重跑（BLOCKED 保持）；报告更新 PR #3 链接与修订 SHA。
+  验收 G 保持 **PARTIAL** 直至 ChatGPT 复审新 head。
+
+### 证据时序（pre-push vs post-push 分离）
+
+- **pre-push（本地）**：`rework06_unit_tests_green.log`（126 passed）、
+  `rework06_r1_red.log`（修复前 5 项失败）、`rework06_live_gate_blocked_pr3.log`、
+  状态流转读回。
+- **post-push（远程）**：新 head 上的 GitHub Actions run（id/结果见 PR #3 的
+  EXECUTION HANDOFF 评论，不预填）、PR head 三方读回。
 
 ## 门禁模式（Scheme A，人工门禁）
 
