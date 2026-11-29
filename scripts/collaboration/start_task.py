@@ -121,15 +121,31 @@ def main() -> int:
             print(f"[BLOCKED] issue #{args.issue} state={issue.get('state')} "
                   "is not executable")
             return 2
-        labels = [l.get("name", "") for l in issue.get("labels", [])]
-        non_exec = [l for l in labels if l in NON_EXECUTABLE_LABELS]
-        ready = [l for l in labels if l in EXECUTABLE_LABELS]
+        raw_labels = issue.get("labels")
+        # REWORK-03 R2: a malformed payload is a FAILURE (data anomaly),
+        # distinct from "Issues disabled" and from a legitimate state.
+        if not isinstance(raw_labels, list) or any(
+                not isinstance(l, dict) for l in raw_labels):
+            print("[FAIL] issue payload anomaly: 'labels' is not a list of "
+                  f"objects (got {type(raw_labels).__name__}) — refusing to "
+                  "interpret; re-read the issue")
+            return 1
+        labels = [str(l.get("name", "")) for l in raw_labels]
+        status_labels = [l for l in labels if l.startswith("status:")]
+        non_exec = [l for l in status_labels if l in NON_EXECUTABLE_LABELS]
+        ready = [l for l in status_labels if l in EXECUTABLE_LABELS]
+        if len(status_labels) > 1:
+            print(f"[BLOCKED] issue carries multiple status labels "
+                  f"{status_labels} — ambiguous state; reconcile manually")
+            return 2
         if non_exec:
             print(f"[BLOCKED] issue labels {non_exec} are non-executable")
             return 2
-        if labels and not ready:
-            print(f"[BLOCKED] issue has labels {labels} but none of "
-                  f"{EXECUTABLE_LABELS}")
+        # REWORK-03 R2: status:ready must be PRESENT explicitly — an
+        # unlabeled issue is not implicitly ready.
+        if not ready:
+            print(f"[BLOCKED] issue has no status:ready label (labels: "
+                  f"{labels or 'none'}) — the author must triage it first")
             return 2
         fields = parse_issue_form(issue.get("body", "") or "")
         task_id = task_id or _find(fields, "Task ID", "task_id")

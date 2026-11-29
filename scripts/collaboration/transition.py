@@ -14,9 +14,10 @@ REWORK-02 guarantees:
 - SINGLE TRANSPORT: every remote call goes through gitmeta.gh exactly
   once (the old _api ran the request twice — once without the stdin
   payload, which was a malformed mutation on the wire).
-- SINGLE STATUS LABEL enforced everywhere, including the idempotent
-  fast path: a no-op is returned ONLY when the target is the sole
-  status label; duplicates are converged (removed) with read-back.
+- SINGLE STATUS LABEL enforced: a no-op is returned ONLY when the
+  target is the sole status label; MULTIPLE status labels are BLOCKED
+  for manual reconciliation (REWORK-03: auto-convergence could bypass
+  the state machine, e.g. review→running by deleting review).
 - LEGAL EDGES only (see TRANSITIONS); anything else raises.
 - verify_pr binds the EXACT PR number AND the task branch: the PR must
   exist, be OPEN, and its headRefName must equal the given branch.
@@ -179,34 +180,29 @@ def transition(issue: int, target: str, *, verify_pr: bool = False,
     if verify_pr:
         _verify_pr_binding(pr, branch)
 
+    if len(current) > 1:
+        # REWORK-03 R3: a multi-status state is AMBIGUOUS. Cleaning up
+        # duplicates would pick a state arbitrarily and could achieve an
+        # illegal transition (e.g. review→running by deleting review).
+        # Fail closed: a human must reconcile the labels first.
+        raise RuntimeError(
+            f"issue #{issue} carries multiple status labels {current} — "
+            "ambiguous state; manual reconciliation is required. The tool "
+            "refuses to auto-converge (that could bypass the documented "
+            "state machine).")
+
     if current == [target]:
-        # true idempotent no-op: the target IS the sole status label
+        # precise idempotent no-op: the sole status label IS the target
         return {"issue": issue, "from": [target], "to": target,
                 "note": "already in state (idempotent no-op)",
                 "labels_after": current, "read_back": "verified"}
 
-    if target in current:
-        # CONVERGENCE (single-label invariant first): the target is present
-        # alongside duplicate status labels — remove the duplicates and read
-        # back exactly one. This is a cleanup, not a state-machine edge.
-        for old in current:
-            if old != target:
-                _remove_label(issue, old)
-        after = [l for l in _labels(issue) if l.startswith(STATUS_PREFIX)]
-        if after != [target]:
-            raise RuntimeError(
-                f"read-back mismatch: expected exactly [{target}], got "
-                f"{after} — duplicate convergence failed; NOT reported as "
-                "success")
-        return {"issue": issue, "from": current, "to": target,
-                "labels_after": after, "read_back": "verified",
-                "note": "converged duplicate status labels"}
-
-    for src in current:
-        if target not in TRANSITIONS.get(src, set()):
-            raise RuntimeError(
-                f"illegal transition {src} -> {target}: the documented "
-                f"state machine allows {sorted(TRANSITIONS.get(src, set()))}")
+    src_state = current[0]
+    if target not in TRANSITIONS.get(src_state, set()):
+        raise RuntimeError(
+            f"illegal transition {src_state} -> {target}: the documented "
+            f"state machine allows "
+            f"{sorted(TRANSITIONS.get(src_state, set()))}")
 
     # apply the legal edge (retry-safe: removals of absent labels are
     # skipped by GitHub, additions of present labels re-verify below)
@@ -221,12 +217,8 @@ def transition(issue: int, target: str, *, verify_pr: bool = False,
         raise RuntimeError(
             f"read-back mismatch: expected exactly [{target}], got {after} — "
             "partial apply or concurrent edit; NOT reported as success")
-    note = "converged duplicate status labels" if len(current) > 1 else None
-    result = {"issue": issue, "from": current, "to": target,
-              "labels_after": after, "read_back": "verified"}
-    if note:
-        result["note"] = note
-    return result
+    return {"issue": issue, "from": current, "to": target,
+            "labels_after": after, "read_back": "verified"}
 
 
 def main() -> int:

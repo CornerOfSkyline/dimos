@@ -1,6 +1,24 @@
 #!/usr/bin/env python3
 """revise_task.py — read the latest trusted Gate Review for a task.
 
+REWORK-03 (review comment 7256050140, R4 fixes):
+- FAIL-CLOSED CHANNELS: the authoritative Gate-Review channel set is
+  explicit — (A) issue/PR conversation comments, (B) PR review
+  submissions (when --pr is given). If ANY required channel fails, the
+  whole read returns BLOCKED (rc=2) with the real error preserved; a
+  partially-successful read NEVER produces a "latest review". Empty
+  data, network errors, auth errors and "reviews exist but none
+  trusted" are reported distinctly.
+- REVIEWER ALLOW-LIST: association is NOT trust. The production gate
+  requires an explicit reviewer login allow-list via --trusted-reviewer
+  (repeatable / comma-separated). With no allow-list configured the gate
+  is BLOCKED with a configuration message (the user must confirm the
+  trusted reviewer identity).
+- INLINE CODE COMMENTS ARE NOT GATE REVIEWS: pulls/{pr}/comments is
+  fetched for information only and can never satisfy the gate; only
+  conversation comments and PR review submissions are authoritative —
+  a SHA/Verdict pair in an inline comment does not make it a review.
+
 REWORK-02 (review comment 7255006293, R4 fixes):
 - STALE IS HARD-BLOCKED against the CURRENT repository HEAD (git
   rev-parse in the caller's repo). A review whose SHA differs from HEAD
@@ -64,7 +82,30 @@ _FINDING_HEADER = re.compile(
 _SUGG = re.compile(
     r"^[-*]\s*(?:\[ \]\s*)?(Suggestion[^.\n]*[.\n]?.*)$", re.M | re.I)
 
-TRUSTED_ASSOCIATIONS = {"OWNER", "COLLABORATOR", "MEMBER"}
+# Authoritative Gate-Review channels (REWORK-03 R4-1). Every entry is
+# REQUIRED when its scope is requested; any failure blocks the whole read.
+AUTHORITATIVE_CHANNELS = (
+    "issue_comments",     # issues/{issue}/comments (task-issue conversation)
+    "pr_conversation",    # issues/{pr}/comments (PR conversation — where
+                          # the real Gate Reviews arrive)
+    "pr_reviews",         # pulls/{pr}/reviews (formal review submissions)
+)
+# pulls/{pr}/comments (inline code comments) is fetched for information
+# only and is NEVER authoritative — an inline comment containing SHA and
+# Verdict lines must not become a standalone Gate Review (REWORK-03 R4).
+
+
+def _classify_error(stderr: str, rc: int) -> str:
+    s = (stderr or "").lower()
+    if "not found" in s or "http 404" in s:
+        return "not-found"
+    if "gh auth" in s or "http 401" in s or "http 403" in s \
+            or "not logged in" in s:
+        return "auth"
+    if "timeout" in s or "connection" in s or "network" in s or "tls" in s \
+            or rc == 124:
+        return "network"
+    return "unknown"
 
 
 def parse_gate_review(blob: str) -> dict[str, Any] | None:
@@ -97,19 +138,24 @@ def _record_timestamp(record: dict) -> str:
     return record.get("created_at") or record.get("submitted_at") or ""
 
 
-def _trusted_identity(record: dict, pinned: str | None) -> bool:
-    if pinned is not None:
-        return record.get("user") == pinned
-    return record.get("author_association") in TRUSTED_ASSOCIATIONS
+def _trusted_identity(record: dict, allowlist: list[str]) -> bool:
+    """REWORK-03 R4: ONLY an explicitly allow-listed reviewer login is
+    trusted. Author association is deliberately NOT sufficient — it does
+    not establish independence from the executor/PR author."""
+    return bool(allowlist) and record.get("user") in allowlist
 
 
-def _fetch_records(path: str, jq: str) -> tuple[list[dict], str | None]:
-    """Fetch one channel as individual records (dicts with body +
-    timestamp + identity). Returns (records, error)."""
+def _fetch_records(path: str, jq: str) -> tuple[list[dict], dict | None]:
+    """Fetch one channel as individual records. Returns (records, error)
+    where error is a dict {kind, detail} — kind ∈ network/auth/not-found/
+    unknown — or None. The real error text is preserved, never swallowed."""
     p = gitmeta.gh(["api", "--paginate", path, "--jq", jq], timeout=30)
     if p.returncode != 0:
-        return [], (p.stderr or "channel read failed").strip()[:160]
+        detail = (p.stderr or "channel read failed").strip()[:200]
+        return [], {"kind": _classify_error(p.stderr or "", p.returncode),
+                    "detail": detail}
     records: list[dict] = []
+    bad_lines = 0
     for line in (p.stdout or "").splitlines():
         line = line.strip()
         if not line:
@@ -118,9 +164,13 @@ def _fetch_records(path: str, jq: str) -> tuple[list[dict], str | None]:
             inner = json.loads(line)   # line is a JSON-encoded string
             record = json.loads(inner) if isinstance(inner, str) else inner
         except json.JSONDecodeError:
+            bad_lines += 1
             continue                    # skip malformed lines, never merge
         if isinstance(record, dict) and record.get("body"):
             records.append(record)
+    if bad_lines and not records:
+        return [], {"kind": "payload",
+                    "detail": f"{bad_lines} undecodable record line(s)"}
     return records, None
 
 
@@ -128,60 +178,83 @@ def _fetch_issue_channel(issue: int) -> tuple[list[str], str | None]:
     records, err = _fetch_records(
         f"repos/{gitmeta.REPO_SLUG}/issues/{issue}/comments",
         _ISSUE_COMMENTS_JQ)
-    return [r["body"] for r in records], err
+    return [r["body"] for r in records], (err["detail"] if err else None)
 
 
-def _fetch_pr_channels(pr: int) -> tuple[list[dict], str | None]:
-    """All PR-side channels as individual records: PR reviews, PR review
-    (inline) comments, AND the PR's issue-conversation comments
-    (`issues/{pr}/comments` — a PR's conversation comments ARE issue
-    comments on the PR number; the real Gate Reviews arrive here)."""
-    records: list[dict] = []
-    reviews, err1 = _fetch_records(
-        f"repos/{gitmeta.REPO_SLUG}/pulls/{pr}/reviews", _PR_REVIEWS_JQ)
-    records += reviews
-    inline, err2 = _fetch_records(
-        f"repos/{gitmeta.REPO_SLUG}/pulls/{pr}/comments", _ISSUE_COMMENTS_JQ)
-    records += inline
-    convo, err3 = _fetch_records(
-        f"repos/{gitmeta.REPO_SLUG}/issues/{pr}/comments", _ISSUE_COMMENTS_JQ)
-    records += convo
-    return records, err1 or err2 or err3
+def _fetch_channel(name: str, issue: int | None = None,
+                    pr: int | None = None) -> tuple[list[dict], dict | None]:
+    """Fetch ONE named authoritative channel."""
+    if name == "issue_comments":
+        if issue is None:
+            return [], None
+        return _fetch_records(
+            f"repos/{gitmeta.REPO_SLUG}/issues/{issue}/comments",
+            _ISSUE_COMMENTS_JQ)
+    if name == "pr_conversation":
+        if pr is None:
+            return [], None
+        return _fetch_records(
+            f"repos/{gitmeta.REPO_SLUG}/issues/{pr}/comments",
+            _ISSUE_COMMENTS_JQ)
+    if name == "pr_reviews":
+        if pr is None:
+            return [], None
+        return _fetch_records(
+            f"repos/{gitmeta.REPO_SLUG}/pulls/{pr}/reviews", _PR_REVIEWS_JQ)
+    raise ValueError(f"unknown channel {name!r}")
 
 
 def collect_trusted_records(issue: int | None, pr: int | None,
-                             pinned_reviewer: str | None = None
-                             ) -> tuple[list[tuple[str, dict]], list[str], bool]:
-    """Fetch all channels, keep only identity-trusted structured reviews.
-    Returns ([(timestamp, parsed)], errors, any_channel_ok)."""
+                             allowlist: list[str],
+                             ) -> tuple[list[tuple[str, dict]],
+                                        list[dict], list[dict]]:
+    """Fetch ALL authoritative channels; trust only allow-listed,
+    structured reviews. Returns (trusted, channel_results, inline_info).
+
+    channel_results[i] = {channel, ok, kind, detail, records}. A channel
+    that failed is REPORTED (ok=False) — the caller must BLOCK overall;
+    a partial read never yields a "latest review". Inline code comments
+    are fetched for information only and are NEVER trusted (REWORK-03 R4).
+    """
+    channel_results: list[dict] = []
     all_records: list[dict] = []
-    errors: list[str] = []
-    any_ok = False
-    if issue is not None:
-        records, err = _fetch_records(
-            f"repos/{gitmeta.REPO_SLUG}/issues/{issue}/comments",
-            _ISSUE_COMMENTS_JQ)
+    for name in AUTHORITATIVE_CHANNELS:
+        if name == "issue_comments" and issue is None:
+            continue
+        if name in ("pr_conversation", "pr_reviews") and pr is None:
+            continue
+        records, err = _fetch_channel(name, issue=issue, pr=pr)
+        channel_results.append({
+            "channel": name,
+            "ok": err is None,
+            "kind": "ok" if err is None else err["kind"],
+            "detail": "" if err is None else err["detail"],
+            "records": len(records),
+        })
         all_records += records
-        if err:
-            errors.append(f"issue channel: {err}")
-        else:
-            any_ok = True
+
+    inline_info: list[dict] = []
     if pr is not None:
-        records, err = _fetch_pr_channels(pr)
-        all_records += records
-        if err:
-            errors.append(f"pr channel: {err}")
-        else:
-            any_ok = True
+        inline, ierr = _fetch_records(
+            f"repos/{gitmeta.REPO_SLUG}/pulls/{pr}/comments",
+            _ISSUE_COMMENTS_JQ)
+        inline_info.append({
+            "channel": "inline_comments",
+            "ok": ierr is None,
+            "kind": "ok" if ierr is None else ierr["kind"],
+            "detail": "" if ierr is None else ierr["detail"],
+            "records": len(inline),
+            "authoritative": False,
+        })
 
     trusted: list[tuple[str, dict]] = []
-    for record in all_records:
-        if not _trusted_identity(record, pinned_reviewer):
+    for record in all_records:  # authoritative records only
+        if not _trusted_identity(record, allowlist):
             continue
         parsed = parse_gate_review(record["body"])
         if parsed is not None:
             trusted.append((_record_timestamp(record), parsed))
-    return trusted, errors, any_ok
+    return trusted, channel_results, inline_info
 
 
 def _current_head() -> str:
@@ -194,47 +267,81 @@ def main_with_args(argv: list[str]) -> int:
     ap.add_argument("issue", nargs="?", type=int,
                     help="task issue number (issue-comments channel)")
     ap.add_argument("--pr", type=int,
-                    help="PR number (reviews + inline + issue comments)")
+                    help="PR number (reviews + conversation channels)")
     ap.add_argument("--expect-head",
-                    help="secondary cross-check: the head you believe is "
-                         "current (must equal the review SHA AND the repo "
-                         "HEAD)")
-    ap.add_argument("--trusted-reviewer",
-                    help="pin the reviewer login (default: trust "
-                         "OWNER/COLLABORATOR/MEMBER association)")
+                    help="secondary cross-check of the repo HEAD")
+    ap.add_argument("--trusted-reviewer", action="append",
+                    metavar="LOGIN",
+                    help="trusted reviewer login — repeatable or "
+                         "comma-separated. REQUIRED for the production "
+                         "gate; author association alone is not trust.")
     args = ap.parse_args(argv[1:])
 
     if not args.issue and not args.pr:
         print("[BLOCKED] need an issue number or --pr <n>")
         return 2
 
-    trusted, errors, any_ok = collect_trusted_records(
-        args.issue, args.pr, args.trusted_reviewer)
+    allowlist = [x.strip()
+                 for item in (args.trusted_reviewer or [])
+                 for x in str(item).split(",") if x.strip()]
+
+    trusted, channel_results, inline_info = collect_trusted_records(
+        args.issue, args.pr, allowlist)
+
+    # per-channel status: kinds are DISTINCT (network/auth/not-found/
+    # unknown/payload vs ok; empty is counted, not failed)
+    for c in channel_results + inline_info:
+        if c["ok"]:
+            suffix = " (non-authoritative)" if not c.get(
+                "authoritative", True) else ""
+            print(f"[channel] {c['channel']}{suffix}: ok, "
+                  f"records={c['records']}", file=sys.stderr)
+        else:
+            print(f"[channel] {c['channel']}: FAILED ({c['kind']}): "
+                  f"{c['detail']}", file=sys.stderr)
+
+    # R4-1 (REWORK-03): ANY required channel failure blocks the whole
+    # read — a partial result could miss a newer review.
+    failed = [c for c in channel_results if not c["ok"]]
+    if failed:
+        print("[BLOCKED] required review channel(s) failed — a partial "
+              "read cannot establish the LATEST Gate Review:")
+        for c in failed:
+            print(f"  - {c['channel']}: [{c['kind']}] {c['detail']}")
+        return 2
+
+    # R4 (REWORK-03): explicit allow-list required; association is not trust.
+    if not allowlist:
+        print("[BLOCKED] no reviewer allow-list configured — author "
+              "association alone is not trust. The user must confirm the "
+              "trusted reviewer login(s), then pass "
+              "--trusted-reviewer <login> (repeatable/comma-separated).")
+        return 2
+
+    total_records = sum(c["records"] for c in channel_results)
     if not trusted:
-        detail = f"; channels: {'; '.join(errors)}" if errors else ""
-        print(f"[BLOCKED] no identity-trusted structured Gate Review found "
-              f"({len(errors)} channel errors, any_ok={any_ok}){detail}")
+        if total_records == 0:
+            print(f"[BLOCKED] no Gate Review: all "
+                  f"{len(channel_results)} authoritative channel(s) are "
+                  "EMPTY (data is empty — not a read failure)")
+        else:
+            print(f"[BLOCKED] no trusted structured Gate Review in "
+                  f"{total_records} record(s): reviews exist, but none is "
+                  "an allow-listed structured Gate Review")
         return 2
 
     # chronological: newest trusted review by its real timestamp
     trusted.sort(key=lambda t: t[0])
     ts, latest = trusted[-1]
-    duplicates = [t for _, t in trusted
-                  if (t["reviewed_head_sha"], t["verdict"])
-                  != (latest["reviewed_head_sha"], latest["verdict"])]
-    if duplicates:
-        # same-content repeats (edits/reposts) are fine; DIFFERENT content
-        # that cannot be resolved chronologically is a conflict only when
-        # it carries the same timestamp — newest-wins is the documented
-        # resolution otherwise (a superseding review is explicitly newer)
-        same_ts = [t for t_ts, t in trusted
-                   if t_ts == ts and (t["reviewed_head_sha"], t["verdict"])
-                   != (latest["reviewed_head_sha"], latest["verdict"])]
-        if same_ts:
-            print("[BLOCKED] conflicting trusted reviews with equal "
-                  "timestamps — ask the reviewer to supersede explicitly; "
-                  "refusing to pick silently")
-            return 2
+    same_ts = [t for t_ts, t in trusted
+               if t_ts == ts
+               and (t["reviewed_head_sha"], t["verdict"])
+               != (latest["reviewed_head_sha"], latest["verdict"])]
+    if same_ts:
+        print("[BLOCKED] conflicting trusted reviews with equal "
+              "timestamps — ask the reviewer to supersede explicitly; "
+              "refusing to pick silently")
+        return 2
 
     head = _current_head()
     out = dict(latest)
@@ -247,7 +354,7 @@ def main_with_args(argv: list[str]) -> int:
 
     print(json.dumps(out, indent=2))
 
-    # R4.1: STALE IS A HARD BLOCK against the CURRENT repo HEAD.
+    # stale is a HARD BLOCK against the CURRENT repo HEAD
     if not out["head_matches_review"]:
         print("[BLOCKED] the review is stale: its Reviewed Head SHA "
               f"({latest['reviewed_head_sha'][:12]}) != current repo HEAD "

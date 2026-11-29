@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gitmeta  # noqa: E402
 import transition  # noqa: E402
+from validate_report import is_evidence_path  # noqa: E402
 
 REPORT_REQUIRED = [
     "schema_version", "task_id", "base_branch", "base_sha",
@@ -42,11 +43,9 @@ REPORT_REQUIRED = [
 TEST_STATUSES = {"PASS", "FAIL", "SKIPPED", "NOT_RUN", "BLOCKED"}
 EXECUTION_STATUSES = {"REVIEW_READY", "PARTIAL", "BLOCKED"}
 _FULL_SHA = re.compile(r"[0-9a-f]{40}")
-# paths that may differ between head_sha and HEAD under the report-commit
-# exemption (report/evidence-only trailing commit):
-_REPORT_ONLY_PREFIXES = ("artifacts/", "docs/")
-# the report file itself is report/evidence by definition:
-_REPORT_FILE_NAMES = {"execution_report.json"}
+# REWORK-03 R5C: the report-commit exemption is NARROW — only the
+# COLLAB-00 evidence subtree or the submitted report file itself; the
+# predicate is shared with validate_report.py (CI).
 
 
 def fail(msg: str, code: int = 1) -> int:
@@ -75,9 +74,11 @@ def _paths_between(repo: Path, frm: str, to: str) -> list[str]:
     return [l for l in (p.stdout or "").splitlines() if l.strip()]
 
 
-def _head_consistent(repo: Path, head_sha: str) -> tuple[bool, str]:
+def _head_consistent(repo: Path, head_sha: str,
+                     report_rel: str | None = None) -> tuple[bool, str]:
     """head_sha vs current HEAD: equal, or the documented report-commit
-    exemption (head_sha == HEAD~1 and the diff is report/evidence-only)."""
+    exemption (head_sha == HEAD~1 and the diff touches ONLY the COLLAB-00
+    evidence subtree or the report file itself — REWORK-03 R5C)."""
     cur = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
                           capture_output=True, text=True).stdout.strip()
     if head_sha == cur:
@@ -87,14 +88,14 @@ def _head_consistent(repo: Path, head_sha: str) -> tuple[bool, str]:
                             text=True)
     if parent.returncode == 0 and parent.stdout.strip() == head_sha:
         paths = _paths_between(repo, head_sha, cur)
-        rogue = [p for p in paths
-                 if not p.startswith(_REPORT_ONLY_PREFIXES)
-                 and p not in _REPORT_FILE_NAMES]
+        rogue = [p for p in paths if not is_evidence_path(p, report_rel)]
         if not rogue:
             return True, ("head_sha == HEAD~1 and the trailing commit is "
-                         "report/evidence-only (documented convention)")
+                         "report/evidence-only (narrowed exemption)")
         return False, (f"head_sha == HEAD~1 but the trailing commit changes "
-                      f"non-report files: {rogue[:3]}")
+                      f"non-evidence files: {rogue[:3]} — only "
+                      "artifacts/collaboration/vln-collab-00/ and the "
+                      "report file may be exempt")
     return False, (f"head_sha {head_sha[:12]} is neither the current HEAD "
                    f"({cur[:12]}) nor HEAD~1 under the report-commit "
                    "convention")
@@ -183,8 +184,13 @@ def main() -> int:
         return fail("implementation_sha is NOT an ancestor of HEAD — the "
                     "report does not describe the submitted history")
 
-    # -- head_sha consistency with the current repo HEAD (R5.2) --
-    consistent, why = _head_consistent(repo, head_sha)
+    # -- head_sha consistency with the current repo HEAD (R5.2/R5C) --
+    rp = report_path.resolve()
+    try:
+        rel_report = str(rp.relative_to(repo.resolve()))
+    except ValueError:
+        rel_report = None  # handled right below by the committed check
+    consistent, why = _head_consistent(repo, head_sha, rel_report)
     if not consistent:
         return fail(f"report head_sha inconsistent with current HEAD: {why}")
 
@@ -195,14 +201,11 @@ def main() -> int:
         return fail("no commits between base and HEAD")
 
     # -- committed evidence (R5.2): report file itself, artifacts, globs --
-    rp = report_path.resolve()
-    try:
-        rel_report = rp.relative_to(repo.resolve())
-    except ValueError:
+    if rel_report is None:
         return fail(f"the report file must live INSIDE the repository "
                     f"(got {report_path}; repo {repo}) — evidence must be "
                     "committed")
-    if not _tree_has(repo, str(rel_report)):
+    if not _tree_has(repo, rel_report):
         return fail(f"the report file itself is not committed in HEAD: "
                     f"{rel_report} (evidence must be committed, not "
                     "working-tree only)")

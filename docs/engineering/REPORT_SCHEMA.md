@@ -53,20 +53,30 @@ Constraints:
 - `tests[].status` ∈ {PASS, FAIL, SKIPPED, NOT_RUN, BLOCKED} — from real
   executions only.
 - `execution_status` ∈ {REVIEW_READY, PARTIAL, BLOCKED}.
-- `head_sha` vs `implementation_sha` (REWORK-02 convention, validated
-  fail-closed by `scripts/collaboration/validate_report.py` and
-  `submit_task.py`): a report cannot contain its own commit SHA. Therefore
-  `head_sha` records the LAST implementation/evidence commit — the commit
-  the report describes — and the final report-only commit on top of it is
-  exempt: validation accepts `head_sha == HEAD` OR (`head_sha == HEAD~1`
-  AND the `head_sha..HEAD` diff touches only `artifacts/`, `docs/`, or
-  the report file itself). `implementation_sha` (full 40-hex, REQUIRED)
-  is an ancestor of HEAD — the last code-content commit. The FINAL pushed
-  head (including trailing report commits) is stated in the completion
-  reply and verified three-way (ls-remote == API == PR head).
+- SHA SEMANTICS (REWORK-03, validated fail-closed by
+  `scripts/collaboration/validate_report.py` and `submit_task.py`):
+  - `base_sha` — the task baseline commit (ancestor of `implementation_sha`).
+  - `implementation_sha` — the LAST real code/config/test content commit.
+    It must resolve to a real commit, be an ancestor of `head_sha`, and
+    its diff must touch at least one non-evidence path (a report-only
+    commit can NEVER be the implementation_sha).
+  - `head_sha` — the last implementation/evidence commit the report
+    describes. A report cannot contain its own commit SHA, so the final
+    report/evidence commit on top of it is exempt: validation accepts
+    `head_sha == actual head` OR (`head_sha == actual head~1` AND the
+    trailing diff touches ONLY `artifacts/collaboration/vln-collab-00/`
+    or the report file itself). The exemption is NARROW — arbitrary
+    `docs/` or `artifacts/` paths are NOT exempt.
+  - The FINAL pushed PR head (including trailing report commits) is
+    stated in the completion reply and verified three-way
+    (ls-remote == API == PR head); CI re-checks it via `--pr-head`
+    against the real PR head.
+- Every SHA must resolve to a real git object in the repository the
+  validator runs in (CI checks out the full history).
 - `base_sha`, `implementation_sha`, `head_sha` MUST be full 40-hex SHAs —
   no shorthand, no placeholders, no prose.
-- Every `artifacts[]` entry must exist in HEAD's tree (globs must match
-  ≥ 1 path); the report file itself must be committed.
+- The `artifacts` field is MANDATORY: a non-empty list of committed
+  evidence paths; every entry must exist in HEAD's tree (globs must
+  match ≥ 1 path) and the report file itself must be committed.
 - `merge_authorized` is `false` until the user explicitly authorizes; a
   report carrying `true` is rejected (BLOCKED) by the tooling and CI.
