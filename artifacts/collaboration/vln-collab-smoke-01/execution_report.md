@@ -3,7 +3,7 @@
 - **Issue**：#2（https://github.com/CornerOfSkyline/dimos/issues/2）
 - **PR**：见本目录 `execution_report.json` / PR 完成评论（handoff 时确认编号）
 - **Base**：`main @ 4f2a18af05a8888e5ee7325f6fb274b0ed33606b`（PR #1 合并基线）
-- **Implementation SHA**：`db63a984c43f23bdaffb6b8062f73e2ffc0734de`
+- **Implementation SHA**：`061a1918df092c24908ee4c7d3c93126bbe611f7`
 - **Branch**：`task/vln-collab-smoke-01`
 - **本地全量测试**：**121 passed / 0 failed**（`rework05_unit_tests_green.log`）
 - **CI**：推送后真实运行，见 PR handoff（不预填）
