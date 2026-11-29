@@ -873,3 +873,26 @@ def test_validator_artifacts_must_exist_in_tree(tmp_path) -> None:
     errs = vr.validate(report, repo, tree, None)
     assert any("glob matched nothing" in e for e in errs), errs
     assert not any("artifacts/exists" in e for e in errs), errs
+
+
+def test_mustfix_section_format_extracted() -> None:
+    """The REAL REWORK-02 review lists findings as a '### MUST-FIX
+    findings' section with '**R3 — …**' headers — the parser must
+    extract them (previously: zero must-fix items parsed)."""
+    import revise_task as rt
+    blob = (
+        "### MUST-FIX findings\n"
+        "\n"
+        "**R3 — transition.py is not safe to use yet (P0).**\n"
+        "1. `_api()` invokes the transport twice.\n"
+        "\n"
+        "**R4 — stale and trusted review selection is still incorrect (P0).**\n"
+        "1. `--expect-head` compares to the wrong thing.\n"
+        "\n"
+        f"- **Reviewed Head SHA:** `{SHA_NEW}`\n"
+        "- **Verdict:** **REWORK_REQUIRED**\n")
+    rec = rt.parse_gate_review(blob)
+    assert rec is not None
+    assert len(rec["must_fix"]) == 2, rec["must_fix"]
+    assert any("R3" in m and "transition" in m for m in rec["must_fix"])
+    assert any("R4" in m for m in rec["must_fix"])

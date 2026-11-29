@@ -55,6 +55,12 @@ _VERDICT_LINE = re.compile(
     r"(ACCEPTED|REWORK_REQUIRED|BLOCKED)[`*]*\s*$", re.M)
 _MUST = re.compile(
     r"^[-*]\s*(?:\[ \]\s*)?(MUST[- ]FIX[^.\n]*[.\n]?.*)$", re.M | re.I)
+# REWORK-02 review format: '### MUST-FIX findings' section with bold
+# finding headers like '**R3 — transition.py is not safe to use yet (P0).**'
+_MUST_SECTION = re.compile(
+    r"^#+\s*MUST[- ]FIX.*$|^\*\*MUST[- ]FIX.*\*\*\s*$", re.M | re.I)
+_FINDING_HEADER = re.compile(
+    r"^\s*\*{0,2}(R\d+\s*[—-][^\n]*)\*{0,2}\s*$", re.M)
 _SUGG = re.compile(
     r"^[-*]\s*(?:\[ \]\s*)?(Suggestion[^.\n]*[.\n]?.*)$", re.M | re.I)
 
@@ -74,6 +80,10 @@ def parse_gate_review(blob: str) -> dict[str, Any] | None:
     if len(set(verdicts)) != 1:
         return None  # missing or conflicting Verdict lines
     must = [s.strip() for s in _MUST.findall(blob)]
+    if not must and _MUST_SECTION.search(blob):
+        # numbered finding headers (R1-R7, P0/P1 tags) inside a
+        # MUST-FIX section
+        must = [s.strip("* \t") for s in _FINDING_HEADER.findall(blob)]
     sugg = [s.strip() for s in _SUGG.findall(blob)]
     return {
         "reviewed_head_sha": shas[0],
