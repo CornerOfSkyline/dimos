@@ -896,3 +896,27 @@ def test_mustfix_section_format_extracted() -> None:
     assert len(rec["must_fix"]) == 2, rec["must_fix"]
     assert any("R3" in m and "transition" in m for m in rec["must_fix"])
     assert any("R4" in m for m in rec["must_fix"])
+
+
+def test_validator_accepts_parent_of_pr_head_with_report_only_diff(tmp_path) -> None:
+    """The documented report-commit convention in CI form: head_sha == the
+    PARENT of the PR head and the trailing commit is report-only."""
+    repo = _git_repo(tmp_path / "r")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                          capture_output=True, text=True).stdout.strip()
+    # report-only trailing commit (repo path artifacts/…)
+    ad = repo / "artifacts" / "t"
+    ad.mkdir(parents=True, exist_ok=True)
+    (ad / "execution_report.json").write_text("{}\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.email=t@example.com",
+                    "-c", "user.name=t", "commit", "-q", "-m", "report"],
+                   cwd=repo, check=True)
+    pr_head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo,
+                             capture_output=True, text=True).stdout.strip()
+    report = {"schema_version": "1", "task_id": "T", "base_branch": "main",
+              "base_sha": head, "implementation_sha": head,
+              "branch": "task/x", "head_sha": head, "executor": "c",
+              "tests": [], "execution_status": "PARTIAL"}
+    # head_sha == parent of the PR head, report-only diff -> valid
+    assert vr.validate(report, repo, set(), pr_head=pr_head) == []

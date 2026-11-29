@@ -21,7 +21,12 @@ jobs:
   infra-check:
     runs-on: ubuntu-latest
     steps:
+      # checkout the EXACT PR head (default pull_request checkout is the
+      # ephemeral merge ref; the SHA-consistency gate must see the real
+      # head and its real parent)
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

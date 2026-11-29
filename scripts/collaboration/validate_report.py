@@ -95,6 +95,9 @@ def validate(report: dict, repo: Path, tree_paths: set[str] | None,
             if head_sha == cur:
                 pass  # exact match with the actual head
             else:
+                # parent of the ACTUAL head (pr_head when given — the local
+                # checkout may be the merge ref, whose parent is NOT the
+                # PR head's parent)
                 parent = _git(["rev-parse", "--verify", "--quiet",
                                f"{cur}^"], repo)
                 if parent != head_sha:
