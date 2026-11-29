@@ -77,3 +77,9 @@ view` labels 结构、提交夹具的脏树顺序）均已修正后才计入 RED
 原分支续开发（无 force-push）；未合并 main；未改 DimOS 运行功能（全部改动在
 scripts/collaboration/ + workflow + docs + artifacts）；未处理 M1-02A；
 未宣布 GATE_ACCEPTED（等待独立复审）。
+
+---
+**REWORK-03 更正注记（2026-11-29）**：本报告中 "71 passed" 系当时本地日志
+（写于最后一个测试加入之前）；REWORK-02 最终真实 CI 结果为 **72 passed**
+（run 46262663488 / job 141345609656，success）。`execution_report.json/md`
+已在 REWORK-03 中重写为唯一当前状态；历史结果以本注记与 GitHub Actions 为准。

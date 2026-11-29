@@ -1,0 +1,198 @@
+/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:299: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F...FF.FFFFF..F.FF.FFFFFFFFFF                                            [100%]
+=================================== FAILURES ===================================
+_________ test_partial_channel_failure_blocks_even_with_trusted_record _________
+scripts/collaboration/tests/test_rework03.py:182: in test_partial_channel_failure_blocks_even_with_trusted_record
+    assert "TLS handshake timeout" in out, "the real error must be preserved"
+E   AssertionError: the real error must be preserved
+E   assert 'TLS handshake timeout' in '{\n  "reviewed_head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",\n  "verdict": "REWORK_REQUIRED",\n  "must_fix":...a) != current repo HEAD (69c93e166009) — a NEW review of the current head is required; do not act on the old verdict\n'
+_______________ test_all_channels_empty_is_distinct_from_failure _______________
+scripts/collaboration/tests/test_rework03.py:252: in test_all_channels_empty_is_distinct_from_failure
+    assert "empty" in out, f"must name the empty-channel distinction: {out[-300:]}"
+E   AssertionError: must name the empty-channel distinction: [blocked] no identity-trusted structured gate review found (0 channel errors, any_ok=true)
+E     
+E   assert 'empty' in '[blocked] no identity-trusted structured gate review found (0 channel errors, any_ok=true)\n'
+_____________________ test_no_allowlist_configured_blocks ______________________
+scripts/collaboration/tests/test_rework03.py:278: in test_no_allowlist_configured_blocks
+    assert rc == 2, out
+E   AssertionError: {
+E       "reviewed_head_sha": "91673194945108e978722471ebb538f26acbcd2a",
+E       "verdict": "REWORK_REQUIRED",
+E       "must_fix": [],
+E       "suggestions": [],
+E       "current_head": "91673194945108e978722471ebb538f26acbcd2a",
+E       "review_timestamp": "2026-11-29T10:00:00Z",
+E       "head_matches_review": true
+E     }
+E     
+E   assert 0 == 2
+____________________ test_allowlist_accepts_multiple_logins ____________________
+scripts/collaboration/tests/test_rework03.py:324: in test_allowlist_accepts_multiple_logins
+    assert rc == 0, "comma-separated allow-list must accept reviewer2"
+E   AssertionError: comma-separated allow-list must accept reviewer2
+E   assert 2 == 0
+----------------------------- Captured stdout call -----------------------------
+[BLOCKED] no identity-trusted structured Gate Review found (0 channel errors, any_ok=True)
+________________ test_inline_code_comment_is_not_a_gate_review _________________
+scripts/collaboration/tests/test_rework03.py:350: in test_inline_code_comment_is_not_a_gate_review
+    assert rc == 2, "an inline code comment must never satisfy the gate"
+E   AssertionError: an inline code comment must never satisfy the gate
+E   assert 0 == 2
+----------------------------- Captured stdout call -----------------------------
+{
+  "reviewed_head_sha": "91673194945108e978722471ebb538f26acbcd2a",
+  "verdict": "ACCEPTED",
+  "must_fix": [],
+  "suggestions": [],
+  "current_head": "91673194945108e978722471ebb538f26acbcd2a",
+  "review_timestamp": "2026-11-29T10:00:00Z",
+  "head_matches_review": true
+}
+_________________ test_multi_status_labels_block_not_converge __________________
+scripts/collaboration/tests/test_rework03.py:378: in test_multi_status_labels_block_not_converge
+    assert err is not None, (
+E   AssertionError: multi-status state must BLOCK, got result: {'issue': 42, 'from': ['status:running', 'status:review'], 'to': 'status:running', 'labels_after': ['status:running'], 'read_back': 'verified', 'note': 'converged duplicate status labels'}
+E   assert None is not None
+_________________ test_multi_status_blocks_even_for_legal_edge _________________
+scripts/collaboration/tests/test_rework03.py:391: in test_multi_status_blocks_even_for_legal_edge
+    assert err is not None, (
+E   AssertionError: multi-status state must BLOCK even for a legal edge, got: {'issue': 42, 'from': ['status:review', 'status:running'], 'to': 'status:blocked', 'labels_after': ['status:blocked'], 'read_back': 'verified', 'note': 'converged duplicate status labels'}
+E   assert None is not None
+____________ test_review_to_running_cannot_be_achieved_via_cleanup _____________
+scripts/collaboration/tests/test_rework03.py:400: in test_review_to_running_cannot_be_achieved_via_cleanup
+    assert err is not None
+E   assert None is not None
+_______________________ test_issue_with_no_labels_blocks _______________________
+scripts/collaboration/tests/test_rework03.py:480: in test_issue_with_no_labels_blocks
+    assert rc == 2, f"unlabeled issue must BLOCK, rc={rc}: {out[-300:]}"
+E   AssertionError: unlabeled issue must BLOCK, rc=0:  reachable \u2014 ancestry verified)",
+E       "branch": "task/vln-t-9",
+E       "base_branch": "main",
+E       "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+E       "base_verified": {
+E         "local": true,
+E         "origin": true
+E       },
+E       "issue": 5,
+E       "next": "implement within scope; no push/PR/merge from this script"
+E     }
+E     
+E   assert 0 == 2
+________________ test_issue_with_multiple_status_labels_blocks _________________
+scripts/collaboration/tests/test_rework03.py:491: in test_issue_with_multiple_status_labels_blocks
+    assert rc == 2, f"ambiguous status labels must BLOCK, rc={rc}: {out[-300:]}"
+E   AssertionError: ambiguous status labels must BLOCK, rc=0:  reachable \u2014 ancestry verified)",
+E       "branch": "task/vln-t-9",
+E       "base_branch": "main",
+E       "base_sha": "cccccccccccccccccccccccccccccccccccccccc",
+E       "base_verified": {
+E         "local": true,
+E         "origin": true
+E       },
+E       "issue": 5,
+E       "next": "implement within scope; no push/PR/merge from this script"
+E     }
+E     
+E   assert 0 == 2
+___________________ test_issue_labels_payload_anomaly_fails ____________________
+scripts/collaboration/tests/test_rework03.py:496: in test_issue_labels_payload_anomaly_fails
+    rc, out = _run_start(monkeypatch, tmp_path, None)  # null labels
+scripts/collaboration/tests/test_rework03.py:470: in _run_start
+    rc = st.main()
+scripts/collaboration/start_task.py:124: in main
+    labels = [l.get("name", "") for l in issue.get("labels", [])]
+E   TypeError: 'NoneType' object is not iterable
+_____________________ test_validator_valid_control_passes ______________________
+scripts/collaboration/tests/test_rework03.py:566: in test_validator_valid_control_passes
+    errs = _validate(repo, _report(base, code, code), pr_head=head)
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+____________________ test_validator_rejects_nonexistent_sha ____________________
+scripts/collaboration/tests/test_rework03.py:574: in test_validator_rejects_nonexistent_sha
+    errs = _validate(repo, _report(base, "d" * 40, code), pr_head=head)
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+___________________ test_validator_rejects_non_ancestor_base ___________________
+scripts/collaboration/tests/test_rework03.py:583: in test_validator_rejects_non_ancestor_base
+    errs = _validate(repo, _report(head, code, code), pr_head=head)
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+______________ test_validator_rejects_report_only_implementation _______________
+scripts/collaboration/tests/test_rework03.py:592: in test_validator_rejects_report_only_implementation
+    errs = _validate(repo, _report(base, head, code), pr_head=head)
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+_________________ test_validator_exemption_rejects_docs_change _________________
+scripts/collaboration/tests/test_rework03.py:610: in test_validator_exemption_rejects_docs_change
+    errs = _validate(repo, _report(base, code, code), pr_head=head)
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+___________________ test_validator_requires_artifacts_field ____________________
+scripts/collaboration/tests/test_rework03.py:620: in test_validator_requires_artifacts_field
+    errs = _validate(repo, rep, pr_head=head)
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+__________________ test_validator_requires_artifacts_nonempty __________________
+scripts/collaboration/tests/test_rework03.py:627: in test_validator_requires_artifacts_nonempty
+    errs = _validate(repo, _report(base, code, code, artifacts=[]),
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+________________ test_validator_requires_report_file_committed _________________
+scripts/collaboration/tests/test_rework03.py:636: in test_validator_requires_report_file_committed
+    errs = _validate(repo, _report(base, code, code), pr_head=head,
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+___________________ test_validator_pr_head_mismatch_rejected ___________________
+scripts/collaboration/tests/test_rework03.py:645: in test_validator_pr_head_mismatch_rejected
+    errs = _validate(repo, _report(base, code, "e" * 40), pr_head=head)
+scripts/collaboration/tests/test_rework03.py:559: in _validate
+    return vr.validate(report, repo, _tree(repo), pr_head,
+E   TypeError: validate() got an unexpected keyword argument 'report_path'
+___________ test_submit_rejects_docs_trailing_commit_under_exemption ___________
+scripts/collaboration/tests/test_rework03.py:682: in test_submit_rejects_docs_trailing_commit_under_exemption
+    assert out.returncode != 0, out.stdout
+E   AssertionError: [OK] validations passed: task/vln-x-1, 2 commit(s), base+implementation ancestry verified, head consistent (head_sha == HEAD~1 and the trailing commit is report/evidence-only (documented convention)), evidence committed
+E     [DRY-RUN] no push/PR performed. Re-run with --push (and --pr) after approval.
+E     {
+E       "branch": "task/vln-x-1",
+E       "head": "b2a868f19a6ca3f8fc4dbe512f35df27b77e191d",
+E       "commits": 2,
+E       "report": "/tmp/pytest-of-zjf/pytest-95/test_submit_rejects_docs_trail0/s/artifacts/collaboration/vln-collab-00/execution_report.json"
+E     }
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['/home/zjf/workspace/dimos_ws/dimos/.venv/bin/python3', '/home/zjf/workspace/dimos_ws/scripts/c...est-95/test_submit_rejects_docs_trail0/s/artifacts/collaboration/vln-collab-00/execution_report.json"\n}\n', stderr='').returncode
+=========================== short test summary info ============================
+FAILED scripts/collaboration/tests/test_rework03.py::test_partial_channel_failure_blocks_even_with_trusted_record
+FAILED scripts/collaboration/tests/test_rework03.py::test_all_channels_empty_is_distinct_from_failure
+FAILED scripts/collaboration/tests/test_rework03.py::test_no_allowlist_configured_blocks
+FAILED scripts/collaboration/tests/test_rework03.py::test_allowlist_accepts_multiple_logins
+FAILED scripts/collaboration/tests/test_rework03.py::test_inline_code_comment_is_not_a_gate_review
+FAILED scripts/collaboration/tests/test_rework03.py::test_multi_status_labels_block_not_converge
+FAILED scripts/collaboration/tests/test_rework03.py::test_multi_status_blocks_even_for_legal_edge
+FAILED scripts/collaboration/tests/test_rework03.py::test_review_to_running_cannot_be_achieved_via_cleanup
+FAILED scripts/collaboration/tests/test_rework03.py::test_issue_with_no_labels_blocks
+FAILED scripts/collaboration/tests/test_rework03.py::test_issue_with_multiple_status_labels_blocks
+FAILED scripts/collaboration/tests/test_rework03.py::test_issue_labels_payload_anomaly_fails
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_valid_control_passes
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_rejects_nonexistent_sha
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_rejects_non_ancestor_base
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_rejects_report_only_implementation
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_exemption_rejects_docs_change
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_requires_artifacts_field
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_requires_artifacts_nonempty
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_requires_report_file_committed
+FAILED scripts/collaboration/tests/test_rework03.py::test_validator_pr_head_mismatch_rejected
+FAILED scripts/collaboration/tests/test_rework03.py::test_submit_rejects_docs_trailing_commit_under_exemption
+21 failed, 8 passed in 2.16s

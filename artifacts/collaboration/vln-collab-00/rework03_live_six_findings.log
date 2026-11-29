@@ -1,0 +1,20 @@
+[channel] pr_conversation: ok, records=5
+[channel] pr_reviews: ok, records=0
+[channel] inline_comments (non-authoritative): ok, records=0
+{
+  "reviewed_head_sha": "3af1baa9dfb3b816a9fc2ee060efce76119764bd",
+  "verdict": "REWORK_REQUIRED",
+  "must_fix": [
+    "R4 \u2014 partial channel failures are still fail-open (P0).",
+    "R3 \u2014 duplicate-label convergence bypasses the state machine (P1).",
+    "R5 \u2014 implementation SHA semantics and CI validation remain incomplete (P0).",
+    "R2 \u2014 an Issue with no labels can still pass the ready-state gate (P1).",
+    "R4 \u2014 reviewer trust is still association-wide, not an explicit allow-list (P1).",
+    "R7 \u2014 the committed evidence does not match the completion report (P1)."
+  ],
+  "suggestions": [],
+  "current_head": "3af1baa9dfb3b816a9fc2ee060efce76119764bd",
+  "review_timestamp": "2026-11-29T12:46:09Z",
+  "head_matches_review": true
+}
+rc=0
