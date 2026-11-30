@@ -10,7 +10,8 @@
 |---|---|---|---|
 | C-G0 就绪 | 否 | 本方案独立评审通过；实验室安全负责人批准 | 负责人签字 |
 | C-G1 静态链路 | **否**（运动抑制方法须经安全负责人确认） | C-G0 全项 PASS | 书面 |
-| C-G2 低速停止 | 是（低速包络） | C-G1 全过；独立硬件急停演练；场地/人员就绪 | **单独书面** |
+| C-G2Q 遏制资格验证 | 是（首次受控停止演练，最低包络） | C-G1 可执行用例通过；R1-A/B 证据；R5 清单；本阶段**独立书面授权** | 本阶段单独授权 |
+| C-G2 低速停止 | 是（低速包络） | C-G1 全过；**C-G2Q(Q-01) 通过并引用其 efficacy_evidence_ref**；R1 B 证据；R5 清单；场地/人员就绪 | **单独书面** |
 | C-G3 异常停止 | 是（最低速度） | C-G2 全过；异常注入演练批准 | **单独书面** |
 | C-G4 扩展条件 | 设计阶段禁止执行 | C-G3 全过 + 单独安全审批 | 另案 |
 
@@ -35,11 +36,26 @@
 | S-06 | 运动授权撤销 | 运行 `stop_*` 后检查能力注册表 | CAP 释放（tool stream stop 帧） | 无运动 | MCP 日志/能力快照 | 无残留持有 |
 | S-07 | 替代入口审计 | 不启动 rerun 遥操作/hosted teleop；审计话题发布者 | 运动话题仅有预期发布者 | 无运动 | 发布者列表/日志 | 无未纳入控制面 |
 
+## 2.5 C-G2Q 遏制资格验证（首次受控停止演练，独立授权）
+
+**目的**：在不存在 R1-C 证据时，用一次**明确授权、包络最小、可中止**的资格演练产生首个 efficacy 证据，从而打破“C-G2 需要 C 证据、C 需要运动”的准入循环；不降低任何安全要求。
+
+| 项 | 要求 |
+|---|---|
+| 前置 | C-G0 全项 PASS；R1-A/B 证据完成；R5 隔离清单/证据完成；C-G1 可执行用例通过 |
+| 独立授权 | 与 C-G2/C-G3 **分开**的书面授权，绑定机器人/固件/配置/场地/包络/人员；授权引用写入 `test.authorization_ref` |
+| 运行包络 | 建议 `max_v ≤ 0.2 m/s`、`max_w ≤ 0.3 rad/s`，单一连续动作（如低速直行），标记区域内；不得载荷/坡度/复杂地面 |
+| 角色 | 测试负责人（软件）+ 安全观察员（手持硬件急停）；如厂商/实验室要求，增加第二操作员 |
+| 中止条件 | 复用 SAFETY_CASE §4 的全部硬性中止条件；任一触发立即按厂商/实验室流程处置 |
+| 证据 | 按 schema `record_kind=containment_qualification`、`test.stage=C-G2Q`、`scenario=Q-01` 记录：operators、授权、R1-A/B、R5 证据、六类轨迹、manifest、C1/S1/P1/E1（可 FAIL/INCONCLUSIVE 但记录有效）、`qualification{scope,envelope,acceptance_authority,abort_criteria_ref,result,efficacy_evidence_ref}` |
+| 验收权威 | 实验室安全负责人（acceptance_authority）；结果 PASS 后其 `efficacy_evidence_ref` 才可用于后续 C-G2/C-G3 |
+| 失败/不确定 | 结果 FAIL 或 INCONCLUSIVE → 记录保留为有效证据，但 **C-G2/C-G3 保持 NO-GO**，需重新评审/重新授权 |
+
 ## 3. C-G2 低速正常停止（需单独授权）
 
 **通用安全配置**：`max_v ≤ 0.3 m/s`、`max_w ≤ 0.5 rad/s`（候选，需安全评审确认）；空旷平整场地；安全观察员手持已演练的硬件急停；机器人初始位于场地中心；`drive_hz` 使用真机默认（官方 10 Hz），不得照搬仿真 50 Hz。
 
-**每个 motion episode 必填的证据（R1/R5）**：`safety.containment` 的 presence/independence/efficacy 引用与 `mechanisms_separated=true`；`environment.control_network` 的 VLAN/ACL/发布者清单引用、hosted teleop/rerun/shell 关闭与遥控器/App 归属；`environment.readiness_ref`；`test.authorization_ref`。任一缺失 → 记录无效（schema v0.2 + validator）。
+**每个 motion episode 必填的证据（R1/R5）**：`safety.containment` 的 presence/independence 引用、**efficacy_evidence_ref 指向已通过的 C-G2Q 记录**、`mechanisms_separated=true`；`environment.control_network` 的 VLAN/ACL/发布者清单引用、hosted teleop/rerun/shell 关闭与遥控器/App 归属；`environment.readiness_ref`；`test.authorization_ref`。任一缺失 → 记录无效（schema v0.2 + validator）。
 
 | ID | 场景 | 操作 | 预期 | 测量 | 通过判据（冻结 QC-v1 后填充） |
 |---|---|---|---|---|---|

@@ -1,21 +1,32 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/CornerOfSkyline/dimos/artifacts/vln_m2_02/gatec_plan_01/GATE_C_DATA_SCHEMA.json",
-  "title": "Gate C real-robot episode (schema v0.2, stage-aware, fail-closed)",
-  "description": "Stage-aware episode schema for VLN-M2-02 Gate C. v0.2 closes review 7279790665 R2/R3/R5: host ordering and elapsed time use time.monotonic_ns (CLOCK_MONOTONIC); UTC wall-clock is recorded separately; device timestamps separately when available; static (C-G1), motion (C-G2/C-G4) and fault-injection (C-G3) records have distinct requirements; motion/fault records require operators, stage authorization, explicit stop mode, readiness + independent-containment + control-network-isolation evidence references, all raw traces, a non-empty SHA256 manifest, coverage/max-gap values and explicit C1/S1/P1/E1 pass results. Deterministic enforcement (cross-field ordering, manifest integrity, data-quality thresholds, valid=true consistency) lives in tools/gatec_schema_validator.py; the JSON Schema expresses the structural and conditional requirements.",
+  "title": "Gate C real-robot episode (schema v0.3, stage-aware, fail-closed, outcome-aware)",
+  "description": "v0.3 addresses review 7283527159: it separates record/evidence integrity from test outcome (PASS/FAIL/INCONCLUSIVE) so complete failed episodes remain valid evidence; events carry an explicit state (observed / not_observed / telemetry_unavailable) so fault-injection episodes can represent the absence of a stop event; a containment-qualification record kind (C-G2Q) provides the first efficacy evidence without an admission cycle; metric values may be null only with a state and reason and never yield PASS. Structural/conditional requirements live here; deterministic cross-field, manifest-containment, symlink and robustness checks live in tools/gatec_schema_validator.py.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version", "record_kind", "episode_id", "task_id", "tested_code_sha",
-    "robot", "test", "environment", "clock", "terminal", "artifacts", "safety"
+    "robot", "test", "test_outcome", "record_integrity", "environment", "clock",
+    "terminal", "artifacts", "safety"
   ],
   "properties": {
-    "schema_version": {"type": "string", "const": "0.2"},
-    "record_kind": {"type": "string", "enum": ["static", "motion", "fault_injection"]},
+    "schema_version": {"type": "string", "const": "0.3"},
+    "record_kind": {"type": "string", "enum": ["static", "motion", "fault_injection", "containment_qualification"]},
     "episode_id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
     "task_id": {"type": "string", "const": "VLN-M2-02-GATEC-PLAN-01"},
-    "qc_version": {"type": ["string", "null"], "description": "Frozen criterion version used for judgment (e.g. QC-v1); null before freeze"},
+    "qc_version": {"type": ["string", "null"]},
     "tested_code_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "test_outcome": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE"], "description": "Outcome of the TEST, independent of record integrity. A complete failed test is still a valid record."},
+    "record_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid", "issues"],
+      "properties": {
+        "valid": {"type": "boolean", "description": "Evidence completeness/integrity (not the test result). true when the record carries all required evidence."},
+        "issues": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "robot": {
       "type": "object",
       "additionalProperties": false,
@@ -36,13 +47,13 @@
       "additionalProperties": false,
       "required": ["stage", "scenario", "skill", "instruction", "mode", "stop_mode"],
       "properties": {
-        "stage": {"type": "string", "enum": ["C-G1", "C-G2", "C-G3", "C-G4"]},
-        "scenario": {"type": "string", "pattern": "^(S|L|A|E)-[0-9]{2}$"},
+        "stage": {"type": "string", "enum": ["C-G1", "C-G2Q", "C-G2", "C-G3", "C-G4"]},
+        "scenario": {"type": "string", "pattern": "^(S|Q|L|A|E)-[0-9]{2}$"},
         "skill": {"type": "string", "enum": ["active_vln", "stream_vln", "navigation", "sport", "none"]},
         "instruction": {"type": "string"},
         "mode": {"type": "string", "enum": ["offline_hil", "physical_static", "physical_motion"]},
         "stop_mode": {"type": "string", "enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop", "none"]},
-        "authorization_ref": {"type": ["string", "null"], "description": "Exact stage authorization reference (Issue/PR comment) - required non-empty for motion/fault"}
+        "authorization_ref": {"type": ["string", "null"]}
       }
     },
     "operators": {
@@ -66,7 +77,7 @@
         "payload_kg": {"type": "number", "minimum": 0},
         "battery_soc_start": {"type": "number", "minimum": 0, "maximum": 100},
         "temperature_c": {"type": "number"},
-        "readiness_ref": {"type": ["string", "null"], "description": "Signed C-G0 readiness snapshot reference - required for motion/fault"},
+        "readiness_ref": {"type": ["string", "null"]},
         "control_network": {
           "type": ["object", "null"],
           "additionalProperties": false,
@@ -113,14 +124,14 @@
       "type": ["object", "null"],
       "additionalProperties": false,
       "properties": {
-        "human_input_arrival": {"$ref": "#/definitions/event_or_null"},
-        "mcp_client_send": {"$ref": "#/definitions/event_or_null"},
-        "mcp_server_receive": {"$ref": "#/definitions/event_or_null"},
-        "termination_decision": {"$ref": "#/definitions/event_or_null"},
-        "first_tele_zero": {"$ref": "#/definitions/event_or_null"},
-        "downstream_cmd_zero": {"$ref": "#/definitions/event_or_null"},
-        "terminal_commit": {"$ref": "#/definitions/event_or_null"},
-        "device_ack": {"$ref": "#/definitions/event_or_null"}
+        "human_input_arrival": {"$ref": "#/definitions/event_record"},
+        "mcp_client_send": {"$ref": "#/definitions/event_record"},
+        "mcp_server_receive": {"$ref": "#/definitions/event_record"},
+        "termination_decision": {"$ref": "#/definitions/event_record"},
+        "first_tele_zero": {"$ref": "#/definitions/event_record"},
+        "downstream_cmd_zero": {"$ref": "#/definitions/event_record"},
+        "terminal_commit": {"$ref": "#/definitions/event_record"},
+        "device_ack": {"$ref": "#/definitions/event_record"}
       }
     },
     "terminal": {
@@ -137,15 +148,16 @@
     "software_checks": {
       "type": ["object", "null"],
       "additionalProperties": false,
-      "description": "Static (C-G1) software assertions; no motion metrics required.",
-      "required": ["state_transition_correct", "zero_command_emitted", "capability_released", "pass"],
+      "required": ["state_transition_correct", "zero_command_emitted", "capability_released", "outcome", "reason"],
+      "description": "Static (C-G1) software assertions. A false check yields outcome FAIL but the record stays valid.",
       "properties": {
         "state_transition_correct": {"type": "boolean"},
         "zero_command_emitted": {"type": "boolean"},
         "capability_released": {"type": "boolean"},
         "late_motion_commands": {"type": "integer", "minimum": 0},
         "notes": {"type": "array", "items": {"type": "string"}},
-        "pass": {"type": "boolean"}
+        "outcome": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE"]},
+        "reason": {"type": ["string", "null"]}
       }
     },
     "fault_injection": {
@@ -161,6 +173,29 @@
         "containment_effective": {"type": ["boolean", "null"]}
       }
     },
+    "qualification": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["scope", "envelope", "acceptance_authority", "abort_criteria_ref", "result", "efficacy_evidence_ref"],
+      "description": "Containment qualification (C-G2Q): produces the first R1-C efficacy evidence used by later C-G2/C-G3 episodes.",
+      "properties": {
+        "scope": {"type": "string", "minLength": 1},
+        "envelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_v_m_s", "max_w_rad_s", "area"],
+          "properties": {
+            "max_v_m_s": {"type": "number", "minimum": 0},
+            "max_w_rad_s": {"type": "number", "minimum": 0},
+            "area": {"type": "string", "minLength": 1}
+          }
+        },
+        "acceptance_authority": {"type": "string", "minLength": 1},
+        "abort_criteria_ref": {"type": "string", "minLength": 1},
+        "result": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE"]},
+        "efficacy_evidence_ref": {"type": "string", "minLength": 1}
+      }
+    },
     "metrics": {
       "type": ["object", "null"],
       "additionalProperties": false,
@@ -169,45 +204,51 @@
         "c1": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["zero_latency_ns", "nonzero_after_terminal", "pass"],
+          "required": ["zero_latency_ns", "zero_latency_state", "nonzero_after_terminal", "outcome", "reason"],
           "properties": {
-            "zero_latency_ns": {"type": ["integer", "null"], "minimum": 0, "description": "first_tele_zero.mono_ns - termination_decision.mono_ns"},
+            "zero_latency_ns": {"type": ["integer", "null"], "minimum": 0},
+            "zero_latency_state": {"type": "string", "enum": ["observed", "not_observed", "telemetry_unavailable"]},
             "cmd_zero_latency_ns": {"type": ["integer", "null"], "minimum": 0},
-            "nonzero_after_terminal": {"type": "integer", "minimum": 0, "description": "count in (terminal_commit, terminal_commit + observation window] - must be 0"},
+            "cmd_zero_latency_state": {"type": ["string", "null"], "enum": ["observed", "not_observed", "telemetry_unavailable", null]},
+            "nonzero_after_terminal": {"type": "integer", "minimum": 0},
             "other_publishers": {"type": "array", "items": {"type": "string"}},
             "cancel_before_terminal": {"type": ["boolean", "null"]},
-            "pass": {"type": "boolean"}
+            "outcome": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE"]},
+            "reason": {"type": ["string", "null"]}
           }
         },
         "s1": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["settle_time_ns", "pass"],
+          "required": ["settle_time_ns", "settle_state", "outcome", "reason"],
           "properties": {
             "settle_time_ns": {"type": ["integer", "null"], "minimum": 0},
+            "settle_state": {"type": "string", "enum": ["observed", "not_observed", "telemetry_unavailable"]},
             "hold_ns": {"type": ["integer", "null"], "minimum": 0},
             "max_sample_gap_ns": {"type": ["integer", "null"], "minimum": 0},
             "coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
-            "pass": {"type": "boolean"}
+            "outcome": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE"]},
+            "reason": {"type": ["string", "null"]}
           }
         },
         "p1": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["max_displacement_m", "max_yaw_change_deg", "pass"],
+          "required": ["max_displacement_m", "max_yaw_change_deg", "outcome", "reason"],
           "properties": {
             "window_ns": {"type": ["array", "null"], "items": {"type": "integer"}},
             "max_displacement_m": {"type": ["number", "null"], "minimum": 0},
             "max_yaw_change_deg": {"type": ["number", "null"], "minimum": 0},
             "max_roll_pitch_change_deg": {"type": ["number", "null"], "minimum": 0},
             "max_joint_change_rad": {"type": ["number", "null"], "minimum": 0},
-            "pass": {"type": "boolean"}
+            "outcome": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE"]},
+            "reason": {"type": ["string", "null"]}
           }
         },
         "e1": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["max_displacement_m", "max_yaw_change_deg", "max_linear_velocity_m_s", "max_angular_velocity_rad_s", "pass"],
+          "required": ["max_displacement_m", "max_yaw_change_deg", "max_linear_velocity_m_s", "max_angular_velocity_rad_s", "outcome", "reason"],
           "properties": {
             "max_displacement_m": {"type": ["number", "null"], "minimum": 0},
             "max_yaw_change_deg": {"type": ["number", "null"], "minimum": 0},
@@ -215,7 +256,8 @@
             "max_angular_velocity_rad_s": {"type": ["number", "null"], "minimum": 0},
             "max_roll_pitch_change_deg": {"type": ["number", "null"], "minimum": 0},
             "envelope": {"type": ["object", "null"]},
-            "pass": {"type": "boolean"}
+            "outcome": {"type": "string", "enum": ["PASS", "FAIL", "INCONCLUSIVE"]},
+            "reason": {"type": ["string", "null"]}
           }
         },
         "data_quality": {
@@ -349,37 +391,20 @@
       "then": {
         "required": ["operators", "events", "metrics", "traces", "data_quality"],
         "properties": {
-          "test": {
-            "required": ["authorization_ref", "stop_mode", "mode"],
-            "properties": {
-              "authorization_ref": {"type": "string", "minLength": 1},
-              "stop_mode": {"enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop"]},
-              "mode": {"const": "physical_motion"}
-            }
-          },
-          "operators": {"properties": {"test_operator": {"type": "string", "minLength": 1}, "safety_observer": {"type": "string", "minLength": 1}}},
-          "environment": {
-            "required": ["readiness_ref", "control_network"],
-            "properties": {"readiness_ref": {"type": "string", "minLength": 1}, "control_network": {"type": "object"}}
-          },
-          "events": {
-            "type": "object",
-            "required": ["mcp_server_receive", "termination_decision", "first_tele_zero", "downstream_cmd_zero", "terminal_commit"]
-          },
-          "traces": {
-            "type": "object",
-            "required": ["odom", "imu_trace", "joint_trace", "contact_trace", "command_trace", "cmd_vel_trace"]
-          },
-          "metrics": {
-            "required": ["c1", "s1", "p1", "e1", "data_quality"],
-            "properties": {
-              "c1": {"properties": {"zero_latency_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
-              "s1": {"properties": {"settle_time_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
-              "p1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "pass": {"type": "boolean"}}},
-              "e1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "max_linear_velocity_m_s": {"type": "number"}, "max_angular_velocity_rad_s": {"type": "number"}, "pass": {"type": "boolean"}}},
-              "data_quality": {"required": ["valid", "coverage", "max_gap_s"], "properties": {"coverage": {"type": "number"}, "max_gap_s": {"type": "number"}}}
-            }
-          },
+          "test": {"required": ["authorization_ref", "stop_mode"],
+                    "properties": {"authorization_ref": {"type": "string", "minLength": 1},
+                                   "stop_mode": {"enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop"]},
+                                   "mode": {"const": "physical_motion"}}},
+          "environment": {"required": ["readiness_ref", "control_network"],
+                           "properties": {"readiness_ref": {"type": "string", "minLength": 1},
+                                          "control_network": {"type": "object"}}},
+          "events": {"type": "object",
+                      "required": ["human_input_arrival", "mcp_client_send", "mcp_server_receive",
+                                    "termination_decision", "first_tele_zero", "downstream_cmd_zero",
+                                    "terminal_commit", "device_ack"]},
+          "traces": {"type": "object", "required": ["odom", "imu_trace", "joint_trace", "contact_trace", "command_trace", "cmd_vel_trace"]},
+          "metrics": {"required": ["c1", "s1", "p1", "e1", "data_quality"],
+                       "properties": {"data_quality": {"required": ["valid", "coverage", "max_gap_s"]}}},
           "artifacts": {"properties": {"raw_logs": {"minItems": 1}, "sha256_manifest": {"type": "string", "minLength": 1}}},
           "safety": {"required": ["containment"], "properties": {"containment": {"type": "object"}}}
         }
@@ -390,36 +415,44 @@
       "then": {
         "required": ["operators", "events", "metrics", "traces", "data_quality", "fault_injection"],
         "properties": {
-          "test": {
-            "required": ["authorization_ref", "stop_mode", "mode"],
-            "properties": {
-              "authorization_ref": {"type": "string", "minLength": 1},
-              "stop_mode": {"enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop"]},
-              "mode": {"const": "physical_motion"}
-            }
-          },
-          "environment": {
-            "required": ["readiness_ref", "control_network"],
-            "properties": {"readiness_ref": {"type": "string", "minLength": 1}, "control_network": {"type": "object"}}
-          },
-          "events": {
-            "type": "object",
-            "required": ["mcp_server_receive", "termination_decision", "first_tele_zero", "downstream_cmd_zero", "terminal_commit"]
-          },
-          "traces": {
-            "type": "object",
-            "required": ["odom", "imu_trace", "joint_trace", "contact_trace", "command_trace", "cmd_vel_trace"]
-          },
-          "metrics": {
-            "required": ["c1", "s1", "p1", "e1", "data_quality"],
-            "properties": {
-              "c1": {"properties": {"zero_latency_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
-              "s1": {"properties": {"settle_time_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
-              "p1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "pass": {"type": "boolean"}}},
-              "e1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "max_linear_velocity_m_s": {"type": "number"}, "max_angular_velocity_rad_s": {"type": "number"}, "pass": {"type": "boolean"}}},
-              "data_quality": {"required": ["valid", "coverage", "max_gap_s"], "properties": {"coverage": {"type": "number"}, "max_gap_s": {"type": "number"}}}
-            }
-          },
+          "test": {"required": ["authorization_ref", "stop_mode"],
+                    "properties": {"authorization_ref": {"type": "string", "minLength": 1},
+                                   "stop_mode": {"enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop"]},
+                                   "mode": {"const": "physical_motion"}}},
+          "environment": {"required": ["readiness_ref", "control_network"],
+                           "properties": {"readiness_ref": {"type": "string", "minLength": 1},
+                                          "control_network": {"type": "object"}}},
+          "events": {"type": "object",
+                      "required": ["human_input_arrival", "mcp_client_send", "mcp_server_receive",
+                                    "termination_decision", "first_tele_zero", "downstream_cmd_zero",
+                                    "terminal_commit", "device_ack"]},
+          "traces": {"type": "object", "required": ["odom", "imu_trace", "joint_trace", "contact_trace", "command_trace", "cmd_vel_trace"]},
+          "metrics": {"required": ["c1", "s1", "p1", "e1", "data_quality"],
+                       "properties": {"data_quality": {"required": ["valid", "coverage", "max_gap_s"]}}},
+          "artifacts": {"properties": {"raw_logs": {"minItems": 1}, "sha256_manifest": {"type": "string", "minLength": 1}}},
+          "safety": {"required": ["containment"], "properties": {"containment": {"type": "object"}}}
+        }
+      }
+    },
+    {
+      "if": {"required": ["record_kind"], "properties": {"record_kind": {"const": "containment_qualification"}}},
+      "then": {
+        "required": ["operators", "events", "metrics", "traces", "data_quality", "qualification"],
+        "properties": {
+          "test": {"required": ["authorization_ref", "stop_mode"],
+                    "properties": {"authorization_ref": {"type": "string", "minLength": 1},
+                                   "stop_mode": {"enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop"]},
+                                   "mode": {"const": "physical_motion"}}},
+          "environment": {"required": ["readiness_ref", "control_network"],
+                           "properties": {"readiness_ref": {"type": "string", "minLength": 1},
+                                          "control_network": {"type": "object"}}},
+          "events": {"type": "object",
+                      "required": ["human_input_arrival", "mcp_client_send", "mcp_server_receive",
+                                    "termination_decision", "first_tele_zero", "downstream_cmd_zero",
+                                    "terminal_commit", "device_ack"]},
+          "traces": {"type": "object", "required": ["odom", "imu_trace", "joint_trace", "contact_trace", "command_trace", "cmd_vel_trace"]},
+          "metrics": {"required": ["c1", "s1", "p1", "e1", "data_quality"],
+                       "properties": {"data_quality": {"required": ["valid", "coverage", "max_gap_s"]}}},
           "artifacts": {"properties": {"raw_logs": {"minItems": 1}, "sha256_manifest": {"type": "string", "minLength": 1}}},
           "safety": {"required": ["containment"], "properties": {"containment": {"type": "object"}}}
         }
@@ -427,22 +460,19 @@
     }
   ],
   "definitions": {
-    "event_or_null": {
-      "anyOf": [
-        {"type": "null"},
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mono_ns", "utc", "source"],
-          "properties": {
-            "mono_ns": {"type": "integer", "minimum": 0},
-            "utc": {"type": "number"},
-            "source": {"type": "string", "minLength": 1},
-            "uncertainty_ns": {"type": ["integer", "null"], "minimum": 0},
-            "kind": {"type": "string"}
-          }
-        }
-      ]
+    "event_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {"type": "string", "enum": ["observed", "not_observed", "telemetry_unavailable"]},
+        "mono_ns": {"type": ["integer", "null"], "minimum": 0},
+        "utc": {"type": ["number", "null"]},
+        "source": {"type": ["string", "null"]},
+        "uncertainty_ns": {"type": ["integer", "null"], "minimum": 0},
+        "kind": {"type": ["string", "null"]},
+        "reason": {"type": ["string", "null"]}
+      }
     },
     "trace_ref": {
       "type": "object",
@@ -451,7 +481,7 @@
       "properties": {
         "path": {"type": "string", "minLength": 1},
         "format": {"type": "string", "enum": ["jsonl", "csv", "parquet"]},
-        "sample_count": {"type": "integer", "minimum": 1},
+        "sample_count": {"type": "integer", "minimum": 0},
         "source_rate_hz": {"type": ["number", "null"]},
         "time_domain": {"type": "string", "enum": ["host_monotonic", "host_utc", "device", "mixed"]},
         "max_gap_ns": {"type": ["integer", "null"], "minimum": 0}

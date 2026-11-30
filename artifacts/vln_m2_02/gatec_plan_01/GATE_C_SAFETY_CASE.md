@@ -51,6 +51,20 @@ flowchart TB
 
 `GO2Connection.start()` 执行 `standup()`+`balance_stand()`，停栈执行 `liedown()`。因此 C-G1 物理执行**必须 BLOCKED**，直到**唯一一个**运动抑制/夹具方法被：选定、有厂商指导支持、经实验室安全负责人批准、并针对 standup/balance/liedown、电机扭矩、跌倒、夹伤、设备风险完成风险评估。未被批准的方法不得作为可执行方案。若不存在批准方法 → 用离线/HIL 验证替代，物理控制链测试显式推迟并保持 BLOCKED。
 
+### 2.4 遏制资格验证程序（C-G2Q，R3）
+
+R1-C 需要一次“运动中触发→停止”的演练，而 C-G2/C-G3 又要求 C 证据——本方案用一个**显式、独立授权**的资格阶段打破该循环，且不降低安全要求：
+
+1. **前置**：C-G0 全项 PASS；R1-A/B 证据完成；R5 隔离清单/证据完成；C-G1 可执行用例通过。
+2. **独立授权**：与 C-G2/C-G3 **分开**的书面授权（写入 `test.authorization_ref`），绑定机器人/固件/配置/场地/包络/人员。
+3. **运行包络**：建议 `max_v ≤ 0.2 m/s`、`max_w ≤ 0.3 rad/s`，标记区域内、单一连续动作、无载荷/坡度/复杂地面。
+4. **角色**：测试负责人（软件）+ 安全观察员（手持硬件急停）；按厂商/实验室要求增加第二操作员。
+5. **中止条件**：§4 全部硬性中止条件适用；任一触发按厂商/实验室流程处置。
+6. **证据**：`record_kind=containment_qualification`、`stage=C-G2Q`、`scenario=Q-01` 的完整记录（operators、授权、R1-A/B、R5、六类轨迹、manifest、C1/S1/P1/E1、`qualification{...result,efficacy_evidence_ref}`）；结果可 FAIL/INCONCLUSIVE，但记录本身必须是有效证据。
+7. **验收权威**：实验室安全负责人（`acceptance_authority`）。仅当 Q-01 PASS，其 `efficacy_evidence_ref` 才可作为后续 C-G2/C-G3 的 R1-C 证据；FAIL/INCONCLUSIVE → C-G2/C-G3 保持 NO-GO，需重新评审/授权。
+
+该阶段不削弱 R1：A/B 仍是前置；C 的证据来自一次受控、最低包络、L1 在场的演练，而不是推断。
+
 ## 3. 危险分析（Hazard log）
 
 | ID | 危险 | 触发/原因 | 后果 | 检测 | 缓解（设计） | 残余风险 |
@@ -125,7 +139,7 @@ flowchart TB
 
 | 残余风险 | 说明 | 门槛 |
 |---|---|---|
-| 硬件急停独立性未知 | 软件停止失效时的最后防线依赖 UNKNOWN 的硬件行为 | R1 B 证据完成前 C-G2/C-G3 NO-GO |
+| 硬件急停独立性未知 | 软件停止失效时的最后防线依赖 UNKNOWN 的硬件行为 | R1 B 证据完成前 C-G2/C-G3 NO-GO；C 证据由独立授权的 C-G2Q/Q-01 产生 |
 | 进程级失效 | SIGKILL/OOM 时软件停止链全部失效 | 仅 L1a；C-G3 最低速度 |
 | 多控制面 | 遥控器/App/hosted teleop 不在 DimOS 仲裁内 | R5 清单 + 现场管控 |
 | 阈值未校准 | 真机 C1/S1/P1/E1 阈值尚不存在 | 先校准冻结 QC-v1，再跑确认集 |

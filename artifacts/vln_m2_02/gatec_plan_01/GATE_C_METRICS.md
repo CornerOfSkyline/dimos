@@ -93,12 +93,14 @@
 4. **确认集**：全新 episode；分析器只读冻结的 QC-v1。
 5. **变更控制**：确认期间不得改阈值；变更 → QC-v2 + 全新确认集。
 
-## 7. 记录、校验与失败处理
+## 7. 记录完整性、数据质量与测试结果（三者的区分，R1/R2）
 
-- Episode 必须符合 `GATE_C_DATA_SCHEMA.json` v0.2，并由 `tools/gatec_schema_validator.py` 校验：
-  - 单调事件完整性、顺序与时长一致性（R2）；
-  - 数据质量阈值（覆盖率/最大间隔）与 `valid` 一致性；
-  - 必需轨迹（odom/IMU/joint/contact/command/cmd_vel）、非空 raw_logs、非空 SHA256 清单及其完整性；
-  - 独立遏制证据引用（R1）与控制网络隔离证据引用（R5）；
-  - 任一缺失 → **记录无效**（fail-closed）。
+- **记录完整性**（`record_integrity`）：证据是否齐全（授权、操作员、轨迹、清单、R1/R5 引用等）。完整即 `valid=true`，与测试结果无关。
+- **数据质量**（`data_quality.valid`）：覆盖率/最大间隔是否达标。质量不足 → 测试结果必须为 `INCONCLUSIVE`，不得为 PASS。
+- **测试结果**（`test_outcome` 与各断言 `outcome`）：`PASS | FAIL | INCONCLUSIVE`。
+  - **完整的 FAIL episode 仍是有效证据记录**（`record_integrity.valid=true`，`test_outcome=FAIL`），必须保留，不得因其失败而删改或判为无效。
+  - 指标未观测到时可取 `null`，但必须给出 `*_state`（observed / not_observed / telemetry_unavailable）与 `reason`；对应断言必须是 FAIL 或 INCONCLUSIVE。**缺失数据绝不能被解释为 PASS**。
+  - `test_outcome` 由断言结果汇总（任一 FAIL → FAIL；否则任一 INCONCLUSIVE → INCONCLUSIVE；全部 PASS 且数据有效 → PASS），由校验器强制一致。
+- **事件语义**（R2）：八类事件各带 `state`；`not_observed` 与 `telemetry_unavailable` 必须给出原因；故障注入记录允许停止事件缺失，但记录仍须完整、C1 判 FAIL/INCONCLUSIVE。
+- Episode 必须符合 `GATE_C_DATA_SCHEMA.json` v0.3，并由 `tools/gatec_schema_validator.py` 校验：单调事件与时长一致性、数据质量、轨迹与清单（含路径包含/符号链接逃逸）、R1/R5 证据引用；畸形输入返回确定性错误而非崩溃。
 - 失败样本保留原始日志/视频/清单，不覆盖；报告声明 QC 版本、冻结提交、被测代码 SHA、机器人/固件版本、操作员/观察员、环境条件。

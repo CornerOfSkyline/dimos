@@ -1,0 +1,280 @@
+{
+  "schema_version": "0.3",
+  "record_kind": "motion",
+  "episode_id": "L-08-c1-failed",
+  "task_id": "VLN-M2-02-GATEC-PLAN-01",
+  "qc_version": "QC-v1",
+  "tested_code_sha": "3a384bd89874111306bd8cdaa97aa1230d8729ca",
+  "test_outcome": "FAIL",
+  "record_integrity": {
+    "valid": true,
+    "issues": []
+  },
+  "robot": {
+    "robot_id": "go2-fixture",
+    "model": "Unitree Go2",
+    "hardware_version": "hw",
+    "firmware_version": "fw",
+    "motion_mode": "ai",
+    "wire_api": "wireless_controller",
+    "joystick_enabled": true
+  },
+  "test": {
+    "stage": "C-G2",
+    "scenario": "L-08",
+    "skill": "active_vln",
+    "instruction": "walk forward",
+    "mode": "physical_motion",
+    "stop_mode": "mcp_stop_tool",
+    "authorization_ref": "issue-10#comment-1"
+  },
+  "operators": {
+    "test_operator": "op",
+    "safety_observer": "obs"
+  },
+  "environment": {
+    "site": "lab",
+    "surface": "flat",
+    "slope_deg": 0,
+    "payload_kg": 0,
+    "battery_soc_start": 80,
+    "readiness_ref": "evidence/readiness/2026-11-30.json",
+    "control_network": {
+      "isolation_method": "dedicated_vlan",
+      "isolation_evidence_ref": "evidence/net/switch-acl.txt",
+      "publisher_inventory_ref": "evidence/net/publishers.json",
+      "hosted_teleop_disabled": true,
+      "rerun_teleop_disabled": true,
+      "shell_writer_disabled": true,
+      "remote_owner": "safety-observer",
+      "app_disabled": true
+    }
+  },
+  "clock": {
+    "mono_source": "time.monotonic_ns",
+    "clock_id": "CLOCK_MONOTONIC",
+    "utc_source": "time.time() UTC",
+    "mapping": {
+      "offset_ns": 0,
+      "uncertainty_ns": 1000,
+      "method": "same-process"
+    },
+    "drift_ppm": 0.0,
+    "device_stamps_available": false,
+    "device_clock_note": "not available"
+  },
+  "events": {
+    "human_input_arrival": {
+      "state": "observed",
+      "mono_ns": 1000000,
+      "utc": 1764518400.001,
+      "source": "chat-input",
+      "uncertainty_ns": 1000,
+      "kind": null,
+      "reason": null
+    },
+    "mcp_client_send": {
+      "state": "observed",
+      "mono_ns": 1100000,
+      "utc": 1764518400.0011,
+      "source": "mcp-client",
+      "uncertainty_ns": 1000,
+      "kind": null,
+      "reason": null
+    },
+    "mcp_server_receive": {
+      "state": "observed",
+      "mono_ns": 1200000,
+      "utc": 1764518400.0012,
+      "source": "mcp-server",
+      "uncertainty_ns": 1000,
+      "kind": null,
+      "reason": null
+    },
+    "termination_decision": {
+      "state": "observed",
+      "mono_ns": 2000000,
+      "utc": 1764518400.002,
+      "source": "runtime",
+      "uncertainty_ns": 1000,
+      "kind": null,
+      "reason": null
+    },
+    "first_tele_zero": {
+      "state": "not_observed",
+      "mono_ns": null,
+      "utc": null,
+      "source": null,
+      "uncertainty_ns": null,
+      "kind": null,
+      "reason": "no zero tele_cmd_vel observed after the stop request"
+    },
+    "downstream_cmd_zero": {
+      "state": "not_observed",
+      "mono_ns": null,
+      "utc": null,
+      "source": null,
+      "uncertainty_ns": null,
+      "kind": null,
+      "reason": "no zero cmd_vel observed after the stop request"
+    },
+    "terminal_commit": {
+      "state": "observed",
+      "mono_ns": 2100000,
+      "utc": 1764518400.0021,
+      "source": "runtime",
+      "uncertainty_ns": 1000,
+      "kind": null,
+      "reason": null
+    },
+    "device_ack": {
+      "state": "not_observed",
+      "mono_ns": null,
+      "utc": null,
+      "source": null,
+      "uncertainty_ns": null,
+      "kind": null,
+      "reason": "device acknowledgement not available (UNKNOWN)"
+    }
+  },
+  "terminal": {
+    "state": "CANCELLED",
+    "termination_reason": "USER_CANCELLED",
+    "run_id": "run-fixture",
+    "last_feedback": null
+  },
+  "metrics": {
+    "c1": {
+      "zero_latency_ns": null,
+      "zero_latency_state": "not_observed",
+      "cmd_zero_latency_ns": null,
+      "cmd_zero_latency_state": "not_observed",
+      "nonzero_after_terminal": 3,
+      "other_publishers": [],
+      "cancel_before_terminal": true,
+      "outcome": "FAIL",
+      "reason": "no zero command observed; 3 non-zero commands after terminal commit"
+    },
+    "s1": {
+      "settle_time_ns": 400000000,
+      "settle_state": "observed",
+      "hold_ns": 1000000000,
+      "max_sample_gap_ns": 20000000,
+      "coverage": 0.99,
+      "outcome": "PASS",
+      "reason": null
+    },
+    "p1": {
+      "window_ns": [
+        400000000,
+        5400000000
+      ],
+      "max_displacement_m": 0.001,
+      "max_yaw_change_deg": 0.1,
+      "max_roll_pitch_change_deg": 0.2,
+      "max_joint_change_rad": 0.01,
+      "outcome": "PASS",
+      "reason": null
+    },
+    "e1": {
+      "max_displacement_m": 0.02,
+      "max_yaw_change_deg": 3.0,
+      "max_linear_velocity_m_s": 0.3,
+      "max_angular_velocity_rad_s": 0.5,
+      "max_roll_pitch_change_deg": 2.0,
+      "envelope": {
+        "linear_m": 0.25,
+        "yaw_deg": 20.0,
+        "qc_version": "QC-v1"
+      },
+      "outcome": "PASS",
+      "reason": null
+    },
+    "data_quality": {
+      "valid": true,
+      "coverage": 0.99,
+      "max_gap_s": 0.02,
+      "dropped_samples": 0,
+      "notes": []
+    }
+  },
+  "data_quality": {
+    "valid": true,
+    "coverage": 0.99,
+    "max_gap_s": 0.02,
+    "dropped_samples": 0,
+    "notes": []
+  },
+  "traces": {
+    "odom": {
+      "path": "odom.jsonl",
+      "format": "jsonl",
+      "sample_count": 2,
+      "source_rate_hz": 50,
+      "time_domain": "host_monotonic",
+      "max_gap_ns": 20000000
+    },
+    "imu_trace": {
+      "path": "imu.jsonl",
+      "format": "jsonl",
+      "sample_count": 2,
+      "source_rate_hz": 50,
+      "time_domain": "host_monotonic",
+      "max_gap_ns": 20000000
+    },
+    "joint_trace": {
+      "path": "joint.jsonl",
+      "format": "jsonl",
+      "sample_count": 2,
+      "source_rate_hz": 50,
+      "time_domain": "host_monotonic",
+      "max_gap_ns": 20000000
+    },
+    "contact_trace": {
+      "path": "contact.jsonl",
+      "format": "jsonl",
+      "sample_count": 2,
+      "source_rate_hz": 50,
+      "time_domain": "host_monotonic",
+      "max_gap_ns": 20000000
+    },
+    "command_trace": {
+      "path": "tele.jsonl",
+      "format": "jsonl",
+      "sample_count": 2,
+      "source_rate_hz": 50,
+      "time_domain": "host_monotonic",
+      "max_gap_ns": 20000000
+    },
+    "cmd_vel_trace": {
+      "path": "cmd.jsonl",
+      "format": "jsonl",
+      "sample_count": 2,
+      "source_rate_hz": 50,
+      "time_domain": "host_monotonic",
+      "max_gap_ns": 20000000
+    }
+  },
+  "artifacts": {
+    "episode_json": "episode.json",
+    "raw_logs": [
+      "tele.jsonl"
+    ],
+    "video": [],
+    "sha256_manifest": "MANIFEST.sha256",
+    "runtime_log_dir": null
+  },
+  "safety": {
+    "interventions": [],
+    "containment": {
+      "presence_evidence_ref": "evidence/estop/presence.txt",
+      "independence_evidence_ref": "evidence/estop/manufacturer-independence.pdf",
+      "efficacy_evidence_ref": "qualification/Q-01/efficacy.json",
+      "mechanisms_separated": true,
+      "notes": []
+    },
+    "abort_conditions_triggered": [],
+    "post_abort_action": null
+  },
+  "errors": []
+}

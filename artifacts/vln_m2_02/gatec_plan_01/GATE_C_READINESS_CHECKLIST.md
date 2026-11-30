@@ -74,13 +74,18 @@
 | EB4 | 未以“物理外观/按键能触发”推断独立性 | PASS/FAIL | 说明： |
 | **E-B-NO-GO** | 任一未证明 → C-G2/C-G3 NO-GO / NOT_AUTHORIZED | BLOCK | — |
 
-### E-C 实际停止有效性（C-G2 准入前，受控演练）
+### E-C 遏制资格验证（C-G2Q；C-G2 准入前）
+
+资格演练本身是一次**独立授权**的受控运动（C-G2Q / Q-01），用于产生 R1-C 证据；它不是 C-G2/C-G3 验收 episode。
 
 | # | 检查项 | 判定 | 记录 |
 |---|---|---|---|
-| EC1 | 在最低速度、L1 在场、实验室批准下完成“运动中触发→停止”演练 | PASS/FAIL | 时间/停止距离/姿态： |
-| EC2 | 演练结果满足该次演练的安全判据（由安全负责人预先确定） | PASS/FAIL | 引用： |
-| EC3 | C 项完成前不得进行任何 C-G2/C-G3 运动 episode | BLOCK | — |
+| EC1 | C-G2Q 的**独立书面授权**已获得（与 C-G2/C-G3 分开） | PASS/FAIL | 授权引用： |
+| EC2 | 包络最小且已批准（建议 ≤0.2 m/s、≤0.3 rad/s，标记区域，单一动作） | PASS/FAIL | 包络： |
+| EC3 | 测试负责人+安全观察员（+要求的第二操作员）到岗；中止条件已确认 | PASS/FAIL | 名单： |
+| EC4 | “运动中触发→停止”演练完成并按 schema 记录（Q-01）；结果与 acceptance_authority 已记录 | PASS/FAIL | 记录引用： |
+| EC5 | Q-01 结果 PASS，其 `efficacy_evidence_ref` 已写入后续 C-G2/C-G3 episode 的 containment 引用 | PASS/FAIL | 引用： |
+| EC6 | Q-01 FAIL/INCONCLUSIVE 或未完成 → C-G2/C-G3 保持 NO-GO | BLOCK | — |
 
 ### E-D 机制分离与恢复
 
@@ -122,7 +127,7 @@
 
 ## 结论
 
-- [ ] **GO**（全部 PASS；E-B 独立性证据完成；C-G2 还要求 E-C 完成；授权与签字齐全）
+- [ ] **GO**（全部 PASS；E-B 独立性证据完成；C-G2 还要求 C-G2Q/Q-01 通过（E-C）；授权与签字齐全）
 - [ ] **NO-GO**（任一 FAIL/UNKNOWN/BLOCK；列出项：__________）
 
 > 本表是安全准入条件，不是 Gate C 验收；Gate C PASS 只能由独立评审给出。
