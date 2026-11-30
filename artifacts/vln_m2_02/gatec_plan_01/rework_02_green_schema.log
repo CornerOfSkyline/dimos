@@ -1,0 +1,56 @@
+PASS  valid motion (PASS): accepted
+PASS  valid static (PASS, offline HIL): accepted
+PASS  failed static is a VALID record with outcome FAIL (R1): accepted
+PASS  never-settled motion is a VALID record with S1 FAIL (R1): accepted
+PASS  C1-failed motion is a VALID record with no zero command (R1): accepted
+PASS  fault injection without any zero command is VALID (R2): accepted
+PASS  fault injection with telemetry_unavailable events is VALID (R2): accepted
+PASS  containment qualification Q-01 is VALID (R3): accepted
+PASS  failed containment qualification is a VALID record (R1/R3): accepted
+PASS  physical static accepted with approved motion-inhibition refs: accepted
+PASS  fault injection with observed stop and PASS outcome accepted: accepted
+PASS  physical static rejected without motion-inhibition approval: rejected (5 errors)
+PASS  static rejected when it fabricates a settle metric: rejected (5 errors)
+PASS  static PASS rejected when a software check is false: rejected (2 errors)
+PASS  failed static rejected without a reason: rejected (1 errors)
+PASS  motion rejected without stage authorization: rejected (2 errors)
+PASS  motion rejected without operators: rejected (1 errors)
+PASS  motion rejected without odom trace: rejected (2 errors)
+PASS  motion rejected with null settle but PASS outcome: rejected (2 errors)
+PASS  motion rejected with insufficient coverage: rejected (1 errors)
+PASS  motion rejected with excessive sampling gap: rejected (1 errors)
+PASS  motion rejected without containment independence evidence: rejected (2 errors)
+PASS  motion rejected without control-network isolation evidence: rejected (8 errors)
+PASS  motion rejected when hosted teleop is not disabled: rejected (1 errors)
+PASS  motion rejected with empty raw logs: rejected (2 errors)
+PASS  motion rejected with empty manifest reference: rejected (2 errors)
+PASS  motion rejected when test_outcome PASS has null coverage: rejected (1 errors)
+PASS  motion rejected when C1 PASS contradicts nonzero_after_terminal: rejected (1 errors)
+PASS  motion rejected when zero_latency_ns is not the monotonic difference: rejected (1 errors)
+PASS  motion rejected when zero precedes the termination decision: rejected (3 errors)
+PASS  motion rejected when first_tele_zero event is missing entirely (R2): rejected (2 errors)
+PASS  motion rejected when first_tele_zero is not_observed but C1 PASS (R2): rejected (1 errors)
+PASS  motion rejected when data_quality is invalid but outcome PASS: rejected (3 errors)
+PASS  motion rejected when FAIL outcome has no reason: rejected (1 errors)
+PASS  motion rejected when record_integrity=false but test_outcome=PASS: rejected (2 errors)
+PASS  motion rejected when test_outcome PASS while a metric is FAIL: rejected (1 errors)
+PASS  motion rejected when test_outcome FAIL while all metrics PASS: rejected (1 errors)
+PASS  fault rejected without injector operator: rejected (2 errors)
+PASS  qualification rejected when result disagrees with test_outcome: rejected (2 errors)
+PASS  qualification rejected without efficacy evidence ref: rejected (2 errors)
+PASS  manifest rejects SHA256 mismatch: rejected (1 errors)
+PASS  manifest rejects duplicate entries: rejected (1 errors)
+PASS  manifest rejects path traversal entries: rejected (1 errors)
+PASS  manifest rejects a missing declared file: rejected (1 errors)
+PASS  manifest rejects malformed digest format: rejected (1 errors)
+PASS  manifest rejects an extra entry with a bad hash: rejected (1 errors)
+PASS  sha256_manifest traversal is rejected: rejected (1 errors)
+PASS  absolute sha256_manifest path is rejected: rejected (1 errors)
+PASS  symlink escape for a declared trace is rejected: rejected (1 errors)
+PASS  manifest entry that is a symlink is rejected: rejected (1 errors)
+PASS  malformed event object returns errors (no crash): rejected (2 errors)
+PASS  malformed test object returns errors (no crash): rejected (3 errors)
+PASS  malformed metrics.c1 returns errors (no crash): rejected (3 errors)
+PASS  non-object record returns errors (no crash): rejected (2 errors)
+
+RESULT: 54/54 cases behaved as expected

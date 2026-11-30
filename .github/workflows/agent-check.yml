@@ -69,3 +69,16 @@ jobs:
             test -f "$f" || { echo "missing $f"; exit 1; }
           done
           echo "engineering docs OK"
+      # Closure of Gate C PLAN review 7284231784 C4 (user-authorized, narrow):
+      # the deterministic Gate C schema/checker tests must run in PR CI.
+      # Scope: artifacts/vln_m2_02/gatec_plan_01 only; pinned minimal dependency;
+      # no DimOS runtime code, no robot access. The collaboration infrastructure
+      # is otherwise frozen; this step is the demonstrated-blocker exception
+      # reported in the Gate C task.
+      - name: Gate C plan schema + docs checks (narrow, pinned jsonschema)
+        run: |
+          set -e
+          python3 -m pip install --disable-pip-version-check "jsonschema==4.26.0" -q
+          python3 artifacts/vln_m2_02/gatec_plan_01/tools/test_gatec_schema.py
+          python3 artifacts/vln_m2_02/gatec_plan_01/tools/test_gatec_docs_portability.py
+          python3 artifacts/vln_m2_02/gatec_plan_01/tools/test_gatec_fresh_checkout.py

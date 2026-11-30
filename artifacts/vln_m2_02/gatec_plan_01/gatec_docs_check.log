@@ -1,0 +1,71 @@
+bundle: /home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gatec_plan_01
+repo_root: /home/zjf/workspace/dimos_ws
+PASS required file present: GATE_C_PLAN.md
+PASS required file present: GATE_C_CONTROL_CHAIN.md
+PASS required file present: GATE_C_SAFETY_CASE.md
+PASS required file present: GATE_C_TEST_MATRIX.md
+PASS required file present: GATE_C_METRICS.md
+PASS required file present: GATE_C_DATA_SCHEMA.json
+PASS required file present: GATE_C_READINESS_CHECKLIST.md
+PASS required file present: GATE_C_OPEN_QUESTIONS.md
+PASS required file present: README.md
+PASS required file present: execution_report.md
+PASS required file present: execution_report.json
+PASS required file present: MANIFEST.sha256
+PASS required file present: tools/gatec_schema_validator.py
+PASS required file present: tools/test_gatec_schema.py
+PASS required file present: tools/test_gatec_docs_portability.py
+PASS required file present: tools/test_gatec_fresh_checkout.py
+PASS required file present: tools/gatec_rework03_red_probe.py
+PASS required file present: tools/fixtures/valid_motion.json
+PASS required file present: tools/fixtures/valid_static.json
+PASS required file present: tools/fixtures/failed_static.json
+PASS required file present: tools/fixtures/never_settled_motion.json
+PASS required file present: tools/fixtures/c1_failed_motion.json
+PASS required file present: tools/fixtures/fault_no_zero.json
+PASS required file present: tools/fixtures/valid_qualification.json
+PASS required file present: tools/fixtures/failed_qualification.json
+PASS required file present: tools/fixtures/bundle/MANIFEST.sha256
+PASS required file present: rework_03_red.log
+PASS required file present: rework_03_green_schema.log
+PASS required file present: rework_03_fresh_checkout.log
+PASS data schema is version 0.4
+PASS data schema carries stage-conditional allOf rules
+PASS schema separates static/motion/fault/qualification (['static', 'motion', 'fault_injection', 'containment_qualification'])
+PASS schema separates test_outcome
+PASS schema separates record_integrity
+PASS schema defines typed evidence refs
+PASS qualification requires hardware activation + backup control
+PASS fault containment outcome is explicit
+PASS events use the stateful event_record definition
+PASS README reference resolves: GATE_C_PLAN.md
+PASS README reference resolves: GATE_C_CONTROL_CHAIN.md
+PASS README reference resolves: GATE_C_SAFETY_CASE.md
+PASS README reference resolves: GATE_C_TEST_MATRIX.md
+PASS README reference resolves: GATE_C_METRICS.md
+PASS README reference resolves: GATE_C_DATA_SCHEMA.json
+PASS README reference resolves: GATE_C_READINESS_CHECKLIST.md
+PASS README reference resolves: GATE_C_OPEN_QUESTIONS.md
+PASS plan states both baseline SHAs
+PASS control-chain doc states the runtime baseline SHA
+PASS GATE_C_PLAN.md: code fences balanced (8)
+PASS GATE_C_CONTROL_CHAIN.md: code fences balanced (2)
+PASS GATE_C_SAFETY_CASE.md: code fences balanced (2)
+PASS plan declares status token REVIEW_READY
+PASS plan declares status token NOT_AUTHORIZED
+PASS plan declares status token NOT_PERFORMED
+PASS plan declares status token OFF
+PASS index present relative to repo root (/home/zjf/workspace/dimos_ws/docs/engineering/GATEC_PLAN_INDEX.md)
+PASS plan: Gate C PASS explicitly reserved to the independent reviewer
+PASS README: Gate C PASS explicitly reserved to the independent reviewer
+PASS index: executor must not declare Gate C PASS
+PASS UNKNOWN register has 32 items (H10/S6/C7/M5/L4); got {'H': 10, 'S': 6, 'C': 7, 'M': 5, 'L': 4}
+PASS README.md: states the 32-item UNKNOWN count
+PASS execution_report.md: states the 32-item UNKNOWN count
+PASS execution_report.json: states the 32-item count
+PASS GATEC_PLAN_INDEX: states the 32-item count
+PASS manifest covers every bundle file (missing: [])
+PASS manifest lists no missing files (extra: [])
+PASS manifest SHA256 matches every file (bad: [])
+
+RESULT: PASS
