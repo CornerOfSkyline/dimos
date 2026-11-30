@@ -356,6 +356,14 @@ class StreamVlnSkill(Module):
                 handle.finish(FAILED, SENSOR_UNAVAILABLE, "camera stream stopped mid-run")
                 return "Camera stream stopped mid-run."
 
+            # REWORK-01 round 2 (R3): enforce the deadline at every turn
+            # boundary once the run has started (empty batches must not keep
+            # the loop going past the recovery time budget).
+            turn_reason = self._turn_halt_check(handle)
+            if turn_reason is not None:
+                handle.finish(FAILED, EXECUTION_ERROR, turn_reason)
+                return f"Stopped: {turn_reason}"
+
             image = self._latest_image
             self._runtime.set_stage(handle, INFERENCE, turn)
             try:
@@ -373,6 +381,12 @@ class StreamVlnSkill(Module):
             if actions is None:
                 handle.finish(FAILED, POLICY_ERROR, "policy server unreachable")
                 return "Policy server unreachable; stopped where the robot is."
+            # REWORK-01 round 2 (R3): server round-trip time counts — check
+            # the deadline before treating an empty batch as "re-observe".
+            infer_reason = self._turn_halt_check(handle)
+            if infer_reason is not None:
+                handle.finish(FAILED, EXECUTION_ERROR, infer_reason)
+                return f"Stopped: {infer_reason}"
             if not actions:
                 self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
                 continue  # empty answer: post the next frame, do not move blindly
@@ -382,12 +396,14 @@ class StreamVlnSkill(Module):
                 "stream_vln", f"turn {turn}/{handle.max_turns}: {len(actions)} actions"
             )
             for action_index, (action_id, magnitude) in enumerate(actions):
-                if handle.cancelled or action_id == _STOP:
-                    if action_id == _STOP:
-                        handle.finish(COMPLETED, POLICY_STOP)
-                        return "Policy said stop."
+                # REWORK-01 round 2 (R4a): user cancel first — a simultaneous
+                # policy STOP must not be reported as a normal completion.
+                if handle.cancelled:
                     handle.finish(CANCELLED, USER_CANCELLED)
                     return "Stopped by stop_stream_vln, stop_navigation or stop_movement."
+                if action_id == _STOP:
+                    handle.finish(COMPLETED, POLICY_STOP)
+                    return "Policy said stop."
                 # REWORK-01: no dispatch once the recovery time budget is
                 # spent (inference and prior actions count).
                 budget_reason = self._pre_dispatch_halt_check(handle)
@@ -519,6 +535,14 @@ class StreamVlnSkill(Module):
     _consume_action_outcome: Any = ActiveVlnSkill._consume_action_outcome
     _pre_dispatch_halt_check: Any = ActiveVlnSkill._pre_dispatch_halt_check
     _halt_reason_now: Any = ActiveVlnSkill._halt_reason_now
+    _ensure_recovery_run: Any = ActiveVlnSkill._ensure_recovery_run
+    _recovery_run_supervisor_for: Any = (
+        ActiveVlnSkill._recovery_run_supervisor_for)
+    _deadline_halt_reason: Any = ActiveVlnSkill._deadline_halt_reason
+    _turn_halt_check: Any = ActiveVlnSkill._turn_halt_check
+    _publish_terminal_halt_feedback: Any = (
+        ActiveVlnSkill._publish_terminal_halt_feedback)
+    _action_result_is: Any = ActiveVlnSkill._action_result_is
     _skill_name = "stream_vln"
     _publish_execution_feedback = None  # set below (needs the stream name)
 

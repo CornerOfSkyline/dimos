@@ -549,6 +549,9 @@ class RecoverySupervisor:
         self._rot_watermark = 0.0
         self._halt_kind = None
         self._halt_detail = None
+        # REWORK-01 round 2 (R1): a new run's disposition state starts at
+        # CONTINUE — a stale HALT/CANCELLED must not leak into the next run.
+        self.last_disposition = Disposition.CONTINUE
 
     def blocked_streak(self) -> int:
         return self._blocked_streak

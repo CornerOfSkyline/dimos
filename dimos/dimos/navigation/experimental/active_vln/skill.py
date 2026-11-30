@@ -546,6 +546,14 @@ class ActiveVlnSkill(Module):
                 handle.finish(FAILED, SENSOR_UNAVAILABLE, "camera stream stopped mid-run")
                 return "Camera stream stopped mid-run."
 
+            # REWORK-01 round 2 (R3): a started run's deadline is enforced at
+            # every turn boundary — repeated empty answers cannot keep the
+            # loop inferring past the recovery time budget.
+            turn_reason = self._turn_halt_check(handle)
+            if turn_reason is not None:
+                handle.finish(FAILED, EXECUTION_ERROR, turn_reason)
+                return f"Stopped: {turn_reason}"
+
             first = len(conversations) == 1
             content = [
                 {
@@ -582,6 +590,13 @@ class ActiveVlnSkill(Module):
                 handle.finish(CANCELLED, USER_CANCELLED)
                 return "Stopped by stop_active_vln, stop_navigation or stop_movement."
 
+            # REWORK-01 round 2 (R3): inference time counts — check the
+            # deadline before acting on (or re-asking after) this answer.
+            infer_reason = self._turn_halt_check(handle)
+            if infer_reason is not None:
+                handle.finish(FAILED, EXECUTION_ERROR, infer_reason)
+                return f"Stopped: {infer_reason}"
+
             actions = _parse_actions(answer)
             if not actions:
                 # Unparseable answer: ask again with a fresh observation
@@ -595,12 +610,15 @@ class ActiveVlnSkill(Module):
                 "active_vln", f"turn {turn}/{handle.max_turns}: {len(actions)} actions"
             )
             for action_index, (action_id, magnitude) in enumerate(actions):
-                if handle.cancelled or action_id == _STOP:
-                    if action_id == _STOP:
-                        handle.finish(COMPLETED, POLICY_STOP)
-                        return "Policy said stop."
+                # REWORK-01 round 2 (R4a): the user cancel is checked FIRST —
+                # a simultaneous policy STOP must not be reported as a normal
+                # completion.
+                if handle.cancelled:
                     handle.finish(CANCELLED, USER_CANCELLED)
                     return "Stopped by stop_active_vln, stop_navigation or stop_movement."
+                if action_id == _STOP:
+                    handle.finish(COMPLETED, POLICY_STOP)
+                    return "Policy said stop."
                 # REWORK-01: never dispatch an action once the recovery
                 # time budget is already spent (inference + prior actions
                 # count; the first action's time is included).
@@ -705,6 +723,13 @@ class ActiveVlnSkill(Module):
         from dimos.navigation.experimental.vln_execution_adapter import Disposition
 
         if handle.cancelled:
+            # REWORK-01 round 2 (R4b): an action cancelled DURING execution
+            # still produces its one structured feedback — but only for
+            # THIS action (never a fabricated one, never a duplicate).
+            sup = self._recovery_supervisor()
+            if sup is not None and self._action_result_is(turn_id,
+                                                          action_index):
+                self._publish_execution_feedback(handle)
             return "cancelled"
         sup = self._recovery_supervisor()
         if sup is None:
@@ -725,18 +750,110 @@ class ActiveVlnSkill(Module):
             return "reobserve"
         return "continue"
 
+    def _recovery_run_supervisor_for(self, handle: Any) -> Any:
+        """The supervisor bound to this handle's run (None when V2 is off).
+
+        In _execute_via_adapter the request carries the run_id; without a
+        handle fall back to ensuring against that id (equivalent path)."""
+        if handle is not None:
+            return self._ensure_recovery_run(handle)
+        sup = self._recovery_supervisor()
+        return sup
+
+    def _ensure_recovery_run(self, handle: Any) -> Any:
+        """REWORK-01 round 2 (R1): bind the cached supervisor to THIS run
+        before any pre-dispatch deadline check. begin_run runs once per
+        run_id (never before every action), so a stale timer from a previous
+        run can no longer reject a new run on the same skill instance."""
+        sup = self._recovery_supervisor()
+        if sup is None or handle is None:
+            return sup
+        if getattr(self, "_recovery_run_id", None) != handle.run_id:
+            from dimos.navigation.experimental.vln_execution_adapter import (
+                _pose_dict,
+            )
+
+            self._recovery_run_id = handle.run_id  # type: ignore[attr-defined]
+            sup.begin_run(_pose_dict(getattr(self, "_latest_odom", None)))
+        return sup
+
+    def _publish_terminal_halt_feedback(self, handle: Any) -> None:
+        """REWORK-01 round 2 (R2): ONE explicit terminal feedback signal on
+        the deadline path — it updates the last executed action's feedback
+        (its execution_status stays truthful) with the HALT disposition; no
+        action result is fabricated."""
+        from datetime import datetime, timezone
+
+        snap = self._runtime.snapshot(handle.run_id)
+        last = dict(snap.last_feedback) if (snap is not None
+                                            and snap.last_feedback) else {}
+        fb = {**last}
+        fb.update({
+            "run_id": handle.run_id,
+            "skill_name": getattr(self, "_skill_name", "vln"),
+            "turn_id": last.get("turn_id", 0),
+            "action_index": last.get("action_index", 0),
+            "execution_status": last.get("execution_status", "NOT_RUN"),
+            "safety_status": last.get("safety_status", "NO_DATA"),
+            "progress_delta_m": last.get("progress_delta_m"),
+            "position_error_m": last.get("position_error_m"),
+            "heading_error_deg": last.get("heading_error_deg"),
+            "blocked_streak": last.get("blocked_streak", 0),
+            "recommended_disposition": "HALT_AND_REPORT",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        })
+        self._runtime.set_feedback(handle.run_id, fb)
+
+    def _deadline_halt_reason(self, handle: Any,
+                              start_if_needed: bool) -> str | None:
+        """Shared deadline enforcement (R2/R3): returns the frozen reason
+        when the run's time budget is spent, after freezing the cause,
+        setting the supervisor's latest disposition to HALT_AND_REPORT and
+        publishing the one terminal feedback. start_if_needed=True is the
+        pre-dispatch checkpoint (it may begin the run); the turn-boundary
+        checkpoint never starts a run (the initial pre-run inference is not
+        counted)."""
+        from dimos.navigation.experimental.vln_execution_adapter import (
+            Disposition,
+        )
+
+        sup = self._recovery_supervisor()
+        if sup is None:
+            return None
+        if getattr(self, "_recovery_run_id", None) != handle.run_id:
+            if not start_if_needed:
+                return None  # run not started: nothing to enforce yet
+            sup = self._ensure_recovery_run(handle)
+            if sup is None:
+                return None
+        if not sup.time_budget_exceeded():
+            return None
+        sup.note_time_budget_halt()
+        sup.last_disposition = Disposition.HALT_AND_REPORT
+        self._publish_terminal_halt_feedback(handle)
+        reason = sup.halt_reason()
+        self.tool_update(getattr(self, "_skill_name", "vln"), f"HALT: {reason}")
+        return reason
+
     def _pre_dispatch_halt_check(self, handle: Any) -> str | None:
         """REWORK-01: before dispatching the next action, stop if the
         recovery time budget is already exceeded (the clock started before
         the first action; inference time counts). Returns the frozen
         reason, or None to proceed."""
-        sup = self._recovery_supervisor()
-        if sup is None or not sup.time_budget_exceeded():
-            return None
-        sup.note_time_budget_halt()
-        reason = sup.halt_reason()
-        self.tool_update(getattr(self, "_skill_name", "vln"), f"HALT: {reason}")
-        return reason
+        return self._deadline_halt_reason(handle, start_if_needed=True)
+
+    def _turn_halt_check(self, handle: Any) -> str | None:
+        """REWORK-01 round 2 (R3): the turn-boundary checkpoint — empty or
+        unparseable policy answers must not bypass the deadline. Only
+        enforces once the run has started (first action dispatched)."""
+        return self._deadline_halt_reason(handle, start_if_needed=False)
+
+    def _action_result_is(self, turn_id: int, action_index: int) -> bool:
+        """Does the cached last execution result belong to THIS action?"""
+        r = getattr(self, "_last_execution_result", None)
+        return (r is not None
+                and getattr(r, "turn_id", None) == turn_id
+                and getattr(r, "action_index", None) == action_index)
 
     def _halt_reason_now(self) -> str:
         sup = self._recovery_supervisor()
@@ -865,16 +982,10 @@ class ActiveVlnSkill(Module):
         # M2-02-REWORK-01: initialize the supervisor BEFORE the first
         # supervised action is dispatched — the first action's duration
         # counts toward the time budget. begin_run runs once per run_id
-        # (a repeat before every action would reset the budgets).
-        sup = self._recovery_supervisor()
-        if sup is not None:
-            if getattr(self, "_recovery_run_id", None) != request.run_id:
-                self._recovery_run_id = request.run_id  # type: ignore[attr-defined]
-                from dimos.navigation.experimental.vln_execution_adapter import (
-                    _pose_dict,
-                )
-
-                sup.begin_run(_pose_dict(getattr(self, "_latest_odom", None)))
+        # (a repeat before every action would reset the budgets). The same
+        # _ensure_recovery_run is used by the pre-dispatch deadline check,
+        # so a new run is never judged by the previous run's timer.
+        sup = self._recovery_run_supervisor_for(handle)
         result = adapter.execute(request)
         self._last_execution_result = result  # type: ignore[attr-defined]
         # M2-02 V2: fold the result into the recovery budgets (advice only —

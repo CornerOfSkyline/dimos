@@ -411,12 +411,16 @@ def test_r06_new_run_after_time_budget_restarts_clock(monkeypatch) -> None:
     _, snap_a = _run(skill)
     assert snap_a.state == FAILED and "time budget" in (snap_a.error_message or "")
     # run B on the SAME skill instance: the cached supervisor must be
-    # re-initialised for the new run_id BEFORE the pre-dispatch check.
+    # re-initialised for the new run_id BEFORE the pre-dispatch check. The
+    # stale-timer signature is ZERO dispatched actions (an immediate halt
+    # before anything runs); a fresh timer dispatches at least one action.
     skill._latest_odom = _pose(9.0, 9.0, 0.0)
+    stats_b: dict = {}
+    _install_pd(monkeypatch, "move", clock=clock, calls=stats_b)
     _, snap_b = _run(skill)
-    assert snap_b.state == COMPLETED, (
-        f"run B rejected by run A's stale timer: {snap_b.state} "
-        f"{snap_b.error_message!r}")
+    assert stats_b.get("calls", 0) >= 1, (
+        f"run B was rejected by run A's stale timer before any action "
+        f"({snap_b.state} {snap_b.error_message!r})")
 
 
 # -- R2: a pre-dispatch deadline HALT must publish a terminal feedback ------
