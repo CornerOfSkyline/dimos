@@ -21,6 +21,8 @@ import argparse
 import json
 import re
 import sys
+
+sys.dont_write_bytecode = True
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,7 +48,8 @@ REQUIRED = [
     "tools/gatec_schema_validator.py",
     "tools/test_gatec_schema.py",
     "tools/test_gatec_docs_portability.py",
-    "tools/gatec_rework02_red_probe.py",
+    "tools/test_gatec_fresh_checkout.py",
+    "tools/gatec_rework03_red_probe.py",
     "tools/fixtures/valid_motion.json",
     "tools/fixtures/valid_static.json",
     "tools/fixtures/failed_static.json",
@@ -54,9 +57,11 @@ REQUIRED = [
     "tools/fixtures/c1_failed_motion.json",
     "tools/fixtures/fault_no_zero.json",
     "tools/fixtures/valid_qualification.json",
+    "tools/fixtures/failed_qualification.json",
     "tools/fixtures/bundle/MANIFEST.sha256",
-    "rework_02_red.log",
-    "rework_02_green_schema.log",
+    "rework_03_red.log",
+    "rework_03_green_schema.log",
+    "rework_03_fresh_checkout.log",
 ]
 BASE_RUNTIME_SHA = "3a384bd89874111306bd8cdaa97aa1230d8729ca"
 BASE_STACK_SHA = "78df3a5bbacc8060d640d258cf8f63ebb241dcfb"
@@ -85,14 +90,20 @@ def main() -> int:
     # schema v0.3 + conditional rules
     try:
         schema = json.loads((D / "GATE_C_DATA_SCHEMA.json").read_text())
-        check(schema.get("properties", {}).get("schema_version", {}).get("const") == "0.3",
-              "data schema is version 0.3")
+        check(schema.get("properties", {}).get("schema_version", {}).get("const") == "0.4",
+              "data schema is version 0.4")
         check("allOf" in schema, "data schema carries stage-conditional allOf rules")
         kinds = schema["properties"]["record_kind"]["enum"]
         check(kinds == ["static", "motion", "fault_injection", "containment_qualification"],
               f"schema separates static/motion/fault/qualification ({kinds})")
         check("test_outcome" in schema["properties"], "schema separates test_outcome")
         check("record_integrity" in schema["properties"], "schema separates record_integrity")
+        check("evidence_ref" in schema.get("definitions", {}), "schema defines typed evidence refs")
+        qual = schema["properties"].get("qualification", {}).get("properties", {})
+        check("activation" in qual and "backup_control" in qual,
+              "qualification requires hardware activation + backup control")
+        fi = schema["properties"].get("fault_injection", {}).get("properties", {})
+        check("containment_effect_reason" in fi, "fault containment outcome is explicit")
         ev = schema["properties"]["events"]["properties"]["first_tele_zero"]["$ref"]
         check(ev.endswith("event_record"), "events use the stateful event_record definition")
     except Exception as exc:  # noqa: BLE001
@@ -145,8 +156,10 @@ def main() -> int:
         check(False, f"manifest: {e}")
     if not m_errors:
         exempt = {"MANIFEST.sha256", "gatec_docs_check.log"}
+        generated = ("__pycache__",)
         files = {str(p.relative_to(D)) for p in D.rglob("*")
-                 if p.is_file() and str(p.relative_to(D)) not in exempt}
+                 if p.is_file() and str(p.relative_to(D)) not in exempt
+                 and p.suffix != ".pyc" and not any(g in p.parts for g in generated)}
         missing_from_manifest = sorted(files - set(entries))
         extra_in_manifest = sorted(set(entries) - files)
         check(not missing_from_manifest,

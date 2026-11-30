@@ -81,11 +81,13 @@
 | # | 检查项 | 判定 | 记录 |
 |---|---|---|---|
 | EC1 | C-G2Q 的**独立书面授权**已获得（与 C-G2/C-G3 分开） | PASS/FAIL | 授权引用： |
-| EC2 | 包络最小且已批准（建议 ≤0.2 m/s、≤0.3 rad/s，标记区域，单一动作） | PASS/FAIL | 包络： |
+| EC2 | 包络最小且已批准（建议 ≤0.2 m/s、≤0.3 rad/s，标记区域，单一动作），批准引用为类型化证据 | PASS/FAIL | 包络/批准引用： |
 | EC3 | 测试负责人+安全观察员（+要求的第二操作员）到岗；中止条件已确认 | PASS/FAIL | 名单： |
-| EC4 | “运动中触发→停止”演练完成并按 schema 记录（Q-01）；结果与 acceptance_authority 已记录 | PASS/FAIL | 记录引用： |
-| EC5 | Q-01 结果 PASS，其 `efficacy_evidence_ref` 已写入后续 C-G2/C-G3 episode 的 containment 引用 | PASS/FAIL | 引用： |
-| EC6 | Q-01 FAIL/INCONCLUSIVE 或未完成 → C-G2/C-G3 保持 NO-GO | BLOCK | — |
+| EC4 | **独立批准的备用风险控制**（backup control）存在且记录 | PASS/FAIL | 引用/批准人： |
+| EC5 | 资格演练使用**安全级硬件急停**（stop_mode=manual_hardware_estop），激活被观测并记录；软件零速未作为代理 | PASS/FAIL | 激活记录： |
+| EC6 | 测量峰值在批准包络内；Q-01 按 schema 记录（pre_qualification A/B、qualification 块、acceptance_authority） | PASS/FAIL | 记录引用： |
+| EC7 | Q-01 结果 PASS，其记录链接/`efficacy_evidence_ref` 已写入后续 C-G2/C-G3 episode 的 containment qualification link | PASS/FAIL | 引用： |
+| EC8 | Q-01 FAIL/INCONCLUSIVE 或未完成 → C-G2/C-G3 保持 NO-GO | BLOCK | — |
 
 ### E-D 机制分离与恢复
 
@@ -127,7 +129,7 @@
 
 ## 结论
 
-- [ ] **GO**（全部 PASS；E-B 独立性证据完成；C-G2 还要求 C-G2Q/Q-01 通过（E-C）；授权与签字齐全）
+- [ ] **GO（分阶段）**：C-G0 就绪（A/B/R5/R4）→ 允许 C-G1/C-G2Q；C-G2/C-G3 还需 C-G2Q/Q-01 通过（E-C）与各自书面授权。C-G0 不要求 E-C 已完成（避免循环）。
 - [ ] **NO-GO**（任一 FAIL/UNKNOWN/BLOCK；列出项：__________）
 
 > 本表是安全准入条件，不是 Gate C 验收；Gate C PASS 只能由独立评审给出。

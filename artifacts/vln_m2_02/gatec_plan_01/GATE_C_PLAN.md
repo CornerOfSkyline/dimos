@@ -94,7 +94,7 @@ flowchart LR
 
 以 Gate B 的四段式结构为骨架，但**重新定义真机指标**（公式、采样、时钟、丢包、阈值全部另立）。详见 **`GATE_C_METRICS.md`**。
 
-- **C1 Command Stop**：`t_request / t_ack / t_zero / t_last_nonzero / t_terminal`；验证零速是否及时、终止后是否仍有非零指令、是否存在其他入口、HALT/CANCEL 竞争。
+- **C1 Command Stop**：E1–E7 事件的单调时间戳（人类输入到达 / MCP 客户端发送 / 服务器接收 / 终止决策 / 首个 tele 零速 / 下游 cmd 零速 / 终态提交）；验证零速是否及时、终止后是否仍有非零指令、是否存在其他入口、HALT/CANCEL 竞争。所有时延只在 CLOCK_MONOTONIC 域计算；UTC 仅审计。
 - **S1 Physical Settling**：以 odom 速度、IMU 姿态、关节、足端接触为静止判据；`t_settle` 需连续驻留且**满足最大采样间隔与覆盖率**（数据缺口不得当作静止）。`T_settle_max` 待真机校准后冻结。
 - **P1 Post-settle Stationarity**：固定窗口内**逐样本最大值**（不是首尾比较）的平移/航向/姿态变化。
 - **E1 Transient Excursion**：停止过程峰值位移/航向/角速度/线速度/姿态变化；包络由真机实测速度上限与减速特性导出，实测峰值必须报告。
@@ -118,7 +118,7 @@ flowchart LR
 - 所有原始日志、失败样本、SHA256 清单一并归档；阈值先冻结再跑正式确认集。
 - 数据质量是判据的一部分：覆盖率低、采样间隙超限、时钟域混算 → 该 episode **无效**（fail-closed），不得判为静止。
 - **R2 时钟**：主机侧排序与所有时长只用 `time.monotonic_ns()`（CLOCK_MONOTONIC）；UTC 仅审计/关联；设备时间戳单独记录；跨域换算必须带已验证映射。
-- **R3 强制**：`GATE_C_DATA_SCHEMA.json` v0.3 按 static/motion/fault-injection/containment_qualification 分级要求；记录完整性（record_integrity）与测试结果（test_outcome = PASS/FAIL/INCONCLUSIVE）分离——完整的失败 episode 仍是有效证据；事件显式区分 observed / not_observed / telemetry_unavailable；指标缺失必须带 state+reason 且不得判 PASS；`tools/gatec_schema_validator.py` 做确定性校验（事件顺序/时长一致性、覆盖率/最大间隔、轨迹与 SHA256 清单完整性、路径包含/符号链接逃逸、R1/R5 证据引用），并对畸形输入返回确定性错误而非崩溃。
+- **R3 强制**：`GATE_C_DATA_SCHEMA.json` v0.4 按 static/motion/fault-injection/containment_qualification 分级要求；记录完整性（record_integrity）与测试结果（test_outcome = PASS/FAIL/INCONCLUSIVE）分离——完整的失败 episode 与完整的低质量记录仍是有效证据（后者仅作为非验收证据）；事件显式区分 observed / not_observed / telemetry_unavailable；指标缺失必须带 state+reason 且不得判 PASS；证据引用为类型化对象（本地路径必须存在并入 Manifest；外部权威证据必须带批准身份与归档核验记录）；PASS 必须绑定冻结 QC 版本与 acceptance 引用；`tools/gatec_schema_validator.py` 做确定性校验（事件顺序/时长一致性、覆盖率/最大间隔、轨迹与 SHA256 清单完整性、路径包含/符号链接逃逸、Q-01 链接与包络、R1/R5 证据引用），并对畸形输入返回确定性错误而非崩溃。
 
 ## 7. 安全论证与中止
 
@@ -136,7 +136,7 @@ flowchart LR
 |---|---|---|---|
 | C-G0 | 硬件、软件、场地、人员、急停 | 本方案评审通过；实验室安全负责人批准 | 检查表逐项 PASS + 签字 |
 | C-G1 | 静态控制链路（禁止运动） | C-G0 通过；**R4：唯一一个运动抑制方法经厂商指导+实验室批准+风险评估，否则仅允许离线/HIL** | 全部可执行静态用例 PASS；物理控制链在无批准方法时保持 BLOCKED |
-| C-G2Q | 遏制资格验证（首次受控停止演练，单独授权） | C-G1 可执行用例通过；R1-A/B 证据；R5 清单；**本阶段自己的书面授权** | 产出 R1-C efficacy evidence（Q-01）；结果 FAIL/INCONCLUSIVE 时不得进入 C-G2 |
+| C-G2Q | 遏制资格验证（首次受控停止演练，单独授权） | C-G1 可执行用例通过；R1-A/B 证据；R5 清单；**本阶段自己的书面授权**；硬件急停激活记录；经批准的最小包络；独立批准的备用风险控制 | 产出 R1-C efficacy evidence（Q-01）；测量峰值必须在批准包络内；软件零速不得作为遏制代理；结果 FAIL/INCONCLUSIVE 时不得进入 C-G2 |
 | C-G2 | 低速正常停止 | C-G1 通过；**C-G2Q(Q-01) 通过并提供 efficacy_evidence_ref**；R1 B 证据；R5 清单；单独书面授权 | C1/S1/P1/E1 在低速包络内全过 |
 | C-G3 | 取消/并发/异常停止 | C-G2 通过；R1 B/C 与 R5 证据持续有效；异常注入演练授权 | 全部异常用例达到预期或明确记录 UNKNOWN |
 | C-G4 | 扩展条件（仅设计） | C-G3 通过 + 单独安全审批 | 设计评审通过（执行需另授权） |
@@ -153,10 +153,10 @@ flowchart LR
 | `GATE_C_SAFETY_CASE.md` | 风险分析、FMEA、急停边界、中止与处置 |
 | `GATE_C_TEST_MATRIX.md` | C0–C4 场景、前置、步骤、预期、中止、授权 |
 | `GATE_C_METRICS.md` | 真机 C1/S1/P1/E1 定义、时间戳、采样/时钟/丢包、校准与冻结规则 |
-| `GATE_C_DATA_SCHEMA.json` | Episode 数据结构 v0.3（stage-aware、outcome-aware、fail-closed） |
+| `GATE_C_DATA_SCHEMA.json` | Episode 数据结构 v0.4（evidence-bound、stage-aware、outcome-aware、fail-closed） |
 | `GATE_C_READINESS_CHECKLIST.md` | 真机测试准备检查表 |
 | `GATE_C_OPEN_QUESTIONS.md` | 所有 UNKNOWN / 待确认事项 |
-| `tools/gatec_schema_validator.py` / `tools/test_gatec_schema.py` | 确定性 schema 校验器与 RED/GREEN 测试（54 用例，含失败样本/事件缺失/清单安全/健壮性） |
+| `tools/gatec_schema_validator.py` / `tools/test_gatec_schema.py` | 确定性 schema 校验器与 RED/GREEN 测试（69 用例，含资格门控/证据绑定/低质量记录/清单安全/健壮性） |
 | `execution_report.{md,json}` | 任务执行报告 |
 
 ## 10. 边界（本任务）

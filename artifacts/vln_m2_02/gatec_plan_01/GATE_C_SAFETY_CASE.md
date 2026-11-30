@@ -57,11 +57,12 @@ R1-C 需要一次“运动中触发→停止”的演练，而 C-G2/C-G3 又要�
 
 1. **前置**：C-G0 全项 PASS；R1-A/B 证据完成；R5 隔离清单/证据完成；C-G1 可执行用例通过。
 2. **独立授权**：与 C-G2/C-G3 **分开**的书面授权（写入 `test.authorization_ref`），绑定机器人/固件/配置/场地/包络/人员。
-3. **运行包络**：建议 `max_v ≤ 0.2 m/s`、`max_w ≤ 0.3 rad/s`，标记区域内、单一连续动作、无载荷/坡度/复杂地面。
-4. **角色**：测试负责人（软件）+ 安全观察员（手持硬件急停）；按厂商/实验室要求增加第二操作员。
+3. **运行包络**：建议 `max_v ≤ 0.2 m/s`、`max_w ≤ 0.3 rad/s`，标记区域内、单一连续动作、无载荷/坡度/复杂地面；包络必须带**类型化批准证据**（本地归档），建议数值本身不构成授权。
+4. **角色**：测试负责人（软件）+ 安全观察员（手持硬件急停）；按厂商/实验室要求增加第二操作员；**独立批准的备用风险控制**（如牵引/挡停）必须在场且记录。
 5. **中止条件**：§4 全部硬性中止条件适用；任一触发按厂商/实验室流程处置。
-6. **证据**：`record_kind=containment_qualification`、`stage=C-G2Q`、`scenario=Q-01` 的完整记录（operators、授权、R1-A/B、R5、六类轨迹、manifest、C1/S1/P1/E1、`qualification{...result,efficacy_evidence_ref}`）；结果可 FAIL/INCONCLUSIVE，但记录本身必须是有效证据。
-7. **验收权威**：实验室安全负责人（`acceptance_authority`）。仅当 Q-01 PASS，其 `efficacy_evidence_ref` 才可作为后续 C-G2/C-G3 的 R1-C 证据；FAIL/INCONCLUSIVE → C-G2/C-G3 保持 NO-GO，需重新评审/授权。
+6. **激活与证据**：资格演练必须使用**安全级硬件急停**（`stop_mode=manual_hardware_estop`），记录激活被观测；**软件零速不得作为遏制代理**。记录 `record_kind=containment_qualification`、`stage=C-G2Q`、`scenario=Q-01`，包含 `pre_qualification`（A/B + 备用控制）、`qualification{...activation,envelope(+approval_ref),backup_control,result,efficacy_evidence_ref}`、六类轨迹、manifest；结果可 FAIL/INCONCLUSIVE，但记录本身必须是有效证据。
+7. **验收权威**：实验室安全负责人（`acceptance_authority`）。仅当 Q-01 PASS 且 **硬件激活被观测、测量峰值在批准包络内、备用控制获独立批准**，其记录链接才可作为后续 C-G2/C-G3 的 R1-C 证据；FAIL/INCONCLUSIVE → C-G2/C-G3 保持 NO-GO。
+8. **无循环**：C 的证据由本阶段产生；本阶段只要求 A/B、R5 与独立授权，不要求先前的 C 证据。C-G0 的 GO 按阶段适用：C-G0 就绪允许 C-G1/C-G2Q，C-G2/C-G3 另需 Q-01 通过。
 
 该阶段不削弱 R1：A/B 仍是前置；C 的证据来自一次受控、最低包络、L1 在场的演练，而不是推断。
 

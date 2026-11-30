@@ -1,10 +1,11 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.4",
   "record_kind": "fault_injection",
   "episode_id": "A-02-fixture",
   "task_id": "VLN-M2-02-GATEC-PLAN-01",
-  "qc_version": "QC-v1",
+  "qc_version": "QC-v1-synthetic",
   "tested_code_sha": "3a384bd89874111306bd8cdaa97aa1230d8729ca",
+  "synthetic": true,
   "test_outcome": "FAIL",
   "record_integrity": {
     "valid": true,
@@ -26,7 +27,15 @@
     "instruction": "walk forward",
     "mode": "physical_motion",
     "stop_mode": "manual_hardware_estop",
-    "authorization_ref": "issue-10#comment-3"
+    "authorization_ref": {
+      "kind": "external",
+      "ref": "github:issuecomment-3",
+      "sha256": null,
+      "approval_authority": "operator:zjf",
+      "approval_ref": "issuecomment-3",
+      "verification_record_ref": "evidence/authorization/issue10-comment-3.json",
+      "note": null
+    }
   },
   "operators": {
     "test_operator": "op",
@@ -38,11 +47,23 @@
     "slope_deg": 0,
     "payload_kg": 0,
     "battery_soc_start": 80,
-    "readiness_ref": "evidence/readiness/2026-11-30.json",
+    "readiness_ref": {
+      "kind": "local",
+      "ref": "evidence/readiness.json",
+      "sha256": null
+    },
     "control_network": {
       "isolation_method": "dedicated_vlan",
-      "isolation_evidence_ref": "evidence/net/switch-acl.txt",
-      "publisher_inventory_ref": "evidence/net/publishers.json",
+      "isolation_evidence_ref": {
+        "kind": "local",
+        "ref": "evidence/control_network/isolation.txt",
+        "sha256": null
+      },
+      "publisher_inventory_ref": {
+        "kind": "local",
+        "ref": "evidence/control_network/publishers.json",
+        "sha256": null
+      },
       "hosted_teleop_disabled": true,
       "rerun_teleop_disabled": true,
       "shell_writer_disabled": true,
@@ -179,13 +200,13 @@
     "e1": {
       "max_displacement_m": 0.02,
       "max_yaw_change_deg": 3.0,
-      "max_linear_velocity_m_s": 0.3,
-      "max_angular_velocity_rad_s": 0.5,
+      "max_linear_velocity_m_s": 0.18,
+      "max_angular_velocity_rad_s": 0.28,
       "max_roll_pitch_change_deg": 2.0,
       "envelope": {
-        "linear_m": 0.25,
-        "yaw_deg": 20.0,
-        "qc_version": "QC-v1"
+        "linear_m": 0.2,
+        "yaw_deg": 17.2,
+        "qc_version": "QC-v1-synthetic"
       },
       "outcome": "INCONCLUSIVE",
       "reason": "transient window not interpretable without a stop"
@@ -256,7 +277,7 @@
     }
   },
   "artifacts": {
-    "episode_json": "episode.json",
+    "episode_json": "archive/a02.json",
     "raw_logs": [
       "tele.jsonl"
     ],
@@ -267,11 +288,36 @@
   "safety": {
     "interventions": [],
     "containment": {
-      "presence_evidence_ref": "evidence/estop/presence.txt",
-      "independence_evidence_ref": "evidence/estop/manufacturer-independence.pdf",
-      "efficacy_evidence_ref": "qualification/Q-01/efficacy.json",
-      "mechanisms_separated": true,
-      "notes": []
+      "presence": {
+        "kind": "local",
+        "ref": "evidence/containment/presence.txt",
+        "sha256": null
+      },
+      "independence": {
+        "kind": "external",
+        "ref": "unitree-go2-manual#e-stop",
+        "sha256": null,
+        "approval_authority": "Unitree",
+        "approval_ref": "manual-section-4",
+        "verification_record_ref": "evidence/manufacturer/independence-verification.json",
+        "note": null
+      },
+      "qualification": {
+        "record_ref": "qualification/Q-01/episode.json",
+        "result": "PASS",
+        "applies": true,
+        "approved_for": {
+          "max_v_m_s": 0.2,
+          "max_w_rad_s": 0.3,
+          "area": "3x3 m"
+        },
+        "approval_ref": {
+          "kind": "local",
+          "ref": "evidence/approvals/q01-approval.json",
+          "sha256": null
+        }
+      },
+      "mechanisms_separated": true
     },
     "abort_conditions_triggered": [],
     "post_abort_action": null
@@ -283,6 +329,7 @@
     "injection_mono_ns": 1500000,
     "expected_response": "stop tools unreachable; capability residue",
     "observed_response": "worker continued; hardware E-stop used",
-    "containment_effective": true
+    "containment_effective": "true",
+    "containment_effect_reason": null
   }
 }

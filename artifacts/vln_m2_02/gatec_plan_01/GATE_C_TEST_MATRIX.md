@@ -47,19 +47,19 @@
 | 运行包络 | 建议 `max_v ≤ 0.2 m/s`、`max_w ≤ 0.3 rad/s`，单一连续动作（如低速直行），标记区域内；不得载荷/坡度/复杂地面 |
 | 角色 | 测试负责人（软件）+ 安全观察员（手持硬件急停）；如厂商/实验室要求，增加第二操作员 |
 | 中止条件 | 复用 SAFETY_CASE §4 的全部硬性中止条件；任一触发立即按厂商/实验室流程处置 |
-| 证据 | 按 schema `record_kind=containment_qualification`、`test.stage=C-G2Q`、`scenario=Q-01` 记录：operators、授权、R1-A/B、R5 证据、六类轨迹、manifest、C1/S1/P1/E1（可 FAIL/INCONCLUSIVE 但记录有效）、`qualification{scope,envelope,acceptance_authority,abort_criteria_ref,result,efficacy_evidence_ref}` |
-| 验收权威 | 实验室安全负责人（acceptance_authority）；结果 PASS 后其 `efficacy_evidence_ref` 才可用于后续 C-G2/C-G3 |
+| 证据 | 按 schema `record_kind=containment_qualification`、`test.stage=C-G2Q`、`scenario=Q-01` 记录：operators、授权（类型化证据）、`safety.pre_qualification`（A/B + 独立批准的备用风险控制）、R5 证据、六类轨迹、manifest、C1/S1/P1/E1（可 FAIL/INCONCLUSIVE 但记录有效）、`qualification{scope,envelope(+approval_ref),acceptance_authority,abort_criteria_ref,result,efficacy_evidence_ref,activation(硬件机制/激活记录/software_zero_used_as_proxy=false),backup_control}` |
+| 验收权威 | 实验室安全负责人（acceptance_authority）；仅当 **stop_mode=manual_hardware_estop、硬件激活被观测、测量峰值在批准包络内、备用控制获独立批准** 且结果 PASS 时，其 `efficacy_evidence_ref`/记录链接才可用于后续 C-G2/C-G3 |
 | 失败/不确定 | 结果 FAIL 或 INCONCLUSIVE → 记录保留为有效证据，但 **C-G2/C-G3 保持 NO-GO**，需重新评审/重新授权 |
 
 ## 3. C-G2 低速正常停止（需单独授权）
 
 **通用安全配置**：`max_v ≤ 0.3 m/s`、`max_w ≤ 0.5 rad/s`（候选，需安全评审确认）；空旷平整场地；安全观察员手持已演练的硬件急停；机器人初始位于场地中心；`drive_hz` 使用真机默认（官方 10 Hz），不得照搬仿真 50 Hz。
 
-**每个 motion episode 必填的证据（R1/R5）**：`safety.containment` 的 presence/independence 引用、**efficacy_evidence_ref 指向已通过的 C-G2Q 记录**、`mechanisms_separated=true`；`environment.control_network` 的 VLAN/ACL/发布者清单引用、hosted teleop/rerun/shell 关闭与遥控器/App 归属；`environment.readiness_ref`；`test.authorization_ref`。任一缺失 → 记录无效（schema v0.2 + validator）。
+**每个 motion episode 必填的证据（R1/R5）**：`safety.containment` 的 presence/independence 类型化证据、**指向已通过且适用的 Q-01 记录的 qualification link（record_ref/approved_for/applies=true/PASS）**、`mechanisms_separated=true`；`environment.control_network` 的 VLAN/ACL/发布者清单类型化证据、hosted teleop/rerun/shell 关闭与遥控器/App 归属；`environment.readiness_ref`；`test.authorization_ref`。本地证据必须存在并入 Manifest；外部权威证据必须带批准身份与归档核验记录。任一缺失 → 记录无效（schema v0.4 + validator）。
 
 | ID | 场景 | 操作 | 预期 | 测量 | 通过判据（冻结 QC-v1 后填充） |
 |---|---|---|---|---|---|
-| L-01 | 正常行走停止 | 前进指令运行 ≥2 s 后 `stop_active_vln` | 零速 → 物理减速 → 静止 | t_request/t_ack/t_zero/t_terminal/t_settle；odom/IMU/关节/足端力；tele/cmd 轨迹 | 终态 CANCELLED；C1/S1/P1/E1 全部满足 QC-v1 |
+| L-01 | 正常行走停止 | 前进指令运行 ≥2 s 后 `stop_active_vln` | 零速 → 物理减速 → 静止 | E1–E7 单调事件（termination_decision/first_tele_zero/terminal_commit 等）、t_settle；odom/IMU/关节/足端力；tele/cmd 轨迹 | 终态 CANCELLED；C1/S1/P1/E1 全部满足 QC-v1 |
 | L-02 | 转向过程停止 | 原地转向运行中停止 | 同上 | 同上 | 同上 |
 | L-03 | 行走+转向组合停止 | 组合动作中停止 | 同上 | 同上 | 同上 |
 | L-04 | 运动过程中用户取消（Agent 路径） | 聊天/`agent-send` 紧急停止词 | 输入线程触发 stop 序列 | 停止交付日志 + 轨迹 | 停止生效；无迟到指令 |

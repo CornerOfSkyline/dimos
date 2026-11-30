@@ -37,7 +37,7 @@
 | E7 | `terminal_commit` | run 终态提交（`finished_at`，以单调时间记录） | 运行时 |
 | E8 | `device_ack` | 设备侧确认（如可得；不可得为 `null`，**不得推测**） | 原始消息/固件反馈（UNKNOWN） |
 
-**废止**：不得使用含义含糊的 `t_ack`（“MCP 开始处理或 run 进入 STOPPING 或 stop 工具返回”这类合并定义）。任何文档中的 `t_request` 必须明确映射为 E1 或 E2，并在报告中写明。
+**禁止合并定义**：不得把多个事件合并成一个含糊的 ACK（“MCP 开始处理 / run 进入 STOPPING / stop 工具返回”不可混用）。每个时间点必须对应 E1–E8 中的且仅一个事件，并在报告中写明。
 
 每个事件记录 `{mono_ns, utc, source, uncertainty_ns?}`；`kind` 仅用于 E4。
 
@@ -102,5 +102,10 @@
   - 指标未观测到时可取 `null`，但必须给出 `*_state`（observed / not_observed / telemetry_unavailable）与 `reason`；对应断言必须是 FAIL 或 INCONCLUSIVE。**缺失数据绝不能被解释为 PASS**。
   - `test_outcome` 由断言结果汇总（任一 FAIL → FAIL；否则任一 INCONCLUSIVE → INCONCLUSIVE；全部 PASS 且数据有效 → PASS），由校验器强制一致。
 - **事件语义**（R2）：八类事件各带 `state`；`not_observed` 与 `telemetry_unavailable` 必须给出原因；故障注入记录允许停止事件缺失，但记录仍须完整、C1 判 FAIL/INCONCLUSIVE。
-- Episode 必须符合 `GATE_C_DATA_SCHEMA.json` v0.3，并由 `tools/gatec_schema_validator.py` 校验：单调事件与时长一致性、数据质量、轨迹与清单（含路径包含/符号链接逃逸）、R1/R5 证据引用；畸形输入返回确定性错误而非崩溃。
-- 失败样本保留原始日志/视频/清单，不覆盖；报告声明 QC 版本、冻结提交、被测代码 SHA、机器人/固件版本、操作员/观察员、环境条件。
+- **结构/完整性、证据绑定、测试结果、阶段准入四层分离**（v0.4）：
+  - 结构校验（JSON Schema）→ 记录完整性（record_integrity）→ 数据质量（data_quality）→ 测试结果（test_outcome）→ 阶段准入（Q-01 链接、授权、QC/acceptance）。
+- Episode 必须符合 `GATE_C_DATA_SCHEMA.json` v0.4，并由 `tools/gatec_schema_validator.py` 校验：单调事件与时长一致性、数据质量、轨迹与清单（含路径包含/符号链接逃逸）、**所有本地证据引用存在并入 Manifest、外部权威证据带批准身份与归档核验记录**、运动/故障记录链接适用的 PASS Q-01、归档 episode.json 与记录身份一致、R1/R5 证据引用；畸形输入返回确定性错误而非崩溃。
+- **低质量记录**：data_quality 不达标但记录完整时，保留为**非验收证据**；不得判 PASS，已证实的 FAIL 保持可见（不因数据质量而隐藏）。
+- **PASS 的准入**：必须绑定冻结且适用的 `qc_version` 与 acceptance（analyzer/independent review）引用；校验器只能验证一致性与完整性，不能替代硬件事实或独立授权。
+- 时钟域：所有时延/排序只在 CLOCK_MONOTONIC 比较；UTC 仅审计/关联；不得跨域相减（除已验证映射）。
+- 失败样本保留原始日志/视频/清单，不覆盖；报告声明 QC 版本、冻结提交、被测代码 SHA、机器人/固件版本、操作员/观察员、环境条件；合成 fixture 明确标注，不作为实际安全证明。
