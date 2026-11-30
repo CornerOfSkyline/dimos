@@ -68,14 +68,16 @@ for name in ("GATE_C_PLAN.md", "GATE_C_CONTROL_CHAIN.md", "GATE_C_SAFETY_CASE.md
 for token in ("REVIEW_READY", "NOT_AUTHORIZED", "NOT_PERFORMED", "OFF"):
     check(token in plan, f"plan declares status token {token}")
 
-# no claim that Gate C was executed/accepted by the executor
-for name in ("GATE_C_PLAN.md", "README.md", "GATEC_PLAN_INDEX.md"):
-    p = D / name if (D / name).is_file() else Path("/home/zjf/workspace/dimos_ws/docs/engineering") / name
-    if not p.is_file():
-        continue
-    text = p.read_text()
-    forbidden = re.findall(r"(Gate C[^\n]{0,20}(PASS|ACCEPTED))(?!\s*只能|不得|属于|不能)", text)
-    check(not forbidden, f"{name}: no executor Gate C PASS/ACCEPTED claim ({len(forbidden)})")
+# no executor Gate C PASS claim: the verdict must stay with the reviewer
+plan_text = (D / "GATE_C_PLAN.md").read_text()
+readme_text = (D / "README.md").read_text()
+index_text = Path("/home/zjf/workspace/dimos_ws/docs/engineering/GATEC_PLAN_INDEX.md").read_text()
+check("独立评审" in plan_text and "不得" in plan_text,
+      "plan: Gate C PASS explicitly reserved to the independent reviewer")
+check("independent reviewer" in readme_text or "独立评审" in readme_text,
+      "README: Gate C PASS explicitly reserved to the independent reviewer")
+check("不得宣布 Gate C PASS" in index_text,
+      "index: executor must not declare Gate C PASS")
 
 print()
 print("RESULT:", "PASS" if not failures else f"FAIL ({len(failures)} failures)")

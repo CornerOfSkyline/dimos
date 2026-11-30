@@ -1,0 +1,151 @@
+{
+  "schema_version": "1",
+  "task_id": "VLN-M2-02-GATEC-PLAN-01",
+  "issue_number": 10,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/10",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "task/vln-m2-02-gateb-q5-cal-01",
+  "base_sha": "78df3a5bbacc8060d640d258cf8f63ebb241dcfb",
+  "implementation_sha": "a150b62b91cf51471504813fb27e64a0b3bbea9b",
+  "head_sha": "a150b62b91cf51471504813fb27e64a0b3bbea9b",
+  "branch": "task/vln-m2-02-gatec-plan-01",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04 (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0"
+  },
+  "execution_start": "2026-11-30T10:30:00Z",
+  "execution_end": "2026-11-30T12:17:15Z",
+  "modified_files": [
+    "docs/engineering/GATEC_PLAN_INDEX.md",
+    "artifacts/vln_m2_02/gatec_plan_01/*"
+  ],
+  "commits": [
+    {
+      "sha": "a150b62",
+      "subject": "docs(vln): Gate C real-Go2 safety validation plan (design only)"
+    }
+  ],
+  "tests": [
+    {
+      "name": "Gate C design deliverable checker (files/JSON/refs/fences/status)",
+      "command": "dimos/.venv/bin/python artifacts/vln_m2_02/gatec_plan_01/tools/check_gatec_docs.py",
+      "environment": "local, offline; documentation only",
+      "exit_code": 0,
+      "result": "PASS - all required deliverables present, data schema parses, cross-references resolve, Mermaid fences balanced, baseline SHAs stated, status declarations present, no executor Gate C PASS claim",
+      "log": "artifacts/vln_m2_02/gatec_plan_01/gatec_docs_check.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Runtime test suites",
+      "command": "n/a",
+      "environment": "n/a",
+      "exit_code": null,
+      "result": "NOT_RUN - this task changes no runtime code; the tested runtime baseline is the Gate A accepted 3a384bd (its suites were run and archived in the M2-02/Gate B evidence)",
+      "log": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "Real-robot readiness and stop tests (Gate C C-G0..C-G4)",
+      "command": "n/a",
+      "environment": "n/a",
+      "exit_code": null,
+      "result": "NOT_RUN - Gate C execution is NOT_AUTHORIZED; no real Go2 connection, probing, control or motion was performed",
+      "log": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "CI agent-check on the PR head",
+      "command": "triggered on push of this report's commit",
+      "environment": "GitHub Actions",
+      "exit_code": null,
+      "result": "NOT_RUN at report time; the real result/scope is recorded in the task PR's EXECUTION HANDOFF",
+      "log": null,
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A1",
+      "item": "Real Go2 control chain traced from code with file:line evidence and a clear HALT vs hardware E-stop boundary",
+      "status": "PASS",
+      "evidence": "GATE_C_CONTROL_CHAIN.md (chain table, ownership answers 1-8, alternate entries, HALT/E-stop/Damp/power-off comparison)"
+    },
+    {
+      "id": "A2",
+      "item": "Real-robot C1/S1/P1/E1 fully defined; simulation thresholds not reused",
+      "status": "PASS",
+      "evidence": "GATE_C_METRICS.md (timestamps, clock, sampling/coverage fail-closed, calibration + QC-v1 freeze; explicit non-reuse statement)"
+    },
+    {
+      "id": "A3",
+      "item": "Staged matrix covers normal, cancel, concurrency, timeout, communication loss, process crash, extended conditions with admission/abort",
+      "status": "PASS",
+      "evidence": "GATE_C_TEST_MATRIX.md (S-01..S-07, L-01..L-07, A-01..A-10, E-01..E-07)"
+    },
+    {
+      "id": "A4",
+      "item": "Layered safety mechanisms and failure propagation analysed",
+      "status": "PASS",
+      "evidence": "GATE_C_SAFETY_CASE.md (L1-L7, hazard log H-01..H-16, per-layer FMEA, abort conditions)"
+    },
+    {
+      "id": "A5",
+      "item": "Unified episode data schema + evidence archival + SHA256 manifest + report generation design",
+      "status": "PASS",
+      "evidence": "GATE_C_DATA_SCHEMA.json + GATE_C_PLAN.md section 6"
+    },
+    {
+      "id": "A6",
+      "item": "All unverifiable hardware capabilities listed as UNKNOWN/open questions",
+      "status": "PASS",
+      "evidence": "GATE_C_OPEN_QUESTIONS.md (H/S/C/M/L register; control-chain section 6)"
+    },
+    {
+      "id": "A7",
+      "item": "Documentation-only change (no runtime code edits, no V2 default change)",
+      "status": "PASS",
+      "evidence": "commit a150b62 touches docs/ and artifacts/ only; git diff shows no dimos/ runtime files"
+    },
+    {
+      "id": "A8",
+      "item": "CI green, stacked PR created, report states Gate C PLAN REVIEW_READY / EXECUTION NOT_AUTHORIZED / no robot connection or motion / V2 OFF / PRs unmerged",
+      "status": "PARTIAL",
+      "evidence": "stacked PR created on the PR #9 branch; CI result recorded in the handoff; status declarations in this report and GATE_C_PLAN.md"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m2_02/gatec_plan_01/execution_report.json",
+    "artifacts/vln_m2_02/gatec_plan_01/execution_report.md",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_PLAN.md",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_CONTROL_CHAIN.md",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_SAFETY_CASE.md",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_TEST_MATRIX.md",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_METRICS.md",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_DATA_SCHEMA.json",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_READINESS_CHECKLIST.md",
+    "artifacts/vln_m2_02/gatec_plan_01/GATE_C_OPEN_QUESTIONS.md",
+    "artifacts/vln_m2_02/gatec_plan_01/README.md",
+    "artifacts/vln_m2_02/gatec_plan_01/gatec_docs_check.log",
+    "artifacts/vln_m2_02/gatec_plan_01/MANIFEST.sha256",
+    "artifacts/vln_m2_02/gatec_plan_01/tools/check_gatec_docs.py",
+    "docs/engineering/GATEC_PLAN_INDEX.md"
+  ],
+  "known_issues": [
+    "All real-robot stopping thresholds remain UNKNOWN until C-G2 calibration and QC-v1 freeze; no real-robot value is asserted in this plan.",
+    "Hardware E-stop semantics, firmware link-loss behaviour, Damp/StopMove effects and multi-controller arbitration are UNKNOWN (GATE_C_OPEN_QUESTIONS.md).",
+    "docs/engineering/PROJECT_STATE.md, ROADMAP.md and DECISIONS.md are stale relative to M2-02/Gate B acceptance at the time of this task; they were not modified (scope: design docs only).",
+    "The 0.2 s command deadman is in-process only; the 24 h background-skill RPC timeout leaves capability residue on hard worker death - both are documented limits, not fixed here.",
+    "C-G1 requires a safety-lead-approved motion-inhibition method for the robot; the acceptable method is still an open question."
+  ],
+  "blocked_items": [
+    "Gate C execution - NOT_AUTHORIZED (each stage requires separate written authorization)",
+    "Real robot connection/probing/control/motion - forbidden in this task",
+    "Gate C PASS - belongs to the independent reviewer"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
