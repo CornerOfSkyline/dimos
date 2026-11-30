@@ -7,12 +7,12 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/11",
   "base_branch": "task/vln-m2-02-gateb-q5-cal-01",
   "base_sha": "78df3a5bbacc8060d640d258cf8f63ebb241dcfb",
-  "implementation_sha": "7fe186f4abec1438701363e8d00d3ff13bfa8e83",
-  "head_sha": "7fe186f4abec1438701363e8d00d3ff13bfa8e83",
-  "previous_reviewed_head_sha": "4fcaa5fb44189c6d401085ddfe3b989e93b0663c",
-  "previous_review_comment_id": 7279790665,
+  "implementation_sha": "25a2a8b9399c074091d9b1e33f65224a34cb917d",
+  "head_sha": "25a2a8b9399c074091d9b1e33f65224a34cb917d",
+  "previous_reviewed_head_sha": "8736c3cc1717d392c3547ba711ff851431c1c23e",
+  "previous_review_comment_id": 7283527159,
   "final_pr_head": null,
-  "final_pr_head_note": "This report is a PRE-FINAL-HEAD snapshot: it cannot contain its own trailing report commit's SHA or that commit's CI result. The authoritative final PR #11 head (three-way verified: local == git ls-remote == GitHub PR API) and the final-head CI run/job are recorded in the PR #11 EXECUTION HANDOFF for this rework.",
+  "final_pr_head_note": "PRE-FINAL-HEAD snapshot: this report cannot contain its own trailing report commit's SHA or CI result. The authoritative final PR #11 head (three-way verified: local == git ls-remote == GitHub PR API) and the final-head CI run/job are recorded in the PR #11 EXECUTION HANDOFF for rework 02.",
   "branch": "task/vln-m2-02-gatec-plan-01",
   "executor": "claude-code",
   "execution_environment": {
@@ -21,35 +21,44 @@
     "git": "2.34.1",
     "gh": "2.4.0"
   },
-  "execution_start": "2026-11-30T13:30:00Z",
-  "execution_end": "2026-11-30T15:11:15Z",
+  "execution_start": "2026-11-30T14:00:00Z",
+  "execution_end": "2026-11-30T15:55:00Z",
   "modified_files": [
     "docs/engineering/GATEC_PLAN_INDEX.md",
     "artifacts/vln_m2_02/gatec_plan_01/*"
   ],
   "commits": [
     {
-      "sha": "7fe186f",
-      "subject": "docs(vln): Gate C rework R1-R5 \u2014 containment A/B/C, monotonic events, fail-closed schema v0.2"
+      "sha": "25a2a8b",
+      "subject": "docs(vln): Gate C rework 02 R1-R5 \u2014 outcome-aware schema v0.3, fault events, containment qualification, hardened validator, portable checker"
     }
   ],
   "tests": [
     {
-      "name": "Schema RED probe (v0.1 accepted an incomplete motion record)",
-      "command": "dimos/.venv/bin/python tools/gatec_schema_red_probe.py",
-      "environment": "local, offline (jsonschema 4.26.0)",
+      "name": "Rework-02 RED probe (six defects before the fix)",
+      "command": "dimos/.venv/bin/python tools/gatec_rework02_red_probe.py",
+      "environment": "local, offline",
       "exit_code": 0,
-      "result": "RED demonstrated: schema v0.1 accepted a motion record missing operators, authorization, stop mode, containment/isolation evidence, all traces, manifest, coverage and C1/S1/P1/E1 results",
-      "log": "artifacts/vln_m2_02/gatec_plan_01/rework_01_red_schema.log",
+      "result": "RED demonstrated: R1 complete failed static record rejected; R2 fault record without zero command rejected; R4a manifest traversal accepted; R4b symlink escape accepted; R4c malformed nested field crashed (TypeError); R5 checker failed in a simulated other checkout (hardcoded path)",
+      "log": "artifacts/vln_m2_02/gatec_plan_01/rework_02_red.log",
       "status": "PASS"
     },
     {
-      "name": "Schema v0.2 fail-closed test suite (26 cases)",
+      "name": "Schema v0.3 deterministic test suite (54 cases)",
       "command": "dimos/.venv/bin/python tools/test_gatec_schema.py",
       "environment": "local, offline",
       "exit_code": 0,
-      "result": "GREEN 26/26: valid static (no fabricated motion metrics), physical static with approved motion-inhibition refs, valid motion, valid fault injection accepted; missing authorization/operators/traces/null metrics/low coverage/large gap/missing containment/missing isolation/empty raw logs/empty manifest/valid=true-with-null-coverage/C1 contradiction rejected; monotonic ordering and zero_latency mismatch rejected; manifest SHA256 mismatch/duplicates/traversal/missing file rejected",
-      "log": "artifacts/vln_m2_02/gatec_plan_01/rework_01_green_schema.log",
+      "result": "GREEN 54/54 (keeps the previous 26 intents): valid motion/static/qualification accepted; failed static, never-settled motion, C1-failed motion and fault-without-zero are VALID records (R1/R2); missing authorization/operators/traces, null-with-PASS, low coverage, large gap, missing containment/isolation, empty logs/manifest, inconsistent outcomes rejected; manifest SHA mismatch/duplicates/traversal/malformed digest/extra-bad-hash rejected; sha256_manifest traversal/absolute path and symlink escapes rejected; malformed nested input returns errors without crashing",
+      "log": "artifacts/vln_m2_02/gatec_plan_01/rework_02_green_schema.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Documentation checker portability (R5)",
+      "command": "dimos/.venv/bin/python tools/test_gatec_docs_portability.py",
+      "environment": "local, offline; three working directories",
+      "exit_code": 0,
+      "result": "3/3 PASS with identical output: repo root, a different cwd, and explicit --repo-root",
+      "log": "artifacts/vln_m2_02/gatec_plan_01/rework_02_portability.log",
       "status": "PASS"
     },
     {
@@ -57,7 +66,7 @@
       "command": "dimos/.venv/bin/python tools/check_gatec_docs.py",
       "environment": "local, offline",
       "exit_code": 0,
-      "result": "PASS: deliverables present, schema v0.2 + conditional rules, cross-refs, Mermaid fences, baseline SHAs, status declarations, reviewer-only Gate C PASS, 32-item UNKNOWN count, MANIFEST coverage/existence/SHA-256/duplicates/traversal",
+      "result": "PASS: schema v0.3 + conditionals, deliverables, cross-refs, fences, baselines, status declarations, reviewer-only Gate C PASS, 32-item UNKNOWN count, manifest coverage/existence/SHA-256/containment",
       "log": "artifacts/vln_m2_02/gatec_plan_01/gatec_docs_check.log",
       "status": "PASS"
     },
@@ -66,7 +75,7 @@
       "command": "n/a",
       "environment": "n/a",
       "exit_code": null,
-      "result": "NOT_RUN - no runtime code changed (git diff shows docs/artifacts only); the tested runtime baseline remains the Gate A accepted 3a384bd",
+      "result": "NOT_RUN - no runtime code changed (git diff 78df3a5..HEAD -- dimos/ is empty)",
       "log": null,
       "status": "NOT_RUN"
     },
@@ -84,7 +93,7 @@
       "command": "triggered on push of this report's trailing commit",
       "environment": "GitHub Actions",
       "exit_code": null,
-      "result": "NOT_RUN at report time (pre-final-head snapshot); the final-head run/job, scope and result are recorded in the PR #11 EXECUTION HANDOFF",
+      "result": "NOT_RUN at report time (pre-final-head snapshot); final-head run/job and scope recorded in the PR #11 EXECUTION HANDOFF",
       "log": null,
       "status": "NOT_RUN"
     }
@@ -92,97 +101,82 @@
   "acceptance_checks": [
     {
       "id": "A1",
-      "item": "Real Go2 control chain traced from code with file:line evidence and a clear HALT vs hardware E-stop boundary",
+      "item": "Real Go2 control chain traced from code; HALT vs hardware E-stop boundary",
       "status": "PASS",
-      "evidence": "GATE_C_CONTROL_CHAIN.md (chain, five mechanisms, R1 A/B/C, R5 model, alternate entries)"
+      "evidence": "GATE_C_CONTROL_CHAIN.md"
     },
     {
       "id": "A2",
-      "item": "Real-robot C1/S1/P1/E1 fully defined with monotonic clocks; simulation thresholds not reused",
+      "item": "Real C1/S1/P1/E1 with monotonic clocks; sim thresholds not reused; record/data/outcome separation",
       "status": "PASS",
-      "evidence": "GATE_C_METRICS.md (CLOCK_MONOTONIC events E1-E8, UTC separate, device stamps separate, mapping/uncertainty/drift, QC-v1 freeze; Q5-v2 non-reuse)"
+      "evidence": "GATE_C_METRICS.md \u00a71\u2013\u00a77"
     },
     {
       "id": "A3",
-      "item": "Staged matrix covers normal, cancel, concurrency, timeout, communication loss, process crash and extended conditions with admission/abort",
+      "item": "Staged matrix incl. C-G2Q qualification, normal/cancel/concurrency/timeout/comms loss/process crash/extended",
       "status": "PASS",
-      "evidence": "GATE_C_TEST_MATRIX.md (S/L/A/E series; R1/R5 per-episode evidence; R4 C-G1 BLOCKED)"
+      "evidence": "GATE_C_TEST_MATRIX.md; GATE_C_SAFETY_CASE.md \u00a72.4"
     },
     {
       "id": "A4",
-      "item": "Layered safety mechanisms and failure propagation analysed (five mechanisms separated)",
+      "item": "Layered safety and failure propagation (five mechanisms separated)",
       "status": "PASS",
-      "evidence": "GATE_C_SAFETY_CASE.md (L1a/L1b, hazard log H-01..H-16, abort conditions, mechanism-separated post-abort)"
+      "evidence": "GATE_C_SAFETY_CASE.md"
     },
     {
       "id": "A5",
-      "item": "Fail-closed stage-aware episode schema + evidence archival + SHA256 manifest + deterministic validation",
+      "item": "Outcome-aware stage-aware fail-closed schema v0.3 + hardened validator + manifest + deterministic tests",
       "status": "PASS",
-      "evidence": "GATE_C_DATA_SCHEMA.json v0.2 + tools/gatec_schema_validator.py + 26-case tests + manifest checker"
+      "evidence": "GATE_C_DATA_SCHEMA.json v0.3; tools/gatec_schema_validator.py; 54-case suite; RED probe"
     },
     {
       "id": "A6",
       "item": "All unverifiable hardware capabilities listed as UNKNOWN (32 items)",
       "status": "PASS",
-      "evidence": "GATE_C_OPEN_QUESTIONS.md (H10/S6/C7/M5/L4 = 32); count synchronized in README/index/report"
+      "evidence": "GATE_C_OPEN_QUESTIONS.md (H10/S6/C7/M5/L4)"
     },
     {
       "id": "A7",
-      "item": "Documentation-only change (no runtime code edits, no V2 default change)",
+      "item": "Documentation/schema/tooling-only change (no runtime, no V2 default change)",
       "status": "PASS",
-      "evidence": "commit 7fe186f touches docs/ and artifacts/ only; no dimos/ runtime files"
+      "evidence": "commit 25a2a8b; no dimos/ runtime diff"
     },
     {
       "id": "A8",
-      "item": "Stacked PR created, CI on the final head, status declarations",
+      "item": "Stacked PR #11 updated; final-head CI recorded in the handoff; status declarations",
       "status": "PASS",
-      "evidence": "PR #11 (stacked on the PR #9 branch) updated; final-head CI result recorded in the EXECUTION HANDOFF; status declarations in this report and GATE_C_PLAN.md"
+      "evidence": "PR #11; final-head CI in the EXECUTION HANDOFF"
     }
   ],
   "revision": {
-    "review_comment_id": 7279790665,
-    "reviewed_head_sha": "4fcaa5fb44189c6d401085ddfe3b989e93b0663c",
+    "review_comment_id": 7283527159,
+    "reviewed_head_sha": "8736c3cc1717d392c3547ba711ff851431c1c23e",
     "verdict": "REWORK_REQUIRED",
     "items": [
       {
         "id": "R1",
         "status": "ADDRESSED",
-        "fix": "three verification objectives A/B/C; independence requires manufacturer documentation or approved safety architecture; B unproven -> C-G2/C-G3 NO-GO; five mechanisms separated"
+        "fix": "record_integrity vs test_outcome (PASS/FAIL/INCONCLUSIVE); complete failed episodes are valid; null metrics require state+reason and never PASS; fixtures for failed static, never-settled, C1-failed"
       },
       {
         "id": "R2",
         "status": "ADDRESSED",
-        "fix": "CLOCK_MONOTONIC for ordering/durations; UTC separate; device stamps separate; clock mapping/uncertainty/drift; eight explicit events; no cross-domain subtraction; no ambiguous t_ack"
+        "fix": "stateful events (observed/not_observed/telemetry_unavailable + reason); fault records may lack zero-command events and remain valid with C1 FAIL; tests for missing/unavailable zero events"
       },
       {
         "id": "R3",
         "status": "ADDRESSED",
-        "fix": "schema v0.2 stage-aware fail-closed + deterministic validator + fixtures + 26-case RED/GREEN tests; invalid data quality/missing evidence invalidates motion records"
+        "fix": "C-G2Q/Q-01 containment-qualification stage with independent authorization, envelope, roles, abort, evidence, acceptance authority; PASS ref unlocks C-G2/C-G3"
       },
       {
         "id": "R4",
         "status": "ADDRESSED",
-        "fix": "physical C-G1 BLOCKED until one manufacturer-supported, lab-approved, risk-assessed motion-inhibition method; otherwise offline/HIL and deferred physical test"
+        "fix": "bundle-root containment for manifest/artifacts (absolute/traversal/symlink rejected); every manifest entry validated; malformed input returns deterministic errors"
       },
       {
         "id": "R5",
         "status": "ADDRESSED",
-        "fix": "configuration-based control-network isolation (VLAN/ACL/publisher inventory/disabled teleop+rerun/no shell writer/ownership) recorded in readiness snapshot and every motion/fault episode; missing inventory -> NO-GO"
-      },
-      {
-        "id": "P2-1",
-        "status": "ADDRESSED",
-        "fix": "UNKNOWN register corrected to 32 (H10/S6/C7/M5/L4) and synchronized across README, index and report"
-      },
-      {
-        "id": "P2-2",
-        "status": "ADDRESSED",
-        "fix": "checker verifies manifest path coverage, existence, SHA-256 equality, duplicates and traversal"
-      },
-      {
-        "id": "P2-3",
-        "status": "ADDRESSED",
-        "fix": "report synchronized with PR #11 and distinguishes base/implementation/previously-reviewed/final head; explicitly a pre-final-head snapshot pointing to the handoff for the authoritative head and CI"
+        "fix": "checker derives repo root from __file__ or --repo-root; portability test from three working directories with identical output"
       }
     ]
   },
@@ -200,30 +194,33 @@
     "artifacts/vln_m2_02/gatec_plan_01/README.md",
     "artifacts/vln_m2_02/gatec_plan_01/MANIFEST.sha256",
     "artifacts/vln_m2_02/gatec_plan_01/gatec_docs_check.log",
-    "artifacts/vln_m2_02/gatec_plan_01/rework_01_red_schema.log",
-    "artifacts/vln_m2_02/gatec_plan_01/rework_01_green_schema.log",
+    "artifacts/vln_m2_02/gatec_plan_01/rework_02_red.log",
+    "artifacts/vln_m2_02/gatec_plan_01/rework_02_green_schema.log",
+    "artifacts/vln_m2_02/gatec_plan_01/rework_02_portability.log",
     "artifacts/vln_m2_02/gatec_plan_01/report_selector.log",
     "artifacts/vln_m2_02/gatec_plan_01/tools/check_gatec_docs.py",
     "artifacts/vln_m2_02/gatec_plan_01/tools/gatec_schema_validator.py",
-    "artifacts/vln_m2_02/gatec_plan_01/tools/gatec_schema_red_probe.py",
+    "artifacts/vln_m2_02/gatec_plan_01/tools/gatec_rework02_red_probe.py",
     "artifacts/vln_m2_02/gatec_plan_01/tools/test_gatec_schema.py",
+    "artifacts/vln_m2_02/gatec_plan_01/tools/test_gatec_docs_portability.py",
     "artifacts/vln_m2_02/gatec_plan_01/tools/fixtures/*",
     "docs/engineering/GATEC_PLAN_INDEX.md"
   ],
   "known_issues": [
-    "All real-robot stopping thresholds remain UNKNOWN until C-G2 calibration and QC-v1 freeze; no real-robot value is asserted.",
-    "If the independent stop-path proof (R1 B) is unavailable, C-G2/C-G3 stay NO-GO - this is a hard precondition, not a documentation item.",
-    "Physical C-G1 is BLOCKED until one motion-inhibition method is manufacturer-supported, laboratory-approved and risk-assessed (R4).",
+    "All real-robot stopping thresholds remain UNKNOWN until C-G2 calibration and QC-v1 freeze.",
+    "If the independent stop-path proof (R1 B) is unavailable, C-G2/C-G3 stay NO-GO.",
+    "The R1-C efficacy evidence can now only come from an independently authorized C-G2Q/Q-01 qualification; FAIL/INCONCLUSIVE keeps subsequent stages NO-GO.",
+    "Physical C-G1 remains BLOCKED until one manufacturer-supported, laboratory-approved and risk-assessed motion-inhibition method exists.",
     "The 32 registered UNKNOWN items (H10/S6/C7/M5/L4) remain open.",
-    "docs/engineering/PROJECT_STATE.md, ROADMAP.md and DECISIONS.md are stale relative to M2-02/Gate B and were not modified (scope: design docs only).",
-    "0.2 s command deadman is in-process only; the 24 h background-skill RPC timeout leaves capability residue on hard worker death (documented, not changed here).",
-    "Schema validator coverage/max-gap defaults (0.95 / 0.10 s) are tooling defaults pending QC-v1 and must be overridden by the frozen values in confirmation runs."
+    "PROJECT_STATE.md / ROADMAP.md / DECISIONS.md are stale relative to M2-02/Gate B and were not modified (scope).",
+    "0.2 s command deadman is in-process only; the 24 h background-skill RPC timeout leaves capability residue on hard worker death (documented).",
+    "Schema validator coverage/max-gap defaults (0.95 / 0.10 s) are tooling defaults pending QC-v1."
   ],
   "blocked_items": [
     "Gate C execution - NOT_AUTHORIZED (each stage requires separate written authorization)",
     "Real robot connection/probing/scan/control/motion - forbidden in this task",
     "C-G1 physical execution - BLOCKED until an approved motion-inhibition method exists",
-    "C-G2/C-G3 - NO-GO until R1 B evidence and R5 control-network inventory exist",
+    "C-G2/C-G3 - NO-GO until R1 B evidence, a PASS C-G2Q qualification, and the R5 inventory exist",
     "Gate C PASS - belongs to the independent reviewer"
   ],
   "execution_status": "REVIEW_READY",
