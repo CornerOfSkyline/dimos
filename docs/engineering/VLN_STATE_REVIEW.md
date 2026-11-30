@@ -34,11 +34,13 @@ global_config.vln_policy == "streamvln" else active_vln_skill` (default
 **ActiveVLN**; StreamVLN is an opt-in blueprint/config choice; both are not
 instantiated in one stack by this blueprint).
 
-**One shared adapter and recovery mechanism.** Both policy skills share the
-SAME execution adapter and recovery supervisor: `stream_vln/skill.py:494-500`
-binds `_execute_via_adapter`, `_adapter_costmap`, `_recovery_supervisor` to
-`ActiveVlnSkill`'s implementations ("one adapter, both policies" — the double
-policy consistency invariant). Neither skill has a private recovery path.
+**Shared adapter and recovery IMPLEMENTATIONS (per-skill cached state).** Both
+policy skills use the SAME implementations: `stream_vln/skill.py:494-500` binds
+`_execute_via_adapter`, `_adapter_costmap`, `_recovery_supervisor` to
+`ActiveVlnSkill`'s methods ("one adapter, both policies" — the double policy
+consistency invariant). This is shared *code*, not one process-wide instance:
+each skill keeps its own lazily-built, per-run cached adapter/supervisor state
+(`_recovery_supervisor()` → per-run `_recovery_sup`, `active_vln/skill.py:677-699`).
 
 **Execution modes** (configuration options of `ActiveVlnConfig` / `StreamVlnConfig`;
 defaults are the reviewed code's defaults — this is NOT a claim about any running
@@ -46,15 +48,18 @@ process configuration, which remains UNVERIFIED):
 
 | Mode | Config | Default | Behavior |
 |---|---|---|---|
-| **V0 legacy** | `execution_mode="legacy"` (`active_vln/skill.py:113`, `stream_vln/skill.py:95`) | **DEFAULT (both)** | direct `_pd_drive` PD homing, byte-identical to M1 |
+| **V0 legacy** | `execution_mode="legacy"` (`active_vln/skill.py:115`, `stream_vln/skill.py:97`) | **DEFAULT (both)** | direct `_pd_drive` PD homing, byte-identical to M1 |
 | **V1 supervised** | `execution_mode="supervised"` (opt-in) | off | each action through `VlnExecutionAdapter`: costmap feasibility pre-check (honest data age), structured per-action result |
 | **V2 supervised + recovery** | `recovery_enabled=True` (`active_vln/skill.py:136`, `stream_vln/skill.py:118`) | **False (both)** | V1 + `RecoverySupervisor` classification/halt (single BLOCKED re-observes; consecutive blocks / safety rejections / no-progress / time budget halt with explicit reason; advice-only) |
 
-Both skills have a **conditional feedback bridge**: `_publish_execution_feedback`
-(`active_vln/skill.py:702`) and `_publish_execution_feedback_stream`
-(`stream_vln/skill.py:501`) project the last structured action into
-`VlnTaskRuntime.set_feedback(...)` → `TaskSnapshot.last_feedback` (only on the
-supervised/structured path).
+The runtime/cockpit **feedback bridge is V2-ONLY**:
+`_publish_execution_feedback` (`active_vln/skill.py:702`) and
+`_publish_execution_feedback_stream` (`stream_vln/skill.py:501`) project the
+last action into `VlnTaskRuntime.set_feedback(...)` → `TaskSnapshot.last_feedback`,
+but both call sites are gated on `self._recovery_supervisor() is not None`
+(`active_vln/skill.py:632`, `stream_vln/skill.py:413`) — i.e. `recovery_enabled=True`
+(meaningful use also needs `execution_mode="supervised"`). **V1 alone produces an
+internal structured adapter result and does NOT publish it through this bridge.**
 
 ```mermaid
 flowchart LR
@@ -64,19 +69,23 @@ global_config.vln_policy] -->|"activevln (default)"| S2[ActiveVlnSkill
 active_vln/skill.py:331]
   B -->|"streamvln (opt-in)"| S1[StreamVlnSkill
 stream_vln/skill.py:179]
-  S1 -.->|"shares adapter/recovery
-skill.py:494-500"| SH
-  S2 --> SH[Shared execution path
-_execute_via_adapter + _recovery_supervisor
-normalized: :677-700 / :764-805, stream: :475-497]
-  SH -->|"V0 legacy"| PD[_pd_drive → tele_cmd_vel]
-  SH -->|"V1 supervised"| AD[VlnExecutionAdapter
-structured result]
-  AD -->|"V2 recovery_enabled"| RS[RecoverySupervisor
-halt/advice only]
-  RS --> PD
-  PD --> RUNTIME[VlnTaskRuntime
-snapshot + feedback]
+  S1 -.->|"shared implementations
+skill.py:494-500"| S2
+  S2 -->|"V0 legacy"| PD0[_pd_drive → tele_cmd_vel]
+  S2 -->|"V1 supervised"| AD[VlnExecutionAdapter.execute
+safety pre-check, then calls
+_pd_drive internally :244-330]
+  AD --> PD[_pd_drive → tele_cmd_vel]
+  PD --> RES[VlnActionResult]
+  AD --> RES
+  RES -->|"V2 + recovery_enabled"| OBS[RecoverySupervisor.observe
+post-action advice ONLY
+:757-805]
+  OBS -->|"disposition → next-loop decision
+(halt/re-observe/continue)"| S2
+  PD0 --> RUNTIME[VlnTaskRuntime
+snapshot]
+  RES -->|"V2 feedback bridge only"| RUNTIME
 ```
 
 ### Layer interfaces (concrete)
@@ -85,11 +94,13 @@ snapshot + feedback]
 |---|---|---|---|
 | Blueprint | `_vln_skill` — `robot/unitree/go2/blueprints/agentic/unitree_go2_agentic_activevln.py:46` | `global_config.vln_policy` ("activevln" default / "streamvln") | one VLN skill module |
 | ActiveVLN skill | `ActiveVlnSkill` — `navigation/experimental/active_vln/skill.py:331` | `color_image: In[Image]` (:345), `odom: In[PoseStamped]` (:346), `global_costmap: In[OccupancyGrid]` (:351); instruction string | MCP tools: `active_vln(instruction)` (:474), `get_vln_task_status(run_id)` (:426), `stop_active_vln()` (:406) |
-| ActiveVLN model call | `ActiveVlnConfig.base_url = "http://localhost:8003/v1"` (:111) | image frames + instruction | **OpenAI-compatible** completion → parsed micro-actions |
+| ActiveVLN model call | `ActiveVlnConfig.base_url = "http://localhost:8003/v1"` (:112) | image frames + instruction | **OpenAI-compatible** completion → parsed micro-actions |
 | StreamVLN skill | `StreamVlnSkill` — `navigation/experimental/stream_vln/skill.py:179` | same 3 ports (:193-197); instruction | tools: `stream_vln(instruction)` (:287), `get_vln_task_status` (:262), `stop_stream_vln()` (:241) |
 | StreamVLN model call | `StreamVlnConfig.server_url = "http://localhost:5801/eval_vln"` (:94) | frames + instruction | StreamVLN server `/eval_vln` JSON actions |
-| Task runtime | `VlnTaskRuntime.begin(instruction, max_turns) -> VlnRunHandle \| None` — `vln_task.py:196` | instruction, max_turns | `TaskSnapshot` (:93-111: run_id, policy_name, state, turn/stage, termination_reason, `last_feedback`) |
-| Execution request/result | `_execute_via_adapter(...)` + `VlnExecutionFeedback` — `vln_execution_adapter.py:423-440` | action_id, magnitude, turn_id, action_index, cancel | `execution_status`, `safety_status`, `progress_delta_m`, `position_error_m`, `heading_error_deg`, `blocked_streak`, `recommended_disposition` → `tele_cmd_vel` (PD drive) and runtime feedback |
+| Task runtime | `VlnTaskRuntime.begin(instruction, max_turns) -> VlnRunHandle \| None` — `vln_task.py:196` | instruction, max_turns | `TaskSnapshot` (:93-111: run_id, policy_name, state, turn/stage, termination_reason, `last_feedback` — populated by the V2 bridge only) |
+| Execution request | `VlnActionRequest` — `vln_execution_adapter.py:78` (built by `ActiveVlnSkill._execute_via_adapter`) | action_id, magnitude, turn_id, action_index, cancel | input to `VlnExecutionAdapter.execute` (:244) |
+| Execution result | `VlnActionResult` — `vln_execution_adapter.py:90` | adapter outcome (status/errors/end pose/metrics) | returned by `execute`; consumed by `RecoverySupervisor.observe(result, end_pose)` after the action |
+| Feedback record (V2) | `VlnExecutionFeedback` — `vln_execution_adapter.py:423-440` | last action result + supervisor state | `run_id`, `execution_status`, `safety_status`, `progress_delta_m`, `position_error_m`, `heading_error_deg`, `blocked_streak`, `recommended_disposition` → `TaskSnapshot.last_feedback` (V2 bridge only) |
 | Planner library (NOT live control) | `MissionPlanner.plan(user_task) -> MissionPlan` (:628), `SkillSelector.select(subtask, grounded) -> (skill, reason)` (:797), `adjudicate(...)` (:868) | task text / subtask / observation snapshot | plan / (skill, reason) / adjudication — consumed by demos only |
 
 ### Path separation (do not conflate)
@@ -116,7 +127,7 @@ process (mode flags, selected policy) is not asserted here.
 | M1-01 | Run lifecycle (states/reasons, cancel, snapshot) | `vln_task.py` | `test_vln_task.py` **PASS** | `artifacts/vln_m1/m1_01/`, `m1_merge_report.md` | VERIFIED_MERGED | automatic on each run mint |
 | M1-01B | Message kinds, stale gating, product-turn guard, arming ledger, stop-race epoch | `agents/agent.py` | `test_agent_message_lifecycle.py` etc. **in tree, NOT_RUN this round** | `artifacts/vln_m1/m1_01b*/` | VERIFIED_MERGED (historical tests); this-round execution NOT_RUN for the agent set | guard always-on; cross-turn autonomous motion remains disabled |
 | M2-01 | Supervised execution adapter (V1) — **shared by ActiveVLN and StreamVLN** | `vln_execution_adapter.py`; bound at `stream_vln/skill.py:494-500` | `test_execution_adapter.py` **PASS** | `artifacts/vln_m2/m2_01/`, `m2_merge_report.md` | VERIFIED_MERGED; **default is V0 legacy** (`execution_mode="legacy"`), V1 is opt-in code | opt-in (default off) |
-| M2-02 | Feedback bridge, `RecoverySupervisor` R1–R6 (V2) — **shared by BOTH policies, NOT active by default** | `vln_execution_adapter.py:491`; recovery branch `active_vln/skill.py:677-700,764-805`; stream delegation `:475-497`; bridges `:702` / `stream:501` | `test_recovery_supervisor.py`, `test_gate_*` **PASS** (subset run) | `artifacts/vln_m2/{m2_02,m2_02_final_gate}/` | VERIFIED_MERGED as code; `recovery_enabled=False` **default** in both configs | opt-in (V2 requires supervised + recovery_enabled) |
+| M2-02 | Feedback bridge, `RecoverySupervisor` R1–R6 (V2) — **shared by BOTH policies, NOT active by default** | `vln_execution_adapter.py:491`; recovery branch `active_vln/skill.py:677-700,764-805`; stream delegation `:475-497`; bridges `:702` / `stream:501` | `test_recovery_supervisor.py`, `test_gate_*` **PASS** (subset run) | `artifacts/vln_m2/{m2_02,m2_02_final_gate}/` | VERIFIED_MERGED as code; `recovery_enabled=False` **default** in both configs; feedback bridge V2-only | opt-in (V2 requires supervised + recovery_enabled) |
 | M2-03 | MissionPlanner / SkillSelector (adjudication, validation, terminal states) | `mission_planner.py` | `test_mission_planner.py`, `test_merge_audits.py`, `test_gate_rc.py` **PASS** | `artifacts/vln_m2/{m2_03*,m2_03_merge_audit}/`, `m2_03_merge_report.md` | **IMPLEMENTED_NOT_WIRED** (pure library; demo-only wiring) | not reachable from the live agent path |
 | M1-02A | Episode recording (schema v0.1, recorder, hooks) | absent from main | recorder tests absent from main | `artifacts/vln_m1/m1_02a/` (on its branch); 16 paths = 4 code/test + 12 artifact | **VERIFIED_UNMERGED** | n/a |
 | — | Real `move_to` positive arrival | navigation stack | n/a | `m2_03_merge_report.md`, `m2_03_gate_rc/l1_displacement_reverification.md`, `m2_03_final_gate/real_move_to/mcp_move_to_calls.json` (six calls, zero "Accepting as arrived") | **UNVERIFIED** | — |
@@ -130,6 +141,7 @@ process (mode flags, selected policy) is not asserted here.
 3. Task-level authorization: **DESIGN_ONLY** — no cross-turn autonomous motion is enabled; the product-turn guard refuses product-turn motion.
 4. LCM environmental failures (`dimos/core/`): **NOT_RUN here** — sandbox lacks UDP multicast; unchanged, environmental.
 5. office_555 dead corner ~(−10.6, −15.4): environmental for the A* local planner; documented in M2-03 evidence; unchanged.
+6. **M2-02 integration gap (verified in code, NOT fixed here):** `RecoverySupervisor.observe()` can return `HALT_AND_REPORT` on a **COMPLETED** action when the no-progress or time budget is exceeded (`vln_execution_adapter.py:560-640`), because `observe()` runs after every adapter action (`active_vln/skill.py:797-805`). But both skill loops check `HALT_AND_REPORT` **only in the failed-action branch**; the success branch merely publishes feedback (`active_vln/skill.py:600-638`; `stream_vln/skill.py:380-430`). Consequence: completed-but-insufficient-motion actions can bypass no-progress/time HALT enforcement. This is a **separate M2-02 integration issue** requiring its own authorized reproduction/fix task — documentation only here.
 
 ## 5. M1-02A inventory (no changes made)
 
@@ -150,6 +162,7 @@ process (mode flags, selected policy) is not asserted here.
 | 6 | LCM suite environment | no UDP multicast in sandbox | core tests not runnable here | environment task or CI runner with multicast |
 | 7 | Dead-corner planner failure | M2-03 evidence | local planner stuck near (−10.6,−15.4) | navigation robustness task |
 | 8 | Collaboration V1.0 manual gate | Scheme A; automated identity gate BLOCKED | human-mediated review cadence | keep frozen; revisit only on demonstrated blocker |
+| 9 | HALT disposition on COMPLETED actions not enforced | `observe()` HALT possible on completed actions (`vln_execution_adapter.py:560-640`); success branches publish-only (`active_vln/skill.py:600-638`, `stream_vln/skill.py:380-430`) | no-progress/time budgets can be bypassed by insufficient-but-completed moves | separate M2-02 integration reproduction/fix task (authorized) |
 
 ## 7. Environment, tests, limits
 
