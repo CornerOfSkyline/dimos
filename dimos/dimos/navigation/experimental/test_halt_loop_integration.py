@@ -386,3 +386,179 @@ def test_e4_pre_dispatch_time_check_blocks_next_action(monkeypatch) -> None:
     assert "time budget" in (snap.error_message or ""), snap.error_message
     # turn 1 dispatched exactly one action; turn 2's action never dispatched
     assert pd_stats.get("calls", 0) == 1, pd_stats
+
+
+# ============================================================================
+# REVIEW ROUND 2 (review 7270770758, reviewed 471afd2) — lifecycle, feedback,
+# cancellation corrections. Each test encodes the reviewed requirement.
+# ============================================================================
+
+def _patch_clock(monkeypatch, clock: _Clock) -> None:
+    import dimos.navigation.experimental.vln_execution_adapter as ad
+    monkeypatch.setattr(ad.time, "monotonic", clock.monotonic)
+
+
+# -- R1: a new run must not be rejected by the previous run's stale timer ----
+
+def test_r06_new_run_after_time_budget_restarts_clock(monkeypatch) -> None:
+    clock = _Clock()
+    _patch_clock(monkeypatch, clock)
+    cfg = dict(V2_CFG)
+    cfg["recovery_time_budget_s"] = 15.0
+    cfg["recovery_no_progress_turn_budget"] = 50
+    skill, chat = _build_active(monkeypatch, cfg)
+    _install_pd(monkeypatch, "move", clock=clock)
+    _, snap_a = _run(skill)
+    assert snap_a.state == FAILED and "time budget" in (snap_a.error_message or "")
+    # run B on the SAME skill instance: the cached supervisor must be
+    # re-initialised for the new run_id BEFORE the pre-dispatch check.
+    skill._latest_odom = _pose(9.0, 9.0, 0.0)
+    _, snap_b = _run(skill)
+    assert snap_b.state == COMPLETED, (
+        f"run B rejected by run A's stale timer: {snap_b.state} "
+        f"{snap_b.error_message!r}")
+
+
+# -- R2: a pre-dispatch deadline HALT must publish a terminal feedback ------
+
+def test_r07_pre_dispatch_halt_publishes_terminal_feedback(monkeypatch) -> None:
+    clock = _Clock()
+    _patch_clock(monkeypatch, clock)
+    cfg = dict(V2_CFG)
+    cfg["recovery_time_budget_s"] = 15.0
+    cfg["recovery_no_progress_turn_budget"] = 50
+    skill, chat = _build_active(monkeypatch, cfg)
+
+    def chat_advancing(client, conversations):
+        chat["n"] += 1
+        if chat["n"] >= 2:  # turn-2 inference outlives the budget
+            clock.advance(20.0)
+        return "move forward 25cm"
+
+    skill._chat = chat_advancing
+    _install_pd(monkeypatch, "move", clock=clock)
+    _, snap = _run(skill)
+    assert snap.state == FAILED and "time budget" in (snap.error_message or "")
+    fb = snap.last_feedback
+    assert fb is not None, "no terminal feedback was published"
+    assert fb.get("recommended_disposition") == "HALT_AND_REPORT", fb
+    sup = skill._recovery_supervisor()
+    assert sup is not None and sup.last_disposition == Disposition.HALT_AND_REPORT
+
+
+# -- R3: empty policy answers must not bypass the deadline -------------------
+
+def test_r08a_active_empty_answers_cannot_bypass_deadline(monkeypatch) -> None:
+    clock = _Clock()
+    _patch_clock(monkeypatch, clock)
+    cfg = dict(V2_CFG)
+    cfg["recovery_time_budget_s"] = 15.0
+    cfg["recovery_no_progress_turn_budget"] = 50
+    skill, chat = _build_active(monkeypatch, cfg)
+
+    def chat_empty_after_first(client, conversations):
+        chat["n"] += 1
+        if chat["n"] == 1:
+            return "move forward 25cm"
+        clock.advance(20.0)  # inference alone exceeds the budget
+        return "I am not sure what to do."  # unparseable -> empty actions
+
+    skill._chat = chat_empty_after_first
+    _install_pd(monkeypatch, "move", clock=clock)
+    _, snap = _run(skill)
+    assert snap.state == FAILED and "time budget" in (snap.error_message or ""), (
+        f"empty answers bypassed the deadline: {snap.state} "
+        f"{snap.error_message!r}")
+    assert chat["n"] == 2, f"kept inferring after the deadline: {chat['n']}"
+
+
+def test_r08b_stream_empty_answers_cannot_bypass_deadline(monkeypatch) -> None:
+    clock = _Clock()
+    _patch_clock(monkeypatch, clock)
+    cfg = dict(V2_CFG)
+    cfg["recovery_time_budget_s"] = 15.0
+    cfg["recovery_no_progress_turn_budget"] = 50
+    skill, posts = _build_stream(monkeypatch, cfg, actions=[(_FORWARD, 25.0)])
+    calls = {"n": 0}
+
+    def post_empty_after_first(image, reset, instruction):
+        posts["n"] += 1
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return [(_FORWARD, 25.0)]
+        clock.advance(20.0)
+        return []  # empty batch
+
+    skill._post_frame = post_empty_after_first
+    _install_pd(monkeypatch, "move", clock=clock)
+    _, snap = _run(skill)
+    assert snap.state == FAILED and "time budget" in (snap.error_message or ""), (
+        f"empty batches bypassed the deadline: {snap.state}")
+    assert calls["n"] == 2
+
+
+# -- R4a: user cancel outranks a policy STOP --------------------------------
+
+def test_r09_cancel_outranks_policy_stop(monkeypatch) -> None:
+    """The race window: the cancel lands AFTER the post-inference check and
+    BEFORE the action-loop check, where the batch starts with a policy STOP.
+    The user cancel must win."""
+    skill, chat = _build_active(monkeypatch, dict(V2_CFG))
+    _install_pd(monkeypatch, "move")
+    handle = skill._runtime.begin("go", skill.config.max_turns)
+    assert handle is not None
+    skill._runtime.mark_running(handle)
+    fired = {"done": False}
+
+    def tool_update(name, msg):
+        skill.tool_updates.append((name, msg))
+        if not fired["done"] and "actions" in str(msg):
+            fired["done"] = True
+            skill._runtime.request_cancel()
+
+    skill.tool_update = tool_update
+    skill._chat = lambda client, conversations: "stop"
+    skill._run("go", handle)
+    snap = skill._runtime.snapshot()
+    assert snap is not None
+    assert snap.state == CANCELLED, (
+        f"policy STOP masked the user cancel: {snap.state} "
+        f"{snap.termination_reason!r}")
+    assert snap.termination_reason == "USER_CANCELLED"
+
+
+def test_r09b_stream_cancel_outranks_policy_stop(monkeypatch) -> None:
+    skill, posts = _build_stream(monkeypatch, dict(V2_CFG),
+                                 actions=[(0, 0.0)])  # _STOP
+    _install_pd(monkeypatch, "move")
+    handle = skill._runtime.begin("go", skill.config.max_turns)
+    assert handle is not None
+    skill._runtime.mark_running(handle)
+    fired = {"done": False}
+
+    def tool_update(name, msg):
+        skill.tool_updates.append((name, msg))
+        if not fired["done"] and "actions" in str(msg):
+            fired["done"] = True
+            skill._runtime.request_cancel()
+
+    skill.tool_update = tool_update
+    skill._run("go", handle)
+    snap = skill._runtime.snapshot()
+    assert snap is not None
+    assert snap.state == CANCELLED, (
+        f"policy STOP masked the user cancel: {snap.state} "
+        f"{snap.termination_reason!r}")
+    assert snap.termination_reason == "USER_CANCELLED"
+
+
+# -- R4b: a cancelled executed action still produces its feedback -----------
+
+def test_r10_cancelled_action_publishes_feedback(monkeypatch) -> None:
+    skill, chat = _build_active(monkeypatch, dict(V2_CFG))
+    _install_pd(monkeypatch, "cancel_during")
+    _, snap = _run(skill)
+    assert snap.state == CANCELLED
+    fb = snap.last_feedback
+    assert fb is not None, "the cancelled action produced no feedback"
+    assert fb.get("recommended_disposition") == "CANCELLED", fb
