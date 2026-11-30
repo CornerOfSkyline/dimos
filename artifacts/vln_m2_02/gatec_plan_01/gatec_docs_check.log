@@ -9,7 +9,17 @@ PASS required file present: GATE_C_OPEN_QUESTIONS.md
 PASS required file present: README.md
 PASS required file present: execution_report.md
 PASS required file present: execution_report.json
-PASS data schema parses and has properties/required
+PASS required file present: MANIFEST.sha256
+PASS required file present: tools/gatec_schema_validator.py
+PASS required file present: tools/test_gatec_schema.py
+PASS required file present: tools/fixtures/valid_motion.json
+PASS required file present: tools/fixtures/valid_static.json
+PASS required file present: tools/fixtures/bundle/MANIFEST.sha256
+PASS required file present: rework_01_red_schema.log
+PASS required file present: rework_01_green_schema.log
+PASS data schema is version 0.2
+PASS data schema carries stage-conditional allOf rules
+PASS schema separates static/motion/fault_injection (['static', 'motion', 'fault_injection'])
 PASS README reference resolves: GATE_C_PLAN.md
 PASS README reference resolves: GATE_C_CONTROL_CHAIN.md
 PASS README reference resolves: GATE_C_SAFETY_CASE.md
@@ -30,5 +40,13 @@ PASS plan declares status token OFF
 PASS plan: Gate C PASS explicitly reserved to the independent reviewer
 PASS README: Gate C PASS explicitly reserved to the independent reviewer
 PASS index: executor must not declare Gate C PASS
+PASS UNKNOWN register has 32 items (H10/S6/C7/M5/L4); got {'H': 10, 'S': 6, 'C': 7, 'M': 5, 'L': 4}
+PASS README.md: states the 32-item UNKNOWN count
+PASS execution_report.md: states the 32-item UNKNOWN count
+PASS execution_report.json: states the 32-item count
+PASS GATEC_PLAN_INDEX: states the 32-item count
+PASS manifest covers every bundle file (missing: [])
+PASS manifest lists no missing files (extra: [])
+PASS manifest SHA256 matches every file (bad: [])
 
 RESULT: PASS
