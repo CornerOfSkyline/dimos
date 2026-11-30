@@ -356,3 +356,33 @@ def test_e3_new_run_resets_budgets(monkeypatch) -> None:
     assert snap is not None
     assert snap.state == COMPLETED, (
         f"run 2 inherited run 1's budgets and halted early: {snap.state} {text!r}")
+
+
+# -- E4: the pre-dispatch time check (the second checkpoint) -----------------
+
+def test_e4_pre_dispatch_time_check_blocks_next_action(monkeypatch) -> None:
+    """Inference time counts: if the budget is spent while the policy is
+    thinking, NO further action is dispatched (the first checkpoint), not
+    just after the next action returns."""
+    clock = _Clock()
+    import dimos.navigation.experimental.vln_execution_adapter as ad
+    monkeypatch.setattr(ad.time, "monotonic", clock.monotonic)
+    cfg = dict(V2_CFG)
+    cfg["recovery_time_budget_s"] = 15.0
+    cfg["recovery_no_progress_turn_budget"] = 50
+    skill, chat = _build_active(monkeypatch, cfg)
+
+    def chat_advancing(client, conversations):
+        chat["n"] += 1
+        if chat["n"] >= 2:  # turn-2 inference takes long enough to exceed
+            clock.advance(10.0)
+        return "move forward 25cm"
+
+    skill._chat = chat_advancing
+    pd_stats = _install_pd(monkeypatch, "move", clock=clock)
+    text, snap = _run(skill)
+    assert snap is not None
+    assert snap.state == FAILED, f"pre-dispatch budget not enforced: {snap.state} {text!r}"
+    assert "time budget" in (snap.error_message or ""), snap.error_message
+    # turn 1 dispatched exactly one action; turn 2's action never dispatched
+    assert pd_stats.get("calls", 0) == 1, pd_stats

@@ -329,6 +329,7 @@ def _relative_goal(pose: PoseStamped, forward_m: float, degrees: float) -> PoseS
 
 
 class ActiveVlnSkill(Module):
+    _skill_name = "active_vln"
     """`active_vln`: drive a natural-language route with the ActiveVLN policy.
 
     A separate path from `navigate_with_text` (which chains tagged locations,
@@ -600,6 +601,13 @@ class ActiveVlnSkill(Module):
                         return "Policy said stop."
                     handle.finish(CANCELLED, USER_CANCELLED)
                     return "Stopped by stop_active_vln, stop_navigation or stop_movement."
+                # REWORK-01: never dispatch an action once the recovery
+                # time budget is already spent (inference + prior actions
+                # count; the first action's time is included).
+                budget_reason = self._pre_dispatch_halt_check(handle)
+                if budget_reason is not None:
+                    handle.finish(FAILED, EXECUTION_ERROR, budget_reason)
+                    return f"Stopped: {budget_reason}"
                 if not self._run_action(
                     action_id, magnitude, handle, turn_id=turn, action_index=action_index
                 ):
@@ -610,27 +618,37 @@ class ActiveVlnSkill(Module):
                         _ACTION_NAMES[action_id],
                         magnitude,
                     )
-                    # M2-02 V2: bounded recovery — a HALT disposition ends the
-                    # run with the budget reason (a task-level terminal
-                    # state, honestly reported; the supervisor itself never
-                    # moves the robot).
-                    sup = self._recovery_supervisor()
-                    if sup is not None:
-                        self._publish_execution_feedback(handle)
-                        from dimos.navigation.experimental.vln_execution_adapter import (
-                            Disposition,
-                        )
-
-                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
-                            reason = sup.halt_reason()
-                            handle.finish(FAILED, EXECUTION_ERROR, reason)
-                            return f"Stopped: {reason}"
+                    # M2-02-REWORK-01: ONE consumption path for both action
+                    # outcomes. A HALT_AND_REPORT here is a real terminal
+                    # state (the supervisor itself never moves the robot).
+                    outcome = self._consume_action_outcome(
+                        handle, False, turn, action_index)
+                    if outcome == "cancelled":
+                        self._runtime.set_stage(handle, STOPPING_STAGE, turn)
+                        handle.finish(CANCELLED, USER_CANCELLED)
+                        return ("Stopped by stop_active_vln, stop_navigation "
+                                "or stop_movement.")
+                    if outcome == "halt":
+                        reason = self._halt_reason_now()
+                        handle.finish(FAILED, EXECUTION_ERROR, reason)
+                        return f"Stopped: {reason}"
                     self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
                     break
-                # M2-02: publish the feedback on the success path too (the
-                # bridge updates the runtime slot + cockpit every action).
-                if self._recovery_supervisor() is not None:
-                    self._publish_execution_feedback(handle)
+                # REWORK-01: the SUCCESS path consumes the disposition too —
+                # a COMPLETED action can still trip a budget (no-progress /
+                # time) and must halt the task before the next action or
+                # inference turn. Feedback is published here, once.
+                outcome = self._consume_action_outcome(
+                    handle, True, turn, action_index)
+                if outcome == "cancelled":
+                    self._runtime.set_stage(handle, STOPPING_STAGE, turn)
+                    handle.finish(CANCELLED, USER_CANCELLED)
+                    return ("Stopped by stop_active_vln, stop_navigation "
+                            "or stop_movement.")
+                if outcome == "halt":
+                    reason = self._halt_reason_now()
+                    handle.finish(FAILED, EXECUTION_ERROR, reason)
+                    return f"Stopped: {reason}"
 
         handle.finish(COMPLETED, TURN_BUDGET_EXHAUSTED)
         return f"Turn budget ({handle.max_turns}) spent; stopped where the robot is."
@@ -674,11 +692,65 @@ class ActiveVlnSkill(Module):
         target = _relative_goal(pose, 0.0, degrees)
         return _pd_drive(self, target, turn_only=True, cancel=cancel)
 
+    def _consume_action_outcome(self, handle: Any, action_completed: bool,
+                                turn_id: int, action_index: int) -> str:
+        """REWORK-01: consume the supervisor's disposition for the action
+        that JUST ran — success OR failure. Returns one of
+        "cancelled" | "halt" | "reobserve" | "continue".
+
+        Priority: user cancellation > HALT_AND_REPORT > REOBSERVE > CONTINUE.
+        Feedback is published exactly once per action here (V2 only); the
+        Supervisor keeps advice-only authority — this method never grants
+        motion, starts tools, or retries anything."""
+        from dimos.navigation.experimental.vln_execution_adapter import Disposition
+
+        if handle.cancelled:
+            return "cancelled"
+        sup = self._recovery_supervisor()
+        if sup is None:
+            return "continue" if action_completed else "reobserve"
+        self._publish_execution_feedback(handle)
+        disposition = sup.last_disposition
+        if disposition == Disposition.CANCELLED:
+            return "cancelled"
+        if disposition == Disposition.HALT_AND_REPORT:
+            # A COMPLETED action can halt the task; the cockpit still gets
+            # the one critical notice (ordinary COMPLETED actions stay quiet).
+            self.tool_update(
+                getattr(self, "_skill_name", "vln"),
+                f"HALT: {sup.halt_reason()}",
+            )
+            return "halt"
+        if not action_completed:
+            return "reobserve"
+        return "continue"
+
+    def _pre_dispatch_halt_check(self, handle: Any) -> str | None:
+        """REWORK-01: before dispatching the next action, stop if the
+        recovery time budget is already exceeded (the clock started before
+        the first action; inference time counts). Returns the frozen
+        reason, or None to proceed."""
+        sup = self._recovery_supervisor()
+        if sup is None or not sup.time_budget_exceeded():
+            return None
+        sup.note_time_budget_halt()
+        reason = sup.halt_reason()
+        self.tool_update(getattr(self, "_skill_name", "vln"), f"HALT: {reason}")
+        return reason
+
+    def _halt_reason_now(self) -> str:
+        sup = self._recovery_supervisor()
+        return sup.halt_reason() if sup is not None else "recovery halt"
+
     def _recovery_supervisor(self) -> Any:
         """The per-run RecoverySupervisor (M2-02, V2). Built lazily; None
         unless execution_mode=supervised AND recovery_enabled. Kept on the
         handle's run_id: a new run gets a fresh supervisor (begin_run
-        resets every budget)."""
+        resets every budget). REWORK-01: BOTH flags are enforced here — the
+        legacy (V0) path must never create a V2 supervisor even when
+        recovery_enabled is set by mistake."""
+        if getattr(self.config, "execution_mode", "legacy") != "supervised":
+            return None
         if not getattr(self.config, "recovery_enabled", False):
             return None
         sup = getattr(self, "_recovery_sup", None)
@@ -790,15 +862,24 @@ class ActiveVlnSkill(Module):
             skill=self,
             cancel=cancel,
         )
-        result = adapter.execute(request)
-        self._last_execution_result = result  # type: ignore[attr-defined]
-        # M2-02 V2: fold the result into the recovery budgets (advice only —
-        # the disposition is consulted by the run loop; this never moves).
+        # M2-02-REWORK-01: initialize the supervisor BEFORE the first
+        # supervised action is dispatched — the first action's duration
+        # counts toward the time budget. begin_run runs once per run_id
+        # (a repeat before every action would reset the budgets).
         sup = self._recovery_supervisor()
         if sup is not None:
             if getattr(self, "_recovery_run_id", None) != request.run_id:
                 self._recovery_run_id = request.run_id  # type: ignore[attr-defined]
-                sup.begin_run(result.start_pose)
+                from dimos.navigation.experimental.vln_execution_adapter import (
+                    _pose_dict,
+                )
+
+                sup.begin_run(_pose_dict(getattr(self, "_latest_odom", None)))
+        result = adapter.execute(request)
+        self._last_execution_result = result  # type: ignore[attr-defined]
+        # M2-02 V2: fold the result into the recovery budgets (advice only —
+        # the disposition is consulted by the run loop; this never moves).
+        if sup is not None:
             from dimos.navigation.experimental.vln_execution_adapter import Disposition
 
             sup.last_disposition = sup.observe(result, result.end_pose)
