@@ -7,8 +7,8 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/7",
   "base_branch": "main",
   "base_sha": "fe0d98733af70f5b200398ec7487ff91a0177aa2",
-  "implementation_sha": "72eff91bb6755a00fa803eff21d6b4943e95eeff",
-  "head_sha": "72eff91bb6755a00fa803eff21d6b4943e95eeff",
+  "implementation_sha": "6391090c691065760c5c2d78fd663f2dc04ff0a3",
+  "head_sha": "6391090c691065760c5c2d78fd663f2dc04ff0a3",
   "branch": "task/vln-m2-02-halt-loop-integration",
   "executor": "claude-code",
   "execution_environment": {
@@ -19,9 +19,10 @@
     "claude_code": "2.1.332"
   },
   "execution_start": "2026-11-30T04:00:00Z",
-  "execution_end": "2026-11-30T08:00:00Z",
+  "execution_end": "2026-11-30T07:33:05Z",
   "modified_files": [
     "dimos/dimos/navigation/experimental/vln_execution_adapter.py",
+    "dimos/dimos/navigation/experimental/vln_task.py",
     "dimos/dimos/navigation/experimental/active_vln/skill.py",
     "dimos/dimos/navigation/experimental/stream_vln/skill.py",
     "dimos/dimos/navigation/experimental/test_halt_loop_integration.py",
@@ -35,7 +36,7 @@
     },
     {
       "sha": "ee56b87",
-      "subject": "test(vln): RED \u2014 HALT disposition not consumed (6 genuine failures)"
+      "subject": "test(vln): RED — HALT disposition not consumed (6 genuine failures)"
     },
     {
       "sha": "8e23b14",
@@ -43,39 +44,56 @@
     },
     {
       "sha": "a803c94",
-      "subject": "test(vln): round-2 RED \u2014 lifecycle/feedback/deadline/cancel (7 genuine failures)"
+      "subject": "test(vln): round-2 RED — lifecycle/feedback/deadline/cancel (7 genuine failures)"
     },
     {
       "sha": "72eff91",
-      "subject": "fix(vln): round-2 \u2014 supervisor lifecycle, terminal feedback, deadline coverage, cancel priority"
+      "subject": "fix(vln): round-2 — supervisor lifecycle, terminal feedback, deadline coverage, cancel priority"
+    },
+    {
+      "sha": "6b72dd9",
+      "subject": "test(vln): round-3 RED — terminal-commit cancel arbitration, run-scoped feedback identity (5 genuine failures)"
+    },
+    {
+      "sha": "6391090",
+      "subject": "fix(vln): round-3 — cancellation wins at the locked terminal commit; feedback identity is run-scoped"
     }
   ],
   "tests": [
     {
-      "name": "RED battery pre-fix (6 genuine failures archived before any code change)",
+      "name": "RED battery round 1 (pre-fix)",
       "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_halt_loop_integration.py -q",
       "environment": "local, offline (model + _pd_drive stubbed only)",
       "exit_code": 1,
-      "result": "6 failed / 2 passed: R01/R02 COMPLETED+no-progress continued; R03 time budget ignored; R04 EXECUTION_ERROR misreported as time budget; R05 legacy gate created supervisor; E1 batch remainder ran after HALT",
+      "result": "6 genuine failures: R01/R02 COMPLETED+no-progress continued; R03 time budget ignored; R04 EXECUTION_ERROR misreported; R05 legacy gate created supervisor; E1 batch remainder ran",
       "log": "artifacts/vln_m2_02/rework_01/red_tests.log",
       "status": "PASS"
     },
     {
-      "name": "GREEN integration battery post-fix",
-      "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_halt_loop_integration.py -q",
-      "environment": "local, offline",
-      "exit_code": 0,
-      "result": "16 passed (9 round-1: R01-R05, E1-E4; 7 round-2: R06-R10 lifecycle/feedback/deadline/cancel)",
-      "log": "artifacts/vln_m2_02/rework_01/rework_01_green_round2.log",
-      "status": "PASS"
-    },
-    {
-      "name": "round-2 RED battery (review 7270770758) \u2014 pre-fix",
+      "name": "RED battery round 2 (review 7270770758, pre-fix)",
       "command": "dimos/.venv/bin/python -m pytest .../test_halt_loop_integration.py -q",
       "environment": "local, offline",
       "exit_code": 1,
-      "result": "7 genuine failures: R06 stale timer across runs; R07 terminal feedback missing on the deadline path; R08a/b empty answers bypass the deadline; R09/R09b user cancel masked by policy STOP; R10 cancelled action has no feedback",
+      "result": "7 genuine failures: R06 stale timer; R07 missing terminal feedback; R08a/R08b empty-answer deadline bypass; R09/R09b cancel masked by STOP; R10 no feedback for the cancelled action",
       "log": "artifacts/vln_m2_02/rework_01/rework_01_red_round2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "RED battery round 3 (review 7271575431, pre-fix)",
+      "command": "dimos/.venv/bin/python -m pytest .../test_halt_loop_integration.py -q",
+      "environment": "local, offline",
+      "exit_code": 1,
+      "result": "5 genuine failures: R11/R12 cancel inside the deadline check recorded FAILED; R13 same at the runtime commit; R14/R15 previous run's cached result published into the new run's last_feedback. R13b/R16 pass before the fix (guards)",
+      "log": "artifacts/vln_m2_02/rework_01/rework_01_red_round3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "GREEN integration battery post round-3 fix",
+      "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_halt_loop_integration.py -q",
+      "environment": "local, offline",
+      "exit_code": 0,
+      "result": "23 passed (round 1: R01-R05, E1-E4; round 2: R06-R10; round 3: R11-R16 + R13b)",
+      "log": "artifacts/vln_m2_02/rework_01/rework_01_green_round3.log",
       "status": "PASS"
     },
     {
@@ -84,16 +102,16 @@
       "environment": "local, offline",
       "exit_code": 0,
       "result": "15 passed (halt_reason budget texts preserved)",
-      "log": "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor.log",
+      "log": "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor_round3.log",
       "status": "PASS"
     },
     {
       "name": "Adapter + ActiveVLN/StreamVLN skill suites",
-      "command": "dimos/.venv/bin/python -m pytest .../test_execution_adapter.py active_vln/test_active_vln.py stream_vln/test_stream_vln.py -q",
+      "command": "dimos/.venv/bin/python -m pytest test_execution_adapter.py active_vln/test_active_vln.py stream_vln/test_stream_vln.py -q",
       "environment": "local, offline",
       "exit_code": 0,
-      "result": "60 passed (V0 legacy path unchanged; V1 supervised unchanged)",
-      "log": "artifacts/vln_m2_02/rework_01/regression_adapter_skills.log",
+      "result": "60 passed (V0 legacy and V1 supervised paths unchanged)",
+      "log": "artifacts/vln_m2_02/rework_01/regression_adapter_skills_round3.log",
       "status": "PASS"
     },
     {
@@ -101,53 +119,62 @@
       "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/ -q",
       "environment": "local, offline",
       "exit_code": 0,
-      "result": "390 passed, 3 deselected by the repository's own marker policy (self_hosted/web_browser/etc.)",
-      "log": "artifacts/vln_m2_02/rework_01/full_navigation_experimental.log",
+      "result": "397 passed, 3 deselected by the repository's own marker policy (self_hosted/web_browser/etc.)",
+      "log": "artifacts/vln_m2_02/rework_01/full_navigation_experimental_round3.log",
       "status": "PASS"
     },
     {
-      "name": "CI on the PR head",
-      "command": "GitHub Actions (agent-check)",
+      "name": "CI agent-check — round-2 head ac837dc (verified)",
+      "command": "GitHub Actions run 46369441846 / job 141682616272",
+      "environment": "GitHub Actions",
+      "exit_code": 0,
+      "result": "SUCCESS — 126 collaboration tests + issue templates + PR-scoped strict execution-report validation + historical bound report checks + docs existence. It does NOT run the 397 VLN runtime tests; those are local evidence.",
+      "log": "https://github.com/CornerOfSkyline/dimos/actions/runs/46369441846",
+      "status": "PASS"
+    },
+    {
+      "name": "CI agent-check — round-1 head 471afd2 (historical context)",
+      "command": "GitHub Actions run 46366129042 / job 141672146843",
+      "environment": "GitHub Actions",
+      "exit_code": 0,
+      "result": "SUCCESS — same collaboration-only scope as above (historical; superseded by run 46369441846)",
+      "log": "https://github.com/CornerOfSkyline/dimos/actions/runs/46366129042",
+      "status": "PASS"
+    },
+    {
+      "name": "CI agent-check — round-3 final head",
+      "command": "triggered on push of this report's commit",
       "environment": "GitHub Actions",
       "exit_code": null,
-      "result": "NOT_RUN at report time \u2014 the run triggers on push; run id/result quoted in the completion reply and EXECUTION HANDOFF",
-      "log": "-",
+      "result": "NOT_RUN at report time (a report cannot contain the CI result of its own commit). Read back via the Actions API after push and recorded in the PR #7 round-3 EXECUTION HANDOFF.",
+      "log": "PR #7 round-3 EXECUTION HANDOFF",
       "status": "NOT_RUN"
     },
     {
       "name": "Simulation Gate B (scenarios A-D)",
       "command": "n/a",
-      "environment": "Isaac Sim / Go2 sim",
+      "environment": "n/a",
       "exit_code": null,
-      "result": "NOT_RUN \u2014 simulation explicitly not authorized for this phase",
-      "log": "-",
+      "result": "NOT_RUN — simulation explicitly not authorized for this phase",
+      "log": null,
       "status": "NOT_RUN"
     },
     {
       "name": "Real robot Gate C",
       "command": "n/a",
-      "environment": "Unitree Go2",
+      "environment": "n/a",
       "exit_code": null,
-      "result": "NOT_RUN \u2014 real robot explicitly not authorized; V2 default stays OFF",
-      "log": "-",
+      "result": "NOT_RUN — real robot explicitly not authorized; V2 default stays OFF",
+      "log": null,
       "status": "NOT_RUN"
-    },
-    {
-      "name": "CI agent-check on the round-1 PR head (context, not runtime tests)",
-      "command": "GitHub Actions run 46366129042",
-      "environment": "GitHub Actions",
-      "exit_code": 0,
-      "result": "SUCCESS \u2014 126 collaboration tests + report/template/docs checks; it does NOT run the 390 runtime tests (those are local evidence)",
-      "log": "https://github.com/CornerOfSkyline/dimos/actions/runs/46366129042",
-      "status": "PASS"
     }
   ],
   "acceptance_checks": [
     {
       "id": "A",
-      "item": "RED evidence before code changes",
+      "item": "RED evidence before each fix round",
       "status": "PASS",
-      "evidence": "red_tests.log (6 genuine pre-fix failures)"
+      "evidence": "red_tests.log (6), rework_01_red_round2.log (7), rework_01_red_round3.log (5 genuine failures)"
     },
     {
       "id": "B",
@@ -176,8 +203,8 @@
     {
       "id": "F",
       "item": "full regression green; CI",
-      "status": "PASS (local 382) / CI in handoff",
-      "evidence": "full_navigation_experimental.log"
+      "status": "PASS (local 397 passed / 3 deselected)",
+      "evidence": "full_navigation_experimental_round3.log + CI run 46369441846 (round-2 head); round-3 head CI in handoff"
     },
     {
       "id": "G",
@@ -190,76 +217,139 @@
       "item": "no merge; sim/robot NOT_RUN; V2 default OFF",
       "status": "PASS",
       "evidence": "no merge performed; NOT_RUN recorded"
+    },
+    {
+      "id": "I",
+      "item": "R6: cancellation wins atomically at the locked terminal commit",
+      "status": "PASS",
+      "evidence": "R11/R12 (both skills) + R13 runtime; R13b first-writer-wins guard"
+    },
+    {
+      "id": "J",
+      "item": "R7: feedback identity is run-scoped (run_id)",
+      "status": "PASS",
+      "evidence": "R14/R15 cross-run + R16 StreamVLN cancelled-action feedback; cache cleared on run binding"
+    },
+    {
+      "id": "K",
+      "item": "R8: report distinguishes base/implementation/reviewed/final head/CI",
+      "status": "PASS",
+      "evidence": "this file: base_sha, implementation_sha, reviewed_code_sha, ci section; final_pr_head read back post-push (handoff)"
     }
   ],
   "artifacts": [
     "artifacts/vln_m2_02/rework_01/execution_report.json",
     "artifacts/vln_m2_02/rework_01/execution_report.md",
-    "artifacts/vln_m2_02/rework_01/red_tests.log",
-    "artifacts/vln_m2_02/rework_01/green_tests.log",
-    "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor.log",
-    "artifacts/vln_m2_02/rework_01/regression_adapter_skills.log",
     "artifacts/vln_m2_02/rework_01/full_navigation_experimental.log",
+    "artifacts/vln_m2_02/rework_01/full_navigation_experimental_round3.log",
+    "artifacts/vln_m2_02/rework_01/green_tests.log",
+    "artifacts/vln_m2_02/rework_01/red_tests.log",
+    "artifacts/vln_m2_02/rework_01/regression_adapter_skills.log",
+    "artifacts/vln_m2_02/rework_01/regression_adapter_skills_round3.log",
+    "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor.log",
+    "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor_round3.log",
+    "artifacts/vln_m2_02/rework_01/rework_01_green_round2.log",
+    "artifacts/vln_m2_02/rework_01/rework_01_green_round3.log",
     "artifacts/vln_m2_02/rework_01/rework_01_red_round2.log",
-    "artifacts/vln_m2_02/rework_01/rework_01_green_round2.log"
+    "artifacts/vln_m2_02/rework_01/rework_01_red_round3.log"
   ],
   "known_issues": [
     "The halt cause is frozen when the supervisor first returns HALT; a later observe on the same run cannot change it (by design).",
+    "A cancelled run whose loop was concurrently settling a deadline HALT keeps the halt detail in error_message for diagnostics; state/reason are CANCELLED/USER_CANCELLED.",
     "Gate B (sim) and Gate C (real robot) remain NOT_RUN and are not implied by this software evidence."
   ],
   "blocked_items": [
-    "Simulation acceptance (Gate B) \u2014 not authorized in this phase",
-    "Real-robot enablement (Gate C) \u2014 separate authorization; V2 default OFF",
-    "PR merge \u2014 separate exact-SHA operator authorization"
+    "Simulation acceptance (Gate B) — not authorized in this phase",
+    "Real-robot enablement (Gate C) — separate authorization; V2 default OFF",
+    "PR merge — separate exact-SHA operator authorization"
   ],
   "execution_status": "REVIEW_READY",
   "merge_authorized": false,
-  "final_pr_head": {
-    "sha": "471afd27703673f0eeed5329aa0cd5cf498422f5",
-    "meaning": "the PR head the independent review was bound to (pre-round-2); the post-revision head is in the latest EXECUTION HANDOFF"
-  },
+  "final_pr_head": null,
   "revision": {
-    "round": 2,
-    "gate_mode": "A \u2014 manual gate (/vln-revise invocation)",
-    "review_comment_id": 7270770758,
-    "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/7#issuecomment-7270770758",
-    "reviewed_head_sha": "471afd27703673f0eeed5329aa0cd5cf498422f5",
+    "round": 3,
+    "gate_mode": "A — manual gate (/vln-revise invocation)",
+    "review_comment_id": 7271575431,
+    "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/7#issuecomment-7271575431",
+    "reviewed_head_sha": "ac837dca37b77696ca772cf743b4410208c9be63",
     "verified_binding": "local head == PR #7 head == reviewed SHA at revision start",
     "items": [
       {
-        "id": "R1",
+        "id": "R6",
         "severity": "P1",
-        "status": "PASS (RED R06)",
-        "fix": "_ensure_recovery_run binds the supervisor to the current run_id before the pre-dispatch deadline check; begin_run resets last_disposition to CONTINUE"
+        "status": "PASS (RED R11/R12/R13)",
+        "fix": "VlnTaskRuntime._finish arbitrates under the same lock request_cancel() takes: a cancel event already set at the terminal commit settles the run as CANCELLED/USER_CANCELLED; a committed terminal state is final (first writer wins, late cancel cannot rewrite it)"
       },
       {
-        "id": "R2",
-        "severity": "P1",
-        "status": "PASS (RED R07)",
-        "fix": "deadline HALT freezes the cause, sets the supervisor disposition to HALT_AND_REPORT and publishes one explicit terminal feedback (no fabricated action result)"
+        "id": "R7",
+        "severity": "P2",
+        "status": "PASS (RED R14/R15; guard R16)",
+        "fix": "_action_result_is(handle, turn_id, action_index) requires result.run_id == handle.run_id; _ensure_recovery_run clears the cached result on new-run binding; StreamVLN's cancelled-action feedback covered (R16)"
       },
       {
-        "id": "R3",
-        "severity": "P1",
-        "status": "PASS (RED R08a/R08b)",
-        "fix": "_turn_halt_check at every turn boundary and after inference in both skills; empty answers cannot bypass the deadline; the start point (first supervised action) is preserved"
-      },
-      {
-        "id": "R4",
-        "severity": "P1",
-        "status": "PASS (RED R09/R09b/R10)",
-        "fix": "cancel checked before policy STOP in both loops; a cancelled executed action publishes its one identity-checked feedback"
-      },
-      {
-        "id": "R5",
+        "id": "R8",
         "severity": "P2",
         "status": "PASS",
-        "fix": "report synchronized: PR #7, final_pr_head field, CI run 46366129042 (agent-check: 126 collaboration tests + report/template/docs \u2014 NOT the runtime suite, which is local 390)"
+        "fix": "report distinguishes base_sha / implementation_sha / reviewed_code_sha / CI run+job / final PR head (read back post-push, recorded in the handoff); RED/GREEN round-3 evidence and CI scope recorded"
       }
     ],
     "re_run": {
-      "command": "pytest .../test_halt_loop_integration.py + regressions + full navigation/experimental + CI",
-      "result": "battery 16 passed; supervisor 15; adapter+skills 60; full 390 passed / 3 deselected; CI run on the new head quoted in the handoff"
+      "battery": "23 passed",
+      "recovery_supervisor": "15 passed",
+      "adapter_and_skills": "60 passed",
+      "full_navigation_experimental": "397 passed, 3 deselected",
+      "ci_prior_head": "run 46369441846 / job 141682616272 SUCCESS (round-2 head)"
     }
-  }
+  },
+  "reviewed_code_sha": "ac837dca37b77696ca772cf743b4410208c9be63",
+  "reviewed_code_sha_note": "The round-3 independent review (comment 7271575431) was bound to this head; the round-3 implementation is implementation_sha. The FINAL PR head (this report's own commit cannot contain its own SHA) is read back after push via git ls-remote + GitHub PR API and recorded in the PR #7 round-3 EXECUTION HANDOFF.",
+  "final_pr_head_note": "Intentionally null in this file: the report commit cannot contain its own commit SHA (self-reference). The final PR #7 head is verified three-way (local == git ls-remote == GitHub PR API) after the push and stated in the round-3 EXECUTION HANDOFF. The previously reviewed heads are recorded as reviewed_code_sha (ac837dc, round 3) and in revision_history (471afd2 round 2; ac837dc round 3).",
+  "ci": {
+    "workflow": "agent-check",
+    "scope": "126 collaboration tests + issue templates + PR-scoped strict execution-report validation + historical bound report checks + engineering docs existence. It does NOT run the VLN runtime test suite (397 local tests are separate evidence).",
+    "latest_verified": {
+      "head_sha": "ac837dca37b77696ca772cf743b4410208c9be63",
+      "round": 2,
+      "run_id": 46369441846,
+      "job_id": 141682616272,
+      "conclusion": "success",
+      "url": "https://github.com/CornerOfSkyline/dimos/actions/runs/46369441846"
+    },
+    "historical": [
+      {
+        "head_sha": "471afd27703673f0eeed5329aa0cd5cf498422f5",
+        "round": 1,
+        "run_id": 46366129042,
+        "job_id": 141672146843,
+        "conclusion": "success"
+      }
+    ],
+    "final_head_ci": "triggered on push of the round-3 report commit; its real result and scope are read back via the Actions API and recorded in the PR #7 round-3 EXECUTION HANDOFF (a report cannot contain its own commit's CI result)."
+  },
+  "revision_history": [
+    {
+      "round": 2,
+      "review_comment_id": 7270770758,
+      "reviewed_head_sha": "471afd27703673f0eeed5329aa0cd5cf498422f5",
+      "fix_sha": "72eff91bb6755a00fa803eff21d6b4943e95eeff",
+      "items": [
+        "R1 supervisor lifecycle",
+        "R2 terminal feedback",
+        "R3 deadline coverage",
+        "R4 cancel priority",
+        "R5 report/PR/CI sync"
+      ]
+    },
+    {
+      "round": 3,
+      "review_comment_id": 7271575431,
+      "reviewed_head_sha": "ac837dca37b77696ca772cf743b4410208c9be63",
+      "fix_sha": "6391090c691065760c5c2d78fd663f2dc04ff0a3",
+      "items": [
+        "R6 terminal-commit cancel arbitration",
+        "R7 run-scoped feedback identity",
+        "R8 report/evidence sync"
+      ]
+    }
+  ]
 }
