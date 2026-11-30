@@ -1,13 +1,31 @@
 # PROJECT_STATE.md — verified engineering state (fork: CornerOfSkyline/dimos)
 
-- **State updated**: 2026-11-29 (VLN-COLLAB-00 bootstrap survey; git-verified)
+- **State updated**: 2026-11-30 (VLN-STATE-REVIEW, Issue #4; git-verified at the documentation baseline)
 - **Repository**: https://github.com/CornerOfSkyline/dimos (fork of
   https://github.com/dimensionalOS/dimos; upstream NOT configured as a remote —
   syncing requires explicit user authorization)
-- **Default branch**: `main`. **Working branch for this task**:
-  `task/vln-collab-00-bootstrap`
-- **Current baseline commit on main**: `4f1487930afbd286f60dbda4396cd8606df2be08`
-  (M2-03-MERGE report; local == origin/main, byte-verified)
+- **Default branch**: `main`. **Working branch for the current task**:
+  `task/vln-state-review`
+- **Current baseline commit on main**: `f662ece6c344fc91a9ca0ae1d65947180af07d15`
+  (collaboration V1.0 freeze merge; local == origin/main, byte-verified)
+
+## Collaboration V1.0 (frozen)
+
+- **Issues**: ENABLED. **CI**: `agent-check` active (126 collaboration tests,
+  strict report validator, PR-scoped strict + historical bound report checks,
+  templates, docs).
+- **PR #1** (COLLAB-00 bootstrap, incl. REVIEW-04) merged at `4f2a18a`.
+- **PR #3** (VLN-COLLAB-SMOKE-01 + authorized revision) merged at `f662ece`;
+  **Issue #2** closed as `status:merged`.
+- **Gate mode: Scheme A (manual)** — standing operator policy. ChatGPT technical
+  review arrives as a PR/Issue comment bound to an exact Head SHA; the operator
+  explicitly authorizes any revision and any merge. The **automated independent
+  identity gate is BLOCKED by design** (the shared account is the PR author; an
+  independent reviewer identity would have to be configured via the protected
+  `VLN_TRUSTED_REVIEWERS` environment variable).
+- **Limitations**: no self-approval, no automated merge, no fake reviewer
+  identity; collaboration infrastructure is frozen — reopen only for a
+  demonstrated blocker, reported separately.
 
 ## Verified milestones (all VERIFIED_MERGED — ancestry-checked against main)
 
@@ -21,22 +39,25 @@
 | M2-02 Feedback + Recovery + Gate | feedback bridge, RecoverySupervisor, GATE semantics fixes | same merge (`f704351`) | `artifacts/vln_m2/{m2_02,m2_02_final_gate}/` |
 | M2-03 Mission Planning + Gates | MissionPlanner/SkillSelector pure library + RC + merge audits | `c0a556a` merge, `a7662fc`…`86603b1` | `artifacts/vln_m2/{m2_03,m2_03_final_gate,m2_03_gate_rc,m2_03_merge_audit}/`, `m2_03_merge_report.md` |
 
-All 13 supplied historical commit clues verified as ancestors of `main`
-(VERIFIED_MERGED). "Active VLN Follow-up Validation" is covered by the M1-01B
-and M2 live-sim evidence above.
+Full capability matrix, runtime wiring map and classification (VERIFIED_MERGED /
+IMPLEMENTED_NOT_WIRED / DESIGN_ONLY / VERIFIED_UNMERGED / UNVERIFIED / NOT_RUN):
+see **`docs/engineering/VLN_STATE_REVIEW.md`** (Issue #4).
 
 ## Verified unmerged work
 
 - **M1-02A Episode Recording** — `task/vln-m1-02a-episode-recording` @
-  `52ff853` (1 commit ahead of main). The episode recorder source is NOT in
-  main (verified: `git ls-tree main` finds no episode_recorder.py). Status:
-  **VERIFIED_UNMERGED** — awaiting merge decision.
+  `52ff853b51a7842827be4a54684e9286d9f36cf5`; **1 commit ahead / 47 behind**
+  main (merge base `6748b3113180c25a4f963e5a929f5a1bee0b9bc5`); 16 changed
+  paths; the recorder source is NOT in main (`git ls-tree` count 0). Status:
+  **VERIFIED_UNMERGED** — awaits a separate M1-02A review (hook conflicts with
+  M1-01B/M2 skill-loop changes are HIGH-risk; no merge/cherry-pick authorized).
 - All other VLN task branches are fully merged into main (0 ahead).
 
 ## Known technical debts / open issues (carried forward honestly)
 
 1. Real `move_to` arrival success unverified in live evidence (six calls, zero
-   arrivals; dead-corner situation documented).
+   arrivals; displacement retracted from 5.7 m to 23.60 m per GATE-RC; dead-corner
+   situation documented).
 2. Semantic goal confirmation unverified (the served ActiveVLN policy is not a
    VQA model).
 3. Task-level authorization design is DESIGN-ONLY (no cross-turn autonomous
@@ -45,21 +66,15 @@ and M2 live-sim evidence above.
    multicast; listed separately in every round.
 5. Dead-corner at robot positions ~(−10.6, −15.4) in office_555 for A* local
    planner (environmental, documented in M2-03 evidence).
-
-## Known collaboration gaps (this bootstrap's findings — need user decisions)
-
-1. **GitHub Issues DISABLED on this fork** (`has_issues: false`). The
-   Issue-based workflow cannot run until the user enables Issues in repo
-   settings. Authorization requested; scripts degrade gracefully meanwhile.
-2. **GitHub Actions: zero workflows on the fork** (upstream's `dimos/.github/`
-   workflows are not active on this fork). A minimal `agent-check.yml` is
-   proposed in this task — needs user approval to run.
-3. **No upstream remote configured** — intentional per constraints; sync only
-   on explicit authorization.
+6. MissionPlanner/SkillSelector are not wired into the live agent path
+   (demo-only integration).
+7. Current-baseline test evidence: focused VLN unit tests 109 passed; collaboration
+   suite 126 passed (see `docs/engineering/VLN_STATE_REVIEW.md` §7). Live sim,
+   LCM suite and Windows remain NOT_RUN for this read-only review.
 
 ## Live-task status
 
-GitHub Issue tracking is pending (disabled); until enabled, in-flight task
-status lives in the task branches + this file's snapshot. The running sim
-stack (office_555) and the last verified robot rest state are recorded in the
-M2-03 evidence — the stack is not touched by this infrastructure task.
+In-flight task state lives in GitHub Issues (enabled) with `status:*` labels;
+this file is the verified snapshot. Collaboration V1.0 is frozen; the running
+sim stack (office_555) was not touched by this review; the last observed robot
+rest state is historical (no new observation in this revision).

@@ -1,0 +1,64 @@
+=== stream_vln delegation 470-500 ===
+        identical structured results); "legacy" (default) is this V0 path."""
+        pose = self._latest_odom
+        if pose is None:
+            return False
+        cancel = handle.cancel if handle is not None else None
+        if getattr(self.config, "execution_mode", "legacy") == "supervised":
+            return bool(
+                self._execute_via_adapter(
+                    handle, action_id, magnitude, cancel,
+                    turn_id=turn_id, action_index=action_index,
+                )
+            )
+        if action_id == _FORWARD:
+            target = _relative_goal(pose, magnitude / 100.0, 0.0)
+            return _pd_drive(self, target, cancel=cancel)
+        # Turns drive the yaw loop alone (turn_only): a quadruped turning in
+        # place drifts positionally, and correcting that drift makes it orbit
+        # the target instead of turning. See active_vln's _pd_drive.
+        degrees = magnitude if action_id == _LEFT else -abs(magnitude)
+        target = _relative_goal(pose, 0.0, degrees)
+        return _pd_drive(self, target, turn_only=True, cancel=cancel)
+
+    # The supervised path is shared with active_vln (one adapter, both
+    # policies — the "double policy consistency" invariant). Bound to the
+    # sibling class at import time below.
+    _execute_via_adapter: Any = ActiveVlnSkill._execute_via_adapter
+    _adapter_costmap: Any = ActiveVlnSkill._adapter_costmap
+    _recovery_supervisor: Any = ActiveVlnSkill._recovery_supervisor
+    _publish_execution_feedback = None  # set below (needs the stream name)
+
+
+
+=== blueprint vln_policy selection ===
+41:from dimos.navigation.experimental.active_vln import active_vln_skill
+42:from dimos.navigation.experimental.stream_vln import stream_vln_skill
+46:_vln_skill = stream_vln_skill if global_config.vln_policy == "streamvln" else active_vln_skill
+
+=== blueprint cockpit ===
+
+=== feedback/status bridges ===
+619:                        self._publish_execution_feedback(handle)
+630:                # M2-02: publish the feedback on the success path too (the
+633:                    self._publish_execution_feedback(handle)
+702:    def _publish_execution_feedback(self, handle: VlnRunHandle | None) -> None:
+703:        """The feedback bridge (M2-02): project the last structured action
+705:        last_feedback slot (the brain's get_vln_task_status JSON) and (b) a
+730:        feedback = VlnExecutionFeedback(
+749:        self._runtime.set_feedback(handle.run_id, feedback.as_dict())
+750:        if feedback.execution_status != "COMPLETED":
+753:                f"action t{feedback.turn_id}#{feedback.action_index} {feedback.execution_status}"
+754:                f" (safety {feedback.safety_status}, streak {feedback.blocked_streak})",
+770:        result lands on self._last_execution_result for the feedback
+---
+402:                        self._publish_execution_feedback_stream(handle)
+414:                    self._publish_execution_feedback_stream(handle)
+498:    _publish_execution_feedback = None  # set below (needs the stream name)
+501:    def _publish_execution_feedback_stream(self, handle: Any) -> None:
+502:        """The stream_vln twin of the feedback bridge (identical projection;
+520:        feedback = VlnExecutionFeedback(
+538:        self._runtime.set_feedback(handle.run_id, feedback.as_dict())
+539:        if feedback.execution_status != "COMPLETED":
+542:                f"action t{feedback.turn_id}#{feedback.action_index} {feedback.execution_status}"
+543:                f" (safety {feedback.safety_status}, streak {feedback.blocked_streak})",

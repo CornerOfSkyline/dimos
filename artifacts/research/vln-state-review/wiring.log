@@ -1,0 +1,43 @@
+=== vln_task.py structure ===
+93:class TaskSnapshot:
+113:    def as_dict(self) -> dict[str, Any]:
+143:class VlnRunHandle:
+161:    def cancelled(self) -> bool:
+164:    def finish(
+174:class VlnTaskRuntime:
+187:    def __init__(self, policy_name: str) -> None:
+196:    def begin(self, instruction: str, max_turns: int) -> VlnRunHandle | None:
+232:    def current_run_id(self) -> str | None:
+236:    def set_feedback(self, run_id: str, feedback: dict[str, Any]) -> None:
+247:    def request_cancel(self) -> None:
+268:    def current_state(self) -> str | None:
+280:    def mark_running(self, handle: VlnRunHandle) -> None:
+283:    def set_stage(self, handle: VlnRunHandle, stage: str, turn: int | None = None) -> None:
+300:    def _transition(self, handle: VlnRunHandle, state: str) -> None:
+312:    def _finish(
+336:    def snapshot(self, run_id: str | None = None) -> TaskSnapshot | None:
+343:    def _remember(self, snapshot: TaskSnapshot) -> None:
+
+=== VlnTaskRuntime usage (wiring) ===
+dimos/dimos/navigation/experimental/demo_gate_halt_check.py:23:            real VlnTaskRuntime, real RecoverySupervisor. The robot is
+dimos/dimos/navigation/experimental/vln_task.py:20:owns one `VlnTaskRuntime`, each `stream_vln`/`active_vln` invocation mints
+dimos/dimos/navigation/experimental/vln_task.py:157:    runtime: VlnTaskRuntime
+dimos/dimos/navigation/experimental/vln_task.py:174:class VlnTaskRuntime:
+dimos/dimos/navigation/experimental/mission_planner.py:355:        """Bind the CURRENT attempt to a VlnTaskRuntime run (the brain
+dimos/dimos/navigation/experimental/mission_planner.py:465:    confirmations). The M1 task lifecycle (VlnTaskRuntime etc.) is untouched
+dimos/dimos/navigation/experimental/mission_planner.py:533:        bookkeeping; the VlnTaskRuntime states describe a RUN. A
+dimos/dimos/navigation/experimental/demo_v2_recovery_eval.py:67:from dimos.navigation.experimental.vln_task import VlnTaskRuntime
+dimos/dimos/navigation/experimental/demo_v2_recovery_eval.py:133:    skill._runtime = VlnTaskRuntime("active_vln")
+dimos/dimos/navigation/experimental/stream_vln/skill.py:85:    VlnTaskRuntime,
+
+=== mission_planner / adapter usage (wiring) ===
+dimos/dimos/navigation/experimental/demo_gate_halt_check.py:23:            real VlnTaskRuntime, real RecoverySupervisor. The robot is
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py:22:(office_555, no stack restart): the REAL MissionPlanner + SkillSelector
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py:41:  1 plan        — the MissionPlanner builds the plan (LLM optional; the
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py:55:  5 adjudicate  — the SkillSelector folds the real snapshot (the M2
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py:98:    MissionPlanner,
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py:99:    SkillSelector,
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py:172:        planner = MissionPlanner()
+dimos/dimos/navigation/experimental/demo_m2_03_mission.py:174:        selector = SkillSelector()
+dimos/dimos/navigation/experimental/stream_vln/skill.py:119:    """Route each action's structured result through the RecoverySupervisor:
+dimos/dimos/navigation/experimental/demo_v2_recovery_eval.py:30:the runtime, the adapter, and the RecoverySupervisor all run for real.

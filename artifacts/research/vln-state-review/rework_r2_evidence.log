@@ -1,0 +1,47 @@
+=== line-number check ===
+dimos/dimos/navigation/experimental/stream_vln/skill.py:94:    server_url: str = "http://localhost:5801/eval_vln"
+dimos/dimos/navigation/experimental/stream_vln/skill.py:97:    execution_mode: str = "legacy"
+dimos/dimos/navigation/experimental/active_vln/skill.py:112:    base_url: str = "http://localhost:8003/v1"
+dimos/dimos/navigation/experimental/active_vln/skill.py:115:    execution_mode: str = "legacy"
+
+=== adapter types + execute ===
+78:class VlnActionRequest:
+90:class VlnActionResult:
+244:    def execute(self, req: VlnActionRequest) -> VlnActionResult:
+423:class VlnExecutionFeedback:
+
+=== observe HALT logic (560-640) ===
+17:                    self._no_progress_turns = 0
+25:                    self._no_progress_turns = 0
+28:                    # oscillating in place — bounded by the budget.
+29:                    self._no_progress_turns += 1
+31:        # Budgets (R3/R4): exceed → HALT_AND_REPORT. The skill loop turns
+34:        if self._blocked_streak >= self._cfg.blocked_budget:
+35:            return Disposition.HALT_AND_REPORT
+36:        if self._safety_streak >= self._cfg.safety_reject_budget:
+37:            return Disposition.HALT_AND_REPORT
+38:        if self._no_progress_turns >= self._cfg.no_progress_turn_budget:
+39:            return Disposition.HALT_AND_REPORT
+41:                (time.monotonic() - self._run_started_monotonic) > self._cfg.recovery_time_budget_s:
+
+=== active_vln _execute_via_adapter (750-810) ===
+8:    def _execute_via_adapter(
+48:        sup = self._recovery_supervisor()
+55:            sup.last_disposition = sup.observe(result, result.end_pose)
+
+=== active_vln success branch (595-640) ===
+25:                        self._publish_execution_feedback(handle)
+30:                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
+39:                    self._publish_execution_feedback(handle)
+
+=== stream success branch (375-435) ===
+28:                        self._publish_execution_feedback_stream(handle)
+33:                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
+40:                    self._publish_execution_feedback_stream(handle)
+
+=== feedback bridge gating ===
+dimos/dimos/navigation/experimental/active_vln/skill.py:617:                    sup = self._recovery_supervisor()
+dimos/dimos/navigation/experimental/active_vln/skill.py:632:                if self._recovery_supervisor() is not None:
+dimos/dimos/navigation/experimental/active_vln/skill.py:797:        sup = self._recovery_supervisor()
+dimos/dimos/navigation/experimental/stream_vln/skill.py:400:                    sup = self._recovery_supervisor()
+dimos/dimos/navigation/experimental/stream_vln/skill.py:413:                if self._recovery_supervisor() is not None:
