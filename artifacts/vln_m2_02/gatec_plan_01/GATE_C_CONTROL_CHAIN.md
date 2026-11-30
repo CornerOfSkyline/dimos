@@ -1,7 +1,7 @@
 # Gate C — Go2 真实控制链路分析（代码级）
 
 - **分析基线**：运行时 `3a384bd89874111306bd8cdaa97aa1230d8729ca`（PR #7 head，Gate A ACCEPTED）；本任务未修改任何运行时文件。
-- **方法**：只读代码检索（`dimos/dimos/...`），行号对应上述基线。无真机连接、无网络探测、无任何真实控制调用。
+- **方法**：只读代码检索（`dimos/dimos/...`），行号对应上述基线。无真机连接、无网络扫描/探测、无任何真实控制调用。
 - **约定**：`UNKNOWN` = 无法从本仓库代码或随仓库文档确认的能力/行为，必须由真机受控实验或厂商资料确认，**不得视为已具备**。
 
 ## 1. 端到端链路（VLN Agent blueprint）
@@ -17,10 +17,11 @@ flowchart TD
   TELE --> MM["MovementManager<br/>navigation/movement_manager/movement_manager.py:76,100-138"]
   MM -->|"/cmd_vel（缩放）"| GO2["GO2Connection<br/>go2/connection.py:353-565（cmd_vel.subscribe(move) :425）"]
   GO2 --> W["UnitreeWebRTCConnection<br/>unitree/connection.py:100-539"]
-  W -->|"默认 velocity_api=False：<br/>rt/wirelesscontroller 摇杆仿真（lx/ly/rx/ry）<br/>connection.py:181-201"| FW
+  W -->|"默认 velocity_api=False：<br/>rt/wirelesscontroller 摇杆仿真<br/>connection.py:181-201"| FW
   W -->|"velocity_api=True：<br/>rt/api/sport/request SPORT Move<br/>connection.py:182-198"| FW
   FW["Unitree 运动控制器（mode ai/mcf）<br/>MOTION_SWITCHER api 1002<br/>connection.py:130-137"] --> MOT["电机 / 物理运动"]
-  HW["物理遥控器急停 / 断电"] -. "独立硬件层（UNKNOWN）" .-> FW
+  HW["安全级硬件急停（独立停止/遏制路径）<br/>存在性与独立性：UNKNOWN"] -. "必须由厂商资料/批准的安全架构证明" .-> FW
+  PWR["断电（不是急停替代）"] -. "独立机制，跌倒风险" .-> MOT
 ```
 
 ### 链路组件职责（代码事实）
@@ -36,8 +37,8 @@ flowchart TD
 | PD 控制器 | `active_vln/skill.py:1061-1189` | 微观动作速度控制 | 循环条件含取消检查（`:1116-1121`）；任何退出路径发布 `Twist.zero()`（`:1183`） |
 | MovementManager | `navigation/movement_manager/movement_manager.py:76,100-138` | teleop/nav 复用 → `cmd_vel` | 每条 `tele_cmd_vel` 都触发 `stop_movement=True` + NaN 目标（`:100-110`）；nav 与 teleop 1 s 冷却互斥 |
 | GO2Connection | `go2/connection.py:353-565` | 真实连接封装（WebRTC） | `cmd_vel` → `move()`（`:425,510-512`）；模块 `stop()` 先 `liedown()`（`:448-462`）；模块 `start()` 先 `standup()`+`balance_stand()`（`:403-445`） |
-| WebRTC 连接 | `unitree/connection.py:100-539` | 与 Go2 的 WebRTC 数据通道 | 每次 `move()` 武装 0.2 s 进程内 Timer，超时调用 `stop_movement()`（`:232,501-515`）；`stop_movement()` 发布 `(0,0,0)`（`:181-201`） |
-| Hosted teleop | `teleop/hosted/go2_command.py:161-205` | 远程操作面（独立 blueprint） | 操作员 E-STOP = 闩锁 + 取消导航 + **紧急 Damp（SPORT 1001）**；操作员链路丢失 → `stop_movement()`（可选 Damp，默认关闭） |
+| WebRTC 连接 | `unitree/connection.py:100-539` | 与 Go2 的 WebRTC 数据通道 | 每次 `move()` 武装 0.2 s **进程内** Timer，超时调用 `stop_movement()`（`:232,501-515`）；`stop_movement()` 发布 `(0,0,0)`（`:181-201`） |
+| Hosted teleop | `teleop/hosted/go2_command.py:161-205` | 远程操作面（独立 blueprint） | 操作员 E-STOP = 闩锁 + 取消导航 + **紧急 Damp（SPORT 1001）**；操作员链路丢失 → `stop_movement()`（可选 Damp，默认关闭）——**软件机制，非安全级硬件急停** |
 
 ## 2. 谁负责什么（关键问题逐条回答）
 
@@ -49,70 +50,100 @@ flowchart TD
 3. **哪一层撤销运动授权？**  
    - MCP `CapabilityRegistry`（CAP_MOVEMENT）。正常路径由 tool stream 的 `dimos/tool_stopped` 帧按 acquire token 释放；stop 工具抢占只是让 stop 工具可以取得能力，最终释放仍由持有者流的关闭完成。
 4. **哪一层阻止后续运动指令？**  
-   - Agent turn-origin 守卫（拒绝 tool_result 回合启动运动）；MCP CAP_MOVEMENT 互斥；skill 运行时终态（`_run` 返回后不再派发动作）；tel 通道上无其他发布者时连接层 0.2 s deadman 归零。**注意**：这些是软件层；直接写话题/外部控制入口可绕过（见 §3）。
+   - Agent turn-origin 守卫；MCP CAP_MOVEMENT 互斥；skill 运行时终态；连接层 0.2 s deadman。**这些是软件层；直接写话题/外部控制入口可绕过（见 §3）。**
 5. **通信异常时是否存在本地安全看门狗？**  
-   - 有**进程内**指令 deadman：0.2 s 无新 `move()` → `stop_movement()`（`unitree/connection.py:232`）。  
-   - 有**进程级**看门狗：`dimos run` 的 sidecar 在主进程死亡（含 SIGKILL）时清理所有带 run-id 标签的进程（`core/coordination/process_lifecycle.py:16-24,98-122`）。  
-   - 机器人侧的断链/离线行为：**UNKNOWN**（取决于 Unitree 固件；不得假设会自动停止）。
+   - **进程内**指令 deadman：0.2 s 无新 `move()` → `stop_movement()`（`unitree/connection.py:232`）。仅进程存活且事件循环运行时有效。  
+   - **进程级**看门狗：`dimos run` 的 sidecar 在主进程死亡（含 SIGKILL）时清理带 run-id 标签的进程（`core/coordination/process_lifecycle.py:16-24,98-122`）。清理 ≠ 机器人停止。  
+   - 机器人侧断链/离线行为：**UNKNOWN**。
 6. **控制进程退出时底层控制器会如何？**  
    - 优雅退出：`GO2Connection.stop()` 先 `liedown()`（StandDown，`go2/connection.py:448-462`），随后 WebRTC 断开。  
-   - 非优雅退出（SIGKILL/掉电/崩溃）：无 `liedown`、无零速帧；0.2 s Timer 随进程消失。机器人行为 **UNKNOWN**。
+   - 非优雅退出（SIGKILL/掉电/崩溃）：无 `liedown`、无零速帧；0.2 s Timer 随进程消失；机器人行为 **UNKNOWN**。
 7. **是否存在绕过 Skill 授权门控的其他运动入口？**  
-   - 有，见 §3。Agent/MCP 只保护“经过 Agent 的 MCP 调用”，不保护直接话题写入、hosted teleop、物理遥控器/App。
+   - 有，见 §3；Agent/MCP 只保护经过 Agent 的 MCP 调用。
 8. **是否有独立于 MCP 的硬件急停？**  
-   - 代码中**未发现**任何硬件急停接口或调用（SDK 命令表含 `Damp`/`StopMove`，但均非硬件急停）；Go2 物理遥控器急停属于机器人硬件能力，本仓库不提供其确认或测试证据 → **UNKNOWN**，必须由厂商资料与现场演练确认。
+   - 代码中**未发现**安全级硬件急停接口或调用；SDK 命令表含 `Damp`(1001)、`StopMove`(1003)，但二者不是安全级急停。Go2 物理遥控器急停属于硬件能力，其**存在性、独立性与有效性均为 UNKNOWN**，必须按 §4 的三项验证目标确认。
 
-## 3. 替代运动入口（Gate C 必须逐一纳入威胁模型）
+## 3. 替代运动入口与控制网络隔离（R5）
 
-| 入口 | 代码位置 | 是否受 CAP_MOVEMENT/Agent 守卫 | 备注 |
+| 入口 | 代码位置 | 受 Agent/MCP 约束 | 备注 |
 |---|---|---|---|
 | `active_vln` / `stream_vln` | `active_vln/skill.py:474`, `stream_vln/skill.py:286` | 是 | 受审的 VLN 路径 |
 | `navigate_with_text` | `agents/skills/navigation.py:125-159` | 是（CAP_MOVEMENT，background） | 规划器运动 |
-| `move_to` | `robot/unitree/unitree_skill_container.py:236-274` | 部分（tool-origin 守卫清单补充项） | 直接 `navigation.set_goal` |
+| `move_to` | `robot/unitree/unitree_skill_container.py:236-274` | 部分（tool-origin 守卫补充项） | 直接 `navigation.set_goal` |
 | `start_patrol` / `follow_person` / `begin_exploration` | skills 容器 | 是（CAP_MOVEMENT） | 后台运动技能 |
-| `execute_sport_command` | `unitree_skill_container.py:316-336` | 部分（守卫补充项） | 参数化 sport API；白名单见 `_UNITREE_COMMANDS`（Damp 未暴露） |
+| `execute_sport_command` | `unitree_skill_container.py:316-336` | 部分（守卫补充项） | 白名单 sport API（Damp 未暴露） |
 | Rerun WebSocket 遥操作 | `visualization/rerun/websocket_server.py:229-245` | 否 | 直接发布 `tele_cmd_vel` |
-| `dimos topic send tele_cmd_vel ...` | CLI `dimos topic send` | 否 | 操作员 shell 直接写话题 |
-| `dimos mcp call ...`（外部客户端） | CLI | MCP 能力层（无 Agent 回合守卫） | 可启动运动工具（受 CAP_MOVEMENT 限制） |
-| Hosted teleop broker `cmd_vel_in` | `teleop/hosted/blueprints/cloudflare.py` | 否（独立 blueprint） | 远程操作面；含 E-STOP/Damp |
-| 物理遥控器 / Unitree App | 硬件 | 否 | 完全独立控制面；**UNKNOWN** 的优先级/互锁行为 |
+| `dimos topic send tele_cmd_vel ...` | CLI | 否 | 操作员 shell 直接写话题 |
+| `dimos mcp call ...`（外部客户端） | CLI | MCP 能力层（无 Agent 回合守卫） | 可启动运动工具 |
+| Hosted teleop broker `cmd_vel_in` | `teleop/hosted/blueprints/cloudflare.py` | 否（独立 blueprint） | 远程操作面；软件 E-STOP/Damp |
+| 物理遥控器 / Unitree App | 硬件 | 否 | 独立控制面；仲裁/互锁 **UNKNOWN** |
 | 栈启动/停止 | `go2/connection.py:403-445,448-462` | 否 | 启动即 `standup()`+`balance_stand()`；停止即 `liedown()` |
 
-> 结论：Gate C 的“无其他运动指令”断言必须**同时**覆盖上述入口（至少通过运行期间的控制面隔离：不启动 rerun 遥操作、不开放 shell 写话题、不接入 hosted teleop、确认无人操作物理遥控器/App）。
+### 3.1 控制网络隔离的**可验证**方法（替代“声明式隔离”）
 
-## 4. 软件 HALT ≠ 硬件急停（必须分开描述）
+隔离不是操作员口头声明；必须在 C-G0 形成**配置证据**，并在每个 motion episode 中引用（schema `environment.control_network`）：
 
-| 维度 | 软件 HALT（L2–L5） | 硬件急停（L1） | Damp（软件姿态命令） | 断电 |
-|---|---|---|---|---|
-| 触发 | 工具/取消/预算/异常 | 人工按急停 | `SPORT 1001`（hosted teleop） | 人工/保护 |
-| 作用范围 | DimOS 进程内指令与授权 | 机器人电机/控制器 | 运动控制器姿态状态 | 全部电子 |
-| 假定 | 进程、链路、固件均正常 | 硬件功能可用 | 控制器可受理 | — |
-| 失效模式 | 进程死亡/断链后无效 | **UNKNOWN**（未演练） | 受控下蹲，可能仍有短暂运动；**UNKNOWN** 精确响应 | 四足失能跌倒风险；**不得假定安全** |
-| 本方案中的地位 | 被验证对象 | **独立必备**，人工演练确认 | 仅作为 hosted teleop 的研究项，不作为 VLN 停止路径 | 仅按厂商/实验室安全流程执行 |
+| 证据项 | 内容 | 获取方式（**不扫描/不探测**） |
+|---|---|---|
+| I1 隔离网络 | 专用控制网段/VLAN（或经批准的等价隔离） | 网络配置截图/导出（交换机/VLAN 配置） |
+| I2 ACL/允许列表 | 仅允许测试主机与机器人通信；拒绝其他源 | 交换机/路由器 ACL 导出或配置文本 |
+| I3 发布者清单 | 允许发布运动话题的进程/主机清单（启动参数、进程列表、配置文件） | 主机进程与配置检查（本地 `ps`/配置文件，不扫描网络） |
+| I4 Hosted teleop | 未启动（进程清单与启动脚本证据） | 同上 |
+| I5 Rerun 遥操作 | 未启动/未开放（进程与端口配置证据） | 同上 |
+| I6 Shell 直写 | 无 `dimos topic send` 等直写运动话题的操作；shell 策略/操作记录 | 操作记录与策略 |
+| I7 物理遥控器/App | 遥控器归属（安全观察员保管）、App 未连接/已关闭 | 书面声明 + 设备状态检查 |
+
+**NO-GO 规则**：若发布者清单/隔离证据**无法建立**，C-G2 与 C-G3 保持 **NO-GO**。每个 motion/fault episode 必须在 `environment.control_network` 中记录上述引用与布尔状态；缺失即记录无效（schema v0.2 + validator 强制）。
+
+## 4. 停止/遏制机制（五种机制严格区分）与独立遏制验证（R1）
+
+### 4.1 五种机制（不得混用、不得互相替代）
+
+| 机制 | 性质 | 作用范围 | 假定 | 失效后果 | 恢复 |
+|---|---|---|---|---|---|
+| **安全级硬件急停** | 硬件安全功能（若存在） | 应独立于 DimOS 主机/WebRTC/同一未验证无线通道 | **独立性须由厂商资料/批准的安全架构证明** | **UNKNOWN** | 按厂商/实验室流程 |
+| **软件 HALT** | 软件任务终止 | 零速发布 + 授权释放 + 不再派发 | 进程/链路存活 | 进程死亡后无效 | 重新初始化任务 |
+| **SPORT Damp (1001)** | 运动控制器姿态命令 | 机器人受控下蹲 | 控制器可受理 | 短暂运动/下蹲；**UNKNOWN** 精确响应 | 重新站立 |
+| **StopMove (1003)** | 运动控制器停止命令（SDK 存在，DimOS VLN 路径未使用） | 控制器停止 | 控制器可受理 | **UNKNOWN** | 重新进入运动模式 |
+| **断电** | 移除动力 | 全部电子 | 人员/场地安全 | **可能跌倒**；不是急停替代 | 按厂商流程 |
+
+### 4.2 独立停止/遏制路径的三项验证目标（A/B/C）
+
+| 目标 | 要证明什么 | 所需证据 | 何时 |
+|---|---|---|---|
+| **A. 设备存在/自检/闩锁** | 装置存在、可触及、自检/指示正常、按下后保持闩锁 | 设备清单、自检记录、闩锁指示照片/日志 | C-G0 |
+| **B. 停止路径独立性** | 停止/遏制路径**不依赖** DimOS 主机、WebRTC 指令通道、或同一未验证无线/控制链路 | **厂商文档或经批准的安全架构**（信号链/电源链分析、独立通道说明）；不得以“物理遥控器看起来独立”或“按键能触发”推断独立性 | C-G0（进入 C-G2 前必须完成） |
+| **C. 实际停止有效性** | 该路径能在**运动中的机器人**上实际制动/遏制 | 受控演练记录：机器人运动 → 触发 → 停止时间/距离/姿态；在最低速度、L1 在场、实验室批准下进行 | C-G2 准入前 |
+
+**NO-GO 规则**：若 **B** 无法证明，C-G2 与 C-G3 保持 **NO-GO / NOT_AUTHORIZED**；任何替代遏制安排（如牵引绳/防护栏/受控坠床）必须**单独设计并经实验室安全负责人接受**后才能运动。A 项通过不代表 B 项成立；B 项通过前，C 项不得进行。
+
+### 4.3 软件 HALT ≠ 硬件急停
+
+软件 HALT 只保证“不再发布非零运动指令 + 发布零速指令 + 释放运动授权”；不能替代独立安全级急停；进程死亡/断链/掉电时软件停止链不可靠（见 §5）。
 
 ## 5. 通信与进程异常的预期软件行为（待真机表征）
 
 | 异常 | 软件侧预期（可验证） | 机器人侧 | 备注 |
 |---|---|---|---|
-| MCP HTTP 客户端断开 | MCP server 仍在；后台技能继续运行直到自身结束或 stop | 不变 | 客户端断开不等于停止运动 |
-| MCP server 进程死亡 | 无 stop 工具可达；worker 可能继续驱动（CAP 残留） | **UNKNOWN** | 24 h 后台 RPC 超时；能力残留为已知限制 |
-| VLN skill worker 死亡 | tool stream 可能残留；`finally` 不执行 | 最后一次非零指令后由 0.2 s deadman（若连接仍在父进程）或**无**停止 | 需实测 |
-| 主进程 SIGKILL | watchdog 清理全部 run 进程 | **UNKNOWN** | 清理≠停止；可能先断链 |
-| WebRTC 链路断开 | 无 deadman（进程可能仍活但发送失败） | **UNKNOWN** | 必须实测固件行为 |
-| 反馈延迟/丢失 | 状态查询 stale_s（>30 s 标记） | 不变 | 不得把无数据当作静止 |
+| MCP HTTP 客户端断开 | MCP server 仍在；后台技能继续直到自身结束或 stop | 不变 | 客户端断开 ≠ 停止 |
+| MCP server 进程死亡 | stop 工具不可达；worker 可能继续（CAP 残留） | **UNKNOWN** | 24 h 后台 RPC 超时 |
+| VLN skill worker 死亡 | tool stream 可能残留；`finally` 不执行 | **UNKNOWN** | 依赖连接进程 deadman 或 L1 |
+| 主进程 SIGKILL | watchdog 清理全部 run 进程 | **UNKNOWN** | 清理 ≠ 停止 |
+| WebRTC 链路断开 | 无 deadman（进程可能活但发送失败） | **UNKNOWN** | 必须实测固件行为 |
+| 反馈延迟/丢失 | stale_s（>30 s 标记） | 不变 | 无数据 ≠ 静止 |
 
 ## 6. UNKNOWN 清单（本链路分析中无法确认的项）
 
-1. 物理遥控器急停的确切语义、优先级、是否同时切断运动控制；断电后的跌倒风险。
-2. WebRTC 断链/控制进程死亡后，机器人固件的超时停止行为与时延。
+1. 安全级硬件急停的存在性、独立性（A/B/C 三项）与断电跌倒风险。
+2. WebRTC 断链/控制进程死亡后，固件的超时停止行为与时延。
 3. `WIRELESS_CONTROLLER` 摇杆仿真在中位/断流时的固件响应（减速曲线）。
-4. `SPORT Move`（velocity_api=True）零速语义与启用前置条件（BalanceStand/FreeWalk/SwitchJoystick 状态）。
-5. `Damp`（1001）与 `StopMove`（1003）的物理响应与适用场景；DimOS 未在 VLN 路径使用它们。
-6. `SwitchJoystick` 默认状态及其对 `move()` 被静默忽略的影响。
-7. 机器人上报的 odom/lowstate 频率、时间戳来源（设备时间 vs 主机接收时间）、丢包率。
-8. IMU 角速度、单关节电流等信号是否可从现有话题获取（当前 LowState 类型仅含 rpy/关节角/足端力/BMS）。
-9. 机器人实际最大速度、减速时间、不同地面/载荷下的停止距离。
-10. 多控制面（Agent + hosted teleop + 物理遥控器/App）同时在线时的仲裁与互锁。
-11. `CAP_MOVEMENT` 残留期间新运动请求的实际后果（MCP 存活/死亡两种情形）。
+4. `SPORT Move`（velocity_api=True）零速语义与启用前置条件。
+5. `Damp`（1001）与 `StopMove`（1003）的物理响应与适用场景。
+6. `SwitchJoystick` 默认状态及其对 `move()` 的影响。
+7. odom/lowstate 上报频率、时间戳来源与丢包率。
+8. IMU 角速度、单关节电流等信号的可获取性。
+9. 真机实际最大速度、减速时间、不同地面/载荷下的停止距离。
+10. 多控制面（Agent + hosted teleop + 物理遥控器/App）的仲裁与互锁。
+11. `CAP_MOVEMENT` 残留期间新运动请求的实际后果。
 
-详见 `GATE_C_OPEN_QUESTIONS.md`（含验证方式与责任人）。
+详见 `GATE_C_OPEN_QUESTIONS.md`（32 项 UNKNOWN/UNVERIFIED 登记）。

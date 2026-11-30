@@ -1,0 +1,67 @@
+{
+  "schema_version": "0.2",
+  "record_kind": "static",
+  "episode_id": "S-01-fixture",
+  "task_id": "VLN-M2-02-GATEC-PLAN-01",
+  "qc_version": null,
+  "tested_code_sha": "3a384bd89874111306bd8cdaa97aa1230d8729ca",
+  "robot": {
+    "robot_id": "go2-fixture",
+    "model": "Unitree Go2",
+    "hardware_version": "hw",
+    "firmware_version": "fw"
+  },
+  "test": {
+    "stage": "C-G1",
+    "scenario": "S-01",
+    "skill": "active_vln",
+    "instruction": "walk forward",
+    "mode": "offline_hil",
+    "stop_mode": "mcp_stop_tool",
+    "authorization_ref": null
+  },
+  "environment": {
+    "site": "lab",
+    "surface": "n/a",
+    "payload_kg": 0,
+    "battery_soc_start": 80
+  },
+  "clock": {
+    "mono_source": "time.monotonic_ns",
+    "clock_id": "CLOCK_MONOTONIC",
+    "utc_source": "time.time() UTC",
+    "mapping": {
+      "offset_ns": 0,
+      "uncertainty_ns": 1000,
+      "method": "same-process"
+    },
+    "drift_ppm": 0.0,
+    "device_stamps_available": false,
+    "device_clock_note": "offline"
+  },
+  "terminal": {
+    "state": "CANCELLED",
+    "termination_reason": "USER_CANCELLED",
+    "run_id": "run-static",
+    "last_feedback": null
+  },
+  "software_checks": {
+    "state_transition_correct": true,
+    "zero_command_emitted": true,
+    "capability_released": true,
+    "late_motion_commands": 0,
+    "notes": [],
+    "pass": true
+  },
+  "artifacts": {
+    "episode_json": "episode.json",
+    "raw_logs": [],
+    "video": [],
+    "sha256_manifest": "",
+    "runtime_log_dir": null
+  },
+  "safety": {
+    "interventions": []
+  },
+  "errors": []
+}

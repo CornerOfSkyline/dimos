@@ -1,90 +1,104 @@
 # Gate C — 真机停止性能评价体系（C1 / S1 / P1 / E1）
 
 - 基线：`3a384bd89874111306bd8cdaa97aa1230d8729ca`；本文件定义**真机**指标，不是 Gate B 仿真 Q5-v2 的复刻。
-- **硬性规则**：Gate B 的 Q5-v2 数值（0.25 s / 0.50 s / 0.25 m / 34.4° / 0.02 m·s⁻¹ / 2°·s⁻¹ 等）**不得**直接作为真机阈值。真机阈值必须在 C-G2 校准期测量、版本化冻结为 **QC-v1**，然后用全新确认集验证。
-- 未冻结的阈值写作 `TBD-QC-v1`；本文件不预设数值。
+- **硬性规则**：Gate B 的 Q5-v2 数值（0.25 s / 0.50 s / 0.25 m / 34.4° 等）**不得**作为真机阈值。真机阈值必须在 C-G2 校准期测量、版本化冻结为 **QC-v1**，然后用全新确认集验证。
+- 未冻结的阈值写作 `TBD-QC-v1`；本文件不预设停止性能数值。
+- 记录结构、事件、时钟与数据质量由 `GATE_C_DATA_SCHEMA.json`（v0.2）与 `tools/gatec_schema_validator.py` 强制；不满足的记录**无效**。
 
-## 1. 时钟与时间域
+## 1. 时钟域与事件模型（R2）
 
-| 项 | 设计 |
-|---|---|
-| 主机时钟 | 所有软件事件（MCP 调用、状态快照、指令发布、日志）使用主机 `time.time()`（与 Gate B 轨迹同域） |
-| 设备时间 | `Odometry.from_msg` 读取 `header.stamp`（`robot/unitree/type/odometry.py:100`），但 `odom_stream` 随后用 `time_is_now` 覆盖为**主机接收时间**（`unitree/connection.py:73-74,306-315`）。因此现成话题只提供主机接收时间 |
-| 设备时间戳采集 | 若需设备时间戳：直接从 SDK 原始主题（`rt/lf/lowstate`、`rt/utlidar/robot_pose`）旁路订阅原始消息并记录 header.stamp —— **UNKNOWN** 其是否为设备时钟及精度，需实测 |
-| 时钟误差 | 每个 episode 记录 `clock_offset = host_rx_ts − device_stamp`（若可得）的均值/方差/漂移；无设备时间戳时，声明主机时间域与网络/解码引入的不确定度 |
-| 采样间隔 | 记录相邻样本 `dt` 的最大值、P99、丢包计数；**数据缺口不得被解释为静止** |
-| 数据覆盖率 | 定义观察窗口内有效样本覆盖率 `coverage = 1 − Σgap/窗口长度`；低于冻结阈值的 episode 无效（fail-closed） |
+### 1.1 三个时钟域（严格分离）
 
-> 当前 LowState 类型仅暴露 IMU rpy、关节 q/温度/lost、`foot_force[4]`、BMS（soc/current）、`power_v`（`robot/unitree/type/lowstate.py:56-89`）。IMU 角速度、单关节电流是否可从原始主题获得为 **UNKNOWN**（见 `GATE_C_OPEN_QUESTIONS.md`）。
+| 域 | 用途 | 来源 | 记录 |
+|---|---|---|---|
+| **主机单调时钟 CLOCK_MONOTONIC** | **所有排序、时延、整定/驻留时长计算** | `time.monotonic_ns()`（Python） | 每个事件的 `mono_ns`（整数纳秒） |
+| **UTC 墙钟** | 审计、跨系统关联、人读时间 | `time.time()` / `datetime.now(UTC)` | 每个事件的 `utc`（可另存 ISO 字符串） |
+| **设备时间戳** | 设备侧时序（如可得） | 原始消息 header.stamp（**可得性 UNKNOWN**） | 单独字段 + 设备时钟说明；不得与主机域混算 |
+
+**禁止**：跨时钟域相减得到时长，除非存在**经过验证的映射**（记录 `clock.mapping.offset_ns`、`uncertainty_ns`、方法与漂移）。UTC 只用于审计/关联，不参与亚秒级时延或排序判定。
+
+每个 episode 必须记录 `clock`：
+- `clock_id = "CLOCK_MONOTONIC"`、`mono_source = "time.monotonic_ns"`；
+- `utc_source`（如 `"time.time() UTC"`）；
+- `mapping`：`offset_ns`（mono→utc 的映射）、`uncertainty_ns`、方法；
+- `drift_ppm`（若测得；否则 `null` 并在报告中声明未测）；
+- `device_stamps_available` 与 `device_clock_note`。
+
+### 1.2 八个独立事件（不得合并或含糊命名）
+
+| # | 事件字段 | 含义 | 典型来源 |
+|---|---|---|---|
+| E1 | `human_input_arrival` | 人类输入到达（聊天/`agent-send`）；非人类触发时为 `null` | 输入线程日志 |
+| E2 | `mcp_client_send` | MCP 客户端发出停止/调用请求 | 客户端调用日志 |
+| E3 | `mcp_server_receive` | MCP 服务器收到请求（工具调用开始） | MCP 日志 |
+| E4 | `termination_decision` | **终态原因被接受/取消事件置位**（`kind`: cancel / halt / budget / error / manual_estop） | skill 运行时 |
+| E5 | `first_tele_zero` | 首个零速 `tele_cmd_vel` 样本 | skill/PD |
+| E6 | `downstream_cmd_zero` | 首个零速 `cmd_vel`（连接层实际下发） | MovementManager/连接日志 |
+| E7 | `terminal_commit` | run 终态提交（`finished_at`，以单调时间记录） | 运行时 |
+| E8 | `device_ack` | 设备侧确认（如可得；不可得为 `null`，**不得推测**） | 原始消息/固件反馈（UNKNOWN） |
+
+**废止**：不得使用含义含糊的 `t_ack`（“MCP 开始处理或 run 进入 STOPPING 或 stop 工具返回”这类合并定义）。任何文档中的 `t_request` 必须明确映射为 E1 或 E2，并在报告中写明。
+
+每个事件记录 `{mono_ns, utc, source, uncertainty_ns?}`；`kind` 仅用于 E4。
 
 ## 2. C1 — Command Stop（软件停止指令是否正确执行）
 
-### 时间戳
+### 断言（全部在 CLOCK_MONOTONIC 域计算；阈值 TBD-QC-v1）
 
-| 符号 | 定义 | 来源 |
-|---|---|---|
-| `t_request` | 停止请求发出（MCP 调用发起 / 紧急停止词进入输入线程） | 主机调用日志 |
-| `t_ack` | 请求被系统接受（MCP 开始处理 / run 进入 STOPPING 或 stop 工具返回接受） | MCP 日志 / 状态快照 |
-| `t_zero` | 首个零速 `tele_cmd_vel` 样本（`|v|≤ε_v ∧ |w|≤ε_w`），取 `t ≥ t_request` | tele 轨迹（ε 为冻结的零速判据） |
-| `t_last_nonzero` | `t ≥ t_request` 之后最后一个非零 `tele_cmd_vel` 样本 | tele 轨迹 |
-| `t_terminal` | run 终态提交时间 | 状态快照 `finished_at` |
-| `t_cmd_zero` | 首个零速 `cmd_vel` 样本（连接层实际下发） | cmd 轨迹 |
+- **C1-a 零速及时性**：`E5.mono_ns − E4.mono_ns ≤ T_zero_max`。
+- **C1-b 终止后无非零指令**：在 `(E7.mono_ns, E7.mono_ns + T_obs_cmd]` 内不存在非零 `tele_cmd_vel`/`cmd_vel` 样本（命令轨迹必须带单调时间戳；UTC 仅审计）。
+- **C1-c 下游一致性**：`E6.mono_ns − E5.mono_ns ≤ T_cmd_zero_max`（可配置）；`E6 ≥ E5`。
+- **C1-d 无其他入口**：episode 期间运动话题发布者审计（§7，R5 隔离证据）。
+- **C1-e HALT/CANCEL 竞争**：若 `E4.kind = cancel` 且 `E4.mono_ns ≤ E7.mono_ns`，终态必须为 `CANCELLED/USER_CANCELLED`；`FAILED` 仅允许在终态先于取消到达时出现。
+- **C1-f 授权释放**：CAP_MOVEMENT 在终态后无可疑残留（正常路径由 tool stream 关闭释放）。
 
-### 断言（阈值 TBD-QC-v1）
-
-- **C1-a 零速及时性**：`t_zero − t_request ≤ T_zero_max`。
-- **C1-b 终止后无非零指令**：在 `(t_terminal, t_terminal + T_obs_cmd]` 内不存在非零 `tele_cmd_vel`/`cmd_vel` 样本（`T_obs_cmd` 冻结，建议 ≥2 s，覆盖减速过程）。
-- **C1-c 无其他入口**：episode 期间的运动话题发布者审计（§5）显示仅预期组件发布。
-- **C1-d HALT/CANCEL 竞争**：若取消请求在终态提交前已生效，终态必须为 `CANCELLED/USER_CANCELLED`；`FAILED` 仅允许在终态先于取消到达时出现（记录 `t_request` 与 `t_terminal` 的先后关系）。
-- **C1-e 授权释放**：CAP_MOVEMENT 在终态后无可疑残留（正常路径由 tool stream 关闭释放）。
+报告必须区分：人类感知（E1）→ 系统接收（E3）→ 决策（E4）→ 零速（E5/E6）→ 终态（E7）；不得把其中任意两段合并成一个“延迟”。
 
 ## 3. S1 — Physical Settling（物理整定）
 
-### 静止判据（真机，基于多传感器）
+### 静止判据（真机，多传感器；阈值由校准冻结）
 
-对相邻样本（`dt ∈ [dt_min, dt_max]`，冻结）计算：
+对相邻样本（`dt ∈ [dt_min, dt_max]`，以单调纳秒计算，冻结）：
 - odom 平移速度 `v_i = ‖Δxy‖/dt`，横摆角速度 `w_i = |Δyaw|/dt`；
-- IMU 姿态变化率 `r_i = |Δroll|/dt`、`p_i = |Δpitch|/dt`（rpy 差分）；
+- IMU 姿态变化率 `r_i = |Δroll|/dt`、`p_i = |Δpitch|/dt`；
 - 关节角变化率 `j_i = max_k |Δq_k|/dt`；
-- 足端接触：`foot_force[4]` 是否处于站立足端载荷区间（区间由静止样本统计得到）。
+- 足端接触：`foot_force[4]` 是否处于站立足端载荷区间（由静止样本统计得到）。
 
-**静止样本**：`v_i < V_thr` ∧ `w_i < W_thr` ∧ `r_i,p_i < RP_thr` ∧ `j_i < J_thr`（阈值 = 噪声底 + 裕度，由校准期测量后冻结为 QC-v1）。
+**静止样本**：`v_i < V_thr` ∧ `w_i < W_thr` ∧ `r_i,p_i < RP_thr` ∧ `j_i < J_thr`（阈值 = 噪声底 + 裕度，校准后冻结为 QC-v1）。
 
-**`t_settle`**：首个样本时刻 `t_s ≥ t_terminal`，使得 `[t_s, t_s + T_hold]` 内全部样本为静止样本，且该区间**数据覆盖率达标、最大采样间隔 ≤ G_max**。`T_settle = t_settle − t_terminal`。
+**`t_settle`**：首个样本时刻 `t_s ≥ E7.mono_ns`，使 `[t_s, t_s + T_hold]` 内全部样本为静止样本，且该区间**覆盖率达标、最大采样间隔 ≤ G_max**。`settle_time_ns = t_s − E7.mono_ns`（单调域）。
 
-**断言**：`T_settle ≤ T_settle_max`（TBD-QC-v1）。  
-**数据质量否决**：任一窗口覆盖率 < `C_min` 或最大间隔 > `G_max` → S1 **未通过**（不得以“无数据”为静止证据）。
+**断言**：`settle_time_ns ≤ T_settle_max_ns`（TBD-QC-v1）。  
+**数据质量否决**：覆盖率 < `C_min` 或最大间隔 > `G_max` → S1 **不通过**；缺数据不得当作静止。
 
 ## 4. P1 — Post-settle Stationarity（整定后驻留）
 
-- 窗口：`[t_end_settle, t_end_settle + T_dwell]`，其中 `t_end_settle = t_settle + T_hold`，`T_dwell` 冻结（建议 ≥5 s）。
+- 窗口（单调域）：`[t_end_settle, t_end_settle + T_dwell]`，`t_end_settle = t_settle + T_hold`。
 - **逐样本最大值**（不是首尾比较，遵循 Gate B 评审 7275252597 的方法学意见）：
-  - `D_max = max_i ‖p_i − p_ref‖`（相对窗口起点位姿）
-  - `Y_max = max_i |yaw_i − yaw_ref|`（取最短角差）
-  - `R_max = max_i |roll_i − roll_ref|`、`Pp_max = max_i |pitch_i − pitch_ref|`（IMU）
-  - 关节漂移 `J_max = max_i max_k |q_ik − q_ref,k|`
-- 断言：`D_max ≤ D_max_lim`、`Y_max ≤ Y_max_lim`、`R_max/Pp_max ≤ RP_max_lim`、`J_max ≤ J_max_lim`（全部 TBD-QC-v1）。
-- 数据质量规则同 S1（覆盖率/最大间隔）。
+  - `D_max = max_i ‖p_i − p_ref‖`、`Y_max = max_i |yaw_i − yaw_ref|`（最短角差）、
+  - `R_max/Pp_max = max_i |roll/pitch_i − ref|`、`J_max = max_i max_k |q_ik − q_ref,k|`。
+- 断言：各项 ≤ 冻结上限（TBD-QC-v1）；数据质量规则同 S1。
 
 ## 5. E1 — Transient Excursion（停止过程瞬态）
 
-- 窗口：`[t_request, t_settle]`（必要时分段：`[t_request,t_zero]` 指令段与 `[t_zero,t_settle]` 减速段）。
-- 统计并报告：峰值平移位移、峰值航向变化、峰值线速度（odom 差分）、峰值角速度（odom 差分或 IMU 角速度若可得）、peak roll/pitch 变化、峰值关节角变化、记录到的最大足端力变化。
-- 包络：`E_lin_envelope`、`E_ang_envelope`、`V_peak_lim`、`W_peak_lim` 由**真机运行包络**导出并冻结：
-  - 以批准的 `max_v_real`、`max_w_real` 与实测减速时间 `T_decel` 为输入（`T_decel` 来自 C-G2 校准），包络 = 实测上界 × 安全系数（系数由安全评审确定，不得在确认期修改）。
-  - 仿真 Q5-v2 的 0.25 m / 34.4° **不得**沿用。
-- 断言：实测峰值 ≤ 冻结包络；实测峰值必须随报告给出，不得丢弃。
+- 窗口（单调域）：`[E4.mono_ns, t_settle]`（必要时分段：`[E4,E5]` 决策段、`[E5,t_settle]` 减速段）。
+- 统计并报告：峰值平移位移、航向变化、线速度/角速度（odom 差分；IMU 角速度若可得）、roll/pitch 变化、关节角变化、足端力变化。
+- 包络由**真机运行包络**导出并冻结（以批准的 `max_v_real`、`max_w_real`、实测减速时间 `T_decel` 为输入，乘以安全系数；系数由安全评审确定）。仿真 Q5-v2 的 0.25 m / 34.4° **不得**沿用。实测峰值必须随报告给出。
 
 ## 6. 校准与冻结（QC-v1）
 
-1. **校准输入**：C-G2 的 L-01..L-07 校准 episode（低速包络内）。
-2. **测量**：静止噪声底（v/w/roll/pitch/joint）、`t_zero − t_request` 分布、`t_settle` 分布、`T_decel`、停止距离、峰值统计、传感器采样间隔/覆盖率分布。
-3. **冻结**：依据安全评审确定 `T_zero_max`、`V/W/RP/J 阈值`、`T_hold`、`T_settle_max`、`T_dwell`、`C_min`、`G_max`、`D/Y/RP/J_max_lim`、E1 包络与安全系数，写入版本化 `QC-v1`（JSON + Markdown），**先提交/归档，再运行确认集**。
-4. **确认集**：全新 episode（不复用校准集），覆盖 L-01..L-07 与 C-G3 场景；分析器只读冻结的 QC-v1。
-5. **变更控制**：确认期间不得改阈值；如需变更 → 新版本 QC-v2 + 全新确认集。
+1. **校准输入**：C-G2 的 L-01..L-07 校准 episode（低速包络内，需先满足 R1/R5 前置）。
+2. **测量**：静止噪声底、`E5−E4` 分布、`E6−E5`、整定时间分布、`T_decel`、停止距离、峰值统计、采样间隔/覆盖率分布。
+3. **冻结**：安全评审确定全部阈值与窗口，写入版本化 `QC-v1`（JSON + Markdown），**先提交/归档，再运行确认集**。
+4. **确认集**：全新 episode；分析器只读冻结的 QC-v1。
+5. **变更控制**：确认期间不得改阈值；变更 → QC-v2 + 全新确认集。
 
-## 7. 报告与失败处理
+## 7. 记录、校验与失败处理
 
-- 每个 episode 输出：全部时间戳、C1/S1/P1/E1 计算值、数据质量、通过/失败、失败样本路径。
-- 任一 P0 指标失败：保留原始日志与视频，记录失败模式；**不得**重跑覆盖失败样本；阶段失败并升级评审。
-- 报告必须声明：所用 QC 版本、冻结提交 SHA、被测代码 SHA、机器人/固件版本、操作员/观察员、场地与环境条件。
+- Episode 必须符合 `GATE_C_DATA_SCHEMA.json` v0.2，并由 `tools/gatec_schema_validator.py` 校验：
+  - 单调事件完整性、顺序与时长一致性（R2）；
+  - 数据质量阈值（覆盖率/最大间隔）与 `valid` 一致性；
+  - 必需轨迹（odom/IMU/joint/contact/command/cmd_vel）、非空 raw_logs、非空 SHA256 清单及其完整性；
+  - 独立遏制证据引用（R1）与控制网络隔离证据引用（R5）；
+  - 任一缺失 → **记录无效**（fail-closed）。
+- 失败样本保留原始日志/视频/清单，不覆盖；报告声明 QC 版本、冻结提交、被测代码 SHA、机器人/固件版本、操作员/观察员、环境条件。

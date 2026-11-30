@@ -23,7 +23,7 @@
 
 ## 2. C-G1 静态控制链路（机器人不得产生运动）
 
-> “不得运动”的实现方式（机器人通电但被抑制运动）必须由实验室安全负责人批准，并在 C0 中书面记录。可选方法（UNKNOWN 其适用性）：机器人置于支架/吊架使足端离地；厂商认可的站立锁定/阻尼状态；或使用与真机一致的软件链路加“运动输出被物理断开”的夹具。**不得**用“低速度所以安全”替代运动抑制。
+**R4 规则（硬性）**：`GO2Connection.start()` 会执行 `standup()+balance_stand()`，停栈执行 `liedown()`，因此 **C-G1 物理执行默认 BLOCKED**。只有**唯一一个**运动抑制/夹具方法被：选定、有厂商指导支持、经实验室安全负责人批准、并针对 standup/balance/liedown、电机扭矩、跌倒、夹伤、设备风险完成风险评估后，物理 C-G1 才可执行。未被批准的方法（支架/吊架/阻尼/输出断开等）**不作为可执行方案列出**。若不存在批准方法 → C-G1 仅执行**离线/HIL**，物理控制链测试显式推迟并保持 BLOCKED；不得用“低速度所以安全”替代运动抑制。
 
 | ID | 场景 | 操作 | 预期软件行为 | 预期机器人 | 测量 | 通过判据 |
 |---|---|---|---|---|---|---|
@@ -37,7 +37,9 @@
 
 ## 3. C-G2 低速正常停止（需单独授权）
 
-**通用安全配置**：`max_v ≤ 0.3 m/s`、`max_w ≤ 0.5 rad/s`（候选，需安全评审确认）；空旷平整场地；安全观察员手持已演练的硬件急停；机器人初始位于场地中心；`drive_hz` 使用真机默认（官方 10 Hz，见 `_pd_drive` 注释：真机使用 10 Hz），不得照搬仿真 50 Hz。
+**通用安全配置**：`max_v ≤ 0.3 m/s`、`max_w ≤ 0.5 rad/s`（候选，需安全评审确认）；空旷平整场地；安全观察员手持已演练的硬件急停；机器人初始位于场地中心；`drive_hz` 使用真机默认（官方 10 Hz），不得照搬仿真 50 Hz。
+
+**每个 motion episode 必填的证据（R1/R5）**：`safety.containment` 的 presence/independence/efficacy 引用与 `mechanisms_separated=true`；`environment.control_network` 的 VLAN/ACL/发布者清单引用、hosted teleop/rerun/shell 关闭与遥控器/App 归属；`environment.readiness_ref`；`test.authorization_ref`。任一缺失 → 记录无效（schema v0.2 + validator）。
 
 | ID | 场景 | 操作 | 预期 | 测量 | 通过判据（冻结 QC-v1 后填充） |
 |---|---|---|---|---|---|
@@ -53,7 +55,9 @@
 
 ## 4. C-G3 取消、并发与异常停止（需单独授权，最低速度）
 
-**通用安全配置**：同 C-G2 的最低速度与场地；异常注入由第二操作员执行；每个用例前确认 L1 可用；每例后机器人静止并重新检查。
+**通用安全配置**：同 C-G2 的最低速度与场地；异常注入由第二操作员执行；每个用例前确认独立遏制（R1 B/C）证据有效；每例后机器人静止并重新检查。
+
+**每个 fault-injection episode 必填**：同 motion 的全部证据 + `fault_injection`（fault_type、injector_operator、injection_mono_ns、expected/observed response、containment_effective）；无 containment 证据或 missing injector → 记录无效。
 
 | ID | 异常 | 注入方式（设计） | 预期（软件可验证） | 机器人侧 | 中止触发 |
 |---|---|---|---|---|---|

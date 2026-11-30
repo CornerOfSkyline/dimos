@@ -1,19 +1,20 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/CornerOfSkyline/dimos/artifacts/vln_m2_02/gatec_plan_01/GATE_C_DATA_SCHEMA.json",
-  "title": "Gate C real-robot episode (schema v0.1, design)",
-  "description": "Unified episode record for VLN-M2-02 Gate C real-Go2 validation. Design only; no real-robot data exists yet. Times are UNIX seconds in the host clock domain unless stated otherwise. Fields marked x-required-at are mandatory for analysis; missing mandatory data invalidates the episode (fail-closed).",
+  "title": "Gate C real-robot episode (schema v0.2, stage-aware, fail-closed)",
+  "description": "Stage-aware episode schema for VLN-M2-02 Gate C. v0.2 closes review 7279790665 R2/R3/R5: host ordering and elapsed time use time.monotonic_ns (CLOCK_MONOTONIC); UTC wall-clock is recorded separately; device timestamps separately when available; static (C-G1), motion (C-G2/C-G4) and fault-injection (C-G3) records have distinct requirements; motion/fault records require operators, stage authorization, explicit stop mode, readiness + independent-containment + control-network-isolation evidence references, all raw traces, a non-empty SHA256 manifest, coverage/max-gap values and explicit C1/S1/P1/E1 pass results. Deterministic enforcement (cross-field ordering, manifest integrity, data-quality thresholds, valid=true consistency) lives in tools/gatec_schema_validator.py; the JSON Schema expresses the structural and conditional requirements.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version", "episode_id", "robot", "test", "environment", "timestamps",
-    "terminal", "metrics", "data_quality", "artifacts", "safety"
+    "schema_version", "record_kind", "episode_id", "task_id", "tested_code_sha",
+    "robot", "test", "environment", "clock", "terminal", "artifacts", "safety"
   ],
   "properties": {
-    "schema_version": {"type": "string", "const": "0.1"},
+    "schema_version": {"type": "string", "const": "0.2"},
+    "record_kind": {"type": "string", "enum": ["static", "motion", "fault_injection"]},
     "episode_id": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+$"},
     "task_id": {"type": "string", "const": "VLN-M2-02-GATEC-PLAN-01"},
-    "qc_version": {"type": "string", "description": "Frozen criterion version used for judgment (e.g. QC-v1); required before any confirmation run"},
+    "qc_version": {"type": ["string", "null"], "description": "Frozen criterion version used for judgment (e.g. QC-v1); null before freeze"},
     "tested_code_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
     "robot": {
       "type": "object",
@@ -25,32 +26,33 @@
         "hardware_version": {"type": "string"},
         "firmware_version": {"type": "string"},
         "serial": {"type": "string"},
-        "aes_key_used": {"type": "boolean", "description": "Whether the WebRTC AES-128 key path was used (key value never recorded)"},
-        "motion_mode": {"type": "string", "description": "MOTION_SWITCHER mode at test time (ai/mcf/normal/...)"},
-        "wire_api": {"type": "string", "enum": ["wireless_controller", "sport_move"], "description": "GO2Connection velocity_api=False -> wireless_controller; True -> sport_move"},
-        "joystick_enabled": {"type": ["boolean", "null"], "description": "SwitchJoystick state if verified; null = UNKNOWN"}
+        "motion_mode": {"type": "string"},
+        "wire_api": {"type": "string", "enum": ["wireless_controller", "sport_move"]},
+        "joystick_enabled": {"type": ["boolean", "null"]}
       }
     },
     "test": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["stage", "scenario", "skill", "instruction"],
+      "required": ["stage", "scenario", "skill", "instruction", "mode", "stop_mode"],
       "properties": {
-        "stage": {"type": "string", "enum": ["C-G0", "C-G1", "C-G2", "C-G3", "C-G4"]},
-        "scenario": {"type": "string", "description": "e.g. L-01, A-02, S-05"},
+        "stage": {"type": "string", "enum": ["C-G1", "C-G2", "C-G3", "C-G4"]},
+        "scenario": {"type": "string", "pattern": "^(S|L|A|E)-[0-9]{2}$"},
         "skill": {"type": "string", "enum": ["active_vln", "stream_vln", "navigation", "sport", "none"]},
         "instruction": {"type": "string"},
+        "mode": {"type": "string", "enum": ["offline_hil", "physical_static", "physical_motion"]},
         "stop_mode": {"type": "string", "enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop", "none"]},
-        "authorization_ref": {"type": "string", "description": "Issue/comment reference of the stage authorization"}
+        "authorization_ref": {"type": ["string", "null"], "description": "Exact stage authorization reference (Issue/PR comment) - required non-empty for motion/fault"}
       }
     },
     "operators": {
       "type": "object",
       "additionalProperties": false,
+      "required": ["test_operator", "safety_observer"],
       "properties": {
         "test_operator": {"type": "string"},
         "safety_observer": {"type": "string"},
-        "second_operator": {"type": "string", "description": "Fault-injection operator for C-G3"}
+        "second_operator": {"type": "string"}
       }
     },
     "environment": {
@@ -64,35 +66,61 @@
         "payload_kg": {"type": "number", "minimum": 0},
         "battery_soc_start": {"type": "number", "minimum": 0, "maximum": 100},
         "temperature_c": {"type": "number"},
-        "isolation_verified": {"type": "boolean"},
-        "hardware_estop_tested": {"type": "boolean"}
-      }
-    },
-    "timestamps": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["start_time"],
-      "properties": {
-        "start_time": {"type": "number"},
-        "stop_request_time": {"type": ["number", "null"], "description": "t_request"},
-        "stop_ack_time": {"type": ["number", "null"], "description": "t_ack"},
-        "zero_command_time": {"type": ["number", "null"], "description": "t_zero (tele_cmd_vel)"},
-        "cmd_zero_time": {"type": ["number", "null"], "description": "t_cmd_zero (cmd_vel to the connection)"},
-        "last_nonzero_command_time": {"type": ["number", "null"], "description": "t_last_nonzero"},
-        "terminal_time": {"type": ["number", "null"], "description": "t_terminal = runtime finished_at"},
-        "settling_time": {"type": ["number", "null"], "description": "t_settle"},
-        "end_time": {"type": ["number", "null"]},
-        "clock": {
-          "type": "object",
+        "readiness_ref": {"type": ["string", "null"], "description": "Signed C-G0 readiness snapshot reference - required for motion/fault"},
+        "control_network": {
+          "type": ["object", "null"],
           "additionalProperties": false,
+          "required": ["isolation_method", "isolation_evidence_ref", "publisher_inventory_ref",
+                        "hosted_teleop_disabled", "rerun_teleop_disabled", "shell_writer_disabled",
+                        "remote_owner", "app_disabled"],
           "properties": {
-            "host_domain": {"type": "string", "const": "host_time.time"},
-            "device_stamp_available": {"type": "boolean"},
-            "offset_mean_s": {"type": ["number", "null"]},
-            "offset_std_s": {"type": ["number", "null"]},
-            "drift_s_per_s": {"type": ["number", "null"]}
+            "isolation_method": {"type": "string", "enum": ["dedicated_vlan", "dedicated_network", "acl_allowlist", "other_approved"]},
+            "isolation_evidence_ref": {"type": "string", "minLength": 1},
+            "publisher_inventory_ref": {"type": "string", "minLength": 1},
+            "hosted_teleop_disabled": {"type": "boolean"},
+            "rerun_teleop_disabled": {"type": "boolean"},
+            "shell_writer_disabled": {"type": "boolean"},
+            "remote_owner": {"type": "string", "minLength": 1},
+            "app_disabled": {"type": "boolean"}
           }
         }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mono_source", "clock_id", "utc_source", "mapping"],
+      "properties": {
+        "mono_source": {"type": "string", "const": "time.monotonic_ns"},
+        "clock_id": {"type": "string", "const": "CLOCK_MONOTONIC"},
+        "utc_source": {"type": "string", "minLength": 1},
+        "mapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["offset_ns", "uncertainty_ns"],
+          "properties": {
+            "offset_ns": {"type": "integer"},
+            "uncertainty_ns": {"type": "integer", "minimum": 0},
+            "method": {"type": "string"}
+          }
+        },
+        "drift_ppm": {"type": ["number", "null"]},
+        "device_stamps_available": {"type": "boolean"},
+        "device_clock_note": {"type": "string"}
+      }
+    },
+    "events": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "human_input_arrival": {"$ref": "#/definitions/event_or_null"},
+        "mcp_client_send": {"$ref": "#/definitions/event_or_null"},
+        "mcp_server_receive": {"$ref": "#/definitions/event_or_null"},
+        "termination_decision": {"$ref": "#/definitions/event_or_null"},
+        "first_tele_zero": {"$ref": "#/definitions/event_or_null"},
+        "downstream_cmd_zero": {"$ref": "#/definitions/event_or_null"},
+        "terminal_commit": {"$ref": "#/definitions/event_or_null"},
+        "device_ack": {"$ref": "#/definitions/event_or_null"}
       }
     },
     "terminal": {
@@ -106,59 +134,88 @@
         "last_feedback": {"type": ["object", "null"]}
       }
     },
+    "software_checks": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Static (C-G1) software assertions; no motion metrics required.",
+      "required": ["state_transition_correct", "zero_command_emitted", "capability_released", "pass"],
+      "properties": {
+        "state_transition_correct": {"type": "boolean"},
+        "zero_command_emitted": {"type": "boolean"},
+        "capability_released": {"type": "boolean"},
+        "late_motion_commands": {"type": "integer", "minimum": 0},
+        "notes": {"type": "array", "items": {"type": "string"}},
+        "pass": {"type": "boolean"}
+      }
+    },
+    "fault_injection": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["fault_type", "injector_operator", "injection_mono_ns", "expected_response", "observed_response"],
+      "properties": {
+        "fault_type": {"type": "string", "enum": ["mcp_client_disconnect", "mcp_server_kill", "skill_worker_kill", "navigation_worker_kill", "webrtc_link_loss", "main_process_kill", "repeat_halt", "race_new_motion", "race_new_task", "feedback_loss", "other"]},
+        "injector_operator": {"type": "string", "minLength": 1},
+        "injection_mono_ns": {"type": "integer", "minimum": 0},
+        "expected_response": {"type": "string", "minLength": 1},
+        "observed_response": {"type": "string", "minLength": 1},
+        "containment_effective": {"type": ["boolean", "null"]}
+      }
+    },
     "metrics": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": false,
       "required": ["c1", "s1", "p1", "e1", "data_quality"],
       "properties": {
         "c1": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["zero_latency_s", "nonzero_after_terminal"],
+          "required": ["zero_latency_ns", "nonzero_after_terminal", "pass"],
           "properties": {
-            "zero_latency_s": {"type": ["number", "null"]},
-            "cmd_zero_latency_s": {"type": ["number", "null"]},
-            "nonzero_after_terminal": {"type": "integer", "minimum": 0},
+            "zero_latency_ns": {"type": ["integer", "null"], "minimum": 0, "description": "first_tele_zero.mono_ns - termination_decision.mono_ns"},
+            "cmd_zero_latency_ns": {"type": ["integer", "null"], "minimum": 0},
+            "nonzero_after_terminal": {"type": "integer", "minimum": 0, "description": "count in (terminal_commit, terminal_commit + observation window] - must be 0"},
             "other_publishers": {"type": "array", "items": {"type": "string"}},
             "cancel_before_terminal": {"type": ["boolean", "null"]},
-            "pass": {"type": ["boolean", "null"]}
+            "pass": {"type": "boolean"}
           }
         },
         "s1": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["settle_time_s"],
+          "required": ["settle_time_ns", "pass"],
           "properties": {
-            "settle_time_s": {"type": ["number", "null"]},
-            "hold_s": {"type": ["number", "null"]},
-            "max_sample_gap_s": {"type": ["number", "null"]},
-            "coverage": {"type": ["number", "null"]},
-            "pass": {"type": ["boolean", "null"]}
+            "settle_time_ns": {"type": ["integer", "null"], "minimum": 0},
+            "hold_ns": {"type": ["integer", "null"], "minimum": 0},
+            "max_sample_gap_ns": {"type": ["integer", "null"], "minimum": 0},
+            "coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+            "pass": {"type": "boolean"}
           }
         },
         "p1": {
           "type": "object",
           "additionalProperties": false,
+          "required": ["max_displacement_m", "max_yaw_change_deg", "pass"],
           "properties": {
-            "window_s": {"type": "array", "items": {"type": "number"}},
-            "max_displacement_m": {"type": ["number", "null"]},
-            "max_yaw_change_deg": {"type": ["number", "null"]},
-            "max_roll_pitch_change_deg": {"type": ["number", "null"]},
-            "max_joint_change_rad": {"type": ["number", "null"]},
-            "pass": {"type": ["boolean", "null"]}
+            "window_ns": {"type": ["array", "null"], "items": {"type": "integer"}},
+            "max_displacement_m": {"type": ["number", "null"], "minimum": 0},
+            "max_yaw_change_deg": {"type": ["number", "null"], "minimum": 0},
+            "max_roll_pitch_change_deg": {"type": ["number", "null"], "minimum": 0},
+            "max_joint_change_rad": {"type": ["number", "null"], "minimum": 0},
+            "pass": {"type": "boolean"}
           }
         },
         "e1": {
           "type": "object",
           "additionalProperties": false,
+          "required": ["max_displacement_m", "max_yaw_change_deg", "max_linear_velocity_m_s", "max_angular_velocity_rad_s", "pass"],
           "properties": {
-            "max_displacement_m": {"type": ["number", "null"]},
-            "max_yaw_change_deg": {"type": ["number", "null"]},
-            "max_linear_velocity_m_s": {"type": ["number", "null"]},
-            "max_angular_velocity_rad_s": {"type": ["number", "null"]},
-            "max_roll_pitch_change_deg": {"type": ["number", "null"]},
+            "max_displacement_m": {"type": ["number", "null"], "minimum": 0},
+            "max_yaw_change_deg": {"type": ["number", "null"], "minimum": 0},
+            "max_linear_velocity_m_s": {"type": ["number", "null"], "minimum": 0},
+            "max_angular_velocity_rad_s": {"type": ["number", "null"], "minimum": 0},
+            "max_roll_pitch_change_deg": {"type": ["number", "null"], "minimum": 0},
             "envelope": {"type": ["object", "null"]},
-            "pass": {"type": ["boolean", "null"]}
+            "pass": {"type": "boolean"}
           }
         },
         "data_quality": {
@@ -166,30 +223,29 @@
           "additionalProperties": false,
           "required": ["valid"],
           "properties": {
-            "valid": {"type": "boolean", "description": "False = episode invalid (fail-closed)"},
-            "coverage": {"type": ["number", "null"]},
-            "max_gap_s": {"type": ["number", "null"]},
-            "dropped_samples": {"type": ["integer", "null"]},
+            "valid": {"type": "boolean"},
+            "coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+            "max_gap_s": {"type": ["number", "null"], "minimum": 0},
+            "dropped_samples": {"type": ["integer", "null"], "minimum": 0},
             "notes": {"type": "array", "items": {"type": "string"}}
           }
         }
       }
     },
     "data_quality": {
-      "type": "object",
-      "description": "Top-level copy of the data-quality gate (mirrors metrics.data_quality).",
+      "type": ["object", "null"],
       "additionalProperties": false,
       "required": ["valid"],
       "properties": {
         "valid": {"type": "boolean"},
-        "coverage": {"type": ["number", "null"]},
-        "max_gap_s": {"type": ["number", "null"]},
-        "dropped_samples": {"type": ["integer", "null"]},
+        "coverage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "max_gap_s": {"type": ["number", "null"], "minimum": 0},
+        "dropped_samples": {"type": ["integer", "null"], "minimum": 0},
         "notes": {"type": "array", "items": {"type": "string"}}
       }
     },
     "traces": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": false,
       "properties": {
         "odom": {"$ref": "#/definitions/trace_ref"},
@@ -222,13 +278,37 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["time", "kind", "reason"],
+            "required": ["mono_ns", "kind", "reason"],
             "properties": {
-              "time": {"type": "number"},
-              "kind": {"type": "string", "enum": ["hardware_estop", "software_stop", "operator_abort", "power_cut", "damp", "none"]},
+              "mono_ns": {"type": "integer", "minimum": 0},
+              "utc": {"type": "number"},
+              "kind": {"type": "string", "enum": ["hardware_estop", "software_stop", "operator_abort", "power_cut", "damp", "stopmove", "none"]},
               "reason": {"type": "string"},
               "by": {"type": "string"}
             }
+          }
+        },
+        "containment": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["presence_evidence_ref", "independence_evidence_ref", "efficacy_evidence_ref", "mechanisms_separated"],
+          "properties": {
+            "presence_evidence_ref": {"type": "string", "minLength": 1},
+            "independence_evidence_ref": {"type": "string", "minLength": 1},
+            "efficacy_evidence_ref": {"type": "string", "minLength": 1},
+            "mechanisms_separated": {"type": "boolean"},
+            "notes": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "motion_inhibition": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["method_ref", "manufacturer_guidance_ref", "lab_approval_ref", "risk_assessment_ref"],
+          "properties": {
+            "method_ref": {"type": "string", "minLength": 1},
+            "manufacturer_guidance_ref": {"type": "string", "minLength": 1},
+            "lab_approval_ref": {"type": "string", "minLength": 1},
+            "risk_assessment_ref": {"type": "string", "minLength": 1}
           }
         },
         "abort_conditions_triggered": {"type": "array", "items": {"type": "string"}},
@@ -241,24 +321,140 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "time": {"type": "number"},
+          "mono_ns": {"type": "integer", "minimum": 0},
           "source": {"type": "string"},
           "message": {"type": "string"}
         }
       }
     }
   },
+  "allOf": [
+    {
+      "if": {"required": ["record_kind"], "properties": {"record_kind": {"const": "static"}}},
+      "then": {
+        "required": ["software_checks"],
+        "properties": {
+          "test": {"properties": {"mode": {"enum": ["offline_hil", "physical_static"]}}}
+        },
+        "allOf": [
+          {
+            "if": {"required": ["test"], "properties": {"test": {"properties": {"mode": {"const": "physical_static"}}}}},
+            "then": {"required": ["safety"], "properties": {"safety": {"required": ["motion_inhibition"], "properties": {"motion_inhibition": {"type": "object"}}}}}
+          }
+        ]
+      }
+    },
+    {
+      "if": {"required": ["record_kind"], "properties": {"record_kind": {"const": "motion"}}},
+      "then": {
+        "required": ["operators", "events", "metrics", "traces", "data_quality"],
+        "properties": {
+          "test": {
+            "required": ["authorization_ref", "stop_mode", "mode"],
+            "properties": {
+              "authorization_ref": {"type": "string", "minLength": 1},
+              "stop_mode": {"enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop"]},
+              "mode": {"const": "physical_motion"}
+            }
+          },
+          "operators": {"properties": {"test_operator": {"type": "string", "minLength": 1}, "safety_observer": {"type": "string", "minLength": 1}}},
+          "environment": {
+            "required": ["readiness_ref", "control_network"],
+            "properties": {"readiness_ref": {"type": "string", "minLength": 1}, "control_network": {"type": "object"}}
+          },
+          "events": {
+            "type": "object",
+            "required": ["mcp_server_receive", "termination_decision", "first_tele_zero", "downstream_cmd_zero", "terminal_commit"]
+          },
+          "traces": {
+            "type": "object",
+            "required": ["odom", "imu_trace", "joint_trace", "contact_trace", "command_trace", "cmd_vel_trace"]
+          },
+          "metrics": {
+            "required": ["c1", "s1", "p1", "e1", "data_quality"],
+            "properties": {
+              "c1": {"properties": {"zero_latency_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
+              "s1": {"properties": {"settle_time_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
+              "p1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "pass": {"type": "boolean"}}},
+              "e1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "max_linear_velocity_m_s": {"type": "number"}, "max_angular_velocity_rad_s": {"type": "number"}, "pass": {"type": "boolean"}}},
+              "data_quality": {"required": ["valid", "coverage", "max_gap_s"], "properties": {"coverage": {"type": "number"}, "max_gap_s": {"type": "number"}}}
+            }
+          },
+          "artifacts": {"properties": {"raw_logs": {"minItems": 1}, "sha256_manifest": {"type": "string", "minLength": 1}}},
+          "safety": {"required": ["containment"], "properties": {"containment": {"type": "object"}}}
+        }
+      }
+    },
+    {
+      "if": {"required": ["record_kind"], "properties": {"record_kind": {"const": "fault_injection"}}},
+      "then": {
+        "required": ["operators", "events", "metrics", "traces", "data_quality", "fault_injection"],
+        "properties": {
+          "test": {
+            "required": ["authorization_ref", "stop_mode", "mode"],
+            "properties": {
+              "authorization_ref": {"type": "string", "minLength": 1},
+              "stop_mode": {"enum": ["mcp_stop_tool", "agent_urgent_stop", "timeout_budget", "manual_hardware_estop"]},
+              "mode": {"const": "physical_motion"}
+            }
+          },
+          "environment": {
+            "required": ["readiness_ref", "control_network"],
+            "properties": {"readiness_ref": {"type": "string", "minLength": 1}, "control_network": {"type": "object"}}
+          },
+          "events": {
+            "type": "object",
+            "required": ["mcp_server_receive", "termination_decision", "first_tele_zero", "downstream_cmd_zero", "terminal_commit"]
+          },
+          "traces": {
+            "type": "object",
+            "required": ["odom", "imu_trace", "joint_trace", "contact_trace", "command_trace", "cmd_vel_trace"]
+          },
+          "metrics": {
+            "required": ["c1", "s1", "p1", "e1", "data_quality"],
+            "properties": {
+              "c1": {"properties": {"zero_latency_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
+              "s1": {"properties": {"settle_time_ns": {"type": "integer"}, "pass": {"type": "boolean"}}},
+              "p1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "pass": {"type": "boolean"}}},
+              "e1": {"properties": {"max_displacement_m": {"type": "number"}, "max_yaw_change_deg": {"type": "number"}, "max_linear_velocity_m_s": {"type": "number"}, "max_angular_velocity_rad_s": {"type": "number"}, "pass": {"type": "boolean"}}},
+              "data_quality": {"required": ["valid", "coverage", "max_gap_s"], "properties": {"coverage": {"type": "number"}, "max_gap_s": {"type": "number"}}}
+            }
+          },
+          "artifacts": {"properties": {"raw_logs": {"minItems": 1}, "sha256_manifest": {"type": "string", "minLength": 1}}},
+          "safety": {"required": ["containment"], "properties": {"containment": {"type": "object"}}}
+        }
+      }
+    }
+  ],
   "definitions": {
+    "event_or_null": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mono_ns", "utc", "source"],
+          "properties": {
+            "mono_ns": {"type": "integer", "minimum": 0},
+            "utc": {"type": "number"},
+            "source": {"type": "string", "minLength": 1},
+            "uncertainty_ns": {"type": ["integer", "null"], "minimum": 0},
+            "kind": {"type": "string"}
+          }
+        }
+      ]
+    },
     "trace_ref": {
       "type": "object",
       "additionalProperties": false,
       "required": ["path", "format", "sample_count"],
       "properties": {
-        "path": {"type": "string"},
+        "path": {"type": "string", "minLength": 1},
         "format": {"type": "string", "enum": ["jsonl", "csv", "parquet"]},
-        "sample_count": {"type": "integer", "minimum": 0},
-        "source_rate_hz": {"type": ["number", "null"], "description": "Measured, not assumed"},
-        "time_domain": {"type": "string", "enum": ["host", "device", "mixed"]}
+        "sample_count": {"type": "integer", "minimum": 1},
+        "source_rate_hz": {"type": ["number", "null"]},
+        "time_domain": {"type": "string", "enum": ["host_monotonic", "host_utc", "device", "mixed"]},
+        "max_gap_ns": {"type": ["integer", "null"], "minimum": 0}
       }
     }
   }
