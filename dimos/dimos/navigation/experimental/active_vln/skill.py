@@ -727,7 +727,7 @@ class ActiveVlnSkill(Module):
             # still produces its one structured feedback — but only for
             # THIS action (never a fabricated one, never a duplicate).
             sup = self._recovery_supervisor()
-            if sup is not None and self._action_result_is(turn_id,
+            if sup is not None and self._action_result_is(handle, turn_id,
                                                           action_index):
                 self._publish_execution_feedback(handle)
             return "cancelled"
@@ -774,6 +774,10 @@ class ActiveVlnSkill(Module):
             )
 
             self._recovery_run_id = handle.run_id  # type: ignore[attr-defined]
+            # REWORK-01 round 3 (R7): turn/action indices restart every run,
+            # so the previous run's cached adapter result must not survive
+            # the binding — the feedback identity check is run-scoped.
+            self._last_execution_result = None  # type: ignore[attr-defined]
             sup.begin_run(_pose_dict(getattr(self, "_latest_odom", None)))
         return sup
 
@@ -848,10 +852,18 @@ class ActiveVlnSkill(Module):
         enforces once the run has started (first action dispatched)."""
         return self._deadline_halt_reason(handle, start_if_needed=False)
 
-    def _action_result_is(self, turn_id: int, action_index: int) -> bool:
-        """Does the cached last execution result belong to THIS action?"""
+    def _action_result_is(self, handle: Any, turn_id: int,
+                          action_index: int) -> bool:
+        """Does the cached last execution result belong to THIS action of
+        THIS run? Round 3 (R7): the run_id is part of the identity — turn
+        and action indices restart in every run, so an old run's result
+        with identical indices must never be published as the new run's
+        feedback."""
         r = getattr(self, "_last_execution_result", None)
-        return (r is not None
+        run_id = getattr(handle, "run_id", None)
+        if r is None or not run_id:
+            return False
+        return (getattr(r, "run_id", None) == run_id
                 and getattr(r, "turn_id", None) == turn_id
                 and getattr(r, "action_index", None) == action_index)
 

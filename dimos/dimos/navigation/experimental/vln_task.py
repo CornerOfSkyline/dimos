@@ -320,6 +320,18 @@ class VlnTaskRuntime:
             snapshot = self._snapshots.get(handle.run_id)
             if snapshot is None or snapshot.state in _TERMINAL:
                 return  # first writer wins; late teardowns are no-ops
+            # M2-02-REWORK-01 round 3 (R6): the terminal commit arbitrates
+            # cancellation atomically. `request_cancel()` sets this handle's
+            # event under the SAME lock, so "the event was already set when
+            # the snapshot was read here" means the user's cancel was in
+            # effect BEFORE this commit — it wins over whatever terminal
+            # state the (possibly racing) run loop is settling (e.g. a
+            # deadline HALT observed between the loop's cancel check and
+            # this call). A cancel that arrives after a terminal commit
+            # cannot rewrite it: the snapshot is already terminal above.
+            if handle.cancelled:
+                state = CANCELLED
+                termination_reason = USER_CANCELLED
             if state not in _TRANSITIONS[snapshot.state]:
                 raise ValueError(f"illegal transition {snapshot.state} -> {state}")
             snapshot.state = state
