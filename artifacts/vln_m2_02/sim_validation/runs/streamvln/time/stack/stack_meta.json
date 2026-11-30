@@ -1,0 +1,53 @@
+{
+  "policy": "streamvln",
+  "argv": [
+    "/home/zjf/workspace/dimos_ws/dimos/.venv/bin/dimos",
+    "--simulation",
+    "--zenoh-scout-addr",
+    "224.0.0.230:7446",
+    "--zenoh-domain",
+    "gateb_c3cd9c64",
+    "run",
+    "unitree-go2-agentic-vln",
+    "--vln-policy",
+    "streamvln",
+    "--disable",
+    "agent",
+    "--disable",
+    "web-input",
+    "--disable",
+    "speak-skill",
+    "--disable",
+    "rerun-bridge-module",
+    "--disable",
+    "rerun-web-socket-server",
+    "--mcpserver.port",
+    "9994",
+    "--streamvlnskill.server-url",
+    "http://localhost:5801/eval_vln",
+    "--streamvlnskill.drive-hz",
+    "50",
+    "--streamvlnskill.execution-mode",
+    "supervised",
+    "--streamvlnskill.recovery-enabled",
+    "true",
+    "--streamvlnskill.recovery-time-budget-s",
+    "0.01",
+    "--streamvlnskill.max-turns",
+    "2"
+  ],
+  "pid": 1420695,
+  "pgid": 1420695,
+  "mcp_url": "http://127.0.0.1:9994/mcp",
+  "scout_addr": "224.0.0.230:7446",
+  "zenoh_domain": "gateb_c3cd9c64",
+  "repo": {
+    "head_sha": "3a384bd89874111306bd8cdaa97aa1230d8729ca",
+    "tracked_dirty": [
+      "?? artifacts/vln_m2_02/sim_validation/",
+      "?? dimos_repo_git_backup/"
+    ]
+  },
+  "started": "2026-11-30T08:44:25.975701+00:00",
+  "stack_log": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/time/stack/stack.log"
+}

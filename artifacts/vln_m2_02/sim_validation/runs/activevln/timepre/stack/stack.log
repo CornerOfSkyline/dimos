@@ -1,0 +1,119 @@
+16:34:56.192 [inf][imos/cli/commands/lifecycle.py] Starting DimOS
+16:34:58.556 [inf][dination/module_coordinator.py] Building the blueprint
+16:34:58.558 [inf][dination/module_coordinator.py] Starting the modules
+16:34:58.639 [inf][ation/worker_manager_python.py] Worker pool started. n_workers=8
+16:34:59.304 [inf][rimental/spatial_perception.py] Removed existing ChromaDB files from /home/zjf/workspace/dimos_ws/dimos/assets/output/memory/spatial_memory/chromadb_data
+16:34:59.596 [inf][/coordination/python_worker.py] Deployed module. module=PGOVoxelMapper module_id=1 worker_id=1
+16:34:59.609 [inf][/coordination/python_worker.py] Deployed module. module=PatrollingModule module_id=5 worker_id=6
+16:34:59.612 [inf][/coordination/python_worker.py] Deployed module. module=ObserveSkill module_id=11 worker_id=6
+16:34:59.736 [inf][/coordination/python_worker.py] Deployed module. module=ReplanningAStarPlanner module_id=3 worker_id=4
+16:34:59.738 [inf][/coordination/python_worker.py] Deployed module. module=McpServer module_id=9 worker_id=4
+16:34:59.740 [inf][/coordination/python_worker.py] Deployed module. module=ActiveVlnSkill module_id=14 worker_id=4
+16:34:59.788 [inf][/coordination/python_worker.py] Deployed module. module=MovementManager module_id=6 worker_id=7
+16:34:59.789 [inf][/coordination/python_worker.py] Deployed module. module=PersonFollowSkillContainer module_id=12 worker_id=7
+16:34:59.992 [inf][/experimental/visual_memory.py] VisualMemory initialized with output directory: /home/zjf/workspace/dimos_ws/dimos/assets/output/memory/spatial_memory
+16:35:00.043 [inf][dimos/utils/data.py           ] Using local user data directory at '/home/zjf/.local/share/dimos'
+16:35:00.114 [inf][dimos/utils/data.py           ] Using local user data directory at '/home/zjf/.local/share/dimos'
+16:35:00.134 [inf][/coordination/python_worker.py] Deployed module. module=GO2Connection module_id=0 worker_id=0
+16:35:00.924 [inf][/coordination/python_worker.py] Deployed module. module=WavefrontFrontierExplorer module_id=4 worker_id=5
+16:35:00.927 [inf][/coordination/python_worker.py] Deployed module. module=NavigationSkillContainer module_id=10 worker_id=5
+16:35:01.029 [inf][t/unitree/mujoco_connection.py] [mujoco] 16:35:01.028 [inf][dimos/utils/data.py           ] Using local user data directory at '/home/zjf/.local/share/dimos'
+16:35:01.576 [inf][xperimental/image_embedding.py] CLIP session ready providers=['CPUExecutionProvider']
+16:35:01.670 [inf][/coordination/python_worker.py] Deployed module. module=SpatialMemory module_id=7 worker_id=2
+16:35:04.481 [inf][/coordination/python_worker.py] Deployed module. module=CostMapper module_id=2 worker_id=3
+16:35:04.492 [inf][/coordination/python_worker.py] Deployed module. module=PerceiveLoopSkill module_id=8 worker_id=3
+16:35:04.498 [inf][/coordination/python_worker.py] Deployed module. module=UnitreeSkillContainer module_id=13 worker_id=3
+16:35:04.660 [war][dination/module_coordinator.py] Module ref unsatisfied because provider is disabled; installing no-op proxy consumer=PerceiveLoopSkill disabled_provider=Agent ref=_agent_spec spec=AgentSpec
+16:35:04.715 [inf][t/unitree/mujoco_connection.py] [mujoco] 16:35:04.714 [inf][os/simulation/mujoco/policy.py] Loaded policy: /home/zjf/.local/share/dimos/repo/data/mujoco_sim/unitree_go1_policy.onnx with providers: ['CPUExecutionProvider']
+16:35:05.084 [war][t/unitree/mujoco_connection.py] [mujoco] /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/glfw/__init__.py:917: GLFWError: (65550) b'X11: The DISPLAY environment variable is missing'
+16:35:05.085 [war][t/unitree/mujoco_connection.py] [mujoco]   warnings.warn(message, GLFWError)
+16:35:05.086 [inf][t/unitree/mujoco_connection.py] [mujoco] 16:35:05.084 [inf][ation/mujoco/mujoco_process.py] no usable display for the MuJoCo viewer; continuing headless
+16:35:06.016 [inf][t/unitree/mujoco_connection.py] MuJoCo process started successfully
+16:35:07.150 [inf][erimental/spatial_vector_db.py] Added image vector frame_20261130_163506_4d32a340 with metadata: {'pos_x': -1.0061770212873928, 'pos_y': 1.0004015150676433, 'pos_z': 0.29325539573284437, 'rot_x': 0.001356056457478239, 'rot_y': 0.0029067703869014583, 'rot_z': 0.022500522296895906, 'timestamp': 1796027706.7807808, 'frame_id': 'frame_20261130_163506_4d32a340'}
+16:35:07.151 [inf][rimental/spatial_perception.py] Stored frame at position (-1.01, 1.00, 0.29), rotation (0.00, 0.00, 0.02) stored 1/1 frames
+16:35:08.496 [inf][dination/module_coordinator.py] Blueprint started build_s=0.017 deploy_s=5.862 slowest_starts={'costmapper': 3.743, 'go2connection': 1.31, 'pgovoxelmapper': 0.125, 'spatialmemory': 0.062, 'replanningastarplanner': 0.012} start_s=3.783 wire_s=0.193
+16:35:10.068 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'walk forward'} progress_token=None tool=active_vln
+16:35:10.069 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:10.072 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:10.074 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.005s response={"error": "no active_vln task run None"} tool=get_vln_task_status
+16:35:10.285 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:10.289 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:10.290 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.005s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "RUNNING", "current_turn": 0, "max_turns": 2, "current_stage": null, "started_at": 1 tool=get_vln_task_status
+16:35:10.514 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:10.519 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:10.521 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.006s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "RUNNING", "current_turn": 0, "max_turns": 2, "current_stage": null, "started_at": 1 tool=get_vln_task_status
+16:35:10.711 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:10.716 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:10.725 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.014s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "RUNNING", "current_turn": 1, "max_turns": 2, "current_stage": "INFERENCE", "started tool=get_vln_task_status
+16:35:10.911 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:10.913 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:10.914 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "RUNNING", "current_turn": 1, "max_turns": 2, "current_stage": "INFERENCE", "started tool=get_vln_task_status
+16:35:11.120 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:11.122 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:11.123 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "RUNNING", "current_turn": 1, "max_turns": 2, "current_stage": "INFERENCE", "started tool=get_vln_task_status
+16:35:11.329 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:11.330 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:11.331 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "RUNNING", "current_turn": 1, "max_turns": 2, "current_stage": "INFERENCE", "started tool=get_vln_task_status
+16:35:11.538 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:11.540 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:11.541 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "RUNNING", "current_turn": 1, "max_turns": 2, "current_stage": "INFERENCE", "started tool=get_vln_task_status
+16:35:11.715 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: turn right 45 degrees, turn right 15 degrees, turn right 15 degrees
+16:35:11.720 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=active_vln released=['movement'] token=c181184f4a434bb0b870df48504f98c1
+16:35:11.721 [inf][dimos/agents/annotation.py    ] SKILL active_vln duration_ms=1648.0
+16:35:11.722 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=1.654s response=Stopped: recovery time budget 0.0s exhausted tool=active_vln
+16:35:11.747 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:11.749 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:11.751 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:11.957 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:11.960 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:11.961 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:12.168 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:12.171 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:12.173 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:12.379 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:12.381 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:12.383 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:12.596 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:12.598 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:12.600 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:12.806 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:12.809 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:12.811 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:13.018 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:13.020 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:13.021 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:13.228 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:13.230 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:13.231 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:13.439 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:13.441 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:13.443 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:13.649 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:13.652 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:13.653 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:13.860 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:13.862 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:13.864 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:14.070 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:14.073 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:14.075 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:14.282 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:14.285 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:14.286 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:14.494 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:14.496 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:14.498 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:14.706 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_vln_task_status
+16:35:14.708 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:14.709 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:14.775 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': 'e628658052964c298bb1e13a3428a5b1'} progress_token=None tool=get_vln_task_status
+16:35:14.777 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:14.779 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:35:14.794 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': 'e628658052964c298bb1e13a3428a5b1'} progress_token=None tool=get_vln_task_status
+16:35:14.797 [inf][dimos/agents/annotation.py    ] SKILL get_vln_task_status duration_ms=0.1
+16:35:14.798 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response={"run_id": "e628658052964c298bb1e13a3428a5b1", "policy_name": "active_vln", "instruction": "walk forward", "state": "FAILED", "current_turn": 1, "max_turns": 2, "current_stage": null, "started_at": 17 tool=get_vln_task_status
+16:36:14.821 [inf][dimos/core/daemon.py          ] Received signal, shutting down run_id=20261130-163458-ebdc-unitree-go2-agentic-vln signal=15
+16:36:14.825 [inf][ation/worker_manager_python.py] Shutting down all workers...
+16:36:14.937 [inf][ation/worker_manager_python.py] All workers shut down
+/home/zjf/miniforge3/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 10 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

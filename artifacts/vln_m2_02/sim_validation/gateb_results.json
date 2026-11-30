@@ -1,0 +1,1144 @@
+{
+  "matrix": "GATE_B_PLAN.md",
+  "code_sha": "3a384bd89874111306bd8cdaa97aa1230d8729ca",
+  "rebuilt": "2026-11-30T08:49:40.311979+00:00",
+  "policies": {
+    "activevln": {
+      "profiles": {
+        "normal": {
+          "profile": "normal",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.max-turns",
+            "4"
+          ],
+          "port": 9991,
+          "episodes": {
+            "B1": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "b6611543a096403eb0a5cfbb434a88fd",
+              "terminal_state": "COMPLETED",
+              "termination_reason": "TURN_BUDGET_EXHAUSTED",
+              "error_message": null,
+              "tool_output": "Turn budget (4) spent; stopped where the robot is.",
+              "distance_m": 0.7581,
+              "metrics": {
+                "terminal_state": "COMPLETED",
+                "termination_reason": "TURN_BUDGET_EXHAUSTED",
+                "error_message": null,
+                "finished_at": 1796027334.5810413,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027334.5602026,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027334.5602026,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0142,
+                "post_terminal_yaw_change_deg": 3.24,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/normal/ep_B1"
+            },
+            "B5": {
+              "stop_after": 6.0,
+              "hard_seconds": 100.0,
+              "run_id": "8265447efbbe4d78a5ce5eac8fd94dfc",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.048,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796027343.8223035,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027343.8001785,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027343.8001785,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0077,
+                "post_terminal_yaw_change_deg": 4.25,
+                "stop_requested_at": 1796027343.8028736,
+                "stop_returned_at": 1796027344.0698214,
+                "stop_to_last_nonzero_tele_s": -0.003,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/normal/ep_B5"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "b6611543a096403eb0a5cfbb434a88fd",
+            "running_stack_response": "{\"error\": \"no active_vln task run 'b6611543a096403eb0a5cfbb434a88fd'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1343382,
+            "pgid": 1343382,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:30:07.811726+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-162734-c1c6-unitree-go2-agentic-vln"
+        },
+        "noprog": {
+          "profile": "noprog",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-min-progress-m",
+            "10.0",
+            "--activevlnskill.recovery-no-progress-turn-budget",
+            "2",
+            "--activevlnskill.max-turns",
+            "5"
+          ],
+          "port": 9992,
+          "episodes": {
+            "B2": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "0739a43639a4465aa73c200b306c4a2c",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "distance_m": 0.913,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+                "finished_at": 1796027438.0343657,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027438.0134144,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027438.0134144,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0251,
+                "post_terminal_yaw_change_deg": 0.5,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/noprog/ep_B2"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "0739a43639a4465aa73c200b306c4a2c",
+            "running_stack_response": "{\"error\": \"no active_vln task run '0739a43639a4465aa73c200b306c4a2c'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1354894,
+            "pgid": 1354894,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:31:42.199741+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-163011-d488-unitree-go2-agentic-vln"
+        },
+        "blocked": {
+          "profile": "blocked",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.step-timeout",
+            "0.4",
+            "--activevlnskill.recovery-blocked-budget",
+            "2",
+            "--activevlnskill.max-turns",
+            "5"
+          ],
+          "port": 9993,
+          "episodes": {
+            "B3": {
+              "stop_after": null,
+              "hard_seconds": 80.0,
+              "run_id": "6958648ce7594406b90be6cff766ad78",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "distance_m": 0.2756,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+                "finished_at": 1796027519.9662342,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027519.9451609,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027519.9451609,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0521,
+                "post_terminal_yaw_change_deg": 6.73,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/blocked/ep_B3"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "6958648ce7594406b90be6cff766ad78",
+            "running_stack_response": "{\"error\": \"no active_vln task run '6958648ce7594406b90be6cff766ad78'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1362335,
+            "pgid": 1362335,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:33:03.988779+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-163146-b8e6-unitree-go2-agentic-vln"
+        },
+        "time": {
+          "profile": "time",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-time-budget-s",
+            "0.01",
+            "--activevlnskill.max-turns",
+            "2"
+          ],
+          "port": 9994,
+          "episodes": {
+            "B4": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "06fcdefda5c44fa6bc09150c8781e26d",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.01s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.01s exhausted",
+              "distance_m": 0.0515,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.01s exhausted",
+                "finished_at": 1796027630.6562395,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027630.6332686,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027630.6332686,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0074,
+                "post_terminal_yaw_change_deg": 4.06,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/time/ep_B4"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "06fcdefda5c44fa6bc09150c8781e26d",
+            "running_stack_response": "{\"error\": \"no active_vln task run '06fcdefda5c44fa6bc09150c8781e26d'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1368593,
+            "pgid": 1368593,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:34:54.918409+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-163307-43a4-unitree-go2-agentic-vln"
+        },
+        "timepre": {
+          "profile": "timepre",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-time-budget-s",
+            "0.0",
+            "--activevlnskill.max-turns",
+            "2"
+          ],
+          "port": 9996,
+          "episodes": {
+            "B4pre": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "e628658052964c298bb1e13a3428a5b1",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.0s exhausted",
+              "distance_m": 0.0,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.0s exhausted",
+                "finished_at": 1796027711.718555,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": null,
+                "last_nonzero_tele_cmd_vel_before_terminal": null,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0,
+                "post_terminal_yaw_change_deg": 0.0,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/timepre/ep_B4pre"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "e628658052964c298bb1e13a3428a5b1",
+            "running_stack_response": "{\"error\": \"no active_vln task run 'e628658052964c298bb1e13a3428a5b1'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1377214,
+            "pgid": 1377214,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:36:15.628532+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-163458-ebdc-unitree-go2-agentic-vln"
+        },
+        "race": {
+          "profile": "race",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-time-budget-s",
+            "4.0",
+            "--activevlnskill.max-turns",
+            "4"
+          ],
+          "port": 9995,
+          "episodes": {
+            "B4b": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "b183fa6cd83c43cca315e630145f8f6d",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 4.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 4.0s exhausted",
+              "distance_m": 0.1729,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 4.0s exhausted",
+                "finished_at": 1796027824.446209,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027824.4237754,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027824.4237754,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0062,
+                "post_terminal_yaw_change_deg": 3.41,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/race/ep_B4b"
+            },
+            "B5b-1": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "b79a2268ebb34f2da42682735156e986",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.0124,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796027831.7119498,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027830.8198087,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027830.8198087,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0,
+                "post_terminal_yaw_change_deg": 0.01,
+                "stop_requested_at": 1796027831.410425,
+                "stop_returned_at": 1796027831.9283547,
+                "stop_to_last_nonzero_tele_s": -0.591,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/race/ep_B5b-1"
+            },
+            "B5b-2": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "88d3a3733dc647f0bedd4f38aab720c1",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.0466,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796027838.7695637,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027838.746614,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027838.746614,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0066,
+                "post_terminal_yaw_change_deg": 1.79,
+                "stop_requested_at": 1796027838.7530715,
+                "stop_returned_at": 1796027839.0195456,
+                "stop_to_last_nonzero_tele_s": -0.006,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/race/ep_B5b-2"
+            },
+            "B5b-3": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "4919849195b14b35bfd073c039547fa5",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.8285,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796027846.443378,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027845.5465548,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027845.5465548,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0,
+                "post_terminal_yaw_change_deg": 0.02,
+                "stop_requested_at": 1796027845.841816,
+                "stop_returned_at": 1796027846.608895,
+                "stop_to_last_nonzero_tele_s": -0.295,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/activevln/race/ep_B5b-3"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "b183fa6cd83c43cca315e630145f8f6d",
+            "running_stack_response": "{\"error\": \"no active_vln task run 'b183fa6cd83c43cca315e630145f8f6d'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1383431,
+            "pgid": 1383431,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:38:30.553423+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-163619-e306-unitree-go2-agentic-vln"
+        }
+      }
+    },
+    "streamvln": {
+      "profiles": {
+        "normal": {
+          "profile": "normal",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.max-turns",
+            "4"
+          ],
+          "port": 9991,
+          "episodes": {
+            "B1": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "0f5595fd012544c4988dd0a38d289bf9",
+              "terminal_state": "COMPLETED",
+              "termination_reason": "TURN_BUDGET_EXHAUSTED",
+              "error_message": null,
+              "tool_output": "Step budget (4) spent; stopped where the robot is.",
+              "distance_m": 1.824,
+              "metrics": {
+                "terminal_state": "COMPLETED",
+                "termination_reason": "TURN_BUDGET_EXHAUSTED",
+                "error_message": null,
+                "finished_at": 1796027999.120547,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796027999.1020405,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796027999.1020405,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0166,
+                "post_terminal_yaw_change_deg": 1.43,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/normal/ep_B1"
+            },
+            "B5": {
+              "stop_after": 6.0,
+              "hard_seconds": 100.0,
+              "run_id": "bb7a4932f070414589cf8f2a71331ef8",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.8,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796028008.4508836,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028008.42882,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028008.42882,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0362,
+                "post_terminal_yaw_change_deg": 6.83,
+                "stop_requested_at": 1796028008.4247603,
+                "stop_returned_at": 1796028008.694062,
+                "stop_to_last_nonzero_tele_s": 0.004,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/normal/ep_B5"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "0f5595fd012544c4988dd0a38d289bf9",
+            "running_stack_response": "{\"error\": \"no active_vln task run '0f5595fd012544c4988dd0a38d289bf9'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1397566,
+            "pgid": 1397566,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:41:12.498361+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-163940-bcb1-unitree-go2-agentic-vln"
+        },
+        "noprog": {
+          "profile": "noprog",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-min-progress-m",
+            "10.0",
+            "--streamvlnskill.recovery-no-progress-turn-budget",
+            "2",
+            "--streamvlnskill.max-turns",
+            "5"
+          ],
+          "port": 9992,
+          "episodes": {
+            "B2": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "4cf3f843197343f9a9466eb3a6f71b16",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "distance_m": 0.9553,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+                "finished_at": 1796028121.0026677,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028120.9817846,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028120.9817846,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0211,
+                "post_terminal_yaw_change_deg": 0.09,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/noprog/ep_B2"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "4cf3f843197343f9a9466eb3a6f71b16",
+            "running_stack_response": "{\"error\": \"no active_vln task run '4cf3f843197343f9a9466eb3a6f71b16'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1405315,
+            "pgid": 1405315,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:43:04.874172+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-164116-a991-unitree-go2-agentic-vln"
+        },
+        "blocked": {
+          "profile": "blocked",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.step-timeout",
+            "0.4",
+            "--streamvlnskill.recovery-blocked-budget",
+            "2",
+            "--streamvlnskill.max-turns",
+            "5"
+          ],
+          "port": 9993,
+          "episodes": {
+            "B3": {
+              "stop_after": null,
+              "hard_seconds": 80.0,
+              "run_id": "e0b6bb45b9c348c7aed393d31d91e357",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "distance_m": 0.0219,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+                "finished_at": 1796028202.0479856,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028202.0257509,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028202.0257509,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0118,
+                "post_terminal_yaw_change_deg": 1.74,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/blocked/ep_B3"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "e0b6bb45b9c348c7aed393d31d91e357",
+            "running_stack_response": "{\"error\": \"no active_vln task run 'e0b6bb45b9c348c7aed393d31d91e357'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1414028,
+            "pgid": 1414028,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:44:25.929842+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-164308-bcdd-unitree-go2-agentic-vln"
+        },
+        "time": {
+          "profile": "time",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-time-budget-s",
+            "0.01",
+            "--streamvlnskill.max-turns",
+            "2"
+          ],
+          "port": 9994,
+          "episodes": {
+            "B4": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "2f6f5dbb64ce4b64aec5c48d5a2c7110",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.01s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.01s exhausted",
+              "distance_m": 0.0341,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.01s exhausted",
+                "finished_at": 1796028282.4008818,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028282.3817492,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028282.3817492,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0016,
+                "post_terminal_yaw_change_deg": 5.55,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/time/ep_B4"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "2f6f5dbb64ce4b64aec5c48d5a2c7110",
+            "running_stack_response": "{\"error\": \"no active_vln task run '2f6f5dbb64ce4b64aec5c48d5a2c7110'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1420695,
+            "pgid": 1420695,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:45:46.495454+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-164429-9401-unitree-go2-agentic-vln"
+        },
+        "timepre": {
+          "profile": "timepre",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-time-budget-s",
+            "0.0",
+            "--streamvlnskill.max-turns",
+            "2"
+          ],
+          "port": 9996,
+          "episodes": {
+            "B4pre": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "e18fed84231f4c0b8b7ee9e2a3aa015b",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.0s exhausted",
+              "distance_m": 0.0,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.0s exhausted",
+                "finished_at": 1796028361.2692213,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": null,
+                "last_nonzero_tele_cmd_vel_before_terminal": null,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0,
+                "post_terminal_yaw_change_deg": 0.0,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/timepre/ep_B4pre"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "e18fed84231f4c0b8b7ee9e2a3aa015b",
+            "running_stack_response": "{\"error\": \"no active_vln task run 'e18fed84231f4c0b8b7ee9e2a3aa015b'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1426999,
+            "pgid": 1426999,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:47:05.049206+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-164550-5f2e-unitree-go2-agentic-vln"
+        },
+        "race": {
+          "profile": "race",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-time-budget-s",
+            "4.0",
+            "--streamvlnskill.max-turns",
+            "4"
+          ],
+          "port": 9995,
+          "episodes": {
+            "B4b": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "0ce3de1931af48039e6310fbd12d3ce5",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 4.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 4.0s exhausted",
+              "distance_m": 0.8925,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 4.0s exhausted",
+                "finished_at": 1796028444.9475315,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028444.9271643,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028444.9271643,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0489,
+                "post_terminal_yaw_change_deg": 7.86,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/race/ep_B4b"
+            },
+            "B5b-1": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "144a9c9fc4bd47088cf631e41ceed14c",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.3691,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796028451.9093122,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028451.8854501,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028451.8854501,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0402,
+                "post_terminal_yaw_change_deg": 4.6,
+                "stop_requested_at": 1796028451.8950105,
+                "stop_returned_at": 1796028452.1709812,
+                "stop_to_last_nonzero_tele_s": -0.01,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/race/ep_B5b-1"
+            },
+            "B5b-2": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "28837ff88b894356b00d6a74c78e5194",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.071,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796028459.078092,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028459.0561159,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028459.0561159,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0071,
+                "post_terminal_yaw_change_deg": 3.92,
+                "stop_requested_at": 1796028459.0634549,
+                "stop_returned_at": 1796028459.3323915,
+                "stop_to_last_nonzero_tele_s": -0.007,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/race/ep_B5b-2"
+            },
+            "B5b-3": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "337c3455106b4143bd0cf36edc5bb735",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.1158,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796028466.2010045,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796028465.5509503,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796028465.5509503,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0001,
+                "post_terminal_yaw_change_deg": 0.1,
+                "stop_requested_at": 1796028466.1620169,
+                "stop_returned_at": 1796028466.4346187,
+                "stop_to_last_nonzero_tele_s": -0.611,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/sim_validation/runs/streamvln/race/ep_B5b-3"
+            }
+          },
+          "errors": [],
+          "isolation": {
+            "run_id": "0ce3de1931af48039e6310fbd12d3ce5",
+            "running_stack_response": "{\"error\": \"no active_vln task run '0ce3de1931af48039e6310fbd12d3ce5'\"}",
+            "running_stack_missed": true,
+            "probe": "own-stack hit recorded DURING the run (episode final_snapshot via MCP :<port>); running-stack miss probed post-hoc (the reference stack has been continuously up since 2026-11-26 and never owned these run_ids)",
+            "own_ok": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1433169,
+            "pgid": 1433169,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T08:48:50.291269+00:00"
+          },
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-164709-4d4e-unitree-go2-agentic-vln"
+        }
+      }
+    }
+  },
+  "finished": "2026-11-30T08:49:40.808734+00:00"
+}
