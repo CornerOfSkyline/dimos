@@ -7,8 +7,8 @@
   "pr_url": null,
   "base_branch": "main",
   "base_sha": "f662ece6c344fc91a9ca0ae1d65947180af07d15",
-  "implementation_sha": "a57be161d39d51a7a81870bb5f64fb6e07add30a",
-  "head_sha": "a57be161d39d51a7a81870bb5f64fb6e07add30a",
+  "implementation_sha": "b4801b65429a6d6d3de61e1125a532dd38fffad7",
+  "head_sha": "b4801b65429a6d6d3de61e1125a532dd38fffad7",
   "branch": "task/vln-state-review",
   "executor": "claude-code",
   "execution_environment": {
@@ -33,6 +33,10 @@
     {
       "sha": "a57be16",
       "subject": "docs(vln): STATE-REVIEW R1 \u2014 correct runtime architecture and default/opt-in semantics"
+    },
+    {
+      "sha": "b4801b6",
+      "subject": "docs(vln): STATE-REVIEW R2/R3 \u2014 execution-flow diagram, V2-only feedback, runtime gap disclosure"
     }
   ],
   "tests": [
@@ -96,6 +100,15 @@
       "environment": "-",
       "exit_code": 0,
       "result": "no new runtime tests claimed; the 109 focused VLN results remain historical to the unchanged runtime base; report/selector checks and CI run on the new head",
+      "log": "-",
+      "status": "PASS"
+    },
+    {
+      "name": "R2/R3 documentation-only revision",
+      "command": "n/a \u2014 no runtime change",
+      "environment": "-",
+      "exit_code": 0,
+      "result": "no new runtime tests claimed; 109 focused VLN results remain historical to the unchanged runtime base; report/selector checks and CI run on the new head",
       "log": "-",
       "status": "PASS"
     }
@@ -166,7 +179,8 @@
     "artifacts/research/vln-state-review/vln_unit_tests.log",
     "artifacts/research/vln-state-review/rework_r1_evidence.log",
     "artifacts/research/vln-state-review/rework_r1_evidence2.log",
-    "artifacts/research/vln-state-review/rework_r1_interfaces.log"
+    "artifacts/research/vln-state-review/rework_r1_interfaces.log",
+    "artifacts/research/vln-state-review/rework_r2_evidence.log"
   ],
   "known_issues": [
     "M1-02A is unmerged with HIGH-risk hook conflicts (+297/+142 line drift on the skill loops since its merge-base).",
@@ -181,25 +195,77 @@
   ],
   "execution_status": "REVIEW_READY",
   "merge_authorized": false,
-  "revision": {
-    "round": 1,
-    "gate_mode": "A \u2014 manual gate (operator-authorized revision)",
-    "review_comment_id": 7264538008,
-    "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/5#issuecomment-7264538008",
-    "reviewed_head_sha": "1da69815069bd09b5e1fdabad59ee6c449b7497c",
-    "verified_binding": "local head == PR #5 head == reviewed SHA at revision start",
-    "items": [
-      {
-        "id": "R1",
-        "severity": "P1",
-        "status": "PASS (documentation)",
-        "fix": "\u00a72/\u00a73 corrected: shared adapter+recovery for BOTH policies (one adapter, both policies; stream delegates at stream_vln/skill.py:494-500); V0 legacy (default) / V1 supervised (opt-in) / V2 supervised+recovery (default False); blueprint selects ONE policy via global_config.vln_policy (default ActiveVLN); new concrete layer-interface table (inputs, model endpoints :8003/v1 vs /eval_vln :5801, MCP tools, snapshot/feedback fields, planner library calls); path separation (VLN PD vs conventional move_to/A* vs MCP arbitration vs Agent guard; six move_to calls were operator CLI/direct MCP); minor corrections (M1-02A 16 = 4+12, diffstat vs net, predicted conflict, historical rest state)",
-        "evidence": "rework_r1_evidence.log, rework_r1_evidence2.log, rework_r1_interfaces.log"
+  "revisions": [
+    {
+      "round": 1,
+      "gate_mode": "A \u2014 manual gate (operator-authorized revision)",
+      "review_comment_id": 7264538008,
+      "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/5#issuecomment-7264538008",
+      "reviewed_head_sha": "1da69815069bd09b5e1fdabad59ee6c449b7497c",
+      "verified_binding": "local head == PR #5 head == reviewed SHA at revision start",
+      "items": [
+        {
+          "id": "R1",
+          "severity": "P1",
+          "status": "PASS (documentation)",
+          "fix": "\u00a72/\u00a73 corrected: shared adapter+recovery for BOTH policies (one adapter, both policies; stream delegates at stream_vln/skill.py:494-500); V0 legacy (default) / V1 supervised (opt-in) / V2 supervised+recovery (default False); blueprint selects ONE policy via global_config.vln_policy (default ActiveVLN); new concrete layer-interface table (inputs, model endpoints :8003/v1 vs /eval_vln :5801, MCP tools, snapshot/feedback fields, planner library calls); path separation (VLN PD vs conventional move_to/A* vs MCP arbitration vs Agent guard; six move_to calls were operator CLI/direct MCP); minor corrections (M1-02A 16 = 4+12, diffstat vs net, predicted conflict, historical rest state)",
+          "evidence": "rework_r1_evidence.log, rework_r1_evidence2.log, rework_r1_interfaces.log"
+        }
+      ],
+      "re_run": {
+        "command": "validate_pr_reports.py at the new PR head + collaboration suite via CI",
+        "result": "local selector PASS (recorded in rework_r1_selector.log); CI run on the new head quoted in the handoff"
       }
-    ],
-    "re_run": {
-      "command": "validate_pr_reports.py at the new PR head + collaboration suite via CI",
-      "result": "local selector PASS (recorded in rework_r1_selector.log); CI run on the new head quoted in the handoff"
+    },
+    {
+      "round": 2,
+      "gate_mode": "A \u2014 manual gate (operator /vln-revise instruction)",
+      "review_comment_id": 7266151753,
+      "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/5#issuecomment-7266151753",
+      "reviewed_head_sha": "c89b149b43499325095489d801430f07b711f481",
+      "verified_binding": "local head == PR #5 head == reviewed SHA at revision start",
+      "items": [
+        {
+          "id": "R2.1",
+          "severity": "P1",
+          "status": "PASS (documentation)",
+          "fix": "execution-flow diagram corrected: V1 = policy \u2192 adapter (safety pre-check; execute calls _pd_drive internally) \u2192 PD \u2192 result; supervisor is post-action advice feeding the next-loop decision \u2014 no supervisor\u2192PD motion edge; V2 = same path + result/feedback \u2192 supervisor disposition"
+        },
+        {
+          "id": "R2.2",
+          "severity": "P1",
+          "status": "PASS (documentation)",
+          "fix": "feedback bridge documented as V2-ONLY (gated on _recovery_supervisor() is not None; V1 does not publish TaskSnapshot.last_feedback)"
+        },
+        {
+          "id": "R2.3",
+          "severity": "P1",
+          "status": "PASS (disclosed, not fixed)",
+          "fix": "verified runtime integration gap recorded in \u00a74.6 and \u00a76 row 9: HALT_AND_REPORT on COMPLETED actions is not checked in the success branches \u2014 separate M2-02 integration task required; no runtime change in this docs-only revision"
+        },
+        {
+          "id": "R3.4",
+          "severity": "P2",
+          "status": "PASS",
+          "fix": "line numbers corrected: execution_mode 115/97, base_url :112"
+        },
+        {
+          "id": "R3.5",
+          "severity": "P2",
+          "status": "PASS",
+          "fix": "execution interface row split into VlnActionRequest (:78), VlnActionResult (:90), execute (:244), VlnExecutionFeedback (:423-440); shared IMPLEMENTATIONS with per-skill cached per-run state"
+        },
+        {
+          "id": "R3.6",
+          "severity": "P2",
+          "status": "PASS",
+          "fix": "PR #5 description updated: stale SHA fields removed, points to the latest handoff comment"
+        }
+      ],
+      "re_run": {
+        "command": "validate_pr_reports.py at the new PR head + CI",
+        "result": "local selector PASS (rework_r2_selector.log); CI run on the new head quoted in the handoff"
+      }
     }
-  }
+  ]
 }
