@@ -1,0 +1,251 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1120440 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 23 items
+
+dimos/navigation/experimental/test_halt_loop_integration.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 52%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[32m.[0m[31m                                                              [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m______________ test_r11_active_cancel_during_deadline_check_wins _______________[0m
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab374a02210>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r11_active_cancel_during_deadline_check_wins[39;49;00m(monkeypatch) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill, chat = _build_active(monkeypatch, [96mdict[39;49;00m(V2_CFG))[90m[39;49;00m
+        _install_pd(monkeypatch, [33m"[39;49;00m[33mmove[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        sup, expired = _deadline_with_concurrent_cancel(skill)[90m[39;49;00m
+        monkeypatch.setattr(sup, [33m"[39;49;00m[33mtime_budget_exceeded[39;49;00m[33m"[39;49;00m, expired)[90m[39;49;00m
+        text, snap = _run(skill)[90m[39;49;00m
+        [94massert[39;49;00m snap [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m snap.state == CANCELLED, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mthe deadline HALT overwrote the user cancel: [39;49;00m[33m{[39;49;00msnap.state[33m}[39;49;00m[33m [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00msnap.termination_reason[33m!r}[39;49;00m[33m [39;49;00m[33m{[39;49;00mtext[33m!r}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: the deadline HALT overwrote the user cancel: FAILED 'EXECUTION_ERROR' 'Stopped: recovery time budget 180.0s exhausted'[0m
+[1m[31mE       assert 'FAILED' == 'CANCELLED'[0m
+[1m[31mE         [0m
+[1m[31mE         - CANCELLED[0m
+[1m[31mE         + FAILED[0m
+
+chat       = {'n': 1}
+expired    = <function _deadline_with_concurrent_cancel.<locals>.expired_with_cancel at 0x7ab3749e77e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab374a02210>
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x7ab374a01a60>
+snap       = TaskSnapshot(run_id='d2550f5279f245f19f678eb945010a6f', policy_name='active_vln', instruction='go to the door', state=...e, 'blocked_streak': 0, 'recommended_disposition': 'HALT_AND_REPORT', 'timestamp': '2026-11-30T07:30:39.636165+00:00'})
+sup        = <dimos.navigation.experimental.vln_execution_adapter.RecoverySupervisor object at 0x7ab374a02a80>
+text       = 'Stopped: recovery time budget 180.0s exhausted'
+
+[1m[31mdimos/navigation/experimental/test_halt_loop_integration.py[0m:602: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:30:39.635 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+[31m[1m______________ test_r12_stream_cancel_during_deadline_check_wins _______________[0m
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab374a016d0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r12_stream_cancel_during_deadline_check_wins[39;49;00m(monkeypatch) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill, posts = _build_stream(monkeypatch, [96mdict[39;49;00m(V2_CFG))[90m[39;49;00m
+        _install_pd(monkeypatch, [33m"[39;49;00m[33mmove[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        sup, expired = _deadline_with_concurrent_cancel(skill)[90m[39;49;00m
+        monkeypatch.setattr(sup, [33m"[39;49;00m[33mtime_budget_exceeded[39;49;00m[33m"[39;49;00m, expired)[90m[39;49;00m
+        text, snap = _run(skill)[90m[39;49;00m
+        [94massert[39;49;00m snap [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m snap.state == CANCELLED, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33mthe deadline HALT overwrote the user cancel: [39;49;00m[33m{[39;49;00msnap.state[33m}[39;49;00m[33m [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00msnap.termination_reason[33m!r}[39;49;00m[33m [39;49;00m[33m{[39;49;00mtext[33m!r}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: the deadline HALT overwrote the user cancel: FAILED 'EXECUTION_ERROR' 'Stopped: recovery time budget 180.0s exhausted'[0m
+[1m[31mE       assert 'FAILED' == 'CANCELLED'[0m
+[1m[31mE         [0m
+[1m[31mE         - CANCELLED[0m
+[1m[31mE         + FAILED[0m
+
+expired    = <function _deadline_with_concurrent_cancel.<locals>.expired_with_cancel at 0x7ab37484f060>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab374a016d0>
+posts      = {'n': 1}
+skill      = <dimos.navigation.experimental.stream_vln.skill.StreamVlnSkill object at 0x7ab374a020c0>
+snap       = TaskSnapshot(run_id='e5ac61897bdd49aaa05375144f0eb84b', policy_name='stream_vln', instruction='go to the door', state=...e, 'blocked_streak': 0, 'recommended_disposition': 'HALT_AND_REPORT', 'timestamp': '2026-11-30T07:30:39.852393+00:00'})
+sup        = <dimos.navigation.experimental.vln_execution_adapter.RecoverySupervisor object at 0x7ab374a01dc0>
+text       = 'Stopped: recovery time budget 180.0s exhausted'
+
+[1m[31mdimos/navigation/experimental/test_halt_loop_integration.py[0m:617: AssertionError
+[31m[1m__________________ test_r13_runtime_cancel_before_commit_wins __________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r13_runtime_cancel_before_commit_wins[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        runtime = VlnTaskRuntime([33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        handle = runtime.begin([33m"[39;49;00m[33mgo[39;49;00m[33m"[39;49;00m, [94m3[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m handle [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+        runtime.mark_running(handle)[90m[39;49;00m
+        runtime.request_cancel()  [90m# lands after the loop's check, before finish[39;49;00m[90m[39;49;00m
+        handle.finish(FAILED, [33m"[39;49;00m[33mEXECUTION_ERROR[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mrecovery time budget exhausted[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        snap = runtime.snapshot(handle.run_id)[90m[39;49;00m
+        [94massert[39;49;00m snap [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+>       [94massert[39;49;00m snap.state == CANCELLED, ([90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33ma cancel in effect before the commit was recorded as [39;49;00m[33m{[39;49;00msnap.state[33m}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: a cancel in effect before the commit was recorded as FAILED[0m
+[1m[31mE       assert 'FAILED' == 'CANCELLED'[0m
+[1m[31mE         [0m
+[1m[31mE         - CANCELLED[0m
+[1m[31mE         + FAILED[0m
+
+handle     = VlnRunHandle(run_id='1017ebfc19ba4a679b94cb74a07d5b7d', policy_name='active_vln', instruction='go', max_turns=3, runti...gation.experimental.vln_task.VlnTaskRuntime object at 0x7ab374a03530>, cancel=<threading.Event at 0x7ab374a033e0: set>)
+runtime    = <dimos.navigation.experimental.vln_task.VlnTaskRuntime object at 0x7ab374a03530>
+snap       = TaskSnapshot(run_id='1017ebfc19ba4a679b94cb74a07d5b7d', policy_name='active_vln', instruction='go', state='FAILED', cu...3839.8681304, termination_reason='EXECUTION_ERROR', error_message='recovery time budget exhausted', last_feedback=None)
+
+[1m[31mdimos/navigation/experimental/test_halt_loop_integration.py[0m:634: AssertionError
+[31m[1m_______________ test_r14_active_feedback_identity_is_run_scoped ________________[0m
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab374888650>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r14_active_feedback_identity_is_run_scoped[39;49;00m(monkeypatch) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill, chat = _build_active(monkeypatch, [96mdict[39;49;00m(V2_CFG))[90m[39;49;00m
+        _install_pd(monkeypatch, [33m"[39;49;00m[33mmove[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        state = {[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m: [94m0[39;49;00m}[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mchat_two_turns[39;49;00m(client, conversations):[90m[39;49;00m
+            state[[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m] += [94m1[39;49;00m[90m[39;49;00m
+            [94mreturn[39;49;00m [33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m [94mif[39;49;00m state[[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m] == [94m1[39;49;00m [94melse[39;49;00m [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        skill._chat = chat_two_turns[90m[39;49;00m
+        [90m# Run 1: one COMPLETED action at turn 1 / action 0, then POLICY_STOP.[39;49;00m[90m[39;49;00m
+        text_a, snap_a = _run(skill)[90m[39;49;00m
+        [94massert[39;49;00m snap_a.state == COMPLETED, (snap_a.state, snap_a.termination_reason)[90m[39;49;00m
+        fb_a = snap_a.last_feedback[90m[39;49;00m
+        [94massert[39;49;00m fb_a [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m fb_a.get([33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m) == snap_a.run_id, fb_a[90m[39;49;00m
+        [94massert[39;49;00m skill._last_execution_result [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Run 2 on the SAME instance: same turn/action indices, but the current[39;49;00m[90m[39;49;00m
+        [90m# run produces NO adapter result of its own (odometry lost inside the[39;49;00m[90m[39;49;00m
+        [90m# action) and the user cancels at the same moment.[39;49;00m[90m[39;49;00m
+        original = ActiveVlnSkill._run_action[90m[39;49;00m
+        fired = {[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m}[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mrun_action_lost_odom[39;49;00m([96mself[39;49;00m, action_id, magnitude, handle=[94mNone[39;49;00m,[90m[39;49;00m
+                                 turn_id=[94mNone[39;49;00m, action_index=[94mNone[39;49;00m):[90m[39;49;00m
+            [94mif[39;49;00m [95mnot[39;49;00m fired[[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m]:[90m[39;49;00m
+                fired[[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m] = [94mTrue[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._latest_odom = [94mNone[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._runtime.request_cancel()[90m[39;49;00m
+            [94mreturn[39;49;00m original([96mself[39;49;00m, action_id, magnitude, handle=handle,[90m[39;49;00m
+                            turn_id=turn_id, action_index=action_index)[90m[39;49;00m
+    [90m[39;49;00m
+        monkeypatch.setattr(ActiveVlnSkill, [33m"[39;49;00m[33m_run_action[39;49;00m[33m"[39;49;00m, run_action_lost_odom)[90m[39;49;00m
+        state[[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m] = [94m0[39;49;00m  [90m# run 2 starts with its own first answer[39;49;00m[90m[39;49;00m
+        _, snap_b = _run(skill)[90m[39;49;00m
+        [94massert[39;49;00m fired[[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        [94massert[39;49;00m snap_b.state == CANCELLED, (snap_b.state, snap_b.termination_reason)[90m[39;49;00m
+>       [94massert[39;49;00m snap_b.last_feedback [95mis[39;49;00m [94mNone[39;49;00m, ([90m[39;49;00m
+            [33m"[39;49;00m[33mrun 2 received the previous run[39;49;00m[33m'[39;49;00m[33ms execution feedback: [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00msnap_b.last_feedback[33m}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: run 2 received the previous run's execution feedback: {'run_id': '5a3ab70014344bf19d6a0f74c50ad984', 'skill_name': 'active_vln', 'turn_id': 1, 'action_index': 0, 'execution_status': 'COMPLETED', 'safety_status': 'NO_DATA', 'progress_delta_m': 0.25, 'position_error_m': 0.0, 'heading_error_deg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.907152+00:00'}[0m
+[1m[31mE       assert {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...} is None[0m
+[1m[31mE        +  where {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...} = TaskSnapshot(run_id='9209166116c743de8d2dfa9aac19364f', policy_name='active_vln', instruction='go to the door', state=...eg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.907152+00:00'}).last_feedback[0m
+
+_          = 'Stopped by stop_active_vln, stop_navigation or stop_movement.'
+chat       = {'n': 0}
+chat_two_turns = <function test_r14_active_feedback_identity_is_run_scoped.<locals>.chat_two_turns at 0x7ab37484ff60>
+fb_a       = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+fired      = {'done': True}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab374888650>
+original   = <function ActiveVlnSkill._run_action at 0x7ab4215c7e20>
+run_action_lost_odom = <function test_r14_active_feedback_identity_is_run_scoped.<locals>.run_action_lost_odom at 0x7ab37484fe20>
+skill      = <dimos.navigation.experimental.active_vln.skill.ActiveVlnSkill object at 0x7ab374888680>
+snap_a     = TaskSnapshot(run_id='5a3ab70014344bf19d6a0f74c50ad984', policy_name='active_vln', instruction='go to the door', state=...eg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.895867+00:00'})
+snap_b     = TaskSnapshot(run_id='9209166116c743de8d2dfa9aac19364f', policy_name='active_vln', instruction='go to the door', state=...eg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.907152+00:00'})
+state      = {'i': 1}
+text_a     = 'Policy said stop.'
+
+[1m[31mdimos/navigation/experimental/test_halt_loop_integration.py[0m:692: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:30:39.895 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:30:39.896 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+15:30:39.906 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:30:39.906 [inf][perimental/active_vln/skill.py] ActiveVLN move did not complete: move forward 25
+[31m[1m_______________ test_r15_stream_feedback_identity_is_run_scoped ________________[0m
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab3748898e0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r15_stream_feedback_identity_is_run_scoped[39;49;00m(monkeypatch) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill, posts = _build_stream(monkeypatch, [96mdict[39;49;00m(V2_CFG),[90m[39;49;00m
+                                     actions=[(_FORWARD, [94m25.0[39;49;00m)])[90m[39;49;00m
+        _install_pd(monkeypatch, [33m"[39;49;00m[33mmove[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        calls = {[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m: [94m0[39;49;00m}[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mpost_two_turns[39;49;00m(image, reset, instruction):[90m[39;49;00m
+            calls[[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m] += [94m1[39;49;00m[90m[39;49;00m
+            [94mreturn[39;49;00m [(_FORWARD, [94m25.0[39;49;00m)] [94mif[39;49;00m calls[[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m] == [94m1[39;49;00m [94melse[39;49;00m [([94m0[39;49;00m, [94m0.0[39;49;00m)]  [90m# STOP[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        skill._post_frame = post_two_turns[90m[39;49;00m
+        text_a, snap_a = _run(skill)[90m[39;49;00m
+        [94massert[39;49;00m snap_a.state == COMPLETED, (snap_a.state, snap_a.termination_reason)[90m[39;49;00m
+        fb_a = snap_a.last_feedback[90m[39;49;00m
+        [94massert[39;49;00m fb_a [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m fb_a.get([33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m) == snap_a.run_id, fb_a[90m[39;49;00m
+        [94massert[39;49;00m skill._last_execution_result [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        original = StreamVlnSkill._execute[90m[39;49;00m
+        fired = {[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m}[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mexecute_lost_odom[39;49;00m([96mself[39;49;00m, action_id, magnitude, handle=[94mNone[39;49;00m,[90m[39;49;00m
+                              turn_id=[94mNone[39;49;00m, action_index=[94mNone[39;49;00m):[90m[39;49;00m
+            [94mif[39;49;00m [95mnot[39;49;00m fired[[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m]:[90m[39;49;00m
+                fired[[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m] = [94mTrue[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._latest_odom = [94mNone[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._runtime.request_cancel()[90m[39;49;00m
+            [94mreturn[39;49;00m original([96mself[39;49;00m, action_id, magnitude, handle=handle,[90m[39;49;00m
+                            turn_id=turn_id, action_index=action_index)[90m[39;49;00m
+    [90m[39;49;00m
+        monkeypatch.setattr(StreamVlnSkill, [33m"[39;49;00m[33m_execute[39;49;00m[33m"[39;49;00m, execute_lost_odom)[90m[39;49;00m
+        calls[[33m"[39;49;00m[33mi[39;49;00m[33m"[39;49;00m] = [94m0[39;49;00m[90m[39;49;00m
+        _, snap_b = _run(skill)[90m[39;49;00m
+        [94massert[39;49;00m fired[[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+        [94massert[39;49;00m snap_b.state == CANCELLED, (snap_b.state, snap_b.termination_reason)[90m[39;49;00m
+>       [94massert[39;49;00m snap_b.last_feedback [95mis[39;49;00m [94mNone[39;49;00m, ([90m[39;49;00m
+            [33m"[39;49;00m[33mrun 2 received the previous run[39;49;00m[33m'[39;49;00m[33ms execution feedback: [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00msnap_b.last_feedback[33m}[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AssertionError: run 2 received the previous run's execution feedback: {'run_id': '833d6407c973426cb3d4ae698b638128', 'skill_name': 'stream_vln', 'turn_id': 1, 'action_index': 0, 'execution_status': 'COMPLETED', 'safety_status': 'NO_DATA', 'progress_delta_m': 0.25, 'position_error_m': 0.0, 'heading_error_deg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.924955+00:00'}[0m
+[1m[31mE       assert {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...} is None[0m
+[1m[31mE        +  where {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...} = TaskSnapshot(run_id='b6578a12b1ba41f99f95e97a4b5e0e56', policy_name='stream_vln', instruction='go to the door', state=...eg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.924955+00:00'}).last_feedback[0m
+
+_          = 'Stopped by stop_stream_vln, stop_navigation or stop_movement.'
+calls      = {'i': 1}
+execute_lost_odom = <function test_r15_stream_feedback_identity_is_run_scoped.<locals>.execute_lost_odom at 0x7ab3748fcb80>
+fb_a       = {'action_index': 0, 'blocked_streak': 0, 'execution_status': 'COMPLETED', 'heading_error_deg': 0.0, ...}
+fired      = {'done': True}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ab3748898e0>
+original   = <function StreamVlnSkill._execute at 0x7ab4215e14e0>
+post_two_turns = <function test_r15_stream_feedback_identity_is_run_scoped.<locals>.post_two_turns at 0x7ab3748fc9a0>
+posts      = {'n': 0}
+skill      = <dimos.navigation.experimental.stream_vln.skill.StreamVlnSkill object at 0x7ab374889910>
+snap_a     = TaskSnapshot(run_id='833d6407c973426cb3d4ae698b638128', policy_name='stream_vln', instruction='go to the door', state=...eg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.924402+00:00'})
+snap_b     = TaskSnapshot(run_id='b6578a12b1ba41f99f95e97a4b5e0e56', policy_name='stream_vln', instruction='go to the door', state=...eg': 0.0, 'blocked_streak': 0, 'recommended_disposition': 'CONTINUE', 'timestamp': '2026-11-30T07:30:39.924955+00:00'})
+text_a     = 'Policy said stop.'
+
+[1m[31mdimos/navigation/experimental/test_halt_loop_integration.py[0m:733: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:30:39.924 [inf][perimental/stream_vln/skill.py] stream_vln move did not complete: 1 25
+============================= slowest 10 durations =============================
+0.98s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r01_active_completed_no_progress_halts
+0.03s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_e3_new_run_resets_budgets
+0.02s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r14_active_feedback_identity_is_run_scoped
+0.02s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r06_new_run_after_time_budget_restarts_clock
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r03_completed_time_budget_halts
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r10_cancelled_action_publishes_feedback
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r08a_active_empty_answers_cannot_bypass_deadline
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r07_pre_dispatch_halt_publishes_terminal_feedback
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_e2_cancel_wins_over_halt
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_e4_pre_dispatch_time_check_blocks_next_action
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/test_halt_loop_integration.py::[1mtest_r11_active_cancel_during_deadline_check_wins[0m - AssertionError: the deadline HALT overwrote the user cancel: FAILED 'EXECUT...
+[31mFAILED[0m dimos/navigation/experimental/test_halt_loop_integration.py::[1mtest_r12_stream_cancel_during_deadline_check_wins[0m - AssertionError: the deadline HALT overwrote the user cancel: FAILED 'EXECUT...
+[31mFAILED[0m dimos/navigation/experimental/test_halt_loop_integration.py::[1mtest_r13_runtime_cancel_before_commit_wins[0m - AssertionError: a cancel in effect before the commit was recorded as FAILED
+[31mFAILED[0m dimos/navigation/experimental/test_halt_loop_integration.py::[1mtest_r14_active_feedback_identity_is_run_scoped[0m - AssertionError: run 2 received the previous run's execution feedback: {'run...
+[31mFAILED[0m dimos/navigation/experimental/test_halt_loop_integration.py::[1mtest_r15_stream_feedback_identity_is_run_scoped[0m - AssertionError: run 2 received the previous run's execution feedback: {'run...
+[31m========================= [31m[1m5 failed[0m, [32m18 passed[0m[31m in 1.65s[0m[31m =========================[0m
+exit=1

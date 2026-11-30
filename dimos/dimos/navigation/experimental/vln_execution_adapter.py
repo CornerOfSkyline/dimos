@@ -521,6 +521,12 @@ class RecoverySupervisor:
         self._last_yaw: float | None = None
         self._rot_since_anchor: float = 0.0
         self._rot_watermark: float = 0.0
+        # M2-02-REWORK-01: the HALT cause is FROZEN at the moment the
+        # supervisor first returns HALT_AND_REPORT (kind + message). After
+        # that, counters may keep changing — the reason must not. This is
+        # what halt_reason() reports; it never guesses from counters.
+        self._halt_kind: str | None = None
+        self._halt_detail: str | None = None
 
     # -- per-run lifecycle ---------------------------------------------------
 
@@ -541,6 +547,11 @@ class RecoverySupervisor:
             self._last_yaw = None
         self._rot_since_anchor = 0.0
         self._rot_watermark = 0.0
+        self._halt_kind = None
+        self._halt_detail = None
+        # REWORK-01 round 2 (R1): a new run's disposition state starts at
+        # CONTINUE — a stale HALT/CANCELLED must not leak into the next run.
+        self.last_disposition = Disposition.CONTINUE
 
     def blocked_streak(self) -> int:
         return self._blocked_streak
@@ -570,6 +581,13 @@ class RecoverySupervisor:
         else:
             # EXECUTION_ERROR: not a recovery condition — report upward
             # immediately (odom loss etc. is the loop's/handler's domain).
+            # REWORK-01: freeze the exact cause (the original failure
+            # reason), so halt_reason() cannot later guess a budget.
+            if self._halt_kind is None:
+                self._halt_kind = "execution_error"
+                self._halt_detail = (result.failure_reason
+                                    or result.outcome_reason
+                                    or "unspecified execution error")
             disposition = Disposition.HALT_AND_REPORT
 
         # M2-02-GATE motion-progress bookkeeping (R3's "no effective change"
@@ -617,35 +635,63 @@ class RecoverySupervisor:
         # this into a terminal task state with the reason; the supervisor
         # itself never moves the robot nor starts any tool.
         if self._blocked_streak >= self._cfg.blocked_budget:
+            if self._halt_kind is None:
+                self._halt_kind = "blocked_budget"
+                self._halt_detail = (
+                    f"recovery budget exhausted: {self._blocked_streak} "
+                    f"consecutive blocked/timed-out actions "
+                    f"(limit {self._cfg.blocked_budget})")
             return Disposition.HALT_AND_REPORT
         if self._safety_streak >= self._cfg.safety_reject_budget:
+            if self._halt_kind is None:
+                self._halt_kind = "safety_budget"
+                self._halt_detail = (
+                    f"recovery budget exhausted: {self._safety_streak} "
+                    f"consecutive safety rejections "
+                    f"(limit {self._cfg.safety_reject_budget})")
             return Disposition.HALT_AND_REPORT
         if self._no_progress_turns >= self._cfg.no_progress_turn_budget:
+            if self._halt_kind is None:
+                self._halt_kind = "no_progress_budget"
+                self._halt_detail = (
+                    f"recovery budget exhausted: {self._no_progress_turns} "
+                    f"consecutive observations with no effective motion "
+                    f"(<{self._cfg.min_progress_m}m net translation and "
+                    f"<{self._cfg.min_turn_progress_deg}° net rotation; "
+                    f"limit {self._cfg.no_progress_turn_budget})")
             return Disposition.HALT_AND_REPORT
-        if self._run_started_monotonic is not None and \
-                (time.monotonic() - self._run_started_monotonic) > self._cfg.recovery_time_budget_s:
+        if self.time_budget_exceeded():
+            self.note_time_budget_halt()
             return Disposition.HALT_AND_REPORT
         return disposition
 
     def halt_reason(self) -> str:
-        """Which budget the last HALT came from (for the failure report)."""
-        if self._blocked_streak >= self._cfg.blocked_budget:
-            return (
-                f"recovery budget exhausted: {self._blocked_streak} consecutive "
-                f"blocked/timed-out actions (limit {self._cfg.blocked_budget})"
-            )
-        if self._safety_streak >= self._cfg.safety_reject_budget:
-            return (
-                f"recovery budget exhausted: {self._safety_streak} consecutive "
-                f"safety rejections (limit {self._cfg.safety_reject_budget})"
-            )
-        if self._no_progress_turns >= self._cfg.no_progress_turn_budget:
-            return (
-                f"recovery budget exhausted: {self._no_progress_turns} consecutive "
-                f"observations with no effective motion (<{self._cfg.min_progress_m}m "
-                f"net translation and <{self._cfg.min_turn_progress_deg}° net rotation; "
-                f"limit {self._cfg.no_progress_turn_budget})"
-            )
-        return (
-            f"recovery time budget {self._cfg.recovery_time_budget_s}s exhausted"
-        )
+        """The FROZEN cause of the HALT (set when the disposition was first
+        returned). REWORK-01: never inferred from counters afterwards, so an
+        EXECUTION_ERROR can no longer be reported as a budget exhaustion."""
+        if self._halt_kind == "execution_error":
+            return f"execution error: {self._halt_detail or 'unspecified'}"
+        if self._halt_detail:
+            return self._halt_detail
+        if self._halt_kind == "time_budget":
+            return (f"recovery time budget "
+                    f"{self._cfg.recovery_time_budget_s}s exhausted")
+        return "recovery supervisor halted the run (reason not recorded)"
+
+    def time_budget_exceeded(self, now: float | None = None) -> bool:
+        """Pure query: has the run exceeded the recovery time budget?
+        Monotonic-clock comparison only; no state changes, no motion."""
+        if self._run_started_monotonic is None:
+            return False
+        t = time.monotonic() if now is None else float(now)
+        return (t - self._run_started_monotonic) > float(
+            self._cfg.recovery_time_budget_s)
+
+    def note_time_budget_halt(self) -> None:
+        """Freeze a time-budget HALT (used by the pre-dispatch check when
+        the loop stops BEFORE dispatching another action)."""
+        if self._halt_kind is None:
+            self._halt_kind = "time_budget"
+            self._halt_detail = (
+                f"recovery time budget {self._cfg.recovery_time_budget_s}s "
+                "exhausted")

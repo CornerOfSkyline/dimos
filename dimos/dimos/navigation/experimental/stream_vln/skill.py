@@ -356,6 +356,14 @@ class StreamVlnSkill(Module):
                 handle.finish(FAILED, SENSOR_UNAVAILABLE, "camera stream stopped mid-run")
                 return "Camera stream stopped mid-run."
 
+            # REWORK-01 round 2 (R3): enforce the deadline at every turn
+            # boundary once the run has started (empty batches must not keep
+            # the loop going past the recovery time budget).
+            turn_reason = self._turn_halt_check(handle)
+            if turn_reason is not None:
+                handle.finish(FAILED, EXECUTION_ERROR, turn_reason)
+                return f"Stopped: {turn_reason}"
+
             image = self._latest_image
             self._runtime.set_stage(handle, INFERENCE, turn)
             try:
@@ -373,6 +381,12 @@ class StreamVlnSkill(Module):
             if actions is None:
                 handle.finish(FAILED, POLICY_ERROR, "policy server unreachable")
                 return "Policy server unreachable; stopped where the robot is."
+            # REWORK-01 round 2 (R3): server round-trip time counts — check
+            # the deadline before treating an empty batch as "re-observe".
+            infer_reason = self._turn_halt_check(handle)
+            if infer_reason is not None:
+                handle.finish(FAILED, EXECUTION_ERROR, infer_reason)
+                return f"Stopped: {infer_reason}"
             if not actions:
                 self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
                 continue  # empty answer: post the next frame, do not move blindly
@@ -382,36 +396,57 @@ class StreamVlnSkill(Module):
                 "stream_vln", f"turn {turn}/{handle.max_turns}: {len(actions)} actions"
             )
             for action_index, (action_id, magnitude) in enumerate(actions):
-                if handle.cancelled or action_id == _STOP:
-                    if action_id == _STOP:
-                        handle.finish(COMPLETED, POLICY_STOP)
-                        return "Policy said stop."
+                # REWORK-01 round 2 (R4a): user cancel first — a simultaneous
+                # policy STOP must not be reported as a normal completion.
+                if handle.cancelled:
                     handle.finish(CANCELLED, USER_CANCELLED)
                     return "Stopped by stop_stream_vln, stop_navigation or stop_movement."
+                if action_id == _STOP:
+                    handle.finish(COMPLETED, POLICY_STOP)
+                    return "Policy said stop."
+                # REWORK-01: no dispatch once the recovery time budget is
+                # spent (inference and prior actions count).
+                budget_reason = self._pre_dispatch_halt_check(handle)
+                if budget_reason is not None:
+                    handle.finish(FAILED, EXECUTION_ERROR, budget_reason)
+                    return f"Stopped: {budget_reason}"
                 if not self._execute(
                     action_id, magnitude, handle, turn_id=turn, action_index=action_index
                 ):
                     logger.info("stream_vln move did not complete: %s %.0f", action_id, magnitude)
-                    # M2-02 V2: bounded recovery — a HALT ends the run with
-                    # the budget reason; the rest of the batch is dropped
-                    # here (the loop breaks), the server's frame cadence is
-                    # untouched (the sequence protocol keeps whole-batch
-                    # semantics; the next frame is never posted on HALT).
-                    sup = self._recovery_supervisor()
-                    if sup is not None:
-                        self._publish_execution_feedback_stream(handle)
-                        from dimos.navigation.experimental.vln_execution_adapter import (
-                            Disposition,
-                        )
-
-                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
-                            reason = sup.halt_reason()
-                            handle.finish(FAILED, EXECUTION_ERROR, reason)
-                            return f"Stopped: {reason}"
+                    # M2-02-REWORK-01: ONE consumption path for both action
+                    # outcomes. A HALT ends the run with the frozen reason;
+                    # the rest of the batch is dropped here (the loop breaks),
+                    # the server's frame cadence is untouched (the sequence
+                    # protocol keeps whole-batch semantics; the next frame is
+                    # never posted on HALT).
+                    outcome = self._consume_action_outcome(
+                        handle, False, turn, action_index)
+                    if outcome == "cancelled":
+                        self._runtime.set_stage(handle, STOPPING_STAGE, turn)
+                        handle.finish(CANCELLED, USER_CANCELLED)
+                        return ("Stopped by stop_stream_vln, stop_navigation "
+                                "or stop_movement.")
+                    if outcome == "halt":
+                        reason = self._halt_reason_now()
+                        handle.finish(FAILED, EXECUTION_ERROR, reason)
+                        return f"Stopped: {reason}"
                     self._runtime.set_stage(handle, WAITING_OBSERVATION, turn)
                     break  # next frame shows the blocked view; the policy re-decides
-                if self._recovery_supervisor() is not None:
-                    self._publish_execution_feedback_stream(handle)
+                # REWORK-01: the SUCCESS path consumes the disposition too
+                # (a COMPLETED action can trip a budget and must halt the
+                # task before the next action or the next server frame).
+                outcome = self._consume_action_outcome(
+                    handle, True, turn, action_index)
+                if outcome == "cancelled":
+                    self._runtime.set_stage(handle, STOPPING_STAGE, turn)
+                    handle.finish(CANCELLED, USER_CANCELLED)
+                    return ("Stopped by stop_stream_vln, stop_navigation "
+                            "or stop_movement.")
+                if outcome == "halt":
+                    reason = self._halt_reason_now()
+                    handle.finish(FAILED, EXECUTION_ERROR, reason)
+                    return f"Stopped: {reason}"
 
         handle.finish(COMPLETED, TURN_BUDGET_EXHAUSTED)
         return f"Step budget ({handle.max_turns}) spent; stopped where the robot is."
@@ -495,6 +530,20 @@ class StreamVlnSkill(Module):
     _execute_via_adapter: Any = ActiveVlnSkill._execute_via_adapter
     _adapter_costmap: Any = ActiveVlnSkill._adapter_costmap
     _recovery_supervisor: Any = ActiveVlnSkill._recovery_supervisor
+    # M2-02-REWORK-01: the ONE action-outcome consumer (same implementation
+    # as active_vln — no drifted second copy) and its helpers.
+    _consume_action_outcome: Any = ActiveVlnSkill._consume_action_outcome
+    _pre_dispatch_halt_check: Any = ActiveVlnSkill._pre_dispatch_halt_check
+    _halt_reason_now: Any = ActiveVlnSkill._halt_reason_now
+    _ensure_recovery_run: Any = ActiveVlnSkill._ensure_recovery_run
+    _recovery_run_supervisor_for: Any = (
+        ActiveVlnSkill._recovery_run_supervisor_for)
+    _deadline_halt_reason: Any = ActiveVlnSkill._deadline_halt_reason
+    _turn_halt_check: Any = ActiveVlnSkill._turn_halt_check
+    _publish_terminal_halt_feedback: Any = (
+        ActiveVlnSkill._publish_terminal_halt_feedback)
+    _action_result_is: Any = ActiveVlnSkill._action_result_is
+    _skill_name = "stream_vln"
     _publish_execution_feedback = None  # set below (needs the stream name)
 
 
@@ -543,5 +592,10 @@ class StreamVlnSkill(Module):
                 f" (safety {feedback.safety_status}, streak {feedback.blocked_streak})",
             )
 
+
+# The unified consumer (shared with active_vln) publishes through THIS
+# class's bridge — bind the stream twin as the canonical publisher.
+StreamVlnSkill._publish_execution_feedback = (
+    StreamVlnSkill._publish_execution_feedback_stream)
 
 stream_vln_skill = StreamVlnSkill.blueprint()

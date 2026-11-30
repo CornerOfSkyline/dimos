@@ -1,0 +1,72 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 941618 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 393 items / 3 deselected / 390 selected
+
+dimos/navigation/experimental/active_vln/test_active_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [  3%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                            [  6%][0m
+dimos/navigation/experimental/dannav/holonomic_tc/test_dan_holonomic_tc.py [32m.[0m[32m [  6%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                      [  7%][0m
+dimos/navigation/experimental/dannav/local_planner/test_dan_local_planner.py [32m.[0m[32m [  7%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                    [  8%][0m
+dimos/navigation/experimental/patrolling/test_module.py [32m.[0m[32m.[0m[32m.[0m[32m              [  9%][0m
+dimos/navigation/experimental/stream_vln/test_stream_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 12%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                 [ 14%][0m
+dimos/navigation/experimental/test_agent_gate_timing.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m     [ 17%][0m
+dimos/navigation/experimental/test_agent_message_lifecycle.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 20%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                  [ 22%][0m
+dimos/navigation/experimental/test_auth_closure_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 25%]
+[0m[32m                                                                         [ 25%][0m
+dimos/navigation/experimental/test_auth_closure_phase1.py [32m.[0m[32m.[0m[32m             [ 26%][0m
+dimos/navigation/experimental/test_auth_gate_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 30%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                              [ 33%][0m
+dimos/navigation/experimental/test_auth_gate_phase1.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m            [ 35%][0m
+dimos/navigation/experimental/test_execution_adapter.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m  [ 38%][0m
+dimos/navigation/experimental/test_final_gate_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m           [ 40%][0m
+dimos/navigation/experimental/test_final_gate_phase1.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m             [ 41%][0m
+dimos/navigation/experimental/test_final_rc_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m         [ 44%][0m
+dimos/navigation/experimental/test_final_rc_phase1.py [32m.[0m[32m.[0m[32m                 [ 44%][0m
+dimos/navigation/experimental/test_gate_mission_correctness.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 46%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                              [ 49%][0m
+dimos/navigation/experimental/test_gate_no_progress.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m        [ 52%][0m
+dimos/navigation/experimental/test_gate_progress_semantics.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 54%]
+[0m[32m.[0m[32m.[0m[32m                                                                       [ 55%][0m
+dimos/navigation/experimental/test_gate_rc.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m          [ 59%][0m
+dimos/navigation/experimental/test_gate_validation.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 64%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                        [ 68%][0m
+dimos/navigation/experimental/test_halt_loop_integration.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 71%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                     [ 72%][0m
+dimos/navigation/experimental/test_incident_rebuild.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m             [ 74%][0m
+dimos/navigation/experimental/test_merge_audits.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m             [ 76%][0m
+dimos/navigation/experimental/test_mission_planner.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 81%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                [ 83%][0m
+dimos/navigation/experimental/test_observe_lifecycle.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m       [ 85%][0m
+dimos/navigation/experimental/test_observe_reproduction.py [32m.[0m[32m.[0m[32m            [ 86%][0m
+dimos/navigation/experimental/test_p1_feedback_gaps.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m        [ 88%][0m
+dimos/navigation/experimental/test_recovery_supervisor.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 92%]
+[0m[32m.[0m[32m                                                                        [ 92%][0m
+dimos/navigation/experimental/test_stop_race_phase1.py [32m.[0m[32m.[0m[32m                [ 93%][0m
+dimos/navigation/experimental/test_vln_task.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 99%]
+[0m[32m.[0m[32m                                                                        [100%][0m
+
+============================= slowest 10 durations =============================
+3.02s call     dimos/navigation/experimental/test_execution_adapter.py::test_zero_twist_on_safety_rejected_and_completed
+3.02s call     dimos/navigation/experimental/test_p1_feedback_gaps.py::test_p1b_unknown_cells_are_not_verified_clear
+3.02s call     dimos/navigation/experimental/test_p1_feedback_gaps.py::test_p1b2_out_of_map_target_is_not_verified_clear
+3.01s call     dimos/navigation/experimental/test_p1_feedback_gaps.py::test_p1b4_frame_mismatch_is_not_verified_clear
+2.50s call     dimos/navigation/experimental/test_execution_adapter.py::test_9_consecutive_actions_chain
+1.67s call     dimos/navigation/experimental/test_execution_adapter.py::test_10_both_policies_share_the_adapter
+1.63s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_converges_on_a_plant_tracking_faster_than_commanded
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_1_normal_forward_completes_with_errors
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_5_stale_costmap_proceeds_unverified
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_legacy_mode_unchanged_pd_path
+[32m====================== [32m[1m390 passed[0m, [33m3 deselected[0m[32m in 34.00s[0m[32m ======================[0m
