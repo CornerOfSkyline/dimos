@@ -1,0 +1,796 @@
+{
+  "criterion": "Q5-v2",
+  "tested_code_sha": "a3c755af8d549525fc37d36e064a6a6481c59dee",
+  "episodes": {
+    "activevln/B1": {
+      "scenario": "B1",
+      "state": "COMPLETED",
+      "reason": "TURN_BUDGET_EXHAUSTED",
+      "error_message": "",
+      "tool_output": "Turn budget (4) spent; stopped where the robot is.",
+      "distance_m": 0.2189,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796030652.3416805,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.327,
+        "S1_pass": true,
+        "P1_drift_m": 0.0002,
+        "P1_yaw_deg": 0.12,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0022,
+        "E1_peak_yaw_deg": 2.81,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "Q6": true
+      },
+      "disposition": "CONTINUE",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B5": {
+      "scenario": "B5",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.2025,
+      "stop_requested_at": 1796030661.6448789,
+      "stop_returned_at": 1796030661.9143395,
+      "finished_at": 1796030661.6673248,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.121,
+        "S1_pass": true,
+        "P1_drift_m": 0.0001,
+        "P1_yaw_deg": 0.03,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0065,
+        "E1_peak_yaw_deg": 0.61,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "Q7": true
+      },
+      "disposition": "CANCELLED",
+      "execution_status": "CANCELLED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B2": {
+      "scenario": "B2",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+      "tool_output": "Stopped: recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+      "distance_m": 0.6902,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796030806.2623093,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.35,
+        "S1_pass": true,
+        "P1_drift_m": 0.0005,
+        "P1_yaw_deg": 0.13,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0421,
+        "E1_peak_yaw_deg": 2.54,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B3": {
+      "scenario": "B3",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+      "tool_output": "Stopped: recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+      "distance_m": 0.5325,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796030887.9050696,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.34,
+        "S1_pass": true,
+        "P1_drift_m": 0.0003,
+        "P1_yaw_deg": 0.15,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0237,
+        "E1_peak_yaw_deg": 7.48,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "B3-reobserve": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "TIMEOUT",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B4": {
+      "scenario": "B4",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery time budget 0.01s exhausted",
+      "tool_output": "Stopped: recovery time budget 0.01s exhausted",
+      "distance_m": 0.033,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796030968.1426804,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.107,
+        "S1_pass": true,
+        "P1_drift_m": 0.0002,
+        "P1_yaw_deg": 0.01,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0051,
+        "E1_peak_yaw_deg": 3.67,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B4pre": {
+      "scenario": "B4pre",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery time budget 0.0s exhausted",
+      "tool_output": "Stopped: recovery time budget 0.0s exhausted",
+      "distance_m": 0.0,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031047.6976867,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.015,
+        "S1_pass": true,
+        "P1_drift_m": 0.0,
+        "P1_yaw_deg": 0.0,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0,
+        "E1_peak_yaw_deg": 0.0,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "Q2b": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "NOT_RUN",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B4b": {
+      "scenario": "B4b",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery time budget 4.0s exhausted",
+      "tool_output": "Stopped: recovery time budget 4.0s exhausted",
+      "distance_m": 0.2285,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031131.595037,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.21,
+        "S1_pass": true,
+        "P1_drift_m": 0.0001,
+        "P1_yaw_deg": 0.01,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0208,
+        "E1_peak_yaw_deg": 6.98,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B5b-1": {
+      "scenario": "B5b-1",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.0498,
+      "stop_requested_at": 1796031138.5564408,
+      "stop_returned_at": 1796031138.8223598,
+      "finished_at": 1796031138.5782492,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.173,
+        "S1_pass": true,
+        "P1_drift_m": 0.0002,
+        "P1_yaw_deg": 0.05,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.013,
+        "E1_peak_yaw_deg": 2.06,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "CANCELLED",
+      "execution_status": "CANCELLED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B5b-2": {
+      "scenario": "B5b-2",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.0363,
+      "stop_requested_at": 1796031145.6376026,
+      "stop_returned_at": 1796031145.904936,
+      "finished_at": 1796031145.883856,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.008,
+        "S1_pass": true,
+        "P1_drift_m": 0.0,
+        "P1_yaw_deg": 0.0,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0,
+        "E1_peak_yaw_deg": 0.01,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "CONTINUE",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "activevln/B5b-3": {
+      "scenario": "B5b-3",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.2022,
+      "stop_requested_at": 1796031152.7247849,
+      "stop_returned_at": 1796031152.9879463,
+      "finished_at": 1796031152.7429466,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.372,
+        "S1_pass": true,
+        "P1_drift_m": 0.0002,
+        "P1_yaw_deg": 0.13,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.009,
+        "E1_peak_yaw_deg": 3.27,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "CANCELLED",
+      "execution_status": "CANCELLED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B1": {
+      "scenario": "B1",
+      "state": "COMPLETED",
+      "reason": "TURN_BUDGET_EXHAUSTED",
+      "error_message": "",
+      "tool_output": "Step budget (4) spent; stopped where the robot is.",
+      "distance_m": 1.9174,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031269.091325,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.188,
+        "S1_pass": true,
+        "P1_drift_m": 0.0,
+        "P1_yaw_deg": 0.04,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0344,
+        "E1_peak_yaw_deg": 1.72,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "Q6": true
+      },
+      "disposition": "CONTINUE",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B5": {
+      "scenario": "B5",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.166,
+      "stop_requested_at": 1796031278.4253225,
+      "stop_returned_at": 1796031278.693991,
+      "finished_at": 1796031278.4381814,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.321,
+        "S1_pass": true,
+        "P1_drift_m": 0.0001,
+        "P1_yaw_deg": 0.12,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0088,
+        "E1_peak_yaw_deg": 4.79,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "Q7": true
+      },
+      "disposition": "CANCELLED",
+      "execution_status": "CANCELLED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B2": {
+      "scenario": "B2",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+      "tool_output": "Stopped: recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+      "distance_m": 1.8246,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031392.5928955,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.27,
+        "S1_pass": true,
+        "P1_drift_m": 0.0001,
+        "P1_yaw_deg": 0.1,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0147,
+        "E1_peak_yaw_deg": 1.71,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B3": {
+      "scenario": "B3",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+      "tool_output": "Stopped: recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+      "distance_m": 0.013,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031473.0240488,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.258,
+        "S1_pass": true,
+        "P1_drift_m": 0.0001,
+        "P1_yaw_deg": 0.11,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0059,
+        "E1_peak_yaw_deg": 4.31,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "B3-reobserve": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "TIMEOUT",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B4": {
+      "scenario": "B4",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery time budget 0.01s exhausted",
+      "tool_output": "Stopped: recovery time budget 0.01s exhausted",
+      "distance_m": 0.0512,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031552.622829,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.407,
+        "S1_pass": true,
+        "P1_drift_m": 0.0006,
+        "P1_yaw_deg": 0.2,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0112,
+        "E1_peak_yaw_deg": 9.76,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "COMPLETED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B4pre": {
+      "scenario": "B4pre",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery time budget 0.0s exhausted",
+      "tool_output": "Stopped: recovery time budget 0.0s exhausted",
+      "distance_m": 0.0,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031631.1119306,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.023,
+        "S1_pass": true,
+        "P1_drift_m": 0.0,
+        "P1_yaw_deg": 0.0,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0,
+        "E1_peak_yaw_deg": 0.0,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true,
+        "Q2b": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "NOT_RUN",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B4b": {
+      "scenario": "B4b",
+      "state": "FAILED",
+      "reason": "EXECUTION_ERROR",
+      "error_message": "recovery time budget 4.0s exhausted",
+      "tool_output": "Stopped: recovery time budget 4.0s exhausted",
+      "distance_m": 0.0164,
+      "stop_requested_at": null,
+      "stop_returned_at": null,
+      "finished_at": 1796031741.063922,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.274,
+        "S1_pass": true,
+        "P1_drift_m": 0.0001,
+        "P1_yaw_deg": 0.11,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0062,
+        "E1_peak_yaw_deg": 4.33,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "HALT_AND_REPORT",
+      "execution_status": "TIMEOUT",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B5b-1": {
+      "scenario": "B5b-1",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.5879,
+      "stop_requested_at": 1796031748.0152638,
+      "stop_returned_at": 1796031748.2864287,
+      "finished_at": 1796031748.0358374,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.296,
+        "S1_pass": true,
+        "P1_drift_m": 0.0005,
+        "P1_yaw_deg": 0.17,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0302,
+        "E1_peak_yaw_deg": 3.55,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "CANCELLED",
+      "execution_status": "CANCELLED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B5b-2": {
+      "scenario": "B5b-2",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.0686,
+      "stop_requested_at": 1796031755.11962,
+      "stop_returned_at": 1796031755.3874831,
+      "finished_at": 1796031755.1575866,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.066,
+        "S1_pass": true,
+        "P1_drift_m": 0.0001,
+        "P1_yaw_deg": 0.03,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0057,
+        "E1_peak_yaw_deg": 0.59,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "CANCELLED",
+      "execution_status": "CANCELLED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    },
+    "streamvln/B5b-3": {
+      "scenario": "B5b-3",
+      "state": "CANCELLED",
+      "reason": "USER_CANCELLED",
+      "error_message": "",
+      "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+      "distance_m": 0.266,
+      "stop_requested_at": 1796031762.2112014,
+      "stop_returned_at": 1796031762.4784405,
+      "finished_at": 1796031762.2259097,
+      "q5v2": {
+        "C1a_zero_command": true,
+        "C1b_no_nonzero_in_2s": true,
+        "C1b_violations": 0,
+        "S1_settle_s": 0.431,
+        "S1_pass": true,
+        "P1_drift_m": 0.0005,
+        "P1_yaw_deg": 0.17,
+        "P1_pass": true,
+        "E1_peak_disp_m": 0.0282,
+        "E1_peak_yaw_deg": 5.03,
+        "E1_pass": true,
+        "pass": true
+      },
+      "retained": {
+        "Q1": true,
+        "Q2": true
+      },
+      "disposition": "CANCELLED",
+      "execution_status": "CANCELLED",
+      "feedback_run_id_matches": true,
+      "pass_all": true
+    }
+  },
+  "isolation": {
+    "activevln/normal": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "activevln/noprog": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "activevln/blocked": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "activevln/time": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "activevln/timepre": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "activevln/race": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "streamvln/normal": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "streamvln/noprog": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "streamvln/blocked": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "streamvln/time": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "streamvln/timepre": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    },
+    "streamvln/race": {
+      "own_ok": true,
+      "running_stack_missed": true,
+      "isolated": true
+    }
+  },
+  "parity": {
+    "B1": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B2": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B3": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B4": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B4b": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B4pre": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B5": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B5b-1": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B5b-2": {
+      "activevln": true,
+      "streamvln": true
+    },
+    "B5b-3": {
+      "activevln": true,
+      "streamvln": true
+    }
+  },
+  "verdict": {
+    "activevln": {
+      "episodes": 10,
+      "failing": [],
+      "q5v2_all_pass": true,
+      "retained_all_pass": true,
+      "isolation_ok": true,
+      "confirmation_pass": true
+    },
+    "streamvln": {
+      "episodes": 10,
+      "failing": [],
+      "q5v2_all_pass": true,
+      "retained_all_pass": true,
+      "isolation_ok": true,
+      "confirmation_pass": true
+    }
+  }
+}

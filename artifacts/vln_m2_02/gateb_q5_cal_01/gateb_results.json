@@ -1,0 +1,1181 @@
+{
+  "matrix": "GATE_B_PLAN.md",
+  "code_sha": "a3c755af8d549525fc37d36e064a6a6481c59dee",
+  "started": "2026-11-30T09:23:18.426049+00:00",
+  "policies": {
+    "activevln": {
+      "profiles": {
+        "normal": {
+          "profile": "normal",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.max-turns",
+            "4"
+          ],
+          "port": 9991,
+          "episodes": {
+            "B1": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "7697f8c9adba46c0ba36b243b901d934",
+              "terminal_state": "COMPLETED",
+              "termination_reason": "TURN_BUDGET_EXHAUSTED",
+              "error_message": null,
+              "tool_output": "Turn budget (4) spent; stopped where the robot is.",
+              "distance_m": 0.2189,
+              "metrics": {
+                "terminal_state": "COMPLETED",
+                "termination_reason": "TURN_BUDGET_EXHAUSTED",
+                "error_message": null,
+                "finished_at": 1796030652.3416805,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796030652.3211699,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796030652.3211699,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0024,
+                "post_terminal_yaw_change_deg": 2.94,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/normal/ep_B1"
+            },
+            "B5": {
+              "stop_after": 6.0,
+              "hard_seconds": 100.0,
+              "run_id": "26914611ebe9419aaeecaab2d6e8dd06",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.2025,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796030661.6673248,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796030661.6452994,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796030661.6452994,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.006,
+                "post_terminal_yaw_change_deg": 0.34,
+                "stop_requested_at": 1796030661.6448789,
+                "stop_returned_at": 1796030661.9143395,
+                "stop_to_last_nonzero_tele_s": 0.0,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/normal/ep_B5"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-172322-34ec-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "7697f8c9adba46c0ba36b243b901d934",
+            "own_stack_url": "http://127.0.0.1:9991/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"7697f8c9adba46c0ba36b243b901d934\", \"policy_name\": \"active_vln\", \"instruction\": \"walk forward\", \"state\": \"COMPLETED\", \"current_turn\": 4, \"max_turns\": 4, \"current_stage\": null, \"started_at\": 1796030613.3719687, \"updated_at\": 1796030652.3416805, \"finished_at\": 1796030652.3416805, \"termination_reason\": \"TURN_BUDGET_EXHAUSTED\", \"error_message\": null, \"last_feedback\": {\"run_id\": \"7697f8c9adba46c0ba36b243b901d934\", \"skill_name\": \"active_vln\", \"turn_id\": 4, \"action_index\": 0, \"execution_status\": \"COMPLETED\", \"safety_status\": \"UNVERIFIABLE\", \"progress_delta_m\": 0.0, \"position_error_m\": 0.0343, \"heading_error_deg\": 2.8, \"blocked_streak\": 0, \"recommended_disposition\": \"CONTINUE\", \"timestamp\": \"2026-11-30T09:24:12.341541+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run '7697f8c9adba46c0ba36b243b901d934'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1575627,
+            "pgid": 1575627,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:25:25.768596+00:00"
+          }
+        },
+        "noprog": {
+          "profile": "noprog",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-min-progress-m",
+            "10.0",
+            "--activevlnskill.recovery-no-progress-turn-budget",
+            "2",
+            "--activevlnskill.max-turns",
+            "5"
+          ],
+          "port": 9992,
+          "episodes": {
+            "B2": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "b9887cfaf7de433ab30616b46935461b",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "distance_m": 0.6902,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+                "finished_at": 1796030806.2623093,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796030806.2416728,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796030806.2416728,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0339,
+                "post_terminal_yaw_change_deg": 2.66,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/noprog/ep_B2"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-172529-ab6b-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "b9887cfaf7de433ab30616b46935461b",
+            "own_stack_url": "http://127.0.0.1:9992/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"b9887cfaf7de433ab30616b46935461b\", \"policy_name\": \"active_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 4, \"max_turns\": 5, \"current_stage\": null, \"started_at\": 1796030739.9321, \"updated_at\": 1796030806.2623093, \"finished_at\": 1796030806.2623093, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\\u00b0 net rotation; limit 2)\", \"last_feedback\": {\"run_id\": \"b9887cfaf7de433ab30616b46935461b\", \"skill_name\": \"active_vln\", \"turn_id\": 4, \"action_index\": 2, \"execution_status\": \"COMPLETED\", \"safety_status\": \"VERIFIED_CLEAR\", \"progress_delta_m\": 0.2301, \"position_error_m\": 0.0199, \"heading_error_deg\": -2.22, \"blocked_streak\": 0, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:26:46.261904+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run 'b9887cfaf7de433ab30616b46935461b'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1585532,
+            "pgid": 1585532,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:27:50.414328+00:00"
+          }
+        },
+        "blocked": {
+          "profile": "blocked",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.step-timeout",
+            "0.4",
+            "--activevlnskill.recovery-blocked-budget",
+            "2",
+            "--activevlnskill.max-turns",
+            "5"
+          ],
+          "port": 9993,
+          "episodes": {
+            "B3": {
+              "stop_after": null,
+              "hard_seconds": 80.0,
+              "run_id": "8836eeea03574db5b448a1e2380dbefe",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "distance_m": 0.5325,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+                "finished_at": 1796030887.9050696,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796030887.8831723,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796030887.8831723,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0241,
+                "post_terminal_yaw_change_deg": 7.63,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/blocked/ep_B3"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-172754-5652-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "8836eeea03574db5b448a1e2380dbefe",
+            "own_stack_url": "http://127.0.0.1:9993/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"8836eeea03574db5b448a1e2380dbefe\", \"policy_name\": \"active_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 2, \"max_turns\": 5, \"current_stage\": null, \"started_at\": 1796030884.5730524, \"updated_at\": 1796030887.9050696, \"finished_at\": 1796030887.9050696, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)\", \"last_feedback\": {\"run_id\": \"8836eeea03574db5b448a1e2380dbefe\", \"skill_name\": \"active_vln\", \"turn_id\": 2, \"action_index\": 0, \"execution_status\": \"TIMEOUT\", \"safety_status\": \"NO_DATA\", \"progress_delta_m\": 0.5028, \"position_error_m\": 0.2472, \"heading_error_deg\": 3.61, \"blocked_streak\": 2, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:28:07.904761+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run '8836eeea03574db5b448a1e2380dbefe'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1596289,
+            "pgid": 1596289,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:29:11.607784+00:00"
+          }
+        },
+        "time": {
+          "profile": "time",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-time-budget-s",
+            "0.01",
+            "--activevlnskill.max-turns",
+            "2"
+          ],
+          "port": 9994,
+          "episodes": {
+            "B4": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "ba99676ce7554d0d9e0a7b482ca3e774",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.01s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.01s exhausted",
+              "distance_m": 0.033,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.01s exhausted",
+                "finished_at": 1796030968.1426804,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796030968.1213477,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796030968.1213477,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0043,
+                "post_terminal_yaw_change_deg": 3.62,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/time/ep_B4"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-172915-a4cf-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "ba99676ce7554d0d9e0a7b482ca3e774",
+            "own_stack_url": "http://127.0.0.1:9994/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"ba99676ce7554d0d9e0a7b482ca3e774\", \"policy_name\": \"active_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 1, \"max_turns\": 2, \"current_stage\": null, \"started_at\": 1796030965.76663, \"updated_at\": 1796030968.1426804, \"finished_at\": 1796030968.1426804, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery time budget 0.01s exhausted\", \"last_feedback\": {\"run_id\": \"ba99676ce7554d0d9e0a7b482ca3e774\", \"skill_name\": \"active_vln\", \"turn_id\": 1, \"action_index\": 0, \"execution_status\": \"COMPLETED\", \"safety_status\": \"NO_DATA\", \"progress_delta_m\": 0.0, \"position_error_m\": 0.0304, \"heading_error_deg\": 2.1, \"blocked_streak\": 0, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:29:28.142398+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run 'ba99676ce7554d0d9e0a7b482ca3e774'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1602999,
+            "pgid": 1602999,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:30:31.932496+00:00"
+          }
+        },
+        "timepre": {
+          "profile": "timepre",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-time-budget-s",
+            "0.0",
+            "--activevlnskill.max-turns",
+            "2"
+          ],
+          "port": 9996,
+          "episodes": {
+            "B4pre": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "bbf957273245448a8744eb2d701cac32",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.0s exhausted",
+              "distance_m": 0.0,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.0s exhausted",
+                "finished_at": 1796031047.6976867,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": null,
+                "last_nonzero_tele_cmd_vel_before_terminal": null,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0,
+                "post_terminal_yaw_change_deg": 0.0,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/timepre/ep_B4pre"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-173035-753a-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "bbf957273245448a8744eb2d701cac32",
+            "own_stack_url": "http://127.0.0.1:9996/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"bbf957273245448a8744eb2d701cac32\", \"policy_name\": \"active_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 1, \"max_turns\": 2, \"current_stage\": null, \"started_at\": 1796031046.0940733, \"updated_at\": 1796031047.6976867, \"finished_at\": 1796031047.6976867, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery time budget 0.0s exhausted\", \"last_feedback\": {\"run_id\": \"bbf957273245448a8744eb2d701cac32\", \"skill_name\": \"active_vln\", \"turn_id\": 0, \"action_index\": 0, \"execution_status\": \"NOT_RUN\", \"safety_status\": \"NO_DATA\", \"progress_delta_m\": null, \"position_error_m\": null, \"heading_error_deg\": null, \"blocked_streak\": 0, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:30:47.697515+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run 'bbf957273245448a8744eb2d701cac32'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1609280,
+            "pgid": 1609280,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:31:51.507676+00:00"
+          }
+        },
+        "race": {
+          "profile": "race",
+          "tokens": [
+            "--activevlnskill.base-url",
+            "http://localhost:8003/v1",
+            "--activevlnskill.model",
+            "activevln",
+            "--activevlnskill.drive-hz",
+            "50",
+            "--activevlnskill.execution-mode",
+            "supervised",
+            "--activevlnskill.recovery-enabled",
+            "true",
+            "--activevlnskill.recovery-time-budget-s",
+            "4.0",
+            "--activevlnskill.max-turns",
+            "4"
+          ],
+          "port": 9995,
+          "episodes": {
+            "B4b": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "be29d1637fbb40a3bb819d47ae8254c4",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 4.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 4.0s exhausted",
+              "distance_m": 0.2285,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 4.0s exhausted",
+                "finished_at": 1796031131.595037,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031131.5742502,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031131.5742502,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0208,
+                "post_terminal_yaw_change_deg": 4.09,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/race/ep_B4b"
+            },
+            "B5b-1": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "a128ee296f984b649c6e15a0eaaf0fc7",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.0498,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796031138.5782492,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031138.5563958,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031138.5563958,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0068,
+                "post_terminal_yaw_change_deg": 2.11,
+                "stop_requested_at": 1796031138.5564408,
+                "stop_returned_at": 1796031138.8223598,
+                "stop_to_last_nonzero_tele_s": -0.0,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/race/ep_B5b-1"
+            },
+            "B5b-2": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "34a23472e1a94aaabb484b64488c05b1",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.0363,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796031145.883856,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031145.0040886,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031145.0040886,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0,
+                "post_terminal_yaw_change_deg": 0.01,
+                "stop_requested_at": 1796031145.6376026,
+                "stop_returned_at": 1796031145.904936,
+                "stop_to_last_nonzero_tele_s": -0.634,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/race/ep_B5b-2"
+            },
+            "B5b-3": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "abf4daa6fc2b4a748b3130edb4faaba7",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_active_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.2022,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796031152.7429466,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031152.7210588,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031152.7210588,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0091,
+                "post_terminal_yaw_change_deg": 3.4,
+                "stop_requested_at": 1796031152.7247849,
+                "stop_returned_at": 1796031152.9879463,
+                "stop_to_last_nonzero_tele_s": -0.004,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/activevln/race/ep_B5b-3"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-173155-9af6-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "be29d1637fbb40a3bb819d47ae8254c4",
+            "own_stack_url": "http://127.0.0.1:9995/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"be29d1637fbb40a3bb819d47ae8254c4\", \"policy_name\": \"active_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 2, \"max_turns\": 4, \"current_stage\": null, \"started_at\": 1796031125.6650686, \"updated_at\": 1796031131.595037, \"finished_at\": 1796031131.595037, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery time budget 4.0s exhausted\", \"last_feedback\": {\"run_id\": \"be29d1637fbb40a3bb819d47ae8254c4\", \"skill_name\": \"active_vln\", \"turn_id\": 2, \"action_index\": 1, \"execution_status\": \"COMPLETED\", \"safety_status\": \"UNVERIFIABLE\", \"progress_delta_m\": 0.0524, \"position_error_m\": 0.0556, \"heading_error_deg\": 0.89, \"blocked_streak\": 0, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:32:11.594804+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run 'be29d1637fbb40a3bb819d47ae8254c4'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1615498,
+            "pgid": 1615498,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:33:36.776324+00:00"
+          }
+        }
+      }
+    },
+    "streamvln": {
+      "profiles": {
+        "normal": {
+          "profile": "normal",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.max-turns",
+            "4"
+          ],
+          "port": 9991,
+          "episodes": {
+            "B1": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "5ca7aa18b00345b5a536d97095996786",
+              "terminal_state": "COMPLETED",
+              "termination_reason": "TURN_BUDGET_EXHAUSTED",
+              "error_message": null,
+              "tool_output": "Step budget (4) spent; stopped where the robot is.",
+              "distance_m": 1.9174,
+              "metrics": {
+                "terminal_state": "COMPLETED",
+                "termination_reason": "TURN_BUDGET_EXHAUSTED",
+                "error_message": null,
+                "finished_at": 1796031269.091325,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031269.070285,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031269.070285,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0344,
+                "post_terminal_yaw_change_deg": 1.77,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/normal/ep_B1"
+            },
+            "B5": {
+              "stop_after": 6.0,
+              "hard_seconds": 100.0,
+              "run_id": "9e46508c4f7d49a78842d62bbd3192c3",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.166,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796031278.4381814,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031278.4160347,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031278.4160347,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0089,
+                "post_terminal_yaw_change_deg": 4.91,
+                "stop_requested_at": 1796031278.4253225,
+                "stop_returned_at": 1796031278.693991,
+                "stop_to_last_nonzero_tele_s": -0.009,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/normal/ep_B5"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-173340-df0e-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "5ca7aa18b00345b5a536d97095996786",
+            "own_stack_url": "http://127.0.0.1:9991/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"5ca7aa18b00345b5a536d97095996786\", \"policy_name\": \"stream_vln\", \"instruction\": \"walk forward\", \"state\": \"COMPLETED\", \"current_turn\": 4, \"max_turns\": 4, \"current_stage\": null, \"started_at\": 1796031232.2545283, \"updated_at\": 1796031269.091325, \"finished_at\": 1796031269.091325, \"termination_reason\": \"TURN_BUDGET_EXHAUSTED\", \"error_message\": null, \"last_feedback\": {\"run_id\": \"5ca7aa18b00345b5a536d97095996786\", \"skill_name\": \"stream_vln\", \"turn_id\": 4, \"action_index\": 1, \"execution_status\": \"COMPLETED\", \"safety_status\": \"VERIFIED_CLEAR\", \"progress_delta_m\": 0.2071, \"position_error_m\": 0.0429, \"heading_error_deg\": 6.87, \"blocked_streak\": 0, \"recommended_disposition\": \"CONTINUE\", \"timestamp\": \"2026-11-30T09:34:29.091245+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run '5ca7aa18b00345b5a536d97095996786'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1624175,
+            "pgid": 1624175,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:35:42.609100+00:00"
+          }
+        },
+        "noprog": {
+          "profile": "noprog",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-min-progress-m",
+            "10.0",
+            "--streamvlnskill.recovery-no-progress-turn-budget",
+            "2",
+            "--streamvlnskill.max-turns",
+            "5"
+          ],
+          "port": 9992,
+          "episodes": {
+            "B2": {
+              "stop_after": null,
+              "hard_seconds": 100.0,
+              "run_id": "18d198283aad4d1195628a458412303e",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+              "distance_m": 1.8246,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\u00b0 net rotation; limit 2)",
+                "finished_at": 1796031392.5928955,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031392.5721567,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031392.5721567,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0117,
+                "post_terminal_yaw_change_deg": 1.8,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/noprog/ep_B2"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-173546-f1d8-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "18d198283aad4d1195628a458412303e",
+            "own_stack_url": "http://127.0.0.1:9992/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"18d198283aad4d1195628a458412303e\", \"policy_name\": \"stream_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 4, \"max_turns\": 5, \"current_stage\": null, \"started_at\": 1796031356.868354, \"updated_at\": 1796031392.5928955, \"finished_at\": 1796031392.5928955, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery budget exhausted: 2 consecutive observations with no effective motion (<10.0m net translation and <15.0\\u00b0 net rotation; limit 2)\", \"last_feedback\": {\"run_id\": \"18d198283aad4d1195628a458412303e\", \"skill_name\": \"stream_vln\", \"turn_id\": 4, \"action_index\": 0, \"execution_status\": \"COMPLETED\", \"safety_status\": \"VERIFIED_CLEAR\", \"progress_delta_m\": 0.7116, \"position_error_m\": 0.0384, \"heading_error_deg\": 0.03, \"blocked_streak\": 0, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:36:32.592664+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run '18d198283aad4d1195628a458412303e'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1634473,
+            "pgid": 1634473,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:37:36.537776+00:00"
+          }
+        },
+        "blocked": {
+          "profile": "blocked",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.step-timeout",
+            "0.4",
+            "--streamvlnskill.recovery-blocked-budget",
+            "2",
+            "--streamvlnskill.max-turns",
+            "5"
+          ],
+          "port": 9993,
+          "episodes": {
+            "B3": {
+              "stop_after": null,
+              "hard_seconds": 80.0,
+              "run_id": "f141ce1f4dd04011bf9f8a9d70e9bcb0",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "tool_output": "Stopped: recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+              "distance_m": 0.013,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)",
+                "finished_at": 1796031473.0240488,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031472.9982133,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031472.9982133,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0037,
+                "post_terminal_yaw_change_deg": 1.44,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/blocked/ep_B3"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-173739-2f40-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "f141ce1f4dd04011bf9f8a9d70e9bcb0",
+            "own_stack_url": "http://127.0.0.1:9993/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"f141ce1f4dd04011bf9f8a9d70e9bcb0\", \"policy_name\": \"stream_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 2, \"max_turns\": 5, \"current_stage\": null, \"started_at\": 1796031470.70209, \"updated_at\": 1796031473.0240488, \"finished_at\": 1796031473.0240488, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery budget exhausted: 2 consecutive blocked/timed-out actions (limit 2)\", \"last_feedback\": {\"run_id\": \"f141ce1f4dd04011bf9f8a9d70e9bcb0\", \"skill_name\": \"stream_vln\", \"turn_id\": 2, \"action_index\": 0, \"execution_status\": \"TIMEOUT\", \"safety_status\": \"NO_DATA\", \"progress_delta_m\": 0.0, \"position_error_m\": 0.0238, \"heading_error_deg\": 14.67, \"blocked_streak\": 2, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:37:53.022760+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run 'f141ce1f4dd04011bf9f8a9d70e9bcb0'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1643557,
+            "pgid": 1643557,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:38:57.468248+00:00"
+          }
+        },
+        "time": {
+          "profile": "time",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-time-budget-s",
+            "0.01",
+            "--streamvlnskill.max-turns",
+            "2"
+          ],
+          "port": 9994,
+          "episodes": {
+            "B4": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "70897f0f1ec24abaa4a9d3c12e34d45b",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.01s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.01s exhausted",
+              "distance_m": 0.0512,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.01s exhausted",
+                "finished_at": 1796031552.622829,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031552.6022432,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031552.6022432,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0113,
+                "post_terminal_yaw_change_deg": 9.97,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/time/ep_B4"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-173901-3531-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "70897f0f1ec24abaa4a9d3c12e34d45b",
+            "own_stack_url": "http://127.0.0.1:9994/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"70897f0f1ec24abaa4a9d3c12e34d45b\", \"policy_name\": \"stream_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 1, \"max_turns\": 2, \"current_stage\": null, \"started_at\": 1796031551.630926, \"updated_at\": 1796031552.622829, \"finished_at\": 1796031552.622829, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery time budget 0.01s exhausted\", \"last_feedback\": {\"run_id\": \"70897f0f1ec24abaa4a9d3c12e34d45b\", \"skill_name\": \"stream_vln\", \"turn_id\": 1, \"action_index\": 0, \"execution_status\": \"COMPLETED\", \"safety_status\": \"NO_DATA\", \"progress_delta_m\": 0.0, \"position_error_m\": 0.0478, \"heading_error_deg\": -2.16, \"blocked_streak\": 0, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:39:12.622513+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run '70897f0f1ec24abaa4a9d3c12e34d45b'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1650002,
+            "pgid": 1650002,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:40:16.422218+00:00"
+          }
+        },
+        "timepre": {
+          "profile": "timepre",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-time-budget-s",
+            "0.0",
+            "--streamvlnskill.max-turns",
+            "2"
+          ],
+          "port": 9996,
+          "episodes": {
+            "B4pre": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "01f2ae2c9f564a528595a994db8f4655",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 0.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 0.0s exhausted",
+              "distance_m": 0.0,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 0.0s exhausted",
+                "finished_at": 1796031631.1119306,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": null,
+                "last_nonzero_tele_cmd_vel_before_terminal": null,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0,
+                "post_terminal_yaw_change_deg": 0.0,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/timepre/ep_B4pre"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-174019-70dd-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "01f2ae2c9f564a528595a994db8f4655",
+            "own_stack_url": "http://127.0.0.1:9996/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"01f2ae2c9f564a528595a994db8f4655\", \"policy_name\": \"stream_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 1, \"max_turns\": 2, \"current_stage\": null, \"started_at\": 1796031630.570546, \"updated_at\": 1796031631.1119306, \"finished_at\": 1796031631.1119306, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery time budget 0.0s exhausted\", \"last_feedback\": {\"run_id\": \"01f2ae2c9f564a528595a994db8f4655\", \"skill_name\": \"stream_vln\", \"turn_id\": 0, \"action_index\": 0, \"execution_status\": \"NOT_RUN\", \"safety_status\": \"NO_DATA\", \"progress_delta_m\": null, \"position_error_m\": null, \"heading_error_deg\": null, \"blocked_streak\": 0, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:40:31.111450+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run '01f2ae2c9f564a528595a994db8f4655'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1656830,
+            "pgid": 1656830,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:41:34.922137+00:00"
+          }
+        },
+        "race": {
+          "profile": "race",
+          "tokens": [
+            "--streamvlnskill.server-url",
+            "http://localhost:5801/eval_vln",
+            "--streamvlnskill.drive-hz",
+            "50",
+            "--streamvlnskill.execution-mode",
+            "supervised",
+            "--streamvlnskill.recovery-enabled",
+            "true",
+            "--streamvlnskill.recovery-time-budget-s",
+            "4.0",
+            "--streamvlnskill.max-turns",
+            "4"
+          ],
+          "port": 9995,
+          "episodes": {
+            "B4b": {
+              "stop_after": null,
+              "hard_seconds": 60.0,
+              "run_id": "0e084f874c924e40a13258afa5273644",
+              "terminal_state": "FAILED",
+              "termination_reason": "EXECUTION_ERROR",
+              "error_message": "recovery time budget 4.0s exhausted",
+              "tool_output": "Stopped: recovery time budget 4.0s exhausted",
+              "distance_m": 0.0164,
+              "metrics": {
+                "terminal_state": "FAILED",
+                "termination_reason": "EXECUTION_ERROR",
+                "error_message": "recovery time budget 4.0s exhausted",
+                "finished_at": 1796031741.063922,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031741.0411336,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031741.0411336,
+                "post_terminal_tele_samples": 0,
+                "post_terminal_cmd_samples": 0,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0063,
+                "post_terminal_yaw_change_deg": 4.44,
+                "stop_requested_at": null,
+                "stop_returned_at": null,
+                "stop_to_last_nonzero_tele_s": null,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/race/ep_B4b"
+            },
+            "B5b-1": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "79b1951d0a8f49fbbbb420dd95f9d2bc",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.5879,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796031748.0358374,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031748.0141535,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031748.0141535,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0305,
+                "post_terminal_yaw_change_deg": 0.17,
+                "stop_requested_at": 1796031748.0152638,
+                "stop_returned_at": 1796031748.2864287,
+                "stop_to_last_nonzero_tele_s": -0.001,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/race/ep_B5b-1"
+            },
+            "B5b-2": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "43f433b5791b48ea8e98eab0b0d0acd5",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.0686,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796031755.1575866,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031755.1222727,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031755.1222727,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0057,
+                "post_terminal_yaw_change_deg": 0.61,
+                "stop_requested_at": 1796031755.11962,
+                "stop_returned_at": 1796031755.3874831,
+                "stop_to_last_nonzero_tele_s": 0.003,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/race/ep_B5b-2"
+            },
+            "B5b-3": {
+              "stop_after": 3.7,
+              "hard_seconds": 60.0,
+              "run_id": "99fdcfa33a0d43538a587bb5eeb05f7c",
+              "terminal_state": "CANCELLED",
+              "termination_reason": "USER_CANCELLED",
+              "error_message": null,
+              "tool_output": "Stopped by stop_stream_vln, stop_navigation or stop_movement.",
+              "distance_m": 0.266,
+              "metrics": {
+                "terminal_state": "CANCELLED",
+                "termination_reason": "USER_CANCELLED",
+                "error_message": null,
+                "finished_at": 1796031762.2259097,
+                "odom_ready": true,
+                "last_nonzero_tele_cmd_vel_t": 1796031762.2038047,
+                "last_nonzero_tele_cmd_vel_before_terminal": 1796031762.2038047,
+                "post_terminal_tele_samples": 1,
+                "post_terminal_cmd_samples": 1,
+                "post_terminal_max_v": 0.0,
+                "post_terminal_max_w": 0.0,
+                "zero_velocity_after_terminal": true,
+                "post_terminal_odom_displacement_m": 0.0284,
+                "post_terminal_yaw_change_deg": 5.21,
+                "stop_requested_at": 1796031762.2112014,
+                "stop_returned_at": 1796031762.4784405,
+                "stop_to_last_nonzero_tele_s": -0.007,
+                "run_id_matches_feedback": true
+              },
+              "dir": "/home/zjf/workspace/dimos_ws/artifacts/vln_m2_02/gateb_q5_cal_01/runs/streamvln/race/ep_B5b-3"
+            }
+          },
+          "errors": [],
+          "log_dir": "/home/zjf/.local/state/dimos/logs/20261130-174138-394f-unitree-go2-agentic-vln",
+          "mcp_ready": true,
+          "isolation": {
+            "run_id": "0e084f874c924e40a13258afa5273644",
+            "own_stack_url": "http://127.0.0.1:9995/mcp",
+            "running_stack_url": "http://127.0.0.1:9990/mcp",
+            "own_response": "{\"run_id\": \"0e084f874c924e40a13258afa5273644\", \"policy_name\": \"stream_vln\", \"instruction\": \"walk forward\", \"state\": \"FAILED\", \"current_turn\": 1, \"max_turns\": 4, \"current_stage\": null, \"started_at\": 1796031709.0837724, \"updated_at\": 1796031741.063922, \"finished_at\": 1796031741.063922, \"termination_reason\": \"EXECUTION_ERROR\", \"error_message\": \"recovery time budget 4.0s exhausted\", \"last_feedback\": {\"run_id\": \"0e084f874c924e40a13258afa5273644\", \"skill_name\": \"stream_vln\", \"turn_id\": 1, \"action_index\": 1, \"execution_status\": \"TIMEOUT\", \"safety_status\": \"NO_DATA\", \"progress_delta_m\": 0.0, \"position_error_m\": 0.0091, \"heading_error_deg\": 6.67, \"blocked_streak\": 1, \"recommended_disposition\": \"HALT_AND_REPORT\", \"timestamp\": \"2026-11-30T09:42:21.063045+00:00\"}, \"stale_s\": null}",
+            "own_ok": true,
+            "running_stack_response": "{\"error\": \"no active_vln task run '0e084f874c924e40a13258afa5273644'\"}",
+            "running_stack_missed": true,
+            "isolated": true
+          },
+          "stop": {
+            "pid": 1663128,
+            "pgid": 1663128,
+            "signals": [
+              "SIGINT",
+              "SIGTERM"
+            ],
+            "exit_code": 0,
+            "group_alive_after": [],
+            "stopped": "2026-11-30T09:43:46.222682+00:00"
+          }
+        }
+      }
+    }
+  },
+  "updated": "2026-11-30T09:43:46.223665+00:00",
+  "finished": "2026-11-30T09:43:46.229285+00:00"
+}
