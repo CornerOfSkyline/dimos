@@ -1,42 +1,40 @@
 # VLN-STATE-REVIEW 执行报告（Issue #4）
 
 - **Issue**：#4 — https://github.com/CornerOfSkyline/dimos/issues/4
-- **PR**：#5 — https://github.com/CornerOfSkyline/dimos/pull/5
+- **PR**：#5 — https://github.com/CornerOfSkyline/dimos/pull/5（OPEN，未合并）
 - **Base**：`main @ f662ece6c344fc91a9ca0ae1d65947180af07d15`（协作 V1.0）
-- **Implementation SHA**：`a57be161d39d51a7a81870bb5f64fb6e07add30a`（R1 文档修订提交）
+- **Implementation SHA（本轮）**：`f9a320a145dd2ac5f6695451e03a8948f74c7522`（R3 文档提交）
 - **Branch**：`task/vln-state-review`
-- **Execution Status**：REVIEW_READY（R1 修订完成，等待 ChatGPT 复审新 head；Scheme A 人工门禁）
-- **Revision**：评审 7264538008（Reviewed SHA `1da6981`）→ R1 文档纠正（共享适配器/恢复、V0/V1/V2、Blueprint 选择、接口表、路径分离、次要盘点修正）
+- **当前 PR Head**：以最新 EXECUTION HANDOFF 评论为准（本报告所在的最后提交无法包含自身 SHA）
+- **Execution Status**：REVIEW_READY（R3 修订完成，等待 ChatGPT 最终复审；Scheme A 人工门禁）
 
-## 交付物
+## 修订历史（两轮评审）
 
-1. `docs/engineering/VLN_STATE_REVIEW.md`（新）：分支盘点（18 个远程任务分支；
-   M1-02A 1 ahead/47 behind，merge-base `6748b31`，16 路径，recorder 不在 main）、
-   运行时架构图与符号表（agent `_mcp_tool_call`/`CAP_MOVEMENT` → MCP →
-   stream_vln/active_vln → `VlnTaskRuntime` → `RecoverySupervisor` →
-   tele_cmd_vel/PD）、wired vs library 区分（MissionPlanner/SkillSelector 为
-   IMPLEMENTED_NOT_WIRED）、里程碑能力矩阵（分类：VERIFIED_MERGED/
-   IMPLEMENTED_NOT_WIRED/DESIGN_ONLY/VERIFIED_UNMERGED/UNVERIFIED/NOT_RUN）、
-   已知问题核实、M1-02A 兼容风险、优先级缺口清单。
-2. `docs/engineering/PROJECT_STATE.md`：将过时快照更正为 V1.0（基线 f662ece、
-   Issues 已启用、CI 活跃、PR #1/#3 已合并、Issue #2 已关闭、人工门禁、
-   M1-02A 47/1）。
+| 轮次 | 评审评论 | Reviewed SHA | 结果 |
+|---|---|---|---|
+| R1 | 7264538008 | `1da6981`（初次 handoff head） | 5 项纠正（共享适配器/恢复、V0/V1/V2、Blueprint 选择、接口表、路径分离）+ 次要盘点修正 |
+| R2/R3 | 7266151753 | `c89b149` | 图/feedback V2-only/运行时缺口披露/行号与接口拆分/PR 描述更新 |
+| R3（本轮） | 7267573012 | `d534807` | Mermaid 结果归属（移除 PD→RES）、缓存生命周期措辞、本 Markdown 报告同步 |
 
-## 测试（当前基线真实执行）
+## 架构要点（已更正）
 
-- 聚焦 VLN 单测：**109 passed**（`vln_unit_tests.log`，离线、无仿真/机器人）。
-- 协作套件：**126 passed**（`offline_tests.log`）。
-- Git 祖先/分支读回：PASS（`git_inventory*.log`）。
-- **NOT_RUN**（如实）：agent 消息/授权测试全集、live 仿真、机器人运动、LCM 套件
-  （沙盒无 UDP 多播）、Windows；未重启仿真栈、未触碰模型端点。
+- 两个策略（ActiveVLN / StreamVLN）共享**适配器与恢复实现**；对象按技能实例缓存、按 run 重置状态（`self._vln_adapter` / `self._recovery_sup`；`RecoverySupervisor.begin_run()` 重置 run 级计数器——不是每 run 新建实例）。
+- 模式：V0 legacy（默认，直接 `_pd_drive`）；V1 supervised（适配器内部调用 `_pd_drive` 并**构造返回 `VlnActionResult`**；PD 本身不产生结果对象）；V2 = V1 + `recovery_enabled`，`RecoverySupervisor` 为**动作后建议**（`observe` 在结果返回后执行，驱动下一循环决策——无 supervisor→PD 运动边）；feedback 桥 **仅 V2** 发布到 `TaskSnapshot.last_feedback`。
+- Blueprint 经 `global_config.vln_policy` 选**单一**策略（默认 ActiveVLN）。
+- 已披露的运行时集成缺口（不在本任务修复）：COMPLETED 动作上的 `HALT_AND_REPORT` 未在成功分支检查（`vln_execution_adapter.py:560-640`；`active_vln/skill.py:600-638`；`stream_vln/skill.py:380-430`）→ 需单独授权的 M2-02 集成修复任务。
+
+## 测试与 CI（真实执行）
+
+- 聚焦 VLN 单测：**109 passed**（历史回读，运行时基线未变，不声称新测试）。
+- 协作套件：**126 passed**（CI 实跑）。
+- CI 历史：run 46323516146（head `1da6981`）、run 46324770264（head `c89b149`）、run 46343803176（head `d534807`）均 SUCCESS；本轮新 head 的 run 见 handoff。
+- **NOT_RUN**：agent 消息/授权测试全集、live 仿真、机器人、LCM（沙盒无多播）、Windows；未重启仿真栈。
 
 ## 验收矩阵
 
-A PASS ｜ B PASS ｜ C PASS ｜ D PASS（仅盘点，零改动）｜ E PASS ｜ F PASS ｜
-G PASS（提交后读回与 CI 见 handoff）｜ H PASS（无合并、无伪造身份）。
+A PASS ｜ B PASS（R1–R3 更正后）｜ C PASS ｜ D PASS（仅盘点）｜ E PASS（咨询性）｜
+F PASS ｜ G PASS（提交后读回与 CI 见 handoff）｜ H PASS（无合并、无伪造身份）。
 
 ## 约束遵守
 
-仅改动两份文档与 `artifacts/research/vln-state-review/`；无 DimOS 运行时/
-配置/模型/机器人/仿真修改；无历史证据改写；未处理 M1-02A 分支；无 upstream
-同步；无 main 提交；无 force-push；无自动验收/合并。
+仅文档/证据/PR 元数据修改；无运行时、仿真、机器人、M1-02A、协作基础设施变更；无历史证据改写；无 force-push；无自动验收/合并。

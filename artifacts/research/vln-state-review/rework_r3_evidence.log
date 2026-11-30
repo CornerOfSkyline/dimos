@@ -1,0 +1,11 @@
+=== R3 correction evidence (review 7267573012, reviewed d534807) ===
+1. Result ownership: VlnExecutionAdapter.execute at vln_execution_adapter.py:244
+   invokes _pd_drive internally and constructs/returns VlnActionResult (:90).
+2. Cache lifetime: self._vln_adapter cached per skill instance
+   (active_vln/skill.py:777-782); self._recovery_sup cached per skill instance
+   (:677-699); RecoverySupervisor.begin_run (vln_execution_adapter.py:527-531)
+   resets run-scoped counters; a new run id resets the adapter blocked streak.
+   => per-skill-instance cached objects with per-run state reset (not new
+      instances per run).
+3. Companion Markdown report rewritten to reflect R2/R3, implementation
+   f9a320a, PR #5, CI history and both review rounds.
