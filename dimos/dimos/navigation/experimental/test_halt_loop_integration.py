@@ -566,3 +566,185 @@ def test_r10_cancelled_action_publishes_feedback(monkeypatch) -> None:
     fb = snap.last_feedback
     assert fb is not None, "the cancelled action produced no feedback"
     assert fb.get("recommended_disposition") == "CANCELLED", fb
+
+
+# ============================================================================
+# REVIEW ROUND 3 (review 7271575431, reviewed ac837dc) — the terminal commit
+# arbitrates cancellation atomically; feedback identity is run-scoped.
+# ============================================================================
+
+def _deadline_with_concurrent_cancel(skill):
+    """Inject the user cancel DETERMINISTICALLY inside the deadline decision.
+
+    The REAL supervisor's pure predicate is replaced by one that calls
+    request_cancel() (the concurrent stop) and then reports the budget spent —
+    exactly the reviewed window: after the loop's `handle.cancelled` check,
+    before the terminal `finish(FAILED, ...)` call."""
+    sup = skill._recovery_supervisor()
+    assert sup is not None
+
+    def expired_with_cancel(now=None):
+        skill._runtime.request_cancel()  # the concurrent stop lands here
+        return True
+
+    return sup, expired_with_cancel
+
+
+# -- R6: ActiveVLN cancellation during the deadline check must win ----------
+
+def test_r11_active_cancel_during_deadline_check_wins(monkeypatch) -> None:
+    skill, chat = _build_active(monkeypatch, dict(V2_CFG))
+    _install_pd(monkeypatch, "move")
+    sup, expired = _deadline_with_concurrent_cancel(skill)
+    monkeypatch.setattr(sup, "time_budget_exceeded", expired)
+    text, snap = _run(skill)
+    assert snap is not None
+    assert snap.state == CANCELLED, (
+        f"the deadline HALT overwrote the user cancel: {snap.state} "
+        f"{snap.termination_reason!r} {text!r}")
+    assert snap.termination_reason == "USER_CANCELLED"
+
+
+# -- R6: StreamVLN cancellation during the deadline check must win ----------
+
+def test_r12_stream_cancel_during_deadline_check_wins(monkeypatch) -> None:
+    skill, posts = _build_stream(monkeypatch, dict(V2_CFG))
+    _install_pd(monkeypatch, "move")
+    sup, expired = _deadline_with_concurrent_cancel(skill)
+    monkeypatch.setattr(sup, "time_budget_exceeded", expired)
+    text, snap = _run(skill)
+    assert snap is not None
+    assert snap.state == CANCELLED, (
+        f"the deadline HALT overwrote the user cancel: {snap.state} "
+        f"{snap.termination_reason!r} {text!r}")
+    assert snap.termination_reason == "USER_CANCELLED"
+
+
+# -- R6: the runtime's locked terminal commit is the arbitration point ------
+
+def test_r13_runtime_cancel_before_commit_wins() -> None:
+    runtime = VlnTaskRuntime("active_vln")
+    handle = runtime.begin("go", 3)
+    assert handle is not None
+    runtime.mark_running(handle)
+    runtime.request_cancel()  # lands after the loop's check, before finish
+    handle.finish(FAILED, "EXECUTION_ERROR", "recovery time budget exhausted")
+    snap = runtime.snapshot(handle.run_id)
+    assert snap is not None
+    assert snap.state == CANCELLED, (
+        f"a cancel in effect before the commit was recorded as {snap.state}")
+    assert snap.termination_reason == "USER_CANCELLED"
+
+
+def test_r13b_runtime_committed_failure_is_final() -> None:
+    runtime = VlnTaskRuntime("active_vln")
+    handle = runtime.begin("go", 3)
+    assert handle is not None
+    runtime.mark_running(handle)
+    handle.finish(FAILED, "EXECUTION_ERROR", "boom")  # first writer wins
+    runtime.request_cancel()  # a late cancel cannot rewrite a settled run
+    handle.finish(CANCELLED, "USER_CANCELLED")  # nor can a late teardown
+    snap = runtime.snapshot(handle.run_id)
+    assert snap is not None
+    assert snap.state == FAILED
+    assert snap.termination_reason == "EXECUTION_ERROR"
+
+
+# -- R7: an old run's result must never feed the new run's snapshot ---------
+
+def test_r14_active_feedback_identity_is_run_scoped(monkeypatch) -> None:
+    skill, chat = _build_active(monkeypatch, dict(V2_CFG))
+    _install_pd(monkeypatch, "move")
+    state = {"i": 0}
+
+    def chat_two_turns(client, conversations):
+        state["i"] += 1
+        return "move forward 25cm" if state["i"] == 1 else "stop"
+
+    skill._chat = chat_two_turns
+    # Run 1: one COMPLETED action at turn 1 / action 0, then POLICY_STOP.
+    text_a, snap_a = _run(skill)
+    assert snap_a.state == COMPLETED, (snap_a.state, snap_a.termination_reason)
+    fb_a = snap_a.last_feedback
+    assert fb_a is not None and fb_a.get("run_id") == snap_a.run_id, fb_a
+    assert skill._last_execution_result is not None
+
+    # Run 2 on the SAME instance: same turn/action indices, but the current
+    # run produces NO adapter result of its own (odometry lost inside the
+    # action) and the user cancels at the same moment.
+    original = ActiveVlnSkill._run_action
+    fired = {"done": False}
+
+    def run_action_lost_odom(self, action_id, magnitude, handle=None,
+                             turn_id=None, action_index=None):
+        if not fired["done"]:
+            fired["done"] = True
+            self._latest_odom = None
+            self._runtime.request_cancel()
+        return original(self, action_id, magnitude, handle=handle,
+                        turn_id=turn_id, action_index=action_index)
+
+    monkeypatch.setattr(ActiveVlnSkill, "_run_action", run_action_lost_odom)
+    state["i"] = 0  # run 2 starts with its own first answer
+    _, snap_b = _run(skill)
+    assert fired["done"]
+    assert snap_b.state == CANCELLED, (snap_b.state, snap_b.termination_reason)
+    assert snap_b.last_feedback is None, (
+        "run 2 received the previous run's execution feedback: "
+        f"{snap_b.last_feedback}")
+    assert skill._last_execution_result is None, (
+        "the previous run's cached result survived the new run's binding")
+
+
+def test_r15_stream_feedback_identity_is_run_scoped(monkeypatch) -> None:
+    skill, posts = _build_stream(monkeypatch, dict(V2_CFG),
+                                 actions=[(_FORWARD, 25.0)])
+    _install_pd(monkeypatch, "move")
+    calls = {"i": 0}
+
+    def post_two_turns(image, reset, instruction):
+        calls["i"] += 1
+        return [(_FORWARD, 25.0)] if calls["i"] == 1 else [(0, 0.0)]  # STOP
+
+    skill._post_frame = post_two_turns
+    text_a, snap_a = _run(skill)
+    assert snap_a.state == COMPLETED, (snap_a.state, snap_a.termination_reason)
+    fb_a = snap_a.last_feedback
+    assert fb_a is not None and fb_a.get("run_id") == snap_a.run_id, fb_a
+    assert skill._last_execution_result is not None
+
+    original = StreamVlnSkill._execute
+    fired = {"done": False}
+
+    def execute_lost_odom(self, action_id, magnitude, handle=None,
+                          turn_id=None, action_index=None):
+        if not fired["done"]:
+            fired["done"] = True
+            self._latest_odom = None
+            self._runtime.request_cancel()
+        return original(self, action_id, magnitude, handle=handle,
+                        turn_id=turn_id, action_index=action_index)
+
+    monkeypatch.setattr(StreamVlnSkill, "_execute", execute_lost_odom)
+    calls["i"] = 0
+    _, snap_b = _run(skill)
+    assert fired["done"]
+    assert snap_b.state == CANCELLED, (snap_b.state, snap_b.termination_reason)
+    assert snap_b.last_feedback is None, (
+        "run 2 received the previous run's execution feedback: "
+        f"{snap_b.last_feedback}")
+    assert skill._last_execution_result is None, (
+        "the previous run's cached result survived the new run's binding")
+
+
+# -- R7: the StreamVLN counterpart of R10 (its own feedback publisher) ------
+
+def test_r16_stream_cancelled_action_publishes_feedback(monkeypatch) -> None:
+    skill, posts = _build_stream(monkeypatch, dict(V2_CFG))
+    _install_pd(monkeypatch, "cancel_during")
+    _, snap = _run(skill)
+    assert snap.state == CANCELLED
+    fb = snap.last_feedback
+    assert fb is not None, "the cancelled action produced no feedback"
+    assert fb.get("recommended_disposition") == "CANCELLED", fb
+    assert fb.get("run_id") == snap.run_id, fb
