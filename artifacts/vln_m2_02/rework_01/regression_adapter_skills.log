@@ -1,0 +1,32 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 839330 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 60 items
+
+dimos/navigation/experimental/test_execution_adapter.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m  [ 25%][0m
+dimos/navigation/experimental/active_vln/test_active_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 45%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                            [ 66%][0m
+dimos/navigation/experimental/stream_vln/test_stream_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 86%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                 [100%][0m
+
+============================= slowest 10 durations =============================
+3.03s call     dimos/navigation/experimental/test_execution_adapter.py::test_zero_twist_on_safety_rejected_and_completed
+2.50s call     dimos/navigation/experimental/test_execution_adapter.py::test_9_consecutive_actions_chain
+1.67s call     dimos/navigation/experimental/test_execution_adapter.py::test_10_both_policies_share_the_adapter
+1.63s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_converges_on_a_plant_tracking_faster_than_commanded
+1.11s call     dimos/navigation/experimental/test_execution_adapter.py::test_1_normal_forward_completes_with_errors
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_4_costmap_missing_proceeds_unverified
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_legacy_mode_unchanged_pd_path
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_5_stale_costmap_proceeds_unverified
+0.82s call     dimos/navigation/experimental/test_execution_adapter.py::test_1b_normal_turn_completes
+0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_turns_in_place_and_rests
+[32m============================= [32m[1m60 passed[0m[32m in 16.80s[0m[32m ==============================[0m

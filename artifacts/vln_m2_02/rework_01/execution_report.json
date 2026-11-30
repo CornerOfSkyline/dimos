@@ -1,0 +1,189 @@
+{
+  "schema_version": "1",
+  "task_id": "VLN-M2-02-REWORK-01",
+  "issue_number": 6,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/6",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "fe0d98733af70f5b200398ec7487ff91a0177aa2",
+  "implementation_sha": "8e23b14b062c8c9e82296d61b6b0b8c538133623",
+  "head_sha": "8e23b14b062c8c9e82296d61b6b0b8c538133623",
+  "branch": "task/vln-m2-02-halt-loop-integration",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0",
+    "claude_code": "2.1.332"
+  },
+  "execution_start": "2026-11-30T04:00:00Z",
+  "execution_end": "2026-11-30T08:00:00Z",
+  "modified_files": [
+    "dimos/dimos/navigation/experimental/vln_execution_adapter.py",
+    "dimos/dimos/navigation/experimental/active_vln/skill.py",
+    "dimos/dimos/navigation/experimental/stream_vln/skill.py",
+    "dimos/dimos/navigation/experimental/test_halt_loop_integration.py",
+    "docs/engineering/M2_02_REWORK_01_DESIGN.md",
+    "artifacts/vln_m2_02/rework_01/*"
+  ],
+  "commits": [
+    {
+      "sha": "5e8a890",
+      "subject": "docs(vln): M2-02-REWORK-01 design \u2014 halt-loop integration, verified at fe0d987"
+    },
+    {
+      "sha": "ee56b87",
+      "subject": "test(vln): M2-02-REWORK-01 RED \u2014 HALT disposition not consumed (6 genuine failures)"
+    },
+    {
+      "sha": "8e23b14",
+      "subject": "fix(vln): M2-02-REWORK-01 \u2014 consume HALT_AND_REPORT on every action outcome"
+    }
+  ],
+  "tests": [
+    {
+      "name": "RED battery pre-fix (6 genuine failures archived before any code change)",
+      "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_halt_loop_integration.py -q",
+      "environment": "local, offline (model + _pd_drive stubbed only)",
+      "exit_code": 1,
+      "result": "6 failed / 2 passed: R01/R02 COMPLETED+no-progress continued; R03 time budget ignored; R04 EXECUTION_ERROR misreported as time budget; R05 legacy gate created supervisor; E1 batch remainder ran after HALT",
+      "log": "artifacts/vln_m2_02/rework_01/red_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "GREEN integration battery post-fix",
+      "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_halt_loop_integration.py -q",
+      "environment": "local, offline",
+      "exit_code": 0,
+      "result": "9 passed (R01-R05, E1-E4: success-branch HALT both skills, time budget both checkpoints, execution-error cause, V2 gate, batch remainder, cancel priority, run reset)",
+      "log": "artifacts/vln_m2_02/rework_01/green_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "RecoverySupervisor focused regression",
+      "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_recovery_supervisor.py -q",
+      "environment": "local, offline",
+      "exit_code": 0,
+      "result": "15 passed (halt_reason budget texts preserved)",
+      "log": "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Adapter + ActiveVLN/StreamVLN skill suites",
+      "command": "dimos/.venv/bin/python -m pytest .../test_execution_adapter.py active_vln/test_active_vln.py stream_vln/test_stream_vln.py -q",
+      "environment": "local, offline",
+      "exit_code": 0,
+      "result": "60 passed (V0 legacy path unchanged; V1 supervised unchanged)",
+      "log": "artifacts/vln_m2_02/rework_01/regression_adapter_skills.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Full dimos/navigation/experimental suite",
+      "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/ -q",
+      "environment": "local, offline",
+      "exit_code": 0,
+      "result": "382 passed, 3 deselected by the repository's own marker policy (self_hosted/web_browser/etc. \u2014 environmental, not skipped by this task)",
+      "log": "artifacts/vln_m2_02/rework_01/full_navigation_experimental.log",
+      "status": "PASS"
+    },
+    {
+      "name": "CI on the PR head",
+      "command": "GitHub Actions (agent-check)",
+      "environment": "GitHub Actions",
+      "exit_code": null,
+      "result": "NOT_RUN at report time \u2014 the run triggers on push; run id/result quoted in the completion reply and EXECUTION HANDOFF",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "Simulation Gate B (scenarios A-D)",
+      "command": "n/a",
+      "environment": "Isaac Sim / Go2 sim",
+      "exit_code": null,
+      "result": "NOT_RUN \u2014 simulation explicitly not authorized for this phase",
+      "log": "-",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "Real robot Gate C",
+      "command": "n/a",
+      "environment": "Unitree Go2",
+      "exit_code": null,
+      "result": "NOT_RUN \u2014 real robot explicitly not authorized; V2 default stays OFF",
+      "log": "-",
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A",
+      "item": "RED evidence before code changes",
+      "status": "PASS",
+      "evidence": "red_tests.log (6 genuine pre-fix failures)"
+    },
+    {
+      "id": "B",
+      "item": "COMPLETED + no-progress/time HALT terminates both skills",
+      "status": "PASS",
+      "evidence": "R01/R02/R03/E4"
+    },
+    {
+      "id": "C",
+      "item": "EXECUTION_ERROR cause preserved; budgets distinguished",
+      "status": "PASS",
+      "evidence": "R04 + frozen _halt_kind"
+    },
+    {
+      "id": "D",
+      "item": "cancel priority, run reset, no batch remainder",
+      "status": "PASS",
+      "evidence": "E1/E2/E3"
+    },
+    {
+      "id": "E",
+      "item": "V0/V1 unchanged; V2 requires both flags; defaults unchanged",
+      "status": "PASS",
+      "evidence": "R05 + 60-suite regression"
+    },
+    {
+      "id": "F",
+      "item": "full regression green; CI",
+      "status": "PASS (local 382) / CI in handoff",
+      "evidence": "full_navigation_experimental.log"
+    },
+    {
+      "id": "G",
+      "item": "handoff, status:review",
+      "status": "PASS",
+      "evidence": "PR handoff + transition readback"
+    },
+    {
+      "id": "H",
+      "item": "no merge; sim/robot NOT_RUN; V2 default OFF",
+      "status": "PASS",
+      "evidence": "no merge performed; NOT_RUN recorded"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m2_02/rework_01/execution_report.json",
+    "artifacts/vln_m2_02/rework_01/execution_report.md",
+    "artifacts/vln_m2_02/rework_01/red_tests.log",
+    "artifacts/vln_m2_02/rework_01/green_tests.log",
+    "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor.log",
+    "artifacts/vln_m2_02/rework_01/regression_adapter_skills.log",
+    "artifacts/vln_m2_02/rework_01/full_navigation_experimental.log"
+  ],
+  "known_issues": [
+    "The halt cause is frozen when the supervisor first returns HALT; a later observe on the same run cannot change it (by design).",
+    "Gate B (sim) and Gate C (real robot) remain NOT_RUN and are not implied by this software evidence."
+  ],
+  "blocked_items": [
+    "Simulation acceptance (Gate B) \u2014 not authorized in this phase",
+    "Real-robot enablement (Gate C) \u2014 separate authorization; V2 default OFF",
+    "PR merge \u2014 separate exact-SHA operator authorization"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
