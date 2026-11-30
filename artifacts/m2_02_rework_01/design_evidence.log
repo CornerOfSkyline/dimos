@@ -1,0 +1,243 @@
+=== baseline ===
+fe0d98733af70f5b200398ec7487ff91a0177aa2
+
+=== 1) halt_reason implementation ===
+    def halt_reason(self) -> str:
+        """Which budget the last HALT came from (for the failure report)."""
+        if self._blocked_streak >= self._cfg.blocked_budget:
+            return (
+                f"recovery budget exhausted: {self._blocked_streak} consecutive "
+                f"blocked/timed-out actions (limit {self._cfg.blocked_budget})"
+            )
+        if self._safety_streak >= self._cfg.safety_reject_budget:
+            return (
+                f"recovery budget exhausted: {self._safety_streak} consecutive "
+                f"safety rejections (limit {self._cfg.safety_reject_budget})"
+            )
+        if self._no_progress_turns >= self._cfg.no_progress_turn_budget:
+            return (
+                f"recovery budget exhausted: {self._no_progress_turns} consecutive "
+                f"observations with no effective motion (<{self._cfg.min_progress_m}m "
+                f"net translation and <{self._cfg.min_turn_progress_deg}° net rotation; "
+                f"limit {self._cfg.no_progress_turn_budget})"
+            )
+        return (
+            f"recovery time budget {self._cfg.recovery_time_budget_s}s exhausted"
+
+=== 2) _recovery_supervisor gating ===
+    def _recovery_supervisor(self) -> Any:
+        """The per-run RecoverySupervisor (M2-02, V2). Built lazily; None
+        unless execution_mode=supervised AND recovery_enabled. Kept on the
+        handle's run_id: a new run gets a fresh supervisor (begin_run
+        resets every budget)."""
+        if not getattr(self.config, "recovery_enabled", False):
+            return None
+        sup = getattr(self, "_recovery_sup", None)
+        if sup is None:
+            from dimos.navigation.experimental.vln_execution_adapter import (
+                RecoveryConfig,
+                RecoverySupervisor,
+            )
+
+            sup = RecoverySupervisor(RecoveryConfig(
+                blocked_budget=int(getattr(self.config, "recovery_blocked_budget", 3)),
+                safety_reject_budget=int(getattr(self.config, "recovery_safety_reject_budget", 3)),
+                no_progress_turn_budget=int(getattr(self.config, "recovery_no_progress_turn_budget", 5)),
+                min_progress_m=float(getattr(self.config, "recovery_min_progress_m", 0.05)),
+                min_turn_progress_deg=float(getattr(self.config, "recovery_min_turn_progress_deg", 15.0)),
+                recovery_time_budget_s=float(getattr(self.config, "recovery_time_budget_s", 180.0)),
+
+=== 3) begin_run call site ===
+dimos/dimos/navigation/experimental/active_vln/skill.py:680:        handle's run_id: a new run gets a fresh supervisor (begin_run
+dimos/dimos/navigation/experimental/active_vln/skill.py:801:                sup.begin_run(result.start_pose)
+dimos/dimos/navigation/experimental/vln_execution_adapter.py:527:    def begin_run(self, start_pose: dict[str, Any] | None) -> None:
+dimos/dimos/navigation/experimental/vln_execution_adapter.py:586:                # No run-start pose (no odom at begin_run): adopt this pose
+
+=== 4) _execute_via_adapter ordering (active_vln:764-810) ===
+        action_index: int | None = None,
+    ) -> bool:
+        """The supervised execution path (M2-01/02). Same drive underneath;
+        the adapter adds the feasibility pre-check and the structured
+        per-action result. The bool to the loop is unchanged — only
+        COMPLETED counts as done, matching legacy semantics; the full
+        result lands on self._last_execution_result for the feedback
+        bridge / Recovery Supervisor (both policies share this method)."""
+        from dimos.navigation.experimental.vln_execution_adapter import (
+            VlnActionRequest,
+            VlnExecutionAdapter,
+        )
+
+        adapter = getattr(self, "_vln_adapter", None)
+        if adapter is None:
+            adapter = VlnExecutionAdapter(
+                self._adapter_costmap(), config=self.config
+            )
+            self._vln_adapter = adapter  # type: ignore[attr-defined]
+        request = VlnActionRequest(
+            run_id=handle.run_id if handle is not None else "unknown",
+            turn_id=turn_id if turn_id is not None else 0,
+            action_id=action_id,
+            action_index=action_index if action_index is not None else 0,
+            action_magnitude=magnitude,
+            action_unit="cm" if action_id == _FORWARD else "deg",
+            skill=self,
+            cancel=cancel,
+        )
+        result = adapter.execute(request)
+        self._last_execution_result = result  # type: ignore[attr-defined]
+        # M2-02 V2: fold the result into the recovery budgets (advice only —
+        # the disposition is consulted by the run loop; this never moves).
+        sup = self._recovery_supervisor()
+        if sup is not None:
+            if getattr(self, "_recovery_run_id", None) != request.run_id:
+                self._recovery_run_id = request.run_id  # type: ignore[attr-defined]
+                sup.begin_run(result.start_pose)
+            from dimos.navigation.experimental.vln_execution_adapter import Disposition
+
+            sup.last_disposition = sup.observe(result, result.end_pose)
+            if sup.last_disposition == Disposition.CANCELLED:
+                result.cancelled = True
+        if result.status.name != "COMPLETED":
+            logger.info(
+                "VLN action via adapter not completed",
+                status=result.status.name,
+
+=== 5) success-branch HALT omission (active_vln) ===
+dimos/dimos/navigation/experimental/stream_vln/skill.py:407:                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
+dimos/dimos/navigation/experimental/active_vln/skill.py:624:                        if sup.last_disposition == Disposition.HALT_AND_REPORT:
+
+=== 6) time budget check location (observe) ===
+487:    recovery_time_budget_s: float = 180.0
+530:        self._run_started_monotonic = time.monotonic()
+626:                (time.monotonic() - self._run_started_monotonic) > self._cfg.recovery_time_budget_s:
+650:            f"recovery time budget {self._cfg.recovery_time_budget_s}s exhausted"
+
+=== 7) EXECUTION_ERROR handling in observe ===
+66:    EXECUTION_ERROR = "EXECUTION_ERROR"
+158:    internal errors land as EXECUTION_ERROR with a reason, so a broken
+252:            status=ExecutionStatus.EXECUTION_ERROR,
+284:            result.status = ExecutionStatus.EXECUTION_ERROR
+382:            "odom_lost": ExecutionStatus.EXECUTION_ERROR,
+390:            result.status = reason_map.get(key, ExecutionStatus.EXECUTION_ERROR)
+550:    def observe(self, result: VlnActionResult, end_pose: dict[str, Any] | None) -> Disposition:
+571:            # EXECUTION_ERROR: not a recovery condition — report upward
+    def observe(self, result: VlnActionResult, end_pose: dict[str, Any] | None) -> Disposition:
+        """Fold one action result into the budgets; return the disposition
+        the skill loop should follow (advice, never authority)."""
+        if result.cancelled:
+            # R6: user stop — recovery ends immediately; no re-arm here.
+            return Disposition.CANCELLED
+        status = result.status
+        if status == ExecutionStatus.COMPLETED:
+            self._blocked_streak = 0
+            self._safety_streak = 0
+            disposition = Disposition.CONTINUE
+        elif status == ExecutionStatus.SAFETY_REJECTED:
+            # R4: drop the action (already done — nothing moved), the rest
+            # of the batch is the loop's to drop, re-observe; budget'd.
+            self._safety_streak += 1
+            disposition = Disposition.REOBSERVE
+        elif status in (ExecutionStatus.BLOCKED, ExecutionStatus.TIMEOUT):
+            # R2: single blocked — the loop already breaks to re-observe.
+            self._blocked_streak += 1
+            disposition = Disposition.REOBSERVE
+        else:
+            # EXECUTION_ERROR: not a recovery condition — report upward
+            # immediately (odom loss etc. is the loop's/handler's domain).
+            disposition = Disposition.HALT_AND_REPORT
+
+        # M2-02-GATE motion-progress bookkeeping (R3's "no effective change"
+        # trigger), on COMPLETED observations only — blocked/safety-rejected
+        # actions have their own budgets. Translation progress moves the
+        # anchor; rotation progress advances the ratchet without moving it,
+        # so a left/right oscillation that nets back to zero never advances
+        # the ratchet and stays bounded, while a legitimate stretch of
+        # effective in-place turns keeps registering.
+        if status == ExecutionStatus.COMPLETED and end_pose is not None:
+            x, y = float(end_pose.get("x", 0.0)), float(end_pose.get("y", 0.0))
+            yaw = float(end_pose.get("yaw_deg", 0.0))
+            if self._anchor is None:
+                # No run-start pose (no odom at begin_run): adopt this pose
+                # as the anchor without judging it — there is no baseline.
+                self._anchor = (x, y, yaw)
+                self._last_yaw = yaw
+            else:
+                if self._last_yaw is not None:
+                    self._rot_since_anchor += _angle_delta(yaw, self._last_yaw)
+                self._last_yaw = yaw
+                ax, ay, _ayaw = self._anchor
+                moved = math.hypot(x - ax, y - ay)
+
+=== 8) VlnActionResult fields ===
+class VlnActionResult:
+    status: ExecutionStatus
+    commanded_action: dict[str, Any]
+    run_id: str = ""
+    turn_id: int = 0
+    action_id: int = 0
+    action_index: int = 0
+    executed_action: dict[str, Any] | None = None
+    start_pose: dict[str, float] | None = None
+    end_pose: dict[str, float] | None = None
+    target_pose: dict[str, float] | None = None
+    position_error_m: float | None = None
+    lateral_offset_m: float | None = None
+    # M2-02-GATE: the action-level displacement actually achieved, projected
+    # on the action's INITIAL heading (signed — a backward drift is negative).
+    # This is ACTION-scoped odom truth, never "task goal progress": free-form
+    # route instructions carry no goal coordinate to measure against.
+    forward_progress_m: float | None = None
+    heading_error_deg: float | None = None
+    heading_drift_deg: float | None = None
+    goal_position_error_m: float | None = None
+    # M2-02-GATE: how much closer this action's END got to THIS action's own
+    # target point (start-to-target minus end-to-target; negative = ended
+    # farther away, e.g. a pure lateral excursion). Action-scoped; the
+    # distance-to-TASK-goal change is not computable (no goal coordinates).
+    goal_distance_delta_m: float | None = None
+    duration_s: float = 0.0
+    blocked: bool = False
+    cancelled: bool = False
+    safety_status: SafetyStatus = SafetyStatus.NO_DATA
+    safety_verified: bool = False
+    safety_verified: bool = False
+    failure_reason: str | None = None
+    outcome_reason: str | None = None
+
+
+class CostmapCache(Protocol):
+    """latest(now) -> (grid, content_age_s, arrival_age_s) | None."""
+
+    def latest(self, now: float) -> tuple[OccupancyGrid, float, float] | None: ...
+
+
+@dataclass
+class ExecutionAdapterConfig:
+    costmap_max_age_s: float = 3.0
+    stale_policy: str = "proceed_unverified"  # or "refuse"
+    safety_margin_m: float = 0.15
+    blocked_streak_limit: int = 3
+
+
+def _pose_dict(pose: PoseStamped | None) -> dict[str, float] | None:
+    if pose is None:
+        return None
+    yaw = pose.orientation.to_euler().yaw
+    return {
+        "x": pose.position.x,
+        "y": pose.position.y,
+        "yaw_deg": math.degrees(yaw),
+    }
+
+
+def _angle_delta(a: float, b: float) -> float:
+    return (a - b + 180.0) % 360.0 - 180.0
+
+
+class VlnExecutionAdapter:
+    """Shared by active_vln and stream_vln (policy-agnostic).
+
+    execute(request) -> VlnActionResult. Never raises for motion reasons:
+    internal errors land as EXECUTION_ERROR with a reason, so a broken
+    adapter can never wedge the policy loop.
+    """
