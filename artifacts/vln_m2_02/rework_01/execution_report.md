@@ -1,11 +1,11 @@
 # VLN-M2-02-REWORK-01 执行报告
 
 - **Issue**：#6 — https://github.com/CornerOfSkyline/dimos/issues/6
-- **PR**：推送后创建（见完成回复 / PR handoff）
+- **PR**：#7 — https://github.com/CornerOfSkyline/dimos/pull/7
 - **Base**：`main @ fe0d98733af70f5b200398ec7487ff91a0177aa2`（PR #5 合并后基线，本地==远程==API 核实）
-- **Implementation SHA**：`8e23b14b062c8c9e82296d61b6b0b8c538133623`
+- **Implementation SHA**：`72eff91bb6755a00fa803eff21d6b4943e95eeff`（round-2 修复）
 - **Branch**：`task/vln-m2-02-halt-loop-integration`
-- **Execution Status**：REVIEW_READY（Gate A 软件验证完成；Scheme A 人工门禁）
+- **Execution Status**：REVIEW_READY（round-2 修正完成，等待复审；Scheme A 人工门禁）
 
 ## 问题与根因
 
@@ -49,3 +49,18 @@
 - Base：`fe0d98733af70f5b200398ec7487ff91a0177aa2`
 - Implementation：`8e23b14b062c8c9e82296d61b6b0b8c538133623`
 - Head（本报告描述）：同上；最终 PR Head 见 handoff（报告提交为单尾证据提交）。
+
+
+## 修订轮 2（独立评审 7270770758，Reviewed SHA `471afd2`）
+
+| 项 | 修复 | RED |
+|---|---|---|
+| R1 运行间监督器生命周期 | `_ensure_recovery_run` 在派发前检查之前按 run_id 绑定；`begin_run` 重置 `last_disposition=CONTINUE` | R06 |
+| R2 派发前 HALT 的终态反馈 | 冻结原因 + 置 disposition=HALT + 发布一次显式终态反馈（不伪造动作结果） | R07 |
+| R3 空应答绕过截止时间 | 两个 skill 的每轮边界与推理后均检查 `_turn_halt_check`；起始点不变（首个受监督动作前） | R08a/R08b |
+| R4 取消优先与取消动作反馈 | 动作循环先查 `handle.cancelled`；被取消的执行动作发布其唯一反馈（身份校验） | R09/R09b/R10 |
+| R5 报告/PR/CI 同步 | PR #7、`final_pr_head` 字段、CI run 46366129042（agent-check，非运行时套件） | — |
+
+**当前测试**：集成电池 **16 passed**；RecoverySupervisor 15；适配器+双技能 60；
+全量 `dimos/navigation/experimental` **390 passed / 3 deselected**（仓库 marker 策略）。
+CI（agent-check）不运行这 390 项运行时测试——本轮新 head 的 CI 结果见 handoff。

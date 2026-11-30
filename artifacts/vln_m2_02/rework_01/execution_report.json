@@ -3,12 +3,12 @@
   "task_id": "VLN-M2-02-REWORK-01",
   "issue_number": 6,
   "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/6",
-  "pr_number": null,
-  "pr_url": null,
+  "pr_number": 7,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/7",
   "base_branch": "main",
   "base_sha": "fe0d98733af70f5b200398ec7487ff91a0177aa2",
-  "implementation_sha": "8e23b14b062c8c9e82296d61b6b0b8c538133623",
-  "head_sha": "8e23b14b062c8c9e82296d61b6b0b8c538133623",
+  "implementation_sha": "72eff91bb6755a00fa803eff21d6b4943e95eeff",
+  "head_sha": "72eff91bb6755a00fa803eff21d6b4943e95eeff",
   "branch": "task/vln-m2-02-halt-loop-integration",
   "executor": "claude-code",
   "execution_environment": {
@@ -31,15 +31,23 @@
   "commits": [
     {
       "sha": "5e8a890",
-      "subject": "docs(vln): M2-02-REWORK-01 design \u2014 halt-loop integration, verified at fe0d987"
+      "subject": "docs(vln): M2-02-REWORK-01 design"
     },
     {
       "sha": "ee56b87",
-      "subject": "test(vln): M2-02-REWORK-01 RED \u2014 HALT disposition not consumed (6 genuine failures)"
+      "subject": "test(vln): RED \u2014 HALT disposition not consumed (6 genuine failures)"
     },
     {
       "sha": "8e23b14",
-      "subject": "fix(vln): M2-02-REWORK-01 \u2014 consume HALT_AND_REPORT on every action outcome"
+      "subject": "fix(vln): consume HALT_AND_REPORT on every action outcome"
+    },
+    {
+      "sha": "a803c94",
+      "subject": "test(vln): round-2 RED \u2014 lifecycle/feedback/deadline/cancel (7 genuine failures)"
+    },
+    {
+      "sha": "72eff91",
+      "subject": "fix(vln): round-2 \u2014 supervisor lifecycle, terminal feedback, deadline coverage, cancel priority"
     }
   ],
   "tests": [
@@ -57,8 +65,17 @@
       "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_halt_loop_integration.py -q",
       "environment": "local, offline",
       "exit_code": 0,
-      "result": "9 passed (R01-R05, E1-E4: success-branch HALT both skills, time budget both checkpoints, execution-error cause, V2 gate, batch remainder, cancel priority, run reset)",
-      "log": "artifacts/vln_m2_02/rework_01/green_tests.log",
+      "result": "16 passed (9 round-1: R01-R05, E1-E4; 7 round-2: R06-R10 lifecycle/feedback/deadline/cancel)",
+      "log": "artifacts/vln_m2_02/rework_01/rework_01_green_round2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "round-2 RED battery (review 7270770758) \u2014 pre-fix",
+      "command": "dimos/.venv/bin/python -m pytest .../test_halt_loop_integration.py -q",
+      "environment": "local, offline",
+      "exit_code": 1,
+      "result": "7 genuine failures: R06 stale timer across runs; R07 terminal feedback missing on the deadline path; R08a/b empty answers bypass the deadline; R09/R09b user cancel masked by policy STOP; R10 cancelled action has no feedback",
+      "log": "artifacts/vln_m2_02/rework_01/rework_01_red_round2.log",
       "status": "PASS"
     },
     {
@@ -84,7 +101,7 @@
       "command": "dimos/.venv/bin/python -m pytest dimos/navigation/experimental/ -q",
       "environment": "local, offline",
       "exit_code": 0,
-      "result": "382 passed, 3 deselected by the repository's own marker policy (self_hosted/web_browser/etc. \u2014 environmental, not skipped by this task)",
+      "result": "390 passed, 3 deselected by the repository's own marker policy (self_hosted/web_browser/etc.)",
       "log": "artifacts/vln_m2_02/rework_01/full_navigation_experimental.log",
       "status": "PASS"
     },
@@ -114,6 +131,15 @@
       "result": "NOT_RUN \u2014 real robot explicitly not authorized; V2 default stays OFF",
       "log": "-",
       "status": "NOT_RUN"
+    },
+    {
+      "name": "CI agent-check on the round-1 PR head (context, not runtime tests)",
+      "command": "GitHub Actions run 46366129042",
+      "environment": "GitHub Actions",
+      "exit_code": 0,
+      "result": "SUCCESS \u2014 126 collaboration tests + report/template/docs checks; it does NOT run the 390 runtime tests (those are local evidence)",
+      "log": "https://github.com/CornerOfSkyline/dimos/actions/runs/46366129042",
+      "status": "PASS"
     }
   ],
   "acceptance_checks": [
@@ -173,7 +199,9 @@
     "artifacts/vln_m2_02/rework_01/green_tests.log",
     "artifacts/vln_m2_02/rework_01/regression_recovery_supervisor.log",
     "artifacts/vln_m2_02/rework_01/regression_adapter_skills.log",
-    "artifacts/vln_m2_02/rework_01/full_navigation_experimental.log"
+    "artifacts/vln_m2_02/rework_01/full_navigation_experimental.log",
+    "artifacts/vln_m2_02/rework_01/rework_01_red_round2.log",
+    "artifacts/vln_m2_02/rework_01/rework_01_green_round2.log"
   ],
   "known_issues": [
     "The halt cause is frozen when the supervisor first returns HALT; a later observe on the same run cannot change it (by design).",
@@ -185,5 +213,53 @@
     "PR merge \u2014 separate exact-SHA operator authorization"
   ],
   "execution_status": "REVIEW_READY",
-  "merge_authorized": false
+  "merge_authorized": false,
+  "final_pr_head": {
+    "sha": "471afd27703673f0eeed5329aa0cd5cf498422f5",
+    "meaning": "the PR head the independent review was bound to (pre-round-2); the post-revision head is in the latest EXECUTION HANDOFF"
+  },
+  "revision": {
+    "round": 2,
+    "gate_mode": "A \u2014 manual gate (/vln-revise invocation)",
+    "review_comment_id": 7270770758,
+    "review_comment_url": "https://github.com/CornerOfSkyline/dimos/pull/7#issuecomment-7270770758",
+    "reviewed_head_sha": "471afd27703673f0eeed5329aa0cd5cf498422f5",
+    "verified_binding": "local head == PR #7 head == reviewed SHA at revision start",
+    "items": [
+      {
+        "id": "R1",
+        "severity": "P1",
+        "status": "PASS (RED R06)",
+        "fix": "_ensure_recovery_run binds the supervisor to the current run_id before the pre-dispatch deadline check; begin_run resets last_disposition to CONTINUE"
+      },
+      {
+        "id": "R2",
+        "severity": "P1",
+        "status": "PASS (RED R07)",
+        "fix": "deadline HALT freezes the cause, sets the supervisor disposition to HALT_AND_REPORT and publishes one explicit terminal feedback (no fabricated action result)"
+      },
+      {
+        "id": "R3",
+        "severity": "P1",
+        "status": "PASS (RED R08a/R08b)",
+        "fix": "_turn_halt_check at every turn boundary and after inference in both skills; empty answers cannot bypass the deadline; the start point (first supervised action) is preserved"
+      },
+      {
+        "id": "R4",
+        "severity": "P1",
+        "status": "PASS (RED R09/R09b/R10)",
+        "fix": "cancel checked before policy STOP in both loops; a cancelled executed action publishes its one identity-checked feedback"
+      },
+      {
+        "id": "R5",
+        "severity": "P2",
+        "status": "PASS",
+        "fix": "report synchronized: PR #7, final_pr_head field, CI run 46366129042 (agent-check: 126 collaboration tests + report/template/docs \u2014 NOT the runtime suite, which is local 390)"
+      }
+    ],
+    "re_run": {
+      "command": "pytest .../test_halt_loop_integration.py + regressions + full navigation/experimental + CI",
+      "result": "battery 16 passed; supervisor 15; adapter+skills 60; full 390 passed / 3 deselected; CI run on the new head quoted in the handoff"
+    }
+  }
 }
