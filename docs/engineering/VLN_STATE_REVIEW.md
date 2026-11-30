@@ -39,8 +39,12 @@ policy skills use the SAME implementations: `stream_vln/skill.py:494-500` binds
 `_execute_via_adapter`, `_adapter_costmap`, `_recovery_supervisor` to
 `ActiveVlnSkill`'s methods ("one adapter, both policies" — the double policy
 consistency invariant). This is shared *code*, not one process-wide instance:
-each skill keeps its own lazily-built, per-run cached adapter/supervisor state
-(`_recovery_supervisor()` → per-run `_recovery_sup`, `active_vln/skill.py:677-699`).
+each skill keeps its own lazily-built **per-skill-instance cached objects**
+(`self._vln_adapter`, `self._recovery_sup`, `active_vln/skill.py:677-699,777-782`)
+with **per-run state reset** — a new run id resets the adapter's blocked streak
+and `RecoverySupervisor.begin_run()` (`vln_execution_adapter.py:527-531`) resets
+the run-scoped supervisor counters. New adapter/supervisor *instances* are not
+created per run.
 
 **Execution modes** (configuration options of `ActiveVlnConfig` / `StreamVlnConfig`;
 defaults are the reviewed code's defaults — this is NOT a claim about any running
@@ -75,9 +79,8 @@ skill.py:494-500"| S2
   S2 -->|"V1 supervised"| AD[VlnExecutionAdapter.execute
 safety pre-check, then calls
 _pd_drive internally :244-330]
-  AD --> PD[_pd_drive → tele_cmd_vel]
-  PD --> RES[VlnActionResult]
-  AD --> RES
+  AD -->|"invokes _pd_drive"| PD[_pd_drive → tele_cmd_vel]
+  AD -->|"constructs/returns"| RES[VlnActionResult]
   RES -->|"V2 + recovery_enabled"| OBS[RecoverySupervisor.observe
 post-action advice ONLY
 :757-805]
@@ -99,8 +102,8 @@ snapshot]
 | StreamVLN model call | `StreamVlnConfig.server_url = "http://localhost:5801/eval_vln"` (:94) | frames + instruction | StreamVLN server `/eval_vln` JSON actions |
 | Task runtime | `VlnTaskRuntime.begin(instruction, max_turns) -> VlnRunHandle \| None` — `vln_task.py:196` | instruction, max_turns | `TaskSnapshot` (:93-111: run_id, policy_name, state, turn/stage, termination_reason, `last_feedback` — populated by the V2 bridge only) |
 | Execution request | `VlnActionRequest` — `vln_execution_adapter.py:78` (built by `ActiveVlnSkill._execute_via_adapter`) | action_id, magnitude, turn_id, action_index, cancel | input to `VlnExecutionAdapter.execute` (:244) |
-| Execution result | `VlnActionResult` — `vln_execution_adapter.py:90` | adapter outcome (status/errors/end pose/metrics) | returned by `execute`; consumed by `RecoverySupervisor.observe(result, end_pose)` after the action |
-| Feedback record (V2) | `VlnExecutionFeedback` — `vln_execution_adapter.py:423-440` | last action result + supervisor state | `run_id`, `execution_status`, `safety_status`, `progress_delta_m`, `position_error_m`, `heading_error_deg`, `blocked_streak`, `recommended_disposition` → `TaskSnapshot.last_feedback` (V2 bridge only) |
+| Execution result | `VlnActionResult` — `vln_execution_adapter.py:90` | produced BY the adapter (`execute` runs `_pd_drive` internally and constructs the result, :244-330) — PD itself does not produce a result object | returned by `execute`; consumed by `RecoverySupervisor.observe(result, end_pose)` after the action |
+| Feedback record (V2) | `VlnExecutionFeedback` — `vln_execution_adapter.py:423-440`; per-skill-instance cached objects with per-run state reset | last action result + supervisor state | `run_id`, `execution_status`, `safety_status`, `progress_delta_m`, `position_error_m`, `heading_error_deg`, `blocked_streak`, `recommended_disposition` → `TaskSnapshot.last_feedback` (V2 bridge only) |
 | Planner library (NOT live control) | `MissionPlanner.plan(user_task) -> MissionPlan` (:628), `SkillSelector.select(subtask, grounded) -> (skill, reason)` (:797), `adjudicate(...)` (:868) | task text / subtask / observation snapshot | plan / (skill, reason) / adjudication — consumed by demos only |
 
 ### Path separation (do not conflate)
