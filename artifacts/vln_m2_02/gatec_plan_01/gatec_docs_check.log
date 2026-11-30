@@ -15,7 +15,8 @@ PASS required file present: MANIFEST.sha256
 PASS required file present: tools/gatec_schema_validator.py
 PASS required file present: tools/test_gatec_schema.py
 PASS required file present: tools/test_gatec_docs_portability.py
-PASS required file present: tools/gatec_rework02_red_probe.py
+PASS required file present: tools/test_gatec_fresh_checkout.py
+PASS required file present: tools/gatec_rework03_red_probe.py
 PASS required file present: tools/fixtures/valid_motion.json
 PASS required file present: tools/fixtures/valid_static.json
 PASS required file present: tools/fixtures/failed_static.json
@@ -23,14 +24,19 @@ PASS required file present: tools/fixtures/never_settled_motion.json
 PASS required file present: tools/fixtures/c1_failed_motion.json
 PASS required file present: tools/fixtures/fault_no_zero.json
 PASS required file present: tools/fixtures/valid_qualification.json
+PASS required file present: tools/fixtures/failed_qualification.json
 PASS required file present: tools/fixtures/bundle/MANIFEST.sha256
-PASS required file present: rework_02_red.log
-PASS required file present: rework_02_green_schema.log
-PASS data schema is version 0.3
+PASS required file present: rework_03_red.log
+PASS required file present: rework_03_green_schema.log
+PASS required file present: rework_03_fresh_checkout.log
+PASS data schema is version 0.4
 PASS data schema carries stage-conditional allOf rules
 PASS schema separates static/motion/fault/qualification (['static', 'motion', 'fault_injection', 'containment_qualification'])
 PASS schema separates test_outcome
 PASS schema separates record_integrity
+PASS schema defines typed evidence refs
+PASS qualification requires hardware activation + backup control
+PASS fault containment outcome is explicit
 PASS events use the stateful event_record definition
 PASS README reference resolves: GATE_C_PLAN.md
 PASS README reference resolves: GATE_C_CONTROL_CHAIN.md
