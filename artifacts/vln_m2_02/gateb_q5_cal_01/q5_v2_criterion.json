@@ -1,0 +1,70 @@
+{
+  "version": "Q5-v2",
+  "task_id": "VLN-M2-02-GATEB-Q5-CAL-01",
+  "issue": 8,
+  "tested_code_sha": "3a384bd89874111306bd8cdaa97aa1230d8729ca",
+  "frozen_at": "2026-11-30T09:22:37.207167+00:00",
+  "source_review": {
+    "pr": 7,
+    "comment_id": 7273556643
+  },
+  "calibration_evidence": {
+    "branch": "evidence/vln-m2-02-gateb-3a384bd",
+    "sha": "ca9812ce46265fa5b0a74d63e163b9fc58172842",
+    "episodes": 20
+  },
+  "definitions": {
+    "t_term": "runtime snapshot.finished_at (time.time() wall clock, same domain as traces)",
+    "zero_command": "tele sample with |v| <= 1e-6 and |w| <= 1e-6",
+    "odom_segment_speed": "consecutive odom samples with dt in [0.001, 0.100] s; v=hypot(dx,dy)/dt; w=|dyaw|/dt (deg/s)",
+    "quiescent_sample": "v < 0.02 m/s and w < 2.0 deg/s",
+    "t_settle": "first odom sample t_s >= t_term such that every quiescent_sample pair in [t_s, t_s+1.0 s] holds"
+  },
+  "assertions": {
+    "C1a": {
+      "window_s": [
+        -0.05,
+        0.5
+      ],
+      "require": "a zero_command sample exists"
+    },
+    "C1b": {
+      "window_s": [
+        0.0,
+        2.0
+      ],
+      "require": "no tele sample with |v|>0.01 or |w|>0.01 in (t_term, t_term+2.0]"
+    },
+    "S1": {
+      "t_settle_max_s": 0.5,
+      "hold_s": 1.0,
+      "require": "t_settle - t_term <= 0.50"
+    },
+    "P1": {
+      "window_s": [
+        0.5,
+        3.0
+      ],
+      "max_displacement_m": 0.05,
+      "max_yaw_deg": 5.0
+    },
+    "E1": {
+      "window_s": [
+        0.0,
+        0.5
+      ],
+      "max_displacement_m": 0.25,
+      "max_yaw_deg": 34.4,
+      "derivation": "max_v(0.5 m/s) x T_settle_max(0.5 s); max_w(1.2 rad/s = 68.75 deg/s) x 0.5 s"
+    }
+  },
+  "calibration_settling_eval": {
+    "definition": "same as S1 (1.0 s hold)",
+    "observed_min_s": 0.0,
+    "observed_max_s": 0.37,
+    "episodes_failing_at_0.25_s": 10,
+    "episodes_failing_at_0.50_s": 0,
+    "frozen_t_settle_max_s": 0.5
+  },
+  "pass_rule": "C1a AND C1b AND S1 AND P1 AND E1 (per episode); Gate B PASS still requires independent review"
+}
