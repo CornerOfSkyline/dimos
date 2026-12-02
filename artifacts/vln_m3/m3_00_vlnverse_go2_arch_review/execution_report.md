@@ -3,7 +3,7 @@
 - **Task ID**: M3-00-VLNVERSE-GO2-ARCH-REVIEW-01 (Issue #13)
 - **Branch**: `task/m3-00-vlnverse-go2-arch-review-01`
 - **Base**: `main` @ `bf4d9fcc77a2317e881556b56a795a2ebacd4e7b`（local == origin 核实）
-- **Implementation SHA**: `51c67b0875cebce80b74215d916a2e6f9a49c752`（REWORK-01 文档提交；前序评审绑定 head `f5dc3aa3bf4ab5b346a636e5212b8cf97e7fa0b3`）
+- **Implementation SHA**: `9765652f84e09f13cc4d3014dac66f27d24af690`（REWORK-02 文档提交；前序评审绑定 head `d7ea6323df3dd24ccfdb8b851342fa935e62dcd6`）
 - **Head SHA (report convention)**: 同上；尾部证据/报告提交按 schema 豁免，最终 PR Head 推送后三方核读
 - **Execution Status**: REVIEW_READY
 - **Merge Authorization**: NOT AUTHORIZED
@@ -47,6 +47,30 @@ autonomous navigation remain unfinished and are not claimed. `vln_benchmark`
 was not modified.
 
 
+## REWORK-02 (final documentation closure)
+
+Reviewed head: `d7ea6323df3dd24ccfdb8b851342fa935e62dcd6`. Bounded errata
+only; no new architecture study. The previous REWORK-01 directive carried
+the outdated P1-04B statement about the production bridge; it is corrected
+here.
+
+| Item | Required | Status | Where |
+|---|---|---|---|
+| R1 | Correct the outdated judgment that the production controller is not wired into the Benchmark Runtime | DONE | review doc §1 item 5, §4.1 (historical non-claims vs current production integration), §8, §11 Q3; evidence `controller_qualification_evidence.md` "Benchmark-side production integration" |
+| R2 | Synchronize remaining old conclusions in the architecture doc, execution report and PR description | DONE | review doc §1/§4.1/§8/§11; this report's Key findings item 5; PR #14 description updated |
+| R3 | Clarify S1 weight recovery as the actual current deployment blocker; distinguish exported model vs original checkpoint; keep single-axis limits; no physical promotion | DONE | review doc §4.1 provisioning row (blocker = exact exported artifact; checkpoint only for re-export); evidence file "Qualification limits to preserve" |
+| R4 | Add GT isolation and evaluation boundary per the review; correct the HM3D semantic statement to unverified | DONE | review doc §7 (GT = offline scoring only; deterministic sim episode identity vs physical replay metrics with predeclared tolerances; HM3D outcome unverified — no semantic annotations) |
+
+Production integration evidence (main `ef5b5db`): `src/vln_benchmark/product/
+registry.py:439-480` constructs the hash-verified `Go2VelocityPolicyBridge`
+with `require_qualified=True`; `product/run.py:440-467` instantiates
+`P1IsaacRuntimeAdapter(bridge)`; `docs/audit/B1_FINAL_ACCEPTANCE.md` rows
+3,5–7,10 record real Isaac development runs using S1 (classical RGB 4/4
+GS/CS/TS; Uni-NaVid A0 4/4 VALID, TS 0/4; all `benchmark_official=false`).
+Nothing is OFFICIAL_ELIGIBLE; Dimos-VLN integration and physical validation
+are not claimed. Reuse the existing runtime; do not rebuild it.
+
+
 ## Method (evidence base)
 
 上游源码按 commit 固定后以 GitHub archive tarball 拉取（无 git clone、无 LFS、无数据集），离线审读：
@@ -66,7 +90,7 @@ was not modified.
 2. 评测代码 H1 硬编码（`vln_pe_evaluator.py:34-39` 的 `'h1'` 动作键；`eval.py:5,26` 直连 `H1RobotCfg`；扩展里只有 `h1.py` 一个机器人）。InternUtopia 有 Aliengo 四足先例但**无 Go2**（pinned tree 中 0 处 go2 引用）。
 3. InternUtopia 版本分支仅 4.2/4.5（`runner.py:490-501`），4.x/5.x 命名空间混用（`omni.isaac.*` 与 `isaacsim.*` 同时出现）。**不移植**；如需参考复现，用隔离的 Isaac Sim 4.5 环境。
 4. **推荐**：在既有 Isaac Sim 5.1 / Isaac Lab 2.3.2（vln_benchmark，ADR-007 已验证）上原生构建 Go2 仿真 adapter，复用 VLNVerse 场景/任务/数据/指标格式。
-5. 关键路径风险是 **Go2 速度控制**：P1-03 IN PROGRESS — PARTIAL/BLOCKED（10 轮训练无合格策略）；闭环 VLN 继承该依赖，过渡运动模式（kinematic/flash 或受限速度接口）必须显式标注、绝不冒充已验证行走。
+5. **Go2 速度控制已在仿真中合格（REWORK-02 修正）**：S1 CONTROL `go2.velocity_policy` v0.1 通过 P1-04B 正式资格（A–F 全过、零跌倒、零 realized ground violations，包络 ±0.5 m/s / ±0.5 rad/s，`simulation_validated`、`physical_robot_validated: false`）；历史 PPO 血统未合格/暂停，外部 `go2.mature_rl_policy` v0.1 yaw 资格失败。**benchmark 侧生产集成已存在**（`product/registry.py:439-480` 构造 hash-verified bridge，`require_qualified=True`；`product/run.py:440-467` 实例化 `P1IsaacRuntimeAdapter(bridge)`；B1 验收报告 rows 3,5–7,10 记录真实 Isaac 开发运行，均非 official）。**Dimos 侧集成、official（B2）评测与真机验证不由此得出**；S1 权重恢复是当前实际部署阻塞项。
 6. 模型为外部产物（RLinf 仅 provenance）；推理契约 v0.1；POLICY_STOP ≠ VERIFIED_SUCCESS（PR #12 记录中的实证）。
 
 ## Tests / document checks (real executions, local)

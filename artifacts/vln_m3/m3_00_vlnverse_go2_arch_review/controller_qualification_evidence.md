@@ -46,6 +46,42 @@ Manifest facts (`configs/controllers/go2_velocity_policy_v0_1.json` @ main
 - `training.checkpoint_repo_relative: artifacts/controllers/go2_velocity/v0_1/train/20261011_213856/model_1499.pt`;
   `training.checkpoint_sha256: 9ff4699a6a9b2547519f393e297dfeb9f2f054dfecaabc79d2e806cd66c2af5c`.
 
+## Benchmark-side production integration (current state)
+
+The P1-04B doc's "the runtime still wires the TEST-ONLY scripted-pose
+bridge" statement is **historical**. At vln_benchmark main `ef5b5db` the
+benchmark-side production path is wired and exercised:
+
+- `src/vln_benchmark/product/registry.py:439-480` — loads the committed
+  manifest, validates it with `require_qualified=True`, checks the policy
+  artifact file existence and SHA-256, and returns a `bridge_factory` that
+  constructs `Go2VelocityPolicyBridge(manifest, require_qualified=True)`
+  with the full identity block (controller id/version, manifest
+  fingerprint, artifact SHA, validation status, qualified envelope).
+- `src/vln_benchmark/product/run.py:440-467` — `_build_isaac_runtime(...)`
+  calls `controller['bridge_factory']()` and instantiates
+  `P1IsaacRuntimeAdapter(bridge)` for the product `run-episode` path.
+- `docs/audit/B1_FINAL_ACCEPTANCE.md` rows 3,5–7,10 — row 3 (Isaac P1
+  runtime) and row 5 (S1 CONTROL) REAL_ISAAC_VALIDATED; row 6 (classical
+  RGB agent dev matrix 4/4 GS/CS/TS, suite `20261021_024749-eda9e0`); row 7
+  (Uni-NaVid A0 suite `20261021_030644-3b8061`: 4/4 VALID, TS 0/4); row 10
+  (single-episode product entry, seed-2 runs for both agents). All runs are
+  development runs (`benchmark_official=false`); nothing is
+  OFFICIAL_ELIGIBLE (B2 pre-registration/release process does not exist).
+
+What does **not** follow: Dimos-VLN integration on the Dimos side; official
+evaluation; physical-robot validation. Reuse this runtime rather than
+rebuilding it.
+
+## Qualification limits to preserve (no promotion)
+
+- The §41 qualification is **single-axis scope** — not a proven
+  combined-command or terrain envelope.
+- The S1 gait-quality limits stand: weak support share ~0.126–0.142 and
+  stance contact-point slip p95 ~0.80 m/s (B1_FINAL_ACCEPTANCE "Known
+  limitations" 1).
+- No promotion to physical validation; `physical_robot_validated` stays false.
+
 ## Runtime verification in the bridge
 
 `src/vln_benchmark/adapters/simulators/isaac/go2_velocity_policy.py`
@@ -70,10 +106,12 @@ Command: `sha256sum artifacts/controllers/go2_velocity/v0_1/policy/policy.pt`
   Run-15 `eff2d30c…`), NOT the qualified S1 artifact.
 - The qualified checkpoint directory
   `train/20261011_213856/` is **absent** locally.
-- Consequence: the local checkout cannot satisfy the bridge's
-  `require_qualified` + SHA-256 gates until the S1 artifact and checkpoint
-  are re-provisioned from the P1-04B evidence store. Recorded as a
-  provisioning requirement in the review doc §4.1.
+- Consequence: **S1 weight recovery is the current actual deployment
+  blocker** — the local checkout cannot satisfy the bridge's
+  `require_qualified` + SHA-256 gates until the exact qualified exported
+  artifact (SHA-256 `3a6cc065…`) is provisioned. The original checkpoint
+  (`9ff4699a…`) is required only if re-exporting; it is NOT required for
+  inference when the exact exported artifact is available.
 
 ## Source-documentation inconsistency (flagged, not fixed)
 
