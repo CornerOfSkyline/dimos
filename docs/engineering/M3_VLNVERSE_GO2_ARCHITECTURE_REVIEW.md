@@ -16,7 +16,7 @@ no LFS, no datasets) and inspected offline:
 | InternUtopia `InternRobotics/InternUtopia` | tag `v2.2.1` = commit `b0a9520c586317c2743023c153cbf7c4f04f4732` (tag/ref verified via API) | GitHub archive tarball (1.7 MB) |
 | Demo `william13077/IAmGoodNavigator` | `main` @ `d87cfc18f5b6ab08c3e85f91aecd5529eb27c335` | GitHub archive tarball (6.5 MB) |
 | VLNVerse paper | arXiv 2512.19021 (abstract read) | arXiv abs page |
-| Existing Go2-in-Isaac baseline | local repo `vln_benchmark` @ `49289bc5849228c55f6dab591a570dfcdc228d97` (branch `task/P1-03-go2-velocity-control`), conda env `vln_isaac51` | read-only local inspection |
+| Existing Go2-in-Isaac baseline | `CornerOfSkyline/vln_benchmark` main @ `ef5b5db4bba88bc29a819a6302840e379243937b` (controller manifest + adapter source); P1-04B evidence commit `49289bc5849228c55f6dab591a570dfcdc228d97` on branch `task/P1-03-go2-velocity-control` (the S1 qualification record); conda env `vln_isaac51` | read-only inspection (GitHub API + local) |
 | Dimos-VLN runtime | this repo @ base `bf4d9fc` | read-only |
 
 ## 1. Executive summary
@@ -44,13 +44,17 @@ no LFS, no datasets) and inspected offline:
    project), reusing VLNVerse scene/task/data/metric formats. This keeps the
    working Go2 asset pipeline (`go2_benchmark_asset` v0.2), the validated
    environment (ADR-007), and the existing v0.2 Observation/Action contract.
-5. **The critical-path risk is Go2 velocity control, not VLN.** In the
-   existing baseline, P1-03 (Go2 velocity control) is IN PROGRESS —
-   PARTIAL/BLOCKED: ten training runs, no policy has passed §41
-   qualification (`PROJECT_STATUS.md`). Closed-loop VLN in Isaac inherits
-   this dependency. Interim motion modes (kinematic/flash, or a bounded
-   velocity interface with the unqualified policy clearly gated) must be an
-   explicit, labelled stage — never silently presented as validated walking.
+5. **Go2 velocity control is qualified in simulation (corrected).** The S1
+   CONTROL endpoint — `go2.velocity_policy` v0.1 — passed the formal P1-04B
+   §41/§42 qualification (all six frozen A–F criteria, zero falls, zero
+   realized ground-geometry violations) in a ±0.5 m/s / ±0.5 rad/s
+   envelope; status `simulation_validated`, `physical_robot_validated:
+   false`. The historical PPO lineage (runs 3–21) remains unqualified and
+   paused, and the external `go2.mature_rl_policy` v0.1 FAILED its yaw
+   qualification. P1-04C production-bridge integration and autonomous
+   navigation remain unfinished (see §4.1). Preferred path: Dimos-VLN →
+   Isaac Go2 Connection → Go2VelocityPolicyBridge → Isaac Lab Go2
+   Articulation → Isaac Sim physics — no kinematic/flash default.
 6. **Model artifacts are external.** RLinf appears only as training
    provenance. Dimos-VLN needs an inference-only contract (checkpoint
    metadata, observation preprocessing, action vocabulary incl. stop,
@@ -75,7 +79,7 @@ flowchart LR
   subgraph SIM["Isaac Sim 5.1 + Isaac Lab 2.3.2 + Go2 (local baseline)"]
     ENV["vln_isaac51 env<br/>isaacsim 5.1.0 · isaaclab 2.3.2 · torch 2.7.0+cu128"]
     ASSET["go2_benchmark_asset v0.2<br/>go2_base.usd + go2_physics.usda"]
-    LOCO["Go2 velocity control<br/>P1-03 IN PROGRESS / BLOCKED"]
+    LOCO["go2.velocity_policy v0.1<br/>simulation_validated (P1-04B)<br/>physical_robot_validated=false"]
     ADAPT_S["Simulation adapter<br/>(observations, bounded nav commands)"]
   end
 
@@ -155,12 +159,84 @@ H1 assumptions in the baseline vs the Go2 target:
 |---|---|---|---|
 | Articulation | 19-joint H1 humanoid, `h1_loco_jit_policy.pt` velocity controller (`configs/robots/h1.py:8-29`) | 12-joint Go2 quadruped | New embodiment config + policy; **do not** reuse H1 joints/policy |
 | Physics asset | `h1_vln_pointcloud.usd` (`scripts/eval/configs/h1_cma_clip_cfg_vlnverse_coarse.py:41`) | `go2_benchmark_asset` v0.2: `generated/isaac/go2_base.usd` + `go2_physics.usda` (vln_benchmark `assets/robots/unitree_go2/config/asset_manifest.json`) | Reuse existing Go2 asset pipeline; no H1 asset reuse |
-| Low-level locomotion | H1 move-by-speed controller (InternUtopia extension) | Go2 velocity policy — **P1-03 PARTIAL/BLOCKED, no qualified policy after 10 training runs** (`vln_benchmark PROJECT_STATUS.md`) | **Critical dependency.** Either qualify the policy, or run an explicitly labelled kinematic/flash mode for VLN semantics tests |
+| Low-level locomotion | H1 move-by-speed controller (InternUtopia extension) | `go2.velocity_policy` v0.1 — **simulation_validated** (P1-04B §41/§42), envelope vx/vy ±0.5 m/s, yaw ±0.5 rad/s, `physical_robot_validated: false`; historical PPO lineage unqualified/paused; external `go2.mature_rl_policy` v0.1 failed its yaw qualification (§4.1) | Use the qualified controller through `Go2VelocityPolicyBridge` (simulation-only; hash + manifest gated); P1-04C production-bridge integration and autonomous navigation pending |
 | Camera | 256×256 RGBA+depth, prim `torso_link/h1_pano_camera_0` (`eval config:42-45`) | Go2 fisheye: 1280×720, equidistant model, fx≈797.5/fy≈796.5 (`dimos/robot/unitree/go2/front_camera_720.yaml`) | Mount + FOV + resolution redefinition; VLN models trained on pinhole-like imagery; fisheye→pinhole policy input needs a declared preprocessing step |
 | Footprint / clearance | H1 ankle/foot checks, fall height 0.5 m (`default_config.py:173`) | Quadruped footprint, four contact points, different fall criterion | New geometry thresholds; `vln_benchmark` evaluation geometry v0.2 exists for this |
 | Action interface | Discrete int actions executed by an H1 controller | Bounded high-level navigation command (velocity/waypoint) executed by Go2 locomotion | Adapter must translate VLN grammar → bounded commands; low-level control stays in the locomotion stack |
 | Success radius validity | `success_distance = 3.0 m` tuned for H1 trajectories | Quadruped with different footprint/camera viewpoint | Re-validate that H1 reference paths/viewpoints/success radii remain fair for Go2; treat unvalidated until measured |
 | Coordinate frames | Isaac world frame directly | Dimos uses ROS-style x/y/yaw + TF (`world→base_link`) | Explicit frame conversion layer + timestamps (the Habitat bench already hit a z-origin mismatch class of bug) |
+
+### 4.1 Controller qualification and the integration path (M3-00-REWORK-01 correction)
+
+The first revision of this document reported the controller as blocked from
+the stale P1-03 summary text. That status is **corrected here** from the
+current authoritative evidence. Three distinct controller identities must
+never be conflated:
+
+| Identity | What it is | Status |
+|---|---|---|
+| Historical in-house PPO lineage (runs 3–21) | The project's own training runs before the S1 endpoint; remains unqualified and PAUSED (Run 19 latest failure, SHAPING_TRADEOFF) | NOT VALIDATED (historical) |
+| **S1 CONTROL endpoint — `go2.velocity_policy` v0.1** | The no-learning endpoint (Run-21 recipe continued); exported actor + committed manifest | **`simulation_validated`** (P1-04B, 2026-10-12); `physical_robot_validated: false` |
+| Alternative external controller — `go2.mature_rl_policy` v0.1 | Pinned external artifact `go2_cts_150k.pt` (wty-yy/go2_rl_gym) | **FAILED its yaw qualification** (A–F fails on yaw; manifest stays `not_validated`; not proposed for promotion) |
+
+**S1 qualification record** — `docs/research/go2_p1_04b_qualification_results.md`
+at the P1-04B evidence commit `49289bc5849228c55f6dab591a570dfcdc228d97`
+(branch `task/P1-03-go2-velocity-control`; the research file is not in the
+`main` tree, the manifest is):
+
+- Verdict: **PASS — `qa_passed: true`**, the first qualification in the lineage.
+- Frozen A–F criteria: all six PASS — zero falls (`fell_probes: []`), finite
+  policy outputs, finite joint targets, correct command-direction signs,
+  steady-state tracking worst normalized error **0.185** against the frozen
+  **0.30** threshold, **zero realized ground-geometry violations**
+  (`violating_probes: []`), 5 s zero hold clean, cadence self-check PASS.
+- Qualified envelope (§42): **vx ∈ [−0.5, +0.5] m/s, vy ∈ [−0.5, +0.5] m/s,
+  yaw_rate ∈ [−0.5, +0.5] rad/s** — the runtime clips to it.
+- JIT export parity: max |diff| 1.192e-06 ≤ 1e-5.
+- **NOT done / NOT claimed:** P1-04C production-bridge integration (the P1
+  runtime still wires the TEST-ONLY scripted-pose bridge), any P1
+  autonomous-navigation run, physical-robot validation, or operation
+  outside the envelope. The P1-04C research docs at `main` describe a
+  learned-model dev smoke that used the mature (unvalidated) controller
+  under the explicit `require_qualified=False` escape — not the
+  production-bridge integration.
+
+**Controller artifact provisioning** — the binary policy is NOT tracked in
+the Git tree (`artifacts/` is Git-ignored); it must be provisioned locally
+and hash-verified at runtime:
+
+| Item | Value |
+|---|---|
+| Committed manifest | `configs/controllers/go2_velocity_policy_v0_1.json` (main @ `ef5b5db`): `controller_id go2.velocity_policy`, `controller_version 0.1`, `validation_status simulation_validated`, `physical_robot_validated false`, configuration fingerprint `c8afa8cf335430bbe395eddcd910ac27c05c160a9d9138fc0f013b3ebf591b94` |
+| Artifact repo-relative path | `artifacts/controllers/go2_velocity/v0_1/policy/policy.pt` |
+| Artifact SHA-256 | `3a6cc065ee09d762bfa683903251965ba5bc37be59c7f6065731a74481206cf5` |
+| Source checkpoint | `artifacts/controllers/go2_velocity/v0_1/train/20261011_213856/model_1499.pt` |
+| Source checkpoint SHA-256 | `9ff4699a6a9b2547519f393e297dfeb9f2f054dfecaabc79d2e806cd66c2af5c` |
+| Runtime verification | `Go2VelocityPolicyBridge` (`src/vln_benchmark/adapters/simulators/isaac/go2_velocity_policy.py`) recomputes the manifest `configuration_fingerprint`, validates `require_qualified=True` (§41: only `simulation_validated` is admissible), and SHA-256-verifies the artifact file before loading (§45); mismatch = loud refusal |
+| Local provisioning requirement | A deployment must copy the qualified `policy.pt` (SHA above) into the repo-relative path. Local check 2026-12-02: the copy on this workstation is the **stale Run-15 artifact** (sha256 `eff2d30c4854e664c4f4a8b0616fa49a476fc54a8f3e50e92aab6bdb207a5412`) and the qualified checkpoint directory is absent — the bridge would refuse it; re-export/re-provision from the P1-04B evidence store is required |
+
+**Preferred simulation integration path** (no kinematic/flash default):
+
+```
+Dimos-VLN
+  -> Isaac Go2 Connection            (Dimos-side adapter; to be built)
+  -> Go2VelocityPolicyBridge         (vln_benchmark; exists)
+  -> Isaac Lab Go2 Articulation      (vln_benchmark asset v0.2)
+  -> Isaac Sim Physics               (Isaac Sim 5.1 / Isaac Lab 2.3.2)
+```
+
+The controller remains **simulation-qualified only**; real-robot motion
+requires its own safety gate. If a later integration needs changes inside
+vln_benchmark, that is a separate proposed task — vln_benchmark is
+read-only in this task.
+
+**Source-documentation inconsistency (recorded, not fixed here):**
+`vln_benchmark` `PROJECT_STATUS.md` at main `ef5b5db` still contains a
+"Current blocker" paragraph claiming the manifest "stays `not_validated`",
+stale relative to the manifest and the P1-04B record. The machine-readable
+manifest and the P1-04B qualification record control; the stale status text
+is flagged to the source project.
+
 
 ## 5. C — Isaac Sim version and simulator strategy
 
@@ -315,10 +391,15 @@ step, in both simulation and deployment.
 | G5 | Hardware-adapter implementation + offline/mock validation | G4 | Contract conformance tests pass against a mock Go2; no real motion |
 | G6 | Real-Go2 deployment gate | Separate safety plan + explicit authorization | Independent review; no inference of authorization from this roadmap |
 
-Current dependency order: **P1-03 velocity control (BLOCKED) → G1 physical
-walking mode**; G0/G2 can proceed in parallel without it, and G3 can use a
-labelled kinematic/flash mode for VLN semantics with a hard disclaimer.
-Dataset download (any subset) requires the license sign-off in §9 first.
+Dependency order: G0/G2 proceed independently; **G1–G4 use the qualified
+`go2.velocity_policy` v0.1 inside its ±0.5 envelope** (the bridge admits
+only `simulation_validated` manifests and hash-verified artifacts). The
+P1-04C production-bridge swap-in and any autonomous-navigation run remain
+separate unfinished work and must not be assumed complete. No
+kinematic/flash mode is the default Go2 motion backend; if one is used for
+pure interface tests it must be explicitly labelled and never counted as a
+navigation result. Dataset download (any subset) requires the license
+sign-off in §9 first.
 
 ## 9. G — License and data governance matrix
 
@@ -338,7 +419,7 @@ was downloaded**.
 | GloVe 6B 50d | Stanford NLP research terms | `docs/data_preparation.md` | **UNKNOWN**: verify; only needed for GloVe-vocab baselines |
 | Go2 URDF/asset source (`unitree_ros`) | Per `vln_benchmark` `assets/robots/unitree_go2/source/LICENSE` (recorded provenance `ccfc6fd8...`) | local baseline repo | Verify before redistribution |
 
-**Smallest lawful smoke-test subset (proposal, awaiting separate approval):**
+**Proposed minimum smoke-test subset, pending rights-holder approval:**
 one kujiale scene USD directory (the baseline's own example download names
 `kujiale_0157.tar` in `download.sh`) plus one episode JSON from
 `Eyz/VLNVerse_data`; store outside the repo under a scratch root; record
@@ -356,6 +437,7 @@ redistribution. **No download is performed in this task.**
 | Robot | H1 (19 joints, `h1_loco_jit_policy.pt`) | Go2 (12 joints, asset v0.2) | **Incompatible embodiment** |
 | Camera | 256×256 RGBA+depth | 1280×720 fisheye (equidistant) | **Needs declared preprocessing/mount definition** |
 | Action space | Discrete 0-3 (0.25 m / 15°, 50 steps) | Bounded velocity (Go2 locomotion) | Adapter translation required |
+| Go2 velocity controller | — (H1 locomotion only) | `go2.velocity_policy` v0.1 `simulation_validated` (±0.5 m/s / ±0.5 rad/s); `go2.mature_rl_policy` v0.1 yaw-FAIL | Qualified only in simulation and inside the envelope; bridge manifest/hash gates enforced |
 | Episode schema | instruction/start/reference_path/geodesic | vln_benchmark Episode v0.2 (different schema) | **Convertible**; align in G0 |
 | Observation schema | flat dict (rgb/depth/instruction_tokens/…) | v0.2 typed contract (DenseBuffer/SampleStamp) | Adapter maps; v0.2 is the stronger contract |
 | Metrics | NE/OSR/SPL/nDTW, success 3.0 m | not yet formalized in the Go2 runtime | Reimplement VLNVerse formulas; validate parity |
@@ -369,9 +451,9 @@ redistribution. **No download is performed in this task.**
 2. **Scene licensing**: HF dataset cards expose no license; the README says
    CC BY-NC-SA 4.0. Written confirmation from the authors is needed before
    any scene download (Q2).
-3. **Go2 locomotion**: what is the accepted interim motion mode for VLN
-   semantics testing while P1-03 is BLOCKED — kinematic/flash (labelled) or
-   the unqualified velocity policy under a hard gate? (Q3)
+3. **Go2 locomotion integration**: P1-04C production-bridge integration and
+   autonomous navigation are unfinished; what is the acceptance gate and
+   sign-off for swapping `Go2VelocityPolicyBridge` into the runtime? (Q3)
 4. **Camera bridge**: what exact preprocessing maps the Go2 fisheye stream
    to the VLN model's expected pinhole-like input, and does the reference
    path/viewpoint distribution remain valid? (Q4)
@@ -401,7 +483,9 @@ redistribution. **No download is performed in this task.**
 | Episode schema | `vlnverse/evaluator/utils/eval.py:34-35`; `vln_eval_task.py` observation assembly |
 | Data sizes / external deps | `vlnverse_emr@d444c04 docs/data_preparation.md` |
 | Licenses | vlnverse `LICENSE`; README:320; InternUtopia `LICENSE`; HF API queries 2026-12-02 |
-| Existing Go2 baseline | local `vln_benchmark@49289bc`; `configs/environments/isaac_v1.json`; `docs/project/SIMULATION_ENVIRONMENT_CANDIDATES.md`; `assets/robots/unitree_go2/config/asset_manifest.json` (asset v0.2); `docs/specs/observation_action_spec.md` (v0.2); `PROJECT_STATUS.md` (P1-03 BLOCKED) |
+| Existing Go2 baseline | `vln_benchmark` main @ `ef5b5db`; `configs/environments/isaac_v1.json`; `docs/project/SIMULATION_ENVIRONMENT_CANDIDATES.md`; `assets/robots/unitree_go2/config/asset_manifest.json` (asset v0.2); `docs/specs/observation_action_spec.md` (v0.2) |
+| S1 controller qualification | `docs/research/go2_p1_04b_qualification_results.md` @ `49289bc…` (branch `task/P1-03-go2-velocity-control`); manifest `configs/controllers/go2_velocity_policy_v0_1.json` @ main `ef5b5db`; bridge `src/vln_benchmark/adapters/simulators/isaac/go2_velocity_policy.py`; local artifact check 2026-12-02 (stale Run-15 hash recorded in §4.1) |
+| Mature controller failure | `docs/research/p1_mature_controller_qualification.md` @ main `ef5b5db` (A–F yaw FAIL; manifest stays `not_validated`) |
 | Environment | conda env `vln_isaac51`: Python 3.11.16, isaacsim 5.1.0.0, isaaclab 2.3.2, torch 2.7.0+cu128 |
 | Dimos-VLN runtime | `dimos/navigation/experimental/active_vln/skill.py`, `stream_vln/skill.py`, `vln_task.py`, `vln_execution_adapter.py`; `dimos/agents/agent.py`; `dimos/agents/mcp/constants.py`; `dimos/robot/unitree/go2/connection.py`; `dimos/simulation/habitat/connection.py` |
 | Policy stop ≠ success | PROJECT_STATE known-issue #2; PR #12 record (LIVE-DEMO-20261201) |
