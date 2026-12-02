@@ -1,17 +1,18 @@
-# M3-01B execution report — Isaac Go2 connection and server (offline, R1–R5 + REWORK-01)
+# M3-01B execution report — Isaac Go2 connection and server (offline, R1–R5 + REWORK-01 follow-up)
 
 - **Task ID**: M3-01B-ISAAC-GO2-CONNECTION (Issue #16)
 - **Branch**: `task/m3-01b-isaac-go2-connection` (PR #17)
 - **Base**: `main` @ `3ef7de046cf973b99950942e85254af368943d9f`
-- **Implementation SHA**: `25efc06ec453561eb02fa096db478b7305207d9e`
-- **Head SHA (report convention)**: `25efc06ec453561eb02fa096db478b7305207d9e`
+- **Implementation SHA**: `82d232b042bef2274a4693e0ff9a3fcd3811c2b4`
+- **Head SHA (report convention)**: `82d232b042bef2274a4693e0ff9a3fcd3811c2b4`
 - **Execution Status**: **REVIEW_READY**
 - **Merge Authorization**: NOT AUTHORIZED
 
 ## Outcome
 
-The independent R1–R5 review and its REWORK-01 re-review are addressed with a
-protocol bump to `dimos.isaac_go2/0.3.0` and a reworked server/connection.
+The independent R1–R5 review, its REWORK-01 re-review and the narrow
+REWORK-01 follow-up are addressed with a protocol bump to
+`dimos.isaac_go2/0.3.1` and a reworked server/connection.
 The package is model-independent: it has no S1, P1-controller-manifest or
 vln_benchmark runtime dependency. The operator selected the NVIDIA Isaac Lab
 2.3.2 Flat Go2 checkpoint on 2026-12-03; M3-01A2 (PR #20) provisioned and
@@ -41,6 +42,14 @@ has been stopped without rewriting its historical evidence.
 | P0-2 state vs backend concurrency | Separate `state_lock`/`backend_lock`; stop/lease/stale/disconnect/reset/fault invalidate the run generation before waiting on the backend; post-apply recheck discards stale/terminal/lease-expired work; no late `applied`/`current`; bounded backend contract with fault on overrun; worker send failures fault + close and keep workers alive | `test_late_apply_after_cancel_is_discarded`, `test_queued_receipt_lease_expiry`, `test_stop_during_inflight_apply`, `test_slow_backend_never_reaches_applied`, `test_backend_timeout_faults`, flood/peer-close tests |
 | P0-3 authorization identity | Server-side deny-all `ServerAuthority`; `arm` carries `server_id`; commands carry `run_id` + generation; re-arm while active rejected; stale run/generation rejected; restart replay rejected; client reports `request_sent`/pending vs correlated ACK vs observed rest; reader failure closes the transport | `test_server_default_deny_and_server_binding`, `test_rearm_and_run_identity_rejected`, `test_restart_replay_rejected`, client arm/ACK tests, socket tests |
 
+## REWORK-01 follow-up (protocol 0.3.1)
+
+| Item | Change | Tests |
+|---|---|---|
+| Expired lease zeroing | Expired `renew` and an `arm` replacing an expired lease zero the old motion before any new authorization; renew re-checks authority and is bound to `server_id` + generation; renew/command replay after restart rejected | `test_expired_renew_zeroes_before_tick`, `test_expired_arm_zeroes_before_rearm`, `test_renew_and_command_replay_after_restart` |
+| Authorization/execution atomicity | Admission identity is captured once and revalidated immediately before dispatch; the watchdog enforces the in-flight deadline; late apply is discarded without committing; shutdown uses a bounded lock acquire and reports `stop_unconfirmed`; worker exceptions fault + close and keep the worker alive | `test_expired_inflight_deadline_is_enforced`, `test_late_apply_after_cancel_is_discarded`, `test_queued_receipt_lease_expiry` |
+| ACK correlation | Client tracks outstanding command/stop ids with monotonic send time; unsolicited/stale ACKs cannot change latch/readiness; delayed `armed` after cancel is ignored | `test_stale_ack_is_ignored`, `test_delayed_arm_after_cancel_does_not_rearm`; CLI TTL-expiry → fresh-command → cancel flow |
+
 ## Pretrained-policy source findings (operator request)
 
 | Channel | Finding |
@@ -60,12 +69,12 @@ model is labelled Unitree official.
 
 | Path | Content |
 |---|---|
-| `dimos/dimos/simulation/isaac_go2/protocol.py` | v0.3.0 contract: arm/lease + server/run identity, strict observation schema, bounds, errors |
+| `dimos/dimos/simulation/isaac_go2/protocol.py` | v0.3.1 contract: arm/lease + server/run identity, strict observation schema, bounds, errors |
 | `dimos/dimos/simulation/isaac_go2/server.py` | shared `run()` lifecycle, ingress-independent watchdog, single command worker, generation invalidation, fault/terminal latches, socket ownership/cleanup |
 | `dimos/dimos/simulation/isaac_go2/transport.py` | loopback-only transport, bounded length-prefixed receive |
 | `dimos/dimos/simulation/isaac_go2/connection.py` | authority arm with server_id, request/ACK correlation, local stop latch, strict inbound validation, wall/sim clocks and camera TF chain |
 | `dimos/dimos/simulation/isaac_go2/__init__.py` | exports |
-| `dimos/dimos/simulation/isaac_go2/test_isaac_go2.py` | 100 offline tests |
+| `dimos/dimos/simulation/isaac_go2/test_isaac_go2.py` | 106 offline tests |
 | `docs/engineering/M3_01B_ISAAC_GO2_CONNECTION.md` | v0.3 contract, R1–R5 + REWORK-01 disposition, model-source findings, M3-01C handoff |
 | `artifacts/.../review_R1_R5.md`, `operator_direction_20261202.md`, `red_evidence.md` | archived review/direction and RED history |
 | `artifacts/.../logs/offline_suite_v0.3.log`, `regression_suite_v0.3.log`, `ruff_v0.3.log`, `file_hashes_v0.3.txt`, v0.2/v0.1 archives | real execution evidence |
@@ -74,9 +83,9 @@ model is labelled Unitree official.
 
 | Suite | Command | Result | Log |
 |---|---|---|---|
-| Reworked offline suite | `python -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q` (dimos venv, cwd `dimos/`) | **100 passed**, exit 0 | `logs/offline_suite_v0.3.log` |
-| Regressions | `pytest test_execution_adapter.py test_recovery_supervisor.py test_connection.py test_vln_task.py test_auth_gate_matrix.py -q` | **102 passed**, exit 0 | `logs/regression_suite_v0.3.log` |
-| Lint | `ruff check dimos/simulation/isaac_go2/` | clean, exit 0 | `logs/ruff_v0.3.log` |
+| Reworked offline suite | `python -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q` (dimos venv, cwd `dimos/`) | **106 passed**, exit 0 | `logs/offline_suite_v0.3.1.log` |
+| Regressions | `pytest test_execution_adapter.py test_recovery_supervisor.py test_connection.py test_vln_task.py test_auth_gate_matrix.py -q` | **102 passed**, exit 0 | `logs/regression_suite_v0.3.1.log` |
+| Lint | `ruff check dimos/simulation/isaac_go2/` | clean, exit 0 | `logs/ruff_v0.3.1.log` |
 
 The historical v0.1 65/102 and v0.2 91/102 logs are preserved. Import
 isolation (fresh `-I` interpreter) loads none of torch/isaacsim/isaaclab/

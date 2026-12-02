@@ -7,8 +7,8 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/17",
   "base_branch": "main",
   "base_sha": "3ef7de046cf973b99950942e85254af368943d9f",
-  "head_sha": "25efc06ec453561eb02fa096db478b7305207d9e",
-  "implementation_sha": "25efc06ec453561eb02fa096db478b7305207d9e",
+  "head_sha": "82d232b042bef2274a4693e0ff9a3fcd3811c2b4",
+  "implementation_sha": "82d232b042bef2274a4693e0ff9a3fcd3811c2b4",
   "branch": "task/m3-01b-isaac-go2-connection",
   "executor": "claude-code",
   "execution_environment": {
@@ -19,7 +19,7 @@
     "ruff": "0.14.3"
   },
   "execution_start": "2026-12-02T13:40:00Z",
-  "execution_end": "2026-12-03T02:30:00Z",
+  "execution_end": "2026-12-03T03:40:00Z",
   "modified_files": [
     "dimos/dimos/simulation/isaac_go2/__init__.py",
     "dimos/dimos/simulation/isaac_go2/protocol.py",
@@ -42,7 +42,11 @@
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.log",
-    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.txt"
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.txt",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.1.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1.txt"
   ],
   "commits": [
     {
@@ -68,6 +72,10 @@
     {
       "sha": "25efc06ec453561eb02fa096db478b7305207d9e",
       "subject": "feat(sim): M3-01B REWORK-01 lifecycle, generation and run-identity closure"
+    },
+    {
+      "sha": "82d232b042bef2274a4693e0ff9a3fcd3811c2b4",
+      "subject": "fix(sim): M3-01B REWORK-01 follow-up \u2014 lease zeroing, dispatch atomicity, ACK correlation"
     }
   ],
   "tests": [
@@ -76,8 +84,8 @@
       "command": "cd dimos && PYTHONPATH=$PWD /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q",
       "environment": "local, no Isaac/torch/vln_benchmark/hardware imports; fake backend + loopback sockets",
       "exit_code": 0,
-      "result": "100 passed",
-      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.log",
+      "result": "106 passed",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1.log",
       "status": "PASS"
     },
     {
@@ -86,7 +94,7 @@
       "environment": "local dimos venv",
       "exit_code": 0,
       "result": "102 passed",
-      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.log",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1.log",
       "status": "PASS"
     },
     {
@@ -95,7 +103,7 @@
       "environment": "ruff 0.14.3",
       "exit_code": 0,
       "result": "All checks passed",
-      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.log",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.1.log",
       "status": "PASS"
     },
     {
@@ -103,7 +111,7 @@
       "command": "python -W error::ResourceWarning -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q",
       "environment": "local dimos venv",
       "exit_code": 0,
-      "result": "100 passed; one warning traced to the repository pytest lifecycle watchdog (dimos.core.coordination.watchdog_main), not this adapter; adapter unclosed-file warning fixed",
+      "result": "106 passed; one warning traced to the repository pytest lifecycle watchdog (dimos.core.coordination.watchdog_main), not this adapter; adapter unclosed-file warning fixed",
       "status": "PASS"
     }
   ],
@@ -173,7 +181,11 @@
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.log",
-    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.txt"
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.txt",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.1.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1.txt"
   ],
   "known_issues": [
     "Actual Isaac Sim/Kit launch, real stepping, policy loading/inference and physical settling are NOT_RUN by design (M3-01C).",
