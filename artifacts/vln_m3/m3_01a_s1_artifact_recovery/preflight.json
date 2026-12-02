@@ -1,0 +1,237 @@
+{
+  "task": "M3-01A-S1-ARTIFACT-RECOVERY",
+  "generated_at": "2026-12-02T15:48:28Z",
+  "pinned_source": {
+    "vb_src": "/tmp/vb_ef5b5db/src",
+    "vb_root": "/tmp/vb_ef5b5db"
+  },
+  "operator_root": "/home/zjf/workspace/vln_benchmark_ws/vln_benchmark",
+  "expected": {
+    "policy_sha256": "3a6cc065ee09d762bfa683903251965ba5bc37be59c7f6065731a74481206cf5",
+    "manifest_fingerprint": "c8afa8cf335430bbe395eddcd910ac27c05c160a9d9138fc0f013b3ebf591b94",
+    "manifest": "configs/controllers/go2_velocity_policy_v0_1.json",
+    "artifact_repo_relative_path": "artifacts/controllers/go2_velocity/v0_1/policy/policy.pt"
+  },
+  "environment": {
+    "preflight_python": {
+      "executable": "/home/zjf/miniforge3/bin/python3",
+      "version": "3.12.10"
+    },
+    "isaac_env": "/home/zjf/miniforge3/envs/vln_isaac51",
+    "isaac_env_python": {
+      "cmd": [
+        "/home/zjf/miniforge3/envs/vln_isaac51/bin/python",
+        "--version"
+      ],
+      "rc": 0,
+      "stdout": "Python 3.11.16",
+      "stderr": ""
+    },
+    "pip": {
+      "isaacsim": {
+        "Name": "isaacsim",
+        "Version": "5.1.0.0",
+        "Location": "/home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages"
+      },
+      "isaaclab": {
+        "Name": "isaaclab",
+        "Version": "2.3.2",
+        "Location": "/home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages"
+      },
+      "torch": {
+        "Name": "torch",
+        "Version": "2.7.0+cu128",
+        "Location": "/home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages"
+      },
+      "torchvision": {
+        "Name": "torchvision",
+        "Version": "0.22.0+cu128",
+        "Location": "/home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages"
+      },
+      "numpy": {
+        "Name": "OpenBLAS",
+        "Version": "1.26.0"
+      }
+    },
+    "gpu": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=index,name,memory.total,driver_version",
+        "--format=csv,noheader"
+      ],
+      "rc": 0,
+      "stdout": "0, NVIDIA GeForce RTX 4090, 49140 MiB, 580.178.04\n1, NVIDIA GeForce RTX 4090, 49140 MiB, 580.178.04",
+      "stderr": ""
+    }
+  },
+  "storage": {
+    "system_disks": {
+      "path": "/",
+      "free_bytes": 528764751872,
+      "total_bytes": 3778773131264,
+      "free_inodes": 13912239,
+      "total_inodes": 234389504
+    },
+    "data_mount": {
+      "path": "/data",
+      "free_bytes": 11178657599488,
+      "total_bytes": 11904379944960,
+      "free_inodes": 71613,
+      "total_inodes": 366215168
+    },
+    "isaac_env": {
+      "path": "/home/zjf/miniforge3/envs/vln_isaac51",
+      "free_bytes": 528764751872,
+      "total_bytes": 3778773131264,
+      "free_inodes": 13912239,
+      "total_inodes": 234389504
+    },
+    "vln_benchmark": {
+      "path": "/home/zjf/workspace/vln_benchmark_ws/vln_benchmark",
+      "free_bytes": 528764751872,
+      "total_bytes": 3778773131264,
+      "free_inodes": 13912239,
+      "total_inodes": 234389504
+    }
+  },
+  "writable": {
+    "tmp": {
+      "path": "/tmp",
+      "writable": true
+    },
+    "operator_artifacts": {
+      "path": "/home/zjf/workspace/vln_benchmark_ws/vln_benchmark/artifacts",
+      "writable": true
+    },
+    "isaac_env": {
+      "path": "/home/zjf/miniforge3/envs/vln_isaac51",
+      "writable": true
+    }
+  },
+  "imports": {
+    "ok": true,
+    "forbidden_modules_loaded": []
+  },
+  "manifest": {
+    "path": "/tmp/vb_ef5b5db/configs/controllers/go2_velocity_policy_v0_1.json",
+    "controller_id": "go2.velocity_policy",
+    "controller_version": "0.1",
+    "validation_status": "simulation_validated",
+    "physical_robot_validated": false,
+    "configuration_fingerprint": "c8afa8cf335430bbe395eddcd910ac27c05c160a9d9138fc0f013b3ebf591b94",
+    "fingerprint_matches": true,
+    "qualified_admission": {
+      "ok": true
+    },
+    "qualified_envelope": {
+      "source": "simulation_controller_qualification",
+      "vx_m_s": [
+        -0.5,
+        0.5
+      ],
+      "vy_m_s": [
+        -0.5,
+        0.5
+      ],
+      "yaw_rate_rad_s": [
+        -0.5,
+        0.5
+      ]
+    }
+  },
+  "artifact": {
+    "path": "/home/zjf/workspace/vln_benchmark_ws/vln_benchmark/artifacts/controllers/go2_velocity/v0_1/policy/policy.pt",
+    "exists": true,
+    "sha256": "eff2d30c4854e664c4f4a8b0616fa49a476fc54a8f3e50e92aab6bdb207a5412",
+    "matches_expected": false
+  },
+  "fail_closed": {
+    "missing_artifact": {
+      "kind": "missing_artifact",
+      "refused": true,
+      "message": "Go2VelocityPolicyError: policy artifact not found: /tmp/vb_ef5b5db/artifacts/controllers/go2_velocity/v0_1/policy/policy.pt (the exported policy is Git-ignored local state \u2014 re-run training/controllers/go2_velocity/export.py)",
+      "matched": true
+    },
+    "stale_artifact": {
+      "kind": "stale_artifact_sha_mismatch",
+      "refused": true,
+      "message": "Go2VelocityPolicyError: policy artifact /home/zjf/workspace/vln_benchmark_ws/vln_benchmark/artifacts/controllers/go2_velocity/v0_1/policy/policy.pt: SHA-256 mismatch (manifest records 3a6cc065ee09d762bfa683903251965ba5bc37be59c7f6065731a74481206cf5, file hashes to eff2d30c4854e664c4f4a8b0616fa49a476fc54a8f3e50e92aab6bdb207a5412) \u2014 never load an unverified artifact (\u00a745)",
+      "matched": true
+    },
+    "tampered_fingerprint": {
+      "kind": "tampered_fingerprint",
+      "refused": true,
+      "message": "Go2VelocityPolicyError: controller manifest: configuration_fingerprint does not match the manifest content (tampered, stale, or built by a different builder)",
+      "matched": true
+    }
+  },
+  "assets": {
+    "bundle_id": "go2_benchmark_asset",
+    "bundle_version": "0.2",
+    "generated": {
+      "assets/robots/unitree_go2/generated/isaac/go2_base.usd": {
+        "exists": true,
+        "sha256": "0b734dbc62c07ab34507d5a98811a0a8c12f2668edd8a703328f5d43d8122b2c"
+      },
+      "assets/robots/unitree_go2/generated/isaac/go2_physics.usda": {
+        "exists": true,
+        "sha256": "1f466eb830d319bac0d82d918d05e7d37d0feacba6c708b99c948612fd959f1d"
+      }
+    },
+    "layers": {
+      "assets/robots/unitree_go2/config/asset_manifest.json": {
+        "exists": true,
+        "sha256": "516298636b2922563eeeb69ea903a8f2634ad9e2c0f9affa99ad20b8786df8b7"
+      },
+      "assets/robots/unitree_go2/config/embodiment.json": {
+        "exists": true,
+        "sha256": "d0a1ed018643742bef257d151667641322910990b9e7e86029d50a2a6b3aeab2"
+      },
+      "assets/robots/unitree_go2/config/sensors.json": {
+        "exists": true,
+        "sha256": "7a2019302d928d26b32807c2521ac396edea2c9ab0e00fed625997e42d2562a4"
+      },
+      "assets/robots/unitree_go2/config/evaluation_geometry.json": {
+        "exists": true,
+        "sha256": "56f176513422f9034766bff747569a2b913a4b70cf32f75d6d21b8c61ba9a5ba"
+      }
+    }
+  },
+  "torchscript_smoke": {
+    "status": "NOT_RUN",
+    "reason": "qualified artifact absent (blocked); smoke requires the exact SHA-256 3a6cc065... and runs in the vln_isaac51 interpreter without Kit"
+  },
+  "decision": "BLOCKED",
+  "checks": [
+    {
+      "id": "IMPORT_ISOLATION",
+      "status": "PASS",
+      "detail": "no torch/isaacsim/isaaclab/omni/pxr imported"
+    },
+    {
+      "id": "MANIFEST_ADMISSION",
+      "status": "PASS",
+      "detail": "require_qualified=True admission passes; fingerprint matches"
+    },
+    {
+      "id": "ARTIFACT_EXACT",
+      "status": "BLOCKED",
+      "detail": "artifact missing or not the qualified bytes (observed=eff2d30c4854e664c4f4a8b0616fa49a476fc54a8f3e50e92aab6bdb207a5412)"
+    },
+    {
+      "id": "FAIL_CLOSED_GATES",
+      "status": "PASS",
+      "detail": "missing artifact refused; stale artifact refused by SHA; tampered fingerprint refused"
+    },
+    {
+      "id": "ASSET_BUNDLE",
+      "status": "PASS",
+      "detail": "bundle go2_benchmark_asset v0.2 loads; cross-layer checks pass"
+    },
+    {
+      "id": "TORCHSCRIPT_SMOKE",
+      "status": "BLOCKED",
+      "detail": "not run: qualified artifact absent; no substitute model is allowed"
+    }
+  ]
+}

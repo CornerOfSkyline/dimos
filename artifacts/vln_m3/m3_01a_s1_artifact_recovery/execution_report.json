@@ -1,0 +1,141 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01A-S1-ARTIFACT-RECOVERY",
+  "issue_number": 15,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/15",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "3ef7de046cf973b99950942e85254af368943d9f",
+  "head_sha": "b25fbc03fd78986c932f46ff09e813e3ca324ade",
+  "implementation_sha": "b25fbc03fd78986c932f46ff09e813e3ca324ade",
+  "branch": "task/m3-01a-s1-artifact-recovery",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10 (preflight); 3.11.16 (vln_isaac51)",
+    "git": "2.34.1",
+    "gh": "2.4.0"
+  },
+  "execution_start": "2026-12-02T06:05:00Z",
+  "execution_end": "2026-12-02T06:55:00Z",
+  "modified_files": [
+    "docs/engineering/M3_01A_S1_ARTIFACT_RECOVERY.md",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/preflight.json",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/search_log.md",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/logs/preflight_run.log",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/tools/m3_01a_preflight.py",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/execution_report.md",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "b25fbc03fd78986c932f46ff09e813e3ca324ade",
+      "subject": "docs(vln): M3-01A S1 artifact recovery and environment preflight (BLOCKED)"
+    }
+  ],
+  "tests": [
+    {
+      "name": "bounded read-only search for the exact S1 artifact/checkpoint",
+      "command": "find /home/zjf /data/zjf (pruned) -name policy.pt -o -name model_1499.pt; ssh probes to the two previously used training hosts (read-only)",
+      "environment": "local + read-only remote probes",
+      "exit_code": 0,
+      "result": "executed; exact S1 artifact and checkpoint NOT FOUND in accessible authorized locations (details in search_log.md)",
+      "status": "PASS"
+    },
+    {
+      "name": "offline preflight \u2014 manifest admission + fail-closed gates + env/assets",
+      "command": "python3 artifacts/vln_m3/m3_01a_s1_artifact_recovery/tools/m3_01a_preflight.py --out .../preflight.json",
+      "environment": "local, pinned vln_benchmark ef5b5db worktree, no torch/Isaac imports",
+      "exit_code": 0,
+      "result": "executed; decision BLOCKED (artifact absent); manifest fingerprint and require_qualified admission PASS; missing/stale/tampered refusals PASS; asset bundle v0.2 PASS; env/storage recorded",
+      "status": "PASS"
+    },
+    {
+      "name": "offline TorchScript 48->12 finite smoke",
+      "command": "planned: vln_isaac51 python torch.jit.load(policy.pt) with zeros(1,48); no Kit",
+      "environment": "vln_isaac51 (not executed)",
+      "exit_code": null,
+      "result": "NOT_RUN \u2014 exact qualified artifact absent; no substitute model allowed",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_01a_s1_artifact_recovery/execution_report.json",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "PASS \u2014 strict schema + git-object/ancestry + evidence + head-consistency valid",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A1",
+      "item": "exact baseline local/remote verified and isolated task branch",
+      "status": "PASS",
+      "evidence": "main 3ef7de0 local==origin==API; branch task/m3-01a-s1-artifact-recovery from the exact base in an independent worktree"
+    },
+    {
+      "id": "A2",
+      "item": "exact S1 exported policy recovered and SHA256 independently verified at destination; otherwise BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "search_log.md \u2014 local stale eff2d30c only; reachable training host stale; LAN host unreachable; expected 3a6cc065 not found"
+    },
+    {
+      "id": "A3",
+      "item": "stale policy preserved and recovery provenance recorded",
+      "status": "PASS",
+      "evidence": "stale policy.pt untouched (sha eff2d30c recorded); search provenance and observed hashes in search_log.md"
+    },
+    {
+      "id": "A4",
+      "item": "qualified manifest and fingerprint match; require_qualified=True admission succeeds without bypass",
+      "status": "PASS",
+      "evidence": "preflight.json manifest.configuration_fingerprint c8afa8cf...; qualified_admission.ok true"
+    },
+    {
+      "id": "A5",
+      "item": "offline trusted TorchScript 48->12 finite output smoke passes, no Kit launch",
+      "status": "NOT_RUN",
+      "evidence": "artifact absent; smoke deferred until the exact bytes are provisioned"
+    },
+    {
+      "id": "A6",
+      "item": "Go2 asset v0.2 and existing environment preflight pass; capacity/inodes and paths recorded",
+      "status": "PASS",
+      "evidence": "preflight.json environment/storage/assets; bundle go2_benchmark_asset v0.2 cross-checks pass"
+    },
+    {
+      "id": "A7",
+      "item": "machine-readable preflight and evidence manifest complete; no false simulation/hardware claim",
+      "status": "PASS",
+      "evidence": "preflight.json + search_log.md + report; all execution offline/read-only"
+    },
+    {
+      "id": "A8",
+      "item": "scope compliance, no training/no live sim/no hardware/no RLinf/no unqualified fallback",
+      "status": "PASS",
+      "evidence": "no tracked vln_benchmark changes; no sim/robot; no re-export/retrain; V2 OFF"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/preflight.json",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/search_log.md",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/logs/preflight_run.log",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/tools/m3_01a_preflight.py",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/execution_report.md",
+    "artifacts/vln_m3/m3_01a_s1_artifact_recovery/execution_report.json"
+  ],
+  "known_issues": [
+    "The exact S1 exported artifact (sha256 3a6cc065...) and source checkpoint (9ff4699a...) are absent from all accessible authorized locations: the local checkout holds only the stale Run-15 artifact and Run-15-era FAIL records; the reachable training host 180.97.68.228:46602 carries the mature-locomotion checkout with the stale artifact; the previously used LAN host 172.23.54.11 is unreachable (ping loss; SSH timeout).",
+    "The S1 Gate-3 launch (PROJECT_STATUS.md line 597) ran at HEAD 5cf8398 on a 2-GPU host; the qualification records are not present in the operator's local checkout, so recovery requires the S1 host or a provided transfer.",
+    "Re-export is not possible locally because the source checkpoint is also missing; any re-export requires separate user authorization."
+  ],
+  "blocked_items": [
+    "A2 exact artifact recovery \u2014 blocked on operator-provided artifact/host access",
+    "A5 TorchScript smoke \u2014 blocked on A2",
+    "M3-01C live Isaac validation \u2014 blocked on M3-01A A2"
+  ],
+  "execution_status": "BLOCKED",
+  "merge_authorized": false
+}
