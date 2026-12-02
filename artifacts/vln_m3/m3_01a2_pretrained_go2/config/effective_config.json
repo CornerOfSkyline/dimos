@@ -1,0 +1,69 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01A2-PRETRAINED-GO2-PROVISIONING",
+  "source_environment": {
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "torch": "2.7.0+cu128",
+    "rsl_rl": "3.0.1"
+  },
+  "task": {
+    "env_id": "Isaac-Velocity-Flat-Unitree-Go2-v0",
+    "env_cfg": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.flat_env_cfg:UnitreeGo2FlatEnvCfg",
+    "play_cfg": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.flat_env_cfg:UnitreeGo2FlatEnvCfg_PLAY",
+    "agent_cfg": "isaaclab_tasks.manager_based.locomotion.velocity.config.go2.agents.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg"
+  },
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "policy_dt_s": 0.02,
+    "policy_rate_hz": 50.0
+  },
+  "observation_terms_order": [
+    ["base_lin_vel", 3],
+    ["base_ang_vel", 3],
+    ["projected_gravity", 3],
+    ["velocity_commands", 3],
+    ["joint_pos", 12],
+    ["joint_vel", 12],
+    ["actions", 12]
+  ],
+  "observation_dim": 48,
+  "action": {
+    "term": "JointPositionAction",
+    "joint_names_expr": [".*"],
+    "scale": 0.25,
+    "use_default_offset": true,
+    "default_joint_pos_by_regex": {
+      ".*L_hip_joint": 0.1,
+      ".*R_hip_joint": -0.1,
+      "F[L,R]_thigh_joint": 0.8,
+      "R[L,R]_thigh_joint": 1.0,
+      ".*_calf_joint": -1.5
+    }
+  },
+  "asset_actuator": {
+    "stiffness": 25.0,
+    "damping": 0.5,
+    "effort_limit": 23.5,
+    "velocity_limit": 30.0,
+    "usd": "Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd"
+  },
+  "command_term": {
+    "name": "base_velocity",
+    "training_ranges": {
+      "lin_vel_x": [-1.0, 1.0],
+      "lin_vel_y": [-1.0, 1.0],
+      "ang_vel_z": [-1.0, 1.0]
+    },
+    "dimos_software_cap": 0.5
+  },
+  "deferred_to_c01_native_smoke": [
+    "resolved joint names and articulation order read from the Go2 USD at runtime",
+    "command-term override that disables automatic resampling/heading generation for external velocity control",
+    "base/odometry frame convention used for pose logging",
+    "reset, termination and randomization settings used in the native smoke",
+    "camera mount/extrinsics mapping for RGB capture"
+  ],
+  "note": "The joint_names regex is NOT a resolved joint order; C01 must record the actual articulation order. No rollout was performed in A2."
+}

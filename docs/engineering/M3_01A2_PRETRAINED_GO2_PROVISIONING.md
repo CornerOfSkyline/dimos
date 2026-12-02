@@ -28,15 +28,24 @@ single-part S3 object. Headers are archived in
 
 ## 2. License and provenance
 
-- Isaac Lab `LICENSE` is SPDX **BSD-3-Clause** and additionally says
-  "Please see README.md for additional licensing information"; the archived
-  license text hash is in `config/SHA256SUMS.txt`.
-- The checkpoint is hosted on NVIDIA's public Isaac asset storage and is
-  **NVIDIA-published, not Unitree official**. It is not labelled Unitree
-  official anywhere in this task.
-- Operator approval for downloading and using this NVIDIA artifact was given
-  on 2026-12-03. Redistribution/use beyond this project must follow NVIDIA's
-  terms; this task records provenance, not legal advice.
+- **Framework**: Isaac Lab v2.3.2 is **BSD-3-Clause** (pinned README license
+  section archived as `config/isaaclab_v2.3.2_README.md`; `isaaclab_mimic` is
+  Apache-2.0 but is not used here). The source-file license text is archived
+  as `config/isaaclab_LICENSE.txt`.
+- **Checkpoint/asset rights**: the checkpoint is hosted on NVIDIA's public
+  Isaac asset storage and is governed by the **NVIDIA Isaac Sim Additional
+  Software and Materials License** (proprietary; limited, non-exclusive,
+  revocable, non-transferable, non-sublicensable; use with NVIDIA GPUs).
+  The page is archived as
+  `config/isaacsim_5.1_additional_materials_license.txt`. The framework BSD
+  license does **not** grant redistribution rights for the checkpoint.
+- **No redistribution**: this project uses the checkpoint internally for
+  simulation on NVIDIA GPUs; it does not redistribute or sublicense it. If a
+  future use requires redistribution outside the NVIDIA grant, that is a
+  blocker requiring separate rights-holder approval.
+- The artifact is **NVIDIA-published, not Unitree official**; it is not
+  labelled Unitree official anywhere in this task. Operator approval for
+  downloading and using it was given on 2026-12-03.
 
 ## 3. Format and official export
 
@@ -55,9 +64,16 @@ the state dict only (no optimizer use, no training):
 | Architecture | actor MLP 48 → 128 → 128 → 128 → 12, ELU, no observation normalization |
 | Inference output | deterministic actor mean (TorchScript) |
 
-Offline smoke (`logs/smoke_policy.log`): zeros/ones/random/uniform inputs
-(1×48, 64×48, 512×48) all produce finite 12-dim outputs; repeated inference is
-bit-identical. No Kit, GPU rendering or policy rollout was started.
+Pre-load verification (`logs/verify_policy.log`): the exact checkpoint and
+exported-policy SHA-256 values are checked **before** `torch.load(...,
+weights_only=True)` / `torch.jit.load`, and the exporter SHA-256 is checked
+against the archived official exporter. Fixed-seed multi-input batches
+(zeros/ones/randn-1/randn-64/uniform-256, all 48-dim) produce finite
+1×12/64×12/256×12 outputs with max difference 0.0 versus the reconstructed
+actor. The existing artifact is retained; no re-export was performed.
+The earlier smoke (`logs/smoke_policy.log`) remains as finite/determinism
+evidence only (not cross-actor equivalence). No Kit, GPU rendering or
+simulation rollout was started.
 
 ## 4. Matching deployment configuration (Isaac Lab 2.3.2)
 
@@ -80,9 +96,13 @@ Archived from the installed environment in
 - Commands (training ranges): `lin_vel_x/y` ±1.0, `ang_vel_z` ±1.0. The Dimos
   single-axis ±0.5 cap remains an initial software cap, not a policy
   qualification.
-- Reset/play: the native Play config disables observation corruption and
-  pushing; exact joint order/defaults come from the Go2 USD/articulation at
-  M3-01C.
+- The `joint_names` regex is **not** a resolved joint order. The effective
+  config identity is archived as `config/effective_config.json`; the actual
+  ordered joint names/articulation order, the command-term override for
+  external velocity control, the base/odometry frame, reset/termination/
+  randomization settings and the camera mapping are explicitly deferred to
+  the C01 live smoke. Reset/play uses the native Play config (observation
+  corruption and pushing disabled).
 
 ## 5. Provisioning path and re-fetch
 
@@ -125,9 +145,9 @@ no merge.
 |---|---|---|---|
 | C1 | baseline verified; isolated branch/worktree | PASS | main `3ef7de0`; worktree `dimos_ws-m3-01a2` |
 | C2 | exact artifact downloaded; size and SHA-256 recorded | PASS | §1; `provisioning.json`; headers log |
-| C3 | license/provenance recorded; not Unitree official | PASS | §2; `config/isaaclab_LICENSE.txt` |
-| C4 | format identified; offline load/inference finite; official export | PASS | §3; `logs/export_policy.log`, `logs/smoke_policy.log` |
-| C5 | deployment config extracted and archived with hashes | PASS | §4; `config/` + `SHA256SUMS.txt` |
+| C3 | license/provenance recorded; framework vs asset terms distinguished; not Unitree official; no redistribution assumed | PASS | §2; `config/isaaclab_v2.3.2_README.md`, `config/isaacsim_5.1_additional_materials_license.txt`, `config/isaaclab_LICENSE.txt` |
+| C4 | format identified; pinned hash checked before load; fixed-seed equivalence; official export retained | PASS | §3; `logs/verify_policy.log`, `logs/export_policy.log`, `logs/smoke_policy.log` |
+| C5 | deployment config identity archived; resolved joint order deferred to C01 | PASS | §4; `config/effective_config.json` + `SHA256SUMS.txt` |
 | C6 | provisioning path/re-fetch recorded; no training; no benchmark dependency | PASS | §5; `provisioning.json` flags |
 | C7 | evidence complete; scope restrictions respected | PASS | report + logs/hashes |
 | C8 | M3-01C handoff updated; live gate separately authorized | PASS (handoff) / NOT_RUN (live) | §6 |

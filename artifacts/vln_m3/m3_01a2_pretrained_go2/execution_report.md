@@ -11,7 +11,11 @@
 ## Outcome
 
 The operator-selected NVIDIA Isaac Lab 2.3.2 RSL-RL PPO checkpoint for
-`Isaac-Velocity-Flat-Unitree-Go2-v0` is provisioned and offline-verified:
+`Isaac-Velocity-Flat-Unitree-Go2-v0` is provisioned and offline-verified.
+License review now distinguishes the BSD-3-Clause framework from the
+proprietary NVIDIA Isaac Sim Additional Materials terms for the checkpoint/
+asset (no redistribution assumed), and pinned hashes are checked before load
+with a fixed-seed multi-input equivalence test:
 source URL/headers, size, ETag/MD5 and SHA-256 are recorded; the file is an
 rsl_rl training checkpoint (iter 299), so the actor was rebuilt and exported
 to a deployable TorchScript policy with Isaac Lab's official exporter (no
@@ -61,7 +65,8 @@ approval.
 | format inspection | `torch.jit.load` (fails as expected) then `torch.load` | PASS: rsl_rl training dict, iter 299 | `logs/inspect_checkpoint.log`, `logs/inspect_state_dict.log` |
 | official export | `tools/export_policy.py` via `export_policy_as_jit` | PASS: 48→12, max diff vs actor 0.0 | `logs/export_policy.log` |
 | offline inference smoke | `tools/smoke_policy.py` | PASS: finite/deterministic for zeros/ones/random/uniform | `logs/smoke_policy.log` |
-| config archive | copied Isaac Lab 2.3.2 files + SHA256SUMS | PASS | `config/` |
+| pre-load verification + equivalence | `tools/verify_policy.py` (pinned SHA before load; exporter SHA; fixed-seed 1/64/256 batches) | PASS: max diff 0.0, finite, no re-export | `logs/verify_policy.log` |
+| config archive | copied Isaac Lab 2.3.2 files + SHA256SUMS + `effective_config.json` | PASS | `config/` |
 
 ## Acceptance matrix
 
@@ -69,9 +74,9 @@ approval.
 |---|---|---|---|
 | C1 | baseline verified; isolated branch/worktree | PASS | main `3ef7de0`; `dimos_ws-m3-01a2` |
 | C2 | exact artifact downloaded; size and SHA-256 recorded | PASS | provisioning.json; download_verify.log |
-| C3 | license/provenance recorded; not Unitree official | PASS | config/isaaclab_LICENSE.txt; doc §2 |
-| C4 | format identified; offline load/inference finite; official export | PASS | export_policy.log; smoke_policy.log |
-| C5 | deployment config extracted and archived with hashes | PASS | config/ + SHA256SUMS.txt |
+| C3 | license/provenance recorded; framework vs asset terms distinguished; not Unitree official; no redistribution assumed | PASS | config/isaaclab_v2.3.2_README.md, config/isaacsim_5.1_additional_materials_license.txt, config/isaaclab_LICENSE.txt; doc §2 |
+| C4 | format identified; pinned hashes checked before load; fixed-seed equivalence; official export retained | PASS | verify_policy.log; export_policy.log; smoke_policy.log |
+| C5 | deployment config identity archived; resolved joint order deferred to C01 | PASS | config/effective_config.json + SHA256SUMS.txt |
 | C6 | provisioning path/re-fetch recorded; no training; no benchmark dependency | PASS | doc §5; provisioning.json |
 | C7 | evidence complete; scope restrictions respected | PASS | this report + logs/hashes |
 | C8 | M3-01C handoff updated; live gate separately authorized | PASS (handoff) / NOT_RUN (live) | doc §6 |
@@ -85,8 +90,9 @@ approval.
 - Exact joint ordering/defaults must be confirmed from the Go2 USD/articulation
   inside Isaac at M3-01C; the archived config gives the name patterns and
   values.
-- Live Kit launch, policy rollout, stop/settling measurement and any physical
-  claim remain NOT_RUN (M3-01C, separate authorization).
+- No simulation rollout was performed in A2 (offline inference only). Live Kit
+  launch, policy rollout, stop/settling measurement and any physical claim
+  remain NOT_RUN (M3-01C, separate authorization).
 
 ## Scope compliance
 

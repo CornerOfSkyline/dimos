@@ -47,7 +47,13 @@
     "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/export_policy.log",
     "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/smoke_policy.log",
     "artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.md",
-    "artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.json"
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/verify_policy.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/effective_config.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_v2.3.2_README.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaacsim_5.1_additional_materials_license.html",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaacsim_5.1_additional_materials_license.txt"
   ],
   "commits": [
     {
@@ -93,6 +99,15 @@
       "status": "PASS"
     },
     {
+      "name": "pre-load hash verification and fixed-seed equivalence",
+      "command": "vln_isaac51 python tools/verify_policy.py --checkpoint ... --policy ... --exporter ...",
+      "environment": "vln_isaac51, CPU, no Kit",
+      "exit_code": 0,
+      "result": "pinned checkpoint/policy/exporter SHA-256 checked before load (weights_only=True); fixed-seed 1/64/256 batches fit 48->12 finite; max diff vs actor 0.0; no re-export",
+      "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+      "status": "PASS"
+    },
+    {
       "name": "execution report schema validation",
       "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.json",
       "environment": "local workspace",
@@ -116,21 +131,21 @@
     },
     {
       "id": "C3",
-      "item": "license/provenance recorded; not Unitree official",
+      "item": "license/provenance recorded; framework vs asset terms distinguished; not Unitree official; no redistribution assumed",
       "status": "PASS",
-      "evidence": "config/isaaclab_LICENSE.txt; provisioning.json license note; doc section 2"
+      "evidence": "config/isaaclab_v2.3.2_README.md; config/isaacsim_5.1_additional_materials_license.txt; config/isaaclab_LICENSE.txt; doc section 2"
     },
     {
       "id": "C4",
-      "item": "format identified; offline load/inference finite; official export",
+      "item": "format identified; pinned hashes checked before load; fixed-seed equivalence; official export retained",
       "status": "PASS",
-      "evidence": "logs/export_policy.log; logs/smoke_policy.log"
+      "evidence": "logs/verify_policy.log; logs/export_policy.log; logs/smoke_policy.log"
     },
     {
       "id": "C5",
-      "item": "deployment config extracted and archived with hashes",
+      "item": "deployment config identity archived; resolved joint order deferred to C01",
       "status": "PASS",
-      "evidence": "config/ + SHA256SUMS.txt"
+      "evidence": "config/effective_config.json + SHA256SUMS.txt"
     },
     {
       "id": "C6",
@@ -163,16 +178,21 @@
     "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/export_policy.log",
     "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/smoke_policy.log",
     "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/export_policy.py",
-    "docs/engineering/M3_01A2_PRETRAINED_GO2_PROVISIONING.md"
+    "docs/engineering/M3_01A2_PRETRAINED_GO2_PROVISIONING.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/effective_config.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_v2.3.2_README.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaacsim_5.1_additional_materials_license.txt"
   ],
   "known_issues": [
     "The artifact is NVIDIA-published, not Unitree official; it is used under explicit operator approval.",
+    "Checkpoint/asset use is governed by the proprietary NVIDIA Isaac Sim Additional Software and Materials License; this project does not redistribute or sublicense the checkpoint. Future redistribution would require separate rights-holder approval.",
     "The published checkpoint is an rsl_rl training checkpoint; the deployable policy is the official-exporter TorchScript policy.pt produced here (no training).",
-    "Exact Go2 joint ordering/defaults must be confirmed from the USD/articulation inside Isaac at M3-01C; the archived config records the name patterns and values.",
-    "Live Kit launch, policy rollout, stop/settling measurement and any physical claim remain NOT_RUN and require separate M3-01C authorization."
+    "Exact Go2 joint ordering/defaults and the command-term override are deferred to the C01 native smoke; the archived config records the effective values and name patterns.",
+    "No simulation rollout was performed in A2 (offline inference only); live Kit launch, policy rollout and stop/settling remain M3-01C."
   ],
   "blocked_items": [
-    "M3-01C live Isaac integration — separate authorization required; not executed"
+    "M3-01C live Isaac integration \u2014 separate authorization required; not executed"
   ],
   "execution_status": "REVIEW_READY",
   "merge_authorized": false

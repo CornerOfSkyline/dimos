@@ -19,7 +19,18 @@
     "checkpoint_bytes": 983322,
     "checkpoint_format": "rsl_rl training checkpoint dict (model_state_dict, optimizer_state_dict, iter, infos)",
     "checkpoint_iter": 299,
-    "license_note": "Isaac Lab LICENSE is SPDX BSD-3-Clause and additionally says 'Please see README.md for additional licensing information'; the checkpoint is hosted on NVIDIA's public Isaac asset storage. Operator approved its use. It is NVIDIA-published, not Unitree official."
+    "license_note": "Isaac Lab LICENSE is SPDX BSD-3-Clause and additionally says 'Please see README.md for additional licensing information'; the checkpoint is hosted on NVIDIA's public Isaac asset storage. Operator approved its use. It is NVIDIA-published, not Unitree official.",
+    "license": {
+      "framework": "Isaac Lab is BSD-3-Clause (README v2.3.2 license section; isaaclab_mimic is Apache-2.0 but is not used here)",
+      "checkpoint_asset_terms": "NVIDIA Isaac Sim Additional Software and Materials License (proprietary; limited, non-exclusive, revocable, non-transferable, non-sublicensable license for use with NVIDIA GPUs)",
+      "checkpoint_asset_terms_url": "https://docs.isaacsim.omniverse.nvidia.com/5.1.0/common/license-isaac-sim-additional.html",
+      "archived_readme": "config/isaaclab_v2.3.2_README.md",
+      "archived_asset_terms": "config/isaacsim_5.1_additional_materials_license.txt",
+      "redistribution_allowed": false,
+      "intended_use": "internal Dimos-VLN simulation on NVIDIA GPUs; no redistribution or sublicensing",
+      "blocker": false,
+      "caveat": "If the project later needs to redistribute or sublicense the checkpoint outside the NVIDIA license grant, that is a blocker requiring separate rights-holder approval."
+    }
   },
   "export": {
     "needed": true,
@@ -156,9 +167,37 @@
     "action_application": "joint position targets = default_joint_pos + 0.25 * policy_output, applied at 50 Hz (4 x 0.005 s sim steps)",
     "reset_play": "native Isaac Lab Go2 Flat Play config disables observation corruption and pushing; exact reset/joint defaults from UNITREE_GO2_CFG",
     "live_gate": "M3-01C only; separate operator authorization; no Kit launch or policy execution in M3-01A2",
-    "not_used": "no vln_benchmark controller/runtime dependency; no training or fine-tuning"
+    "not_used": "no vln_benchmark controller/runtime dependency; no training or fine-tuning; no simulation rollout in A2 (offline inference only)",
+    "config_identity": "artifacts/vln_m3/m3_01a2_pretrained_go2/config/effective_config.json",
+    "deferred_to_c01": [
+      "resolved joint names/articulation order from the Go2 USD",
+      "command-term override disabling automatic command generation",
+      "base/odometry frame convention",
+      "reset/termination/randomization settings",
+      "camera mount/extrinsics mapping"
+    ]
   },
   "no_training": true,
   "no_kit_launch": true,
-  "no_vln_benchmark_dependency": true
+  "no_vln_benchmark_dependency": true,
+  "verification": {
+    "script": "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/verify_policy.py",
+    "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+    "checkpoint_sha256_checked_before_load": true,
+    "policy_sha256_checked_before_jit_load": true,
+    "exporter_sha256_checked": true,
+    "weights_only_load": true,
+    "fixed_seed_cases": [
+      "zeros_1",
+      "ones_1",
+      "randn_1",
+      "randn_64",
+      "uniform_256"
+    ],
+    "all_finite": true,
+    "max_abs_diff_vs_actor": 0.0,
+    "reexported": false,
+    "artifact_pin_unchanged": true
+  },
+  "no_simulation_rollout": true
 }
