@@ -42,7 +42,7 @@ import math
 import struct
 from typing import Any
 
-PROTOCOL_VERSION = "dimos.isaac_go2/0.2.0"
+PROTOCOL_VERSION = "dimos.isaac_go2/0.3.0"
 MAX_FRAME_BYTES = 1_048_576  # 1 MiB
 MAX_ABS_VEL = 0.5  # m/s and rad/s (initial software cap, single-axis only)
 MAX_TTL_S = 1.0
@@ -70,6 +70,7 @@ ACK_STATUSES = ("accepted", "applied", "rejected", "observed_rest", "already_sto
 ERROR_CODES = (
     "bad_version", "bad_frame", "bad_message", "not_ready", "not_armed",
     "lease_expired", "stale_telemetry", "faulted", "bad_state", "queue_full",
+    "stale_run",
 )
 
 #: The exact top-level keys an observation may carry. Anything else is a
@@ -359,11 +360,12 @@ def validate_hello(message: dict[str, Any]) -> str:
 
 
 def welcome(session_epoch: int, capabilities: dict[str, bool], rgb_mode: dict[str, Any],
-            *, terminal: bool = False, terminal_reason: str | None = None,
-            armed: bool = False) -> dict[str, Any]:
+            *, server_id: str, terminal: bool = False,
+            terminal_reason: str | None = None, armed: bool = False) -> dict[str, Any]:
     message: dict[str, Any] = {
         "v": PROTOCOL_VERSION, "type": "welcome",
         "session_epoch": int(session_epoch),
+        "server_id": server_id,
         "capabilities": dict(capabilities),
         "rgb": validate_rgb_mode(rgb_mode),
         "armed": bool(armed),
@@ -383,6 +385,7 @@ def validate_welcome(message: dict[str, Any]) -> dict[str, Any]:
         raise ProtocolError("bad_message", "welcome.terminal_reason must be a string")
     return {
         "session_epoch": _epoch(message.get("session_epoch")),
+        "server_id": _str_field("server_id", message.get("server_id"), max_len=64),
         "capabilities": validate_capabilities(message.get("capabilities")),
         "rgb_mode": validate_rgb_mode(message.get("rgb")),
         "armed": _bool_field("welcome.armed", message.get("armed", False)),
@@ -391,10 +394,11 @@ def validate_welcome(message: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def arm(*, session_epoch: int, run_id: str, lease_ttl_s: float) -> dict[str, Any]:
+def arm(*, session_epoch: int, run_id: str, lease_ttl_s: float,
+        server_id: str) -> dict[str, Any]:
     return {"v": PROTOCOL_VERSION, "type": "arm",
             "session_epoch": int(session_epoch), "run_id": str(run_id),
-            "lease_ttl_s": float(lease_ttl_s)}
+            "lease_ttl_s": float(lease_ttl_s), "server_id": str(server_id)}
 
 
 def validate_arm(message: dict[str, Any]) -> dict[str, Any]:
@@ -405,20 +409,25 @@ def validate_arm(message: dict[str, Any]) -> dict[str, Any]:
                             f"lease_ttl_s {lease} outside [{MIN_LEASE_S}, {MAX_LEASE_S}]")
     return {"session_epoch": _epoch(message.get("session_epoch")),
             "run_id": _str_field("run_id", message.get("run_id")),
-            "lease_ttl_s": lease}
+            "lease_ttl_s": lease,
+            "server_id": _str_field("server_id", message.get("server_id"),
+                                    max_len=64)}
 
 
-def armed(*, session_epoch: int, run_id: str, lease_s: float) -> dict[str, Any]:
+def armed(*, session_epoch: int, run_id: str, lease_s: float,
+          generation: int) -> dict[str, Any]:
     return {"v": PROTOCOL_VERSION, "type": "armed",
             "session_epoch": int(session_epoch), "run_id": run_id,
-            "lease_s": float(lease_s)}
+            "lease_s": float(lease_s), "generation": int(generation)}
 
 
 def validate_armed(message: dict[str, Any]) -> dict[str, Any]:
     _require_type(message, "armed")
     return {"session_epoch": _epoch(message.get("session_epoch")),
             "run_id": _str_field("run_id", message.get("run_id")),
-            "lease_s": _finite("lease_s", message.get("lease_s"))}
+            "lease_s": _finite("lease_s", message.get("lease_s")),
+            "generation": _int_field("generation", message.get("generation"),
+                                     minimum=1)}
 
 
 def renew(*, session_epoch: int, run_id: str) -> dict[str, Any]:
@@ -432,25 +441,30 @@ def validate_renew(message: dict[str, Any]) -> dict[str, Any]:
             "run_id": _str_field("run_id", message.get("run_id"))}
 
 
-def renewed(*, session_epoch: int, run_id: str, lease_s: float) -> dict[str, Any]:
+def renewed(*, session_epoch: int, run_id: str, lease_s: float,
+            generation: int) -> dict[str, Any]:
     return {"v": PROTOCOL_VERSION, "type": "renewed",
             "session_epoch": int(session_epoch), "run_id": run_id,
-            "lease_s": float(lease_s)}
+            "lease_s": float(lease_s), "generation": int(generation)}
 
 
 def validate_renewed(message: dict[str, Any]) -> dict[str, Any]:
     _require_type(message, "renewed")
     return {"session_epoch": _epoch(message.get("session_epoch")),
             "run_id": _str_field("run_id", message.get("run_id")),
-            "lease_s": _finite("lease_s", message.get("lease_s"))}
+            "lease_s": _finite("lease_s", message.get("lease_s")),
+            "generation": _int_field("generation", message.get("generation"),
+                                     minimum=1)}
 
 
 def command(*, session_epoch: int, command_id: str, seq: int,
-            vx: float, vy: float, yaw_rate: float, ttl_s: float) -> dict[str, Any]:
+            vx: float, vy: float, yaw_rate: float, ttl_s: float,
+            run_id: str, generation: int) -> dict[str, Any]:
     return {"v": PROTOCOL_VERSION, "type": "command",
             "session_epoch": int(session_epoch), "command_id": command_id,
             "seq": int(seq), "vx": float(vx), "vy": float(vy),
-            "yaw_rate": float(yaw_rate), "ttl_s": float(ttl_s)}
+            "yaw_rate": float(yaw_rate), "ttl_s": float(ttl_s),
+            "run_id": str(run_id), "generation": int(generation)}
 
 
 def validate_command(message: dict[str, Any]) -> dict[str, Any]:
@@ -473,6 +487,9 @@ def validate_command(message: dict[str, Any]) -> dict[str, Any]:
         "command_id": _str_field("command_id", message.get("command_id")),
         "seq": _int_field("seq", message.get("seq"), minimum=0),
         "vx": vx, "vy": vy, "yaw_rate": wz, "ttl_s": ttl,
+        "run_id": _str_field("run_id", message.get("run_id")),
+        "generation": _int_field("generation", message.get("generation"),
+                                 minimum=1),
     }
 
 

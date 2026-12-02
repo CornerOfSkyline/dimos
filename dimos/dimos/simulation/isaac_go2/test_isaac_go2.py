@@ -24,6 +24,8 @@ from collections.abc import Callable
 import json
 import math
 import os
+import signal
+import socket
 import struct
 import subprocess
 import sys
@@ -49,6 +51,7 @@ from dimos.simulation.isaac_go2.server import (
     IsaacGo2Server,
     IsaacGo2ServerCore,
     IsaacRuntimeBackend,
+    StaticRunAuthority,
     main as server_main,
 )
 from dimos.simulation.isaac_go2.transport import (
@@ -68,6 +71,15 @@ def _wait_for(predicate: Callable[[], bool], timeout: float = 3.0) -> bool:
     return False
 
 
+TEST_AUTHORITY = StaticRunAuthority(("run-1", "run-2", "r1"))
+
+
+def _core(backend: Any = None, **kwargs: Any) -> IsaacGo2ServerCore:
+    return IsaacGo2ServerCore(backend or FakeRuntimeBackend(),
+                              authority=kwargs.pop("authority", TEST_AUTHORITY),
+                              **kwargs)
+
+
 def _welcome(core: IsaacGo2ServerCore) -> dict[str, Any]:
     out = core.handle(protocol.hello(), now=0.0)
     assert out and out[0]["type"] == "welcome"
@@ -77,16 +89,19 @@ def _welcome(core: IsaacGo2ServerCore) -> dict[str, Any]:
 def _arm(core: IsaacGo2ServerCore, run_id: str = "run-1", *,
          epoch: int = 1, now: float = 0.0, lease_s: float = 2.0) -> dict[str, Any]:
     out = core.handle(protocol.arm(session_epoch=epoch, run_id=run_id,
-                                   lease_ttl_s=lease_s), now=now)
+                                   lease_ttl_s=lease_s,
+                                   server_id=core.server_id), now=now)
     assert out and out[0]["type"] == "armed", out
     return out[0]
 
 
 def _command(epoch: int = 1, command_id: str = "c1", seq: int = 0,
              vx: float = 0.2, vy: float = 0.0, yaw_rate: float = 0.0,
-             ttl_s: float = 0.5) -> dict[str, Any]:
+             ttl_s: float = 0.5, run_id: str = "run-1",
+             generation: int = 1) -> dict[str, Any]:
     return protocol.command(session_epoch=epoch, command_id=command_id, seq=seq,
-                            vx=vx, vy=vy, yaw_rate=yaw_rate, ttl_s=ttl_s)
+                            vx=vx, vy=vy, yaw_rate=yaw_rate, ttl_s=ttl_s,
+                            run_id=run_id, generation=generation)
 
 
 class _FakeClock:
@@ -171,14 +186,18 @@ class TestProtocolFraming:
         messages = [
             protocol.hello(),
             protocol.welcome(1, dict(FAKE_CAPABILITIES),
-                             protocol.make_rgb_mode(64, 36)),
+                             protocol.make_rgb_mode(64, 36),
+                             server_id="s1"),
             protocol.welcome(2, dict(FAKE_CAPABILITIES),
-                             protocol.make_rgb_mode(64, 36), terminal=True,
-                             terminal_reason="stop", armed=True),
-            protocol.arm(session_epoch=1, run_id="r1", lease_ttl_s=1.0),
-            protocol.armed(session_epoch=1, run_id="r1", lease_s=1.0),
+                             protocol.make_rgb_mode(64, 36), server_id="s1",
+                             terminal=True, terminal_reason="stop", armed=True),
+            protocol.arm(session_epoch=1, run_id="r1", lease_ttl_s=1.0,
+                               server_id="s1"),
+            protocol.armed(session_epoch=1, run_id="r1", lease_s=1.0,
+                           generation=1),
             protocol.renew(session_epoch=1, run_id="r1"),
-            protocol.renewed(session_epoch=1, run_id="r1", lease_s=1.0),
+            protocol.renewed(session_epoch=1, run_id="r1", lease_s=1.0,
+                                       generation=1),
             _command(),
             protocol.stop_command(session_epoch=1, command_id="s1", seq=1),
             protocol.ack(session_epoch=1, command_id="c1", seq=0, status="applied"),
@@ -348,7 +367,7 @@ class TestProtocolValidation:
             protocol.validate_calibration({**calib, "R": [float("nan")] * 9})
 
     def test_pose_and_tf_validation(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         frame = core.observation(wall_time=1.0)
         assert protocol.validate_pose(frame["pose"])["frame_id"] == "odom"
@@ -364,7 +383,7 @@ class TestProtocolValidation:
 
 
 def _observation(**overrides: Any) -> dict[str, Any]:
-    core = IsaacGo2ServerCore(FakeRuntimeBackend())
+    core = _core(FakeRuntimeBackend())
     _welcome(core)
     frame = core.observation(wall_time=time.time())
     frame.update(overrides)
@@ -429,7 +448,7 @@ class TestObservationSchema:
 class TestServerCore:
     def test_command_before_arm_rejected(self) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         _welcome(core)
         core.observation(wall_time=time.time())
         out = core.handle(_command(), now=0.1)
@@ -440,7 +459,7 @@ class TestServerCore:
     def test_command_requires_fresh_observation(self) -> None:
         clock = _FakeClock(0.0)
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend, clock=clock,
+        core = _core(backend, clock=clock,
                                   observation_freshness_s=0.5)
         _welcome(core)
         _arm(core, now=0.0)
@@ -454,7 +473,7 @@ class TestServerCore:
     def test_arm_renew_and_lease_expiry(self) -> None:
         clock = _FakeClock(0.0)
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend, clock=clock)
+        core = _core(backend, clock=clock)
         _welcome(core)
         _arm(core, now=10.0, lease_s=0.5)
         core.observation(wall_time=time.time())
@@ -471,7 +490,7 @@ class TestServerCore:
 
     def test_ttl_expiry_is_recoverable(self) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -486,7 +505,7 @@ class TestServerCore:
 
     def test_stop_priority_and_terminal_latch(self) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -509,7 +528,7 @@ class TestServerCore:
 
     def test_observed_rest_ack(self) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -525,7 +544,7 @@ class TestServerCore:
 
     def test_reset_and_rearm(self) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -539,14 +558,16 @@ class TestServerCore:
         assert "terminal" not in welcome
         old = core.handle(_command(epoch=1, seq=5), now=base + 0.2)
         assert old[0]["code"] == "bad_state"
-        _arm(core, epoch=2, now=base + 0.3)
+        armed = _arm(core, epoch=2, now=base + 0.3)
         core.observation(wall_time=time.time())
-        out = core.handle(_command(epoch=2, command_id="c9", seq=0), now=base + 0.4)
+        out = core.handle(_command(epoch=2, command_id="c9", seq=0,
+                                   generation=armed["generation"]),
+                          now=base + 0.4)
         assert out[-1]["status"] == "applied"
 
     def test_disconnect_latches(self) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -562,7 +583,7 @@ class TestServerCore:
     def test_backend_failure_faults_and_zeroes(self) -> None:
         backend = FakeRuntimeBackend()
         backend.fail_next = True
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -580,10 +601,10 @@ class TestServerCore:
     def test_slow_backend_never_reaches_applied(self) -> None:
         clock = _FakeClock(100.0)
         backend = FakeRuntimeBackend(apply_delay_s=0.02)
-        core = IsaacGo2ServerCore(backend, clock=clock,
+        core = _core(backend, clock=clock,
                                   backend_timeout_s=1.0)
         _welcome(core)
-        _arm(core, now=0.0)
+        _arm(core, now=100.0, lease_s=5.0)
         core.observation(wall_time=time.time())
         # Advance the injected clock past the TTL while apply() completes.
         original_apply = backend.apply
@@ -593,7 +614,7 @@ class TestServerCore:
             clock.advance(0.05)
 
         backend.apply = slow_apply  # type: ignore[method-assign]
-        out = core.handle(_command(ttl_s=0.01), now=0.0)
+        out = core.handle(_command(ttl_s=0.01), now=100.0)
         assert out[0]["status"] == "accepted"
         assert not any(frame.get("status") == "applied" for frame in out)
         assert out[-1]["type"] == "watchdog"
@@ -602,7 +623,7 @@ class TestServerCore:
 
     def test_backend_timeout_faults(self) -> None:
         backend = FakeRuntimeBackend(apply_delay_s=0.02)
-        core = IsaacGo2ServerCore(backend, backend_timeout_s=0.005)
+        core = _core(backend, backend_timeout_s=0.005)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -614,7 +635,7 @@ class TestServerCore:
 
     def test_bounded_command_id_memory(self) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend, observation_freshness_s=1e9)
+        core = _core(backend, observation_freshness_s=1e9)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -626,7 +647,7 @@ class TestServerCore:
     def test_stale_telemetry_revokes_current_motion(self) -> None:
         clock = _FakeClock(0.0)
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend, clock=clock,
+        core = _core(backend, clock=clock,
                                   observation_freshness_s=0.5)
         _welcome(core)
         _arm(core, now=0.0)
@@ -641,7 +662,7 @@ class TestServerCore:
 
     def test_stop_during_inflight_apply(self) -> None:
         backend = FakeRuntimeBackend(apply_delay_s=0.05)
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         base = time.monotonic()
         _welcome(core)
         _arm(core, now=base)
@@ -667,8 +688,109 @@ class TestServerCore:
                               now=time.monotonic())
         assert blocked[0]["code"] == "bad_state"
 
+    def test_server_default_deny_and_server_binding(self) -> None:
+        backend = FakeRuntimeBackend()
+        core = IsaacGo2ServerCore(backend)  # default deny-all
+        _welcome(core)
+        denied = core.handle(protocol.arm(session_epoch=1, run_id="run-1",
+                                          lease_ttl_s=1.0,
+                                          server_id=core.server_id), now=0.0)
+        assert denied[0]["code"] == "not_armed"
+        assert backend.nonzero_dispatches == 0
+        other = _core()
+        _welcome(other)
+        wrong = other.handle(protocol.arm(session_epoch=1, run_id="run-1",
+                                          lease_ttl_s=1.0,
+                                          server_id="not-this-server"), now=0.0)
+        assert wrong[0]["code"] == "stale_run"
+
+    def test_rearm_and_run_identity_rejected(self) -> None:
+        core = _core()
+        base = time.monotonic()
+        _welcome(core)
+        _arm(core, now=base)
+        core.observation(wall_time=time.time())
+        assert core.handle(_command(), now=base)[-1]["status"] == "applied"
+        rearm = core.handle(protocol.arm(session_epoch=1, run_id="run-2",
+                                         lease_ttl_s=1.0,
+                                         server_id=core.server_id), now=base + 0.1)
+        assert rearm[0]["code"] == "bad_state"
+        wrong_run = core.handle(_command(command_id="c2", seq=1, run_id="run-2",
+                                         generation=1), now=base + 0.1)
+        assert wrong_run[0]["reason"] == "stale_run"
+        wrong_gen = core.handle(_command(command_id="c3", seq=2, run_id="run-1",
+                                         generation=99), now=base + 0.1)
+        assert wrong_gen[0]["reason"] == "stale_run"
+
+    def test_restart_replay_rejected(self) -> None:
+        old = _core()
+        _welcome(old)
+        _arm(old)
+        old_server_id = old.server_id
+        new = _core()
+        _welcome(new)
+        assert new.server_id != old_server_id
+        replay_arm = new.handle(protocol.arm(session_epoch=1, run_id="run-1",
+                                             lease_ttl_s=1.0,
+                                             server_id=old_server_id), now=0.0)
+        assert replay_arm[0]["code"] == "stale_run"
+        unarmed = new.handle(_command(), now=0.0)
+        assert unarmed[0]["reason"] == "not_armed"
+
+    def test_late_apply_after_cancel_is_discarded(self) -> None:
+        backend = FakeRuntimeBackend()
+        backend.apply_gate = threading.Event()
+        core = _core(backend)
+        base = time.monotonic()
+        _welcome(core)
+        _arm(core, now=base)
+        core.observation(wall_time=time.time())
+        command_result: dict[str, Any] = {}
+
+        def run_command() -> None:
+            command_result["frames"] = core.handle(
+                _command(ttl_s=0.5), now=time.monotonic())
+
+        command_thread = threading.Thread(target=run_command)
+        command_thread.start()
+        assert backend.apply_started.wait(timeout=2.0)
+        stop_result: dict[str, Any] = {}
+
+        def run_stop() -> None:
+            stop_result["frames"] = core.handle(
+                protocol.stop_command(session_epoch=1, command_id="s1", seq=1),
+                now=time.monotonic())
+
+        stop_thread = threading.Thread(target=run_stop)
+        stop_thread.start()
+        time.sleep(0.05)
+        backend.apply_gate.set()
+        command_thread.join(timeout=2.0)
+        stop_thread.join(timeout=2.0)
+        assert not command_thread.is_alive() and not stop_thread.is_alive()
+        frames = command_result["frames"]
+        assert not any(frame.get("status") == "applied" for frame in frames)
+        assert any(frame.get("reason") in ("terminal_latched", "stale_run")
+                   for frame in frames)
+        assert stop_result["frames"][0]["status"] == "accepted"
+        assert core.terminal_latched is True
+        assert core.current is None
+        assert backend.velocity == (0.0, 0.0, 0.0)
+
+    def test_queued_receipt_lease_expiry(self) -> None:
+        clock = _FakeClock(0.0)
+        core = _core(clock=clock)
+        _welcome(core)
+        _arm(core, now=0.0, lease_s=0.1)
+        core.observation(wall_time=time.time())
+        clock.advance(0.2)  # the command sat in the queue past the lease
+        out = core.handle(_command(ttl_s=1.0), now=0.0)
+        assert out[0]["reason"] == "lease_expired"
+        assert core.armed is False
+        assert core.run_generation == 2
+
     def test_observation_labels_truth_and_has_no_gt(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         frame = core.observation(wall_time=100.0)
         assert set(frame).issubset(protocol.OBSERVATION_KEYS)
@@ -688,7 +810,7 @@ class TestServerCore:
             backend.apply(0.1, 0.0, 0.0)
         with pytest.raises(NotImplementedError):
             backend.stop()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         with pytest.raises(NotImplementedError):
             core.advance_simulation(0.1)
 
@@ -704,7 +826,7 @@ class TestClientCore:
         client = IsaacGo2ClientCore(link.send, freshness_s=freshness_s)
         welcome = protocol.welcome(
             1, capabilities or dict(FAKE_CAPABILITIES),
-            protocol.make_rgb_mode(64, 36))
+            protocol.make_rgb_mode(64, 36), server_id="s1")
         client.on_frame(welcome)
         return client, link, welcome
 
@@ -718,7 +840,8 @@ class TestClientCore:
         client.hello()
         assert link.take_client_frame()["type"] == "hello"
         client.on_frame(protocol.welcome(7, {"rgb": True},
-                                         protocol.make_rgb_mode(4, 4)))
+                                         protocol.make_rgb_mode(4, 4),
+                                         server_id="s1"))
         assert client.connected is True
         assert client.session_epoch == 7
         assert client.capabilities == {"rgb": True}
@@ -728,9 +851,15 @@ class TestClientCore:
         client.arm("run-1", lease_ttl_s=1.0)
         frame = link.take_client_frame()
         assert frame["type"] == "arm" and frame["run_id"] == "run-1"
-        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0))
+        assert frame["server_id"] == "s1"
+        assert client.armed is False  # request sent, not yet confirmed
+        assert client.pending_run_id == "run-1"
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0,
+                                           generation=1))
         assert client.armed is True
         assert client.run_id == "run-1"
+        assert client.run_generation == 1
+        assert client.pending_run_id is None
 
     def test_arm_before_welcome_rejected(self) -> None:
         client = IsaacGo2ClientCore(lambda message: None)
@@ -742,29 +871,33 @@ class TestClientCore:
         client.arm("run-1")
         with pytest.raises(IsaacGo2ConnectionError):
             client.on_frame(protocol.armed(session_epoch=1, run_id="run-2",
-                                           lease_s=1.0))
+                                           lease_s=1.0, generation=1))
 
     def test_nonzero_requires_arm_and_fresh_observation(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         client, link, _ = self._client()
         with pytest.raises(IsaacGo2ConnectionError):
             client.send_velocity(0.2, 0.0, 0.0)
         client.arm("run-1")
         link.take_client_frame()
-        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0))
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0,
+                                           generation=1))
         with pytest.raises(IsaacGo2ConnectionError):
             client.send_velocity(0.2, 0.0, 0.0)
         event = client.on_frame(core.observation(wall_time=time.time()))
         assert event is not None and event["stale"] is False
         client.send_velocity(0.2, 0.0, 0.0)
-        assert link.take_client_frame()["type"] == "command"
+        frame = link.take_client_frame()
+        assert frame["type"] == "command"
+        assert frame["run_id"] == "run-1" and frame["generation"] == 1
 
     def test_stop_latches_before_send(self) -> None:
         client, link, _ = self._client()
         client.arm("run-1")
         link.take_client_frame()
-        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0))
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0,
+                                           generation=1))
         assert client.armed is True
         client.send_stop()
         assert client.terminal is True
@@ -779,7 +912,8 @@ class TestClientCore:
 
         client = IsaacGo2ClientCore(broken_send)
         client.on_frame(protocol.welcome(1, dict(FAKE_CAPABILITIES),
-                                         protocol.make_rgb_mode(64, 36)))
+                                         protocol.make_rgb_mode(64, 36),
+                                         server_id="s1"))
         with pytest.raises(TransportError):
             client.send_stop()
         assert client.terminal is True
@@ -795,7 +929,7 @@ class TestClientCore:
             client.send_velocity(0.2, 0.0, 0.0)
 
     def test_observation_freshness_and_sequence(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         client, _, _ = self._client(freshness_s=1.0)
         fresh = client.on_frame(core.observation(wall_time=100.0), now=100.5)
@@ -814,12 +948,13 @@ class TestClientCore:
         assert client.ready_for_motion is False
 
     def test_stale_capture_cannot_extend_freshness(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         client, _, _ = self._client(freshness_s=1.0)
         client.on_frame(core.observation(wall_time=100.0), now=100.2)
         client.arm("run-1")
-        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=5.0))
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=5.0,
+                                           generation=1))
         with pytest.raises(IsaacGo2ConnectionError):
             client.send_velocity(0.2, 0.0, 0.0, now=102.0)
         # A stale observation received later must not restore readiness.
@@ -827,14 +962,15 @@ class TestClientCore:
         assert client.ready_for_motion is False
 
     def test_epoch_change_resets_sequence(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         client, _, _ = self._client()
         client.on_frame(core.observation(wall_time=time.time()))
         core.reset()
         _welcome(core)
         client.on_frame(protocol.welcome(2, dict(FAKE_CAPABILITIES),
-                                         protocol.make_rgb_mode(64, 36)))
+                                         protocol.make_rgb_mode(64, 36),
+                                         server_id="s1"))
         event = client.on_frame(core.observation(wall_time=time.time()))
         assert event is not None and event["stale"] is False
 
@@ -845,7 +981,7 @@ class TestClientCore:
                                          seq=0, status="applied"))
 
     def test_missing_declared_rgb_is_a_violation(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         caps = dict(FAKE_CAPABILITIES)
         client, _, _ = self._client(capabilities=caps)
@@ -857,19 +993,21 @@ class TestClientCore:
     def test_watchdog_lease_expired_clears_armed(self) -> None:
         client, _, _ = self._client()
         client.arm("run-1")
-        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0))
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=1.0,
+                                           generation=1))
         assert client.armed is True
         client.on_frame(protocol.watchdog(session_epoch=1,
                                           reason="lease_expired", ts=1.0))
         assert client.armed is False
 
     def test_concurrent_commands_are_serialized(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         _welcome(core)
         client, link, _ = self._client()
         client.arm("run-1")
         link.take_client_frame()
-        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=5.0))
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1", lease_s=5.0,
+                                           generation=1))
         client.on_frame(core.observation(wall_time=time.time()))
         barrier = threading.Barrier(4)
 
@@ -917,9 +1055,51 @@ class TestTransportEndpoint:
                 parse_endpoint(endpoint)
 
     def test_server_refuses_non_loopback(self) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
+        server = IsaacGo2Server("0.0.0.0:9000", core)
         with pytest.raises(ValueError):
-            IsaacGo2Server("0.0.0.0:9000", core).serve_forever()
+            server._bind()
+        server.shutdown()
+
+    def test_full_queue_shutdown_does_not_block(self, tmp_path: Any) -> None:
+        core = _core()
+        server = IsaacGo2Server(f"unix://{tmp_path}/q.sock", core)
+        for i in range(16):
+            server._commands.put_nowait((_command(command_id=f"q{i}", seq=i), 0.0))
+        started = time.monotonic()
+        errors = server.shutdown()
+        assert time.monotonic() - started < 5.0
+        assert errors == []
+
+    def test_bind_refuses_existing_endpoint(self, tmp_path: Any) -> None:
+        path = str(tmp_path / "owned.sock")
+        owner = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        owner.bind(path)
+        owner.listen(1)
+        try:
+            server = IsaacGo2Server(f"unix://{path}", _core())
+            with pytest.raises(ValueError):
+                server._bind()
+            assert os.path.exists(path)  # never unlinked by us
+        finally:
+            owner.close()
+            os.unlink(path)
+
+    def test_cleanup_does_not_unlink_replaced_endpoint(self, tmp_path: Any) -> None:
+        path = str(tmp_path / "replaced.sock")
+        server = IsaacGo2Server(f"unix://{path}", _core())
+        srv = server._bind()
+        os.unlink(path)
+        replacement = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        replacement.bind(path)
+        replacement.listen(1)
+        try:
+            srv.close()
+            server.shutdown()
+            assert os.path.exists(path)  # a different inode owns it
+        finally:
+            replacement.close()
+            os.unlink(path)
 
     def test_main_requires_fake(self) -> None:
         with pytest.raises(SystemExit) as exc:
@@ -943,7 +1123,7 @@ class TestSocketLoopback:
 
     def test_end_to_end_authorized_motion_and_streams(self, tmp_path: Any) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         server, endpoint = self._server(tmp_path, core)
         module = IsaacGo2Connection(endpoint=endpoint, ttl_s=0.5,
                                     freshness_s=2.0, lease_ttl_s=2.0)
@@ -967,7 +1147,9 @@ class TestSocketLoopback:
             # Deny-all default still blocks arming.
             assert module.arm("run-1")["armed"] is False
             module.authority = _AllowAll()
-            assert module.arm("run-1")["armed"] is True
+            armed_request = module.arm("run-1")
+            assert armed_request["request_sent"] is True
+            assert armed_request["armed"] is False  # confirmed by ACK only
             assert _wait_for(lambda: module.status()["armed"])
             assert (os.stat(endpoint[len("unix://"):]).st_mode & 0o777) == 0o600
             transport.broadcast(None, Twist(linear=Vector3(0.2, 0.0, 0.0)))
@@ -988,7 +1170,8 @@ class TestSocketLoopback:
             assert ("base_link", "camera_link") in frames
             assert ("camera_link", "camera_optical") in frames
             cancel = module.cancel()
-            assert cancel["stopped"] is True
+            assert cancel["request_sent"] is True
+            assert cancel["terminal"] is True  # local latch, not a server claim
             assert _wait_for(lambda: core.terminal_latched)
             assert backend.velocity == (0.0, 0.0, 0.0)
             nonzero_after_stop = backend.nonzero_dispatches
@@ -1005,17 +1188,19 @@ class TestSocketLoopback:
 
     def test_socket_flood_does_not_starve_watchdog(self, tmp_path: Any) -> None:
         backend = FakeRuntimeBackend()
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         server, endpoint = self._server(tmp_path, core)
         client = _RawClient(endpoint)
         try:
             client.send(protocol.hello())
             welcome = client.recv_until("welcome")
             assert welcome["session_epoch"] == 1
-            client.send(protocol.arm(session_epoch=1, run_id="r1", lease_ttl_s=2.0))
+            client.send(protocol.arm(session_epoch=1, run_id="r1",
+                                     lease_ttl_s=2.0,
+                                     server_id=welcome["server_id"]))
             client.recv_until("armed")
             client.recv_until("observation")
-            client.send(_command(ttl_s=0.05))
+            client.send(_command(ttl_s=0.05, run_id="r1", generation=1))
             accepted = client.recv_until("ack")
             assert accepted["status"] in ("accepted", "applied")
             # Drain acks/observations so the flood measures ingress, not a
@@ -1032,7 +1217,7 @@ class TestSocketLoopback:
             drainer = threading.Thread(target=drain, daemon=True)
             drainer.start()
             for _ in range(100):
-                client.send(_command(ttl_s=0.05))
+                client.send(_command(ttl_s=0.05, run_id="r1", generation=1))
             assert _wait_for(lambda: core.current is None and
                              backend.velocity == (0.0, 0.0, 0.0), timeout=2.0)
             drain_stop.set()
@@ -1042,7 +1227,7 @@ class TestSocketLoopback:
             assert server.shutdown() == []
 
     def test_malformed_prefix_closes_connection(self, tmp_path: Any) -> None:
-        server, endpoint = self._server(tmp_path, IsaacGo2ServerCore(FakeRuntimeBackend()))
+        server, endpoint = self._server(tmp_path, _core(FakeRuntimeBackend()))
         client = _RawClient(endpoint)
         try:
             client.send(protocol.hello())
@@ -1057,7 +1242,7 @@ class TestSocketLoopback:
             assert server.shutdown() == []
 
     def test_partial_frame_overflow_closes(self, tmp_path: Any) -> None:
-        server, endpoint = self._server(tmp_path, IsaacGo2ServerCore(FakeRuntimeBackend()))
+        server, endpoint = self._server(tmp_path, _core(FakeRuntimeBackend()))
         client = _RawClient(endpoint)
         try:
             client.send(protocol.hello())
@@ -1072,7 +1257,7 @@ class TestSocketLoopback:
             assert server.shutdown() == []
 
     def test_peer_close_disconnects_and_latches(self, tmp_path: Any) -> None:
-        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        core = _core(FakeRuntimeBackend())
         server, endpoint = self._server(tmp_path, core)
         client = _RawClient(endpoint)
         try:
@@ -1087,16 +1272,18 @@ class TestSocketLoopback:
     def test_backend_failure_over_socket(self, tmp_path: Any) -> None:
         backend = FakeRuntimeBackend()
         backend.fail_next = True
-        core = IsaacGo2ServerCore(backend)
+        core = _core(backend)
         server, endpoint = self._server(tmp_path, core)
         client = _RawClient(endpoint)
         try:
             client.send(protocol.hello())
-            client.recv_until("welcome")
-            client.send(protocol.arm(session_epoch=1, run_id="r1", lease_ttl_s=2.0))
+            welcome = client.recv_until("welcome")
+            client.send(protocol.arm(session_epoch=1, run_id="r1",
+                                     lease_ttl_s=2.0,
+                                     server_id=welcome["server_id"]))
             client.recv_until("armed")
             client.recv_until("observation")
-            client.send(_command(ttl_s=0.5))
+            client.send(_command(ttl_s=0.5, run_id="r1", generation=1))
             watchdog = client.recv_until("watchdog")
             assert watchdog["reason"] == "backend_failure"
             assert core.faulted is True
@@ -1105,6 +1292,55 @@ class TestSocketLoopback:
         finally:
             client.close()
             assert server.shutdown() == []
+
+
+    def test_cli_process_fake_lifecycle(self, tmp_path: Any) -> None:
+        repo_root = os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.dirname(os.path.abspath(__file__)))))
+        path = str(tmp_path / "cli.sock")
+        endpoint = f"unix://{path}"
+        env = dict(os.environ)
+        env["PYTHONPATH"] = repo_root
+        proc = subprocess.Popen(
+            [sys.executable, "-m", "dimos.simulation.isaac_go2.server",
+             "--fake", "--endpoint", endpoint, "--allow-run", "r1"],
+            cwd=repo_root, env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, text=True)
+        client = None
+        try:
+            assert _wait_for(lambda: os.path.exists(path), timeout=20.0)
+            client = _RawClient(endpoint)
+            client.send(protocol.hello())
+            welcome = client.recv_until("welcome")
+            client.send(protocol.arm(session_epoch=1, run_id="r1",
+                                     lease_ttl_s=5.0,
+                                     server_id=welcome["server_id"]))
+            client.recv_until("armed")
+            client.recv_until("observation")
+            client.send(_command(ttl_s=0.5, run_id="r1", generation=1))
+            frames = []
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                frame = client.recv(0.2)
+                if frame and frame.get("type") == "ack":
+                    frames.append(frame)
+                    if frame.get("status") == "applied":
+                        break
+            assert any(frame.get("status") == "applied" for frame in frames)
+            client.send(protocol.stop_command(session_epoch=1,
+                                              command_id="s1", seq=1))
+            stop_ack = client.recv_until("ack")
+            assert stop_ack["status"] in ("accepted", "already_stopped")
+            client.close()
+            proc.send_signal(signal.SIGINT)
+            assert proc.wait(timeout=10.0) == 0
+            assert not os.path.exists(path)
+        finally:
+            if client is not None:
+                client.close()
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=5.0)
 
 
 class TestImportIsolation:

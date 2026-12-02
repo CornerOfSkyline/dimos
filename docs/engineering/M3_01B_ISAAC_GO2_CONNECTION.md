@@ -1,11 +1,14 @@
-# M3-01B — Isaac Go2 connection and server (offline adapter, R1–R5 rework)
+# M3-01B — Isaac Go2 connection and server (offline adapter, R1–R5 + REWORK-01)
 
 - **Task**: M3-01B-ISAAC-GO2-CONNECTION (Issue #16)
 - **Base**: `main` @ `3ef7de046cf973b99950942e85254af368943d9f`
 - **Branch**: `task/m3-01b-isaac-go2-connection` (PR #17)
 - **Status**: offline gate implemented and tested after the independent R1–R5
-  review; **actual Isaac runtime NOT_RUN** (M3-01C live gate). No benchmark
-  merge or physical claim is made here.
+  review and its REWORK-01 re-review; **actual Isaac runtime NOT_RUN**
+  (M3-01C live gate). No benchmark merge or physical claim is made here.
+- **Selected model (operator, 2026-12-03)**: NVIDIA Isaac Lab 2.3.2 RSL-RL
+  PPO `Isaac-Velocity-Flat-Unitree-Go2-v0` checkpoint, provisioned offline in
+  M3-01A2 (PR #20). NVIDIA-published, not Unitree official.
 - **Direction (operator, 2026-12-02)**: Dimos-VLN will not train a Go2
   locomotion policy and will not restore S1 or use vln_benchmark-trained
   locomotion weights. The backend is model-independent and will adapt an
@@ -57,7 +60,7 @@ reset behaviour come from that policy's own deployment configuration, never
 from Dimos. The wire contract carries velocity commands in and permitted
 observations out only.
 
-## 3. Protocol contract v0.2.0 (`dimos.isaac_go2/0.2.0`)
+## 3. Protocol contract v0.3.0 (`dimos.isaac_go2/0.3.0`)
 
 Module: `dimos/dimos/simulation/isaac_go2/protocol.py`.
 
@@ -71,23 +74,31 @@ Module: `dimos/dimos/simulation/isaac_go2/protocol.py`.
 - **Version**: every frame carries `v`; a mismatch is `bad_version`.
 - **Message types**: `hello`, `welcome`, `arm`, `armed`, `renew`, `renewed`,
   `command`, `stop`, `ack`, `error`, `watchdog`, `observation`.
-- **Session identity**: `session_epoch >= 1` on every command/ack/watchdog/
-  observation. An explicit server `reset()` increments the epoch; frames from
-  an older epoch are `bad_state`. A reconnect cannot resume old motion.
-- **Arm/lease (simulation-only)**: `hello` never grants motion. `arm` binds a
-  `run_id` and a lease (0.05–5 s) on the receiver monotonic clock; `renew`
-  extends it. A nonzero command requires `armed` **and** a live lease **and**
-  the server's own fresh observations. Lease expiry zeroes the current
-  command and clears the arm; terminal stop/cancel and faults require an
-  explicit reset + new arm. Ordinary TTL expiry is recoverable with a fresh
-  authorized command.
+- **Session/server identity**: `session_epoch >= 1` on every command/ack/
+  watchdog/observation; `welcome` carries a per-process `server_id`. An
+  explicit server `reset()` increments the epoch; frames from an older epoch
+  are `bad_state`. `arm` must echo the current `server_id`; a restart (new
+  `server_id`) rejects an old arm, so a reconnect cannot resume old motion.
+- **Arm/lease (simulation-only)**: `hello` never grants motion. The server
+  default is **deny-all**: `arm` is accepted only if a server-side
+  `ServerAuthority` authorizes the `run_id` and the `server_id` matches. `arm`
+  binds a `run_id`, a monotonically increasing run `generation`, and a lease
+  (0.05–5 s) on the receiver monotonic clock; `renew` extends it. Re-arming an
+  active run is rejected (renew or reset). A nonzero command carries
+  `run_id` + `generation`, requires `armed` **and** a live lease **and** the
+  server's own fresh observations. Lease expiry zeroes the current command and
+  clears the arm; terminal stop/cancel and faults require an explicit
+  reset + new arm. Ordinary TTL expiry is recoverable with a fresh authorized
+  command under the same arm/generation.
 - **Clocks**: `sim_time_s` is simulation time (observations only);
   `wall_time_s` is wall clock for online freshness (future skew > 0.5 s is
   rejected); TTL/lease/watchdog use the receiver's monotonic clock only.
 - **Commands**: finite `vx`, `vy`, `yaw_rate` bounded to ±0.5 (an initial
   software cap, not an inherited controller qualification), **single-axis
   only**; `ttl_s` in [0.01, 1.0]; unique `command_id`; strictly increasing
-  `seq`. Duplicate/out-of-order/replayed commands are rejected. A zero command
+  `seq`; `run_id` + `generation` must match the active arm. Duplicate/
+  out-of-order/replayed/cross-run/stale-generation commands are rejected. A
+  zero command
   is permitted and counted separately.
 - **ACK semantics**: `accepted` (validated and taken), `applied` (dispatched
   to the backend), `rejected` (with reason), `already_stopped` (idempotent
@@ -141,11 +152,26 @@ Module: `dimos/dimos/simulation/isaac_go2/server.py`.
   idempotent. No nonzero dispatch can follow a terminal latch, TTL expiry,
   lease expiry, stale telemetry, disconnect or backend fault without a fresh
   authorized command.
+- **Generation invalidation (REWORK-01)**: state transitions use a
+  `state_lock`; backend effects use a separate `backend_lock`. A stop, lease
+  expiry, stale telemetry, disconnect, reset or fault increments the run
+  generation **before** waiting on the backend, so an in-flight `apply` that
+  returns later is discarded (rechecked generation/run/terminal/lease/clock)
+  and never commits `current` or emits `applied`. A backend that blocks cannot
+  be interrupted in-process: the core faults (`backend_timeout` /
+  `apply_exceeded_ttl`) after return instead of claiming a hard stop.
+- **Production/test lifecycle identity (REWORK-01)**: `run()` starts the
+  watchdog, simulation and command workers and then serves; `start_background()`
+  and the CLI `main()` use the same path. A process-level test launches the
+  fake server, arms/commands/expires/cancels/exits, and asserts clean shutdown.
+- **Socket ownership (REWORK-01)**: `_bind` refuses an existing endpoint
+  (never unlinks another process's socket); cleanup only unlinks the inode the
+  server itself bound and owns. `shutdown()` uses a non-blocking sentinel,
+  closes its own listener/client, zeroes+latch-disconnects the core, joins its
+  workers with bounded timeouts and returns failures. It never kills unrelated
+  processes.
 - **Cleanup**: on client exit the handler drains its queue, zeroes/latches,
-  closes its connection and marks the client disconnected. `shutdown()`
-  closes the listening socket, stops and joins its own workers with bounded
-  timeouts, closes the client, unlinks the Unix socket and returns any
-  failures. It never kills unrelated processes.
+  closes its connection and marks the client disconnected.
 - `FakeRuntimeBackend` is a deterministic kinematic fixture, explicitly
   labelled `kind="fake", simulated=True`; it is not a locomotion model, a
   benchmark result, or a physical claim.
@@ -165,10 +191,14 @@ Module: `dimos/dimos/simulation/isaac_go2/connection.py`.
   in adapter status, not used as a wall timestamp. An epoch reset clears
   freshness/sequence/ACK state.
 - **Authorization**: `arm(run_id)` consults an injected
-  `SimulationAuthority` (default `DenyAllAuthority`); only then is `arm` sent.
+  `SimulationAuthority` (default `DenyAllAuthority`) and sends `arm` with the
+  server's `server_id`; the server independently enforces its own deny-all
+  authority. `armed` becomes true only after the correlated server ACK — the
+  RPC returns `request_sent`/`pending_run_id`, not a success claim.
   There is no motion on `hello` or on module start. `cancel()` is the VLN
-  task-cancel intent (local latch + stop, module stays alive); module
-  `stop()` teardown is separate.
+  task-cancel intent (local latch + stop, module stays alive) and returns
+  `request_sent` + local `terminal` + last ACK/observed-rest, not "stopped";
+  module `stop()` teardown is separate.
 - **Fail-closed**: local finite/bounds/single-axis validation; nonzero
   commands require `armed`, a live session, a fresh capture **and** a fresh
   receipt; stale/out-of-order/future observations clear readiness; a stop
@@ -188,21 +218,26 @@ Artifact: `artifacts/vln_m3/m3_01b_isaac_go2_connection/`.
 | framing roundtrip, oversized/zero/mismatch/partial/non-JSON/version | `TestProtocolFraming` |
 | NaN/Inf/bool/string/overflow/bounds, TTL, combined axis, identity, arm/lease bounds, capabilities, RGB mode, ACK/error codes, images, calibration, pose/TF | `TestProtocolValidation` |
 | strict observation schema: unknown/GT keys, backend, health, quaternion, RGB/calibration shape, declared-rgb missing/unsupported | `TestObservationSchema` |
-| arm-gated motion, observation readiness, lease/renew/expiry, TTL recovery, stop priority/idempotence, terminal reset/rearm, disconnect, backend failure/timeout, slow apply, stale telemetry revokes motion, stop during in-flight apply, observed-rest ACK, bounded replay memory | `TestServerCore` |
-| welcome/epoch, arm flow, wrong run, local bounds, stop-before-send latch, send-failure latch, freshness/sequence/future, epoch reset, missing RGB, watchdog lease, concurrent sends, bounded errors | `TestClientCore` |
+| arm-gated motion, server default-deny + server_id binding, run generation/stale-run rejection, restart replay, observation readiness, lease/renew/expiry, queued-receipt lease expiry, TTL recovery, stop priority/idempotence, terminal reset/rearm, disconnect, backend failure/timeout, slow/hung apply, late apply after cancel, stale telemetry revokes motion, observed-rest ACK, bounded replay memory | `TestServerCore` |
+| welcome/server_id, request_sent vs correlated armed ACK, wrong run/generation, local bounds, stop-before-send latch, send-failure latch, freshness/sequence/future, epoch reset, missing RGB, watchdog lease, concurrent sends, bounded errors | `TestClientCore` |
 | loopback-only endpoints, server refusal, `--fake` requirement | `TestTransportEndpoint` |
 | unix socket end-to-end: no motion before arm, deny-all authority, armed motion, stream/RGB/TF/calibration publications with wall timestamps and camera frames, cancel latch, post-cancel no motion, no rearm after terminal, socket mode 0600, cleanup | `TestSocketLoopback` |
-| ingress flood does not starve the watchdog; malformed prefix and partial-frame overflow close; backend failure over the socket | `TestSocketLoopback` |
+| ingress flood does not starve the watchdog; malformed prefix and partial-frame overflow close; backend failure over the socket; process-level CLI fake lifecycle; socket ownership/bind refusal | `TestSocketLoopback`, `TestTransportEndpoint` |
 | fresh-interpreter import isolation (no torch/isaacsim/isaaclab/omni/pxr/vln_benchmark/unitree/webrtc) | `TestImportIsolation` |
 | no trainer/benchmark runtime dependency, model-agnostic backend, no GT helpers, fake capabilities, JSON-not-pickle | `TestScopeGuards` |
 
 Results (real exit codes in `logs/`):
 
-- reworked offline suite: **91 passed**, exit 0;
+- reworked offline suite: **100 passed**, exit 0;
 - regression suite — `test_execution_adapter.py`, `test_recovery_supervisor.py`,
   `test_connection.py` (Go2), `test_vln_task.py`, `test_auth_gate_matrix.py`:
   **102 passed**, exit 0;
 - `ruff check`: clean, exit 0.
+
+CI note: no check-runs were reported for the reviewed heads. The repository
+does contain `.github/workflows/agent-check.yml`; it is infrastructure-only
+and this document does not claim it exercises the runtime or that the
+repository has no CI configuration.
 
 ### ResourceWarning investigation (R4)
 
@@ -234,8 +269,8 @@ Unitree official channels (GitHub API tree/release inspection, no download):
 found in the requested public channels. No third-party model is labelled
 Unitree official, and no training/export was performed.
 
-NVIDIA Isaac Lab official alternative (verified downloadable metadata only;
-no download, no inference):
+NVIDIA Isaac Lab official alternative — **selected by the operator on
+2026-12-03 and provisioned offline in M3-01A2 (PR #20)**:
 
 - Installed environment: `vln_isaac51` (isaacsim 5.1.0.0, isaaclab 2.3.2)
   registers `Isaac-Velocity-Flat-Unitree-Go2-v0` and
@@ -244,10 +279,14 @@ no download, no inference):
   `…/Assets/Isaac/5.1/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/Isaac-Velocity-Flat-Unitree-Go2-v0/checkpoint.pt`
   (983,322 B), rough (6,881,762 B), skrl flat (672,738 B), skrl rough
   (4,605,365 B).
-- These are **NVIDIA-published**, not Unitree official. Selection awaits
-  operator approval; license/provenance and exact Isaac 5.1 compatibility
-  must be confirmed at provisioning time. Do not describe them as Unitree
-  official.
+- These are **NVIDIA-published**, not Unitree official. The operator
+  approved the flat checkpoint; M3-01A2 downloaded and verified it
+  (checkpoint SHA-256 `47ccb204…f40c50439`, official-exported TorchScript
+  policy SHA-256 `2a41b2ca…a6cda`) and archived the 48-dim observation order,
+  0.25 joint action scale, default pose/gains and 0.02 s cadence. See
+  `artifacts/vln_m3/m3_01a2_pretrained_go2/provisioning.json` in PR #20.
+  License/provenance was recorded there; the live compatibility check remains
+  M3-01C.
 
 ### Selected-policy provisioning/preflight gate (replaces S1/A2)
 
@@ -328,7 +367,7 @@ merge, no self-acceptance.
 |---|---|---|---|
 | B1 | exact baseline local/remote verified; isolated branch/worktree | PASS | main `3ef7de0` three-way; independent worktree B |
 | B2 | actual interface mapping; versioned protocol roundtrip/negative tests | PASS | §2 table; `TestProtocol*`, `TestObservationSchema` |
-| B3 | server/fake lifecycle/command/telemetry; bounded waits/queues; ingress-independent watchdog; single command worker; cleanup | PASS | `TestServerCore`, `TestSocketLoopback` |
+| B3 | server/fake lifecycle identical in CLI and tests; bounded waits/queues; ingress-independent watchdog; single command worker; generation invalidation; socket ownership; cleanup | PASS | `TestServerCore`, `TestSocketLoopback`, `TestTransportEndpoint`, process-level CLI test |
 | B4 | connection preserves stream/control types, wall/sim clock mapping, camera frames, no default path change | PASS | §5; `TestClientCore`, socket stream assertions |
 | B5 | stop/cancel/TTL/lease/watchdog/disconnect/replay/terminal fail closed; no physical stop claim from ACK | PASS | `TestServerCore`, `TestClientCore` |
 | B6 | no GT leakage, no hardware fallback or unauthorized motion; regressions pass | PASS | strict observation schema, import isolation, 102 regression passes |

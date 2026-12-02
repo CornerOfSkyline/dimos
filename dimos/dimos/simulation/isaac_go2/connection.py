@@ -95,6 +95,7 @@ class IsaacGo2ClientCore:
         self._send = send
         self.freshness_s = float(freshness_s)
         self.session_epoch: int | None = None
+        self.server_id: str | None = None
         self.capabilities: dict[str, bool] = {}
         self.rgb_mode: dict[str, Any] = {}
         self.seq = 0
@@ -102,6 +103,8 @@ class IsaacGo2ClientCore:
         self.armed = False
         self.pending_run_id: str | None = None
         self.run_id: str | None = None
+        self.run_generation = 0
+        self.renew_requested_at: float | None = None
         self.terminal = False
         self.faulted = False
         self.ready_for_motion = False
@@ -125,19 +128,21 @@ class IsaacGo2ClientCore:
 
     def arm(self, run_id: str, lease_ttl_s: float = 2.0) -> str:
         with self._lock:
-            if not self.connected or self.session_epoch is None:
+            if not self.connected or self.session_epoch is None or self.server_id is None:
                 raise IsaacGo2ConnectionError("cannot arm before welcome")
             if self.terminal or self.faulted:
                 raise IsaacGo2ConnectionError("terminal/fault latch: reset required")
             self.pending_run_id = run_id
             self._send(protocol.arm(session_epoch=self.session_epoch,
-                                    run_id=run_id, lease_ttl_s=lease_ttl_s))
+                                    run_id=run_id, lease_ttl_s=lease_ttl_s,
+                                    server_id=self.server_id))
             return run_id
 
     def renew(self) -> None:
         with self._lock:
             if not self.armed or self.run_id is None or self.session_epoch is None:
                 raise IsaacGo2ConnectionError("cannot renew without an active arm")
+            self.renew_requested_at = time.time()
             self._send(protocol.renew(session_epoch=self.session_epoch,
                                       run_id=self.run_id))
 
@@ -155,8 +160,10 @@ class IsaacGo2ClientCore:
             if kind == "renewed":
                 renewed = protocol.validate_renewed(frame)
                 self._require_epoch(renewed["session_epoch"])
-                if not self.armed or renewed["run_id"] != self.run_id:
-                    raise IsaacGo2ConnectionError("renewed for an inactive arm")
+                if (not self.armed or renewed["run_id"] != self.run_id
+                        or renewed["generation"] != self.run_generation):
+                    raise IsaacGo2ConnectionError("renewed for an inactive/stale arm")
+                self.renew_requested_at = None
                 return None
             if kind == "ack":
                 self._ack(frame)
@@ -185,12 +192,16 @@ class IsaacGo2ClientCore:
             self.last_watchdog = None
             self.ready_for_motion = False
         self.session_epoch = epoch
+        self.server_id = welcome["server_id"]
         self.capabilities = welcome["capabilities"]
         self.rgb_mode = welcome["rgb_mode"]
         self.connected = True
         self.terminal = bool(welcome["terminal"])
         self.armed = bool(welcome["armed"]) and not self.terminal
         self.run_id = None
+        self.run_generation = 0
+        self.pending_run_id = None
+        self.renew_requested_at = None
         self.faulted = False
 
     def _armed(self, frame: dict) -> None:
@@ -200,6 +211,7 @@ class IsaacGo2ClientCore:
             raise IsaacGo2ConnectionError("armed for an unexpected run")
         self.armed = True
         self.run_id = armed["run_id"]
+        self.run_generation = armed["generation"]
         self.pending_run_id = None
 
     def _ack(self, frame: dict) -> None:
@@ -295,6 +307,8 @@ class IsaacGo2ClientCore:
             self.connected = False
             self.armed = False
             self.ready_for_motion = False
+            self.pending_run_id = None
+            self.renew_requested_at = None
 
     def send_velocity(self, vx: float, vy: float, yaw_rate: float,
                       ttl_s: float = 0.25, now: float | None = None) -> str:
@@ -330,7 +344,8 @@ class IsaacGo2ClientCore:
             self._send(protocol.command(
                 session_epoch=self.session_epoch, command_id=command_id,
                 seq=self.seq, vx=float(vx), vy=float(vy),
-                yaw_rate=float(yaw_rate), ttl_s=float(ttl_s)))
+                yaw_rate=float(yaw_rate), ttl_s=float(ttl_s),
+                run_id=self.run_id, generation=self.run_generation))
             return command_id
 
     def send_stop(self) -> str:
@@ -354,10 +369,15 @@ class IsaacGo2ClientCore:
             return {
                 "connected": self.connected,
                 "session_epoch": self.session_epoch,
+                "server_id": self.server_id,
                 "capabilities": dict(self.capabilities),
                 "rgb_mode": dict(self.rgb_mode),
                 "armed": self.armed,
                 "run_id": self.run_id,
+                "run_generation": self.run_generation,
+                "pending_run_id": self.pending_run_id,
+                "renew_pending": self.renew_requested_at is not None,
+                "extrinsics_source": "fixture",
                 "terminal": self.terminal,
                 "faulted": self.faulted,
                 "ready_for_motion": self.ready_for_motion,
@@ -443,7 +463,7 @@ class IsaacGo2Connection(Module):
             try:
                 frame = self._client.recv(0.2)
             except TransportError:
-                self._core.link_lost()
+                self._drop_link()
                 break
             if frame is None:
                 continue
@@ -454,7 +474,7 @@ class IsaacGo2Connection(Module):
             except Exception:
                 # R3: an invalid frame or a failing publish path closes the
                 # link; never stay connected with a contract violation.
-                self._core.link_lost()
+                self._drop_link()
                 break
 
     def _publish_observation(self, event: dict) -> None:
@@ -499,9 +519,19 @@ class IsaacGo2Connection(Module):
             self._core.send_velocity(
                 float(twist.linear.x), float(twist.linear.y),
                 float(twist.angular.z), self.config.ttl_s)
-        except (IsaacGo2ConnectionError, TransportError):
+        except IsaacGo2ConnectionError:
             # Fail closed: out-of-contract commands are dropped, never dispatched.
             return
+        except TransportError:
+            self._drop_link()
+
+    def _drop_link(self) -> None:
+        """Close the transport on a failure; never keep a stale lease/ready."""
+        self._running.clear()
+        if self._client is not None:
+            self._client.close()
+        if self._core is not None:
+            self._core.link_lost()
 
     # -- explicit simulation authorization ----------------------------
 
@@ -511,12 +541,16 @@ class IsaacGo2Connection(Module):
         if self._core is None:
             return {"armed": False, "reason": "not started"}
         if not self.authority.authorize(run_id):
-            return {"armed": False, "reason": "authorization denied"}
+            return {"request_sent": False, "armed": False,
+                    "reason": "authorization denied"}
         try:
             self._core.arm(run_id, self.config.lease_ttl_s)
         except (IsaacGo2ConnectionError, TransportError) as exc:
-            return {"armed": False, "reason": str(exc)}
-        return {"armed": True, "run_id": run_id}
+            self._drop_link()
+            return {"request_sent": False, "armed": False, "reason": str(exc)}
+        return {"request_sent": True, "armed": self._core.armed,
+                "pending_run_id": self._core.pending_run_id,
+                "note": "armed becomes true only after the server's armed ACK"}
 
     @rpc
     def renew(self) -> dict[str, Any]:
@@ -525,8 +559,11 @@ class IsaacGo2Connection(Module):
         try:
             self._core.renew()
         except (IsaacGo2ConnectionError, TransportError) as exc:
-            return {"renewed": False, "reason": str(exc)}
-        return {"renewed": True}
+            self._drop_link()
+            return {"request_sent": False, "renew_pending": False,
+                    "reason": str(exc)}
+        return {"request_sent": True, "renew_pending": True,
+                "note": "renewed is confirmed by the server's renewed ACK"}
 
     @rpc
     def cancel(self) -> dict[str, Any]:
@@ -536,8 +573,11 @@ class IsaacGo2Connection(Module):
         try:
             command_id = self._core.send_stop()
         except (IsaacGo2ConnectionError, TransportError) as exc:
-            return {"stopped": False, "reason": str(exc)}
-        return {"stopped": True, "command_id": command_id,
+            self._drop_link()
+            return {"request_sent": False, "terminal": self._core.terminal,
+                    "reason": str(exc)}
+        return {"request_sent": True, "command_id": command_id,
+                "terminal": self._core.terminal,  # local latch, not a server claim
                 "last_ack": self._core.last_ack,
                 "last_observed_rest": self._core.last_observed_rest}
 
