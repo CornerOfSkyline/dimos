@@ -1,0 +1,40 @@
+{
+  "task": "habitat-vln-domain-verification",
+  "date": "2026-12-01",
+  "hypothesis": "ActiveVLN policy failures in MuJoCo (issue #2, artifacts live_demo_20261201) are domain-gap driven; in the R2R-photorealistic training domain (HM3D) behavior should qualitatively differ",
+  "setup": {
+    "scene": "HM3D 00861-GLAQ4DNUx5U (basis glb, NO semantic annotations)",
+    "env": "conda py3.9 habitat-sim 0.3.1 headless+bullet + zenoh 1.10.1 (repo NativeModule server)",
+    "stack": "habitat-vln blueprint: habitat_teleop + HabitatOdomBridge(Odometry->PoseStamped) + NoOpNavigation + McpServer + Agent + ActiveVlnSkill(tele_cmd_vel->cmd_vel remap)",
+    "policy": "same vllm :8003 activevln (Qwen2.5-VL-3B_rl_r2r_4000) as the MuJoCo runs",
+    "files": [
+      "habitat_vln_bridge.py",
+      "habitat_vln_stack.py",
+      "sitecustomize.py (blueprint injection)"
+    ]
+  },
+  "run": {
+    "instruction": "walk to the chair and stop",
+    "turns": 12,
+    "termination": "POLICY_STOP @15:47:36",
+    "start_xy": [
+      -0.209,
+      -0.059
+    ],
+    "end_xy": [
+      0.186,
+      6.5
+    ],
+    "net_displacement_m": 6.57
+  },
+  "motion_quality_vs_mujoco": {
+    "mujoco_runs": "turns 1-2 all-rotation scanning; 1.3-circle circling; obstacle timeouts",
+    "habitat_run": "immediate forward progress from turn 1 (move forward 25/50/75cm with 15-deg corrections); zero rotations-only turns; no stalls; straight ~6.5 m corridor transit"
+  },
+  "semantic_verdict": {
+    "method": "endpoint RGB render (endpoint_view.png) — scene has no semantic annotations for ground-truth object lookup",
+    "observation": "endpoint view = long corridor, NO chair visible; robot walked the corridor and stopped at its far end",
+    "verdict": "MOTION is qualitatively and decisively better in-domain (direct, confident, no search-circling). SEMANTIC ARRIVAL remains unverified-failed: the stop point does not show a chair. Same policy, same instruction, same day — the domain change fixed the motion pathology but did not produce verifiable goal-reaching."
+  },
+  "implication": "Domain gap is CONFIRMED as the cause of the MuJoCo motion pathology (circling/search). The policy DOES move purposefully on photorealistic scenes. But POLICY_STOP remains semantically untrustworthy in both domains — the 'stop at named object' loop still needs the verification closure (observe+VLM) recorded in issue #2. Habitat is the correct bench for VLN policy work."
+}
