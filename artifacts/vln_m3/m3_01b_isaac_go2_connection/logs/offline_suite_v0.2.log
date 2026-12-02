@@ -1,0 +1,30 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3022657 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws-m3-01b/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 91 items
+
+dimos/simulation/isaac_go2/test_isaac_go2.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 29%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m         [100%][0m
+
+============================= slowest 10 durations =============================
+0.92s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_end_to_end_authorized_motion_and_streams
+0.76s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestImportIsolation::test_no_isaac_or_hardware_imports
+0.25s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_socket_flood_does_not_starve_watchdog
+0.12s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_backend_failure_over_socket
+0.05s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_stop_during_inflight_apply
+0.05s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_bounded_command_id_memory
+0.02s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestProtocolValidation::test_qualified_front_camera_budget
+0.02s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_backend_timeout_faults
+0.02s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_slow_backend_never_reaches_applied
+0.01s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_peer_close_disconnects_and_latches
+[32m============================== [32m[1m91 passed[0m[32m in 2.63s[0m[32m ==============================[0m
+EXIT_CODE=0

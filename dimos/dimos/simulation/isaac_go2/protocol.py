@@ -12,19 +12,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Versioned Dimos <-> Isaac Go2 wire protocol (v0.1.0).
+"""Versioned Dimos <-> Isaac Go2 wire protocol (v0.2.0).
 
 Simulation-only, local-only contract between the Dimos-side connection and
-the separate Isaac-Sim Python process. JSON frames with a 4-byte big-endian
-length prefix; no pickle, no code execution.
+the separate Isaac-Sim process. JSON frames with a 4-byte big-endian length
+prefix; no pickle, no code execution.
 
 Semantics frozen in this module:
-  * explicit protocol version on every frame;
+  * explicit protocol version on every frame and a strict observation schema
+    (unknown fields are rejected so ground truth cannot be smuggled in);
   * bounded frame size and bounded numeric fields (finite, |v| <= 0.5);
   * session/epoch identity on every message;
-  * commands are single-axis only (the S1 qualification is single-axis);
-  * ACK statuses distinguish acceptance, application and observed rest —
-    an ACK is never a physical stop/arrival claim;
+  * an explicit simulation-only arm/lease before any nonzero command; a
+    lease expires on the receiver monotonic clock;
+  * commands are single-axis only (a software cap, not a controller
+    qualification);
+  * ACK statuses distinguish acceptance, application and observed rest — an
+    ACK is never a physical stop/arrival claim;
   * simulator truth is labelled; goal/scene/oracle GT never enters this
     protocol.
 """
@@ -32,19 +36,26 @@ Semantics frozen in this module:
 from __future__ import annotations
 
 import base64
+from collections.abc import Sequence
 import json
 import math
 import struct
 from typing import Any
 
-PROTOCOL_VERSION = "dimos.isaac_go2/0.1.0"
+PROTOCOL_VERSION = "dimos.isaac_go2/0.2.0"
 MAX_FRAME_BYTES = 1_048_576  # 1 MiB
-MAX_ABS_VEL = 0.5  # m/s and rad/s (S1 single-axis qualified envelope)
+MAX_ABS_VEL = 0.5  # m/s and rad/s (initial software cap, single-axis only)
 MAX_TTL_S = 1.0
 MIN_TTL_S = 0.01
-#: v0.1.0 carries uncompressed RGB8 only (no decoder dependency); the
-#: qualified front camera is 640x360x3 = 691,200 bytes.
+MAX_LEASE_S = 5.0
+MIN_LEASE_S = 0.05
+MAX_CLOCK_SKEW_S = 0.5
+#: v0.2.0 carries uncompressed RGB8 only (no decoder dependency). The
+#: negotiated fake mode is small; the protocol cap is the native 640x360
+#: frame (691,200 bytes); 720p is NOT supported and must not be claimed.
 MAX_IMAGE_BYTES = 768 * 1024
+MAX_RGB_WIDTH = 640
+MAX_RGB_HEIGHT = 360
 IMAGE_ENCODINGS = ("raw_rgb8",)
 
 #: Capability flags the server may declare. Anything not declared True is
@@ -56,7 +67,17 @@ CAP_KEYS = ("rgb", "depth", "imu", "tf", "odometry", "calibration")
 ACK_STATUSES = ("accepted", "applied", "rejected", "observed_rest", "already_stopped")
 
 #: Error codes.
-ERROR_CODES = ("bad_version", "bad_frame", "bad_message", "not_ready", "bad_state")
+ERROR_CODES = (
+    "bad_version", "bad_frame", "bad_message", "not_ready", "not_armed",
+    "lease_expired", "stale_telemetry", "faulted", "bad_state", "queue_full",
+)
+
+#: The exact top-level keys an observation may carry. Anything else is a
+#: protocol violation (and a potential GT leak).
+OBSERVATION_KEYS = frozenset({
+    "v", "type", "session_epoch", "seq", "sim_time_s", "wall_time_s",
+    "backend", "health", "pose", "tf", "rgb", "calibration",
+})
 
 
 class ProtocolError(ValueError):
@@ -129,7 +150,10 @@ def _require_type(message: dict[str, Any], expected: str) -> None:
 def _finite(name: str, value: Any) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ProtocolError("bad_message", f"{name} must be a finite number")
-    value = float(value)
+    try:
+        value = float(value)
+    except OverflowError as exc:
+        raise ProtocolError("bad_message", f"{name} is out of range") from exc
     if not math.isfinite(value):
         raise ProtocolError("bad_message", f"{name} must be finite")
     return value
@@ -144,14 +168,22 @@ def _bounded_vel(name: str, value: Any) -> float:
     value = _finite(name, value)
     if abs(value) > MAX_ABS_VEL:
         raise ProtocolError("bad_message",
-                            f"{name}={value} exceeds the qualified single-axis bound "
+                            f"{name}={value} exceeds the software cap "
                             f"±{MAX_ABS_VEL}")
     return value
 
 
-def _int_field(name: str, value: Any) -> int:
+def _int_field(name: str, value: Any, *, minimum: int | None = None) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ProtocolError("bad_message", f"{name} must be an integer")
+    if minimum is not None and value < minimum:
+        raise ProtocolError("bad_message", f"{name} must be >= {minimum}")
+    return value
+
+
+def _bool_field(name: str, value: Any) -> bool:
+    if not isinstance(value, bool):
+        raise ProtocolError("bad_message", f"{name} must be boolean")
     return value
 
 
@@ -162,10 +194,7 @@ def _str_field(name: str, value: Any, *, max_len: int = 128) -> str:
 
 
 def _epoch(value: Any) -> int:
-    epoch = _int_field("session_epoch", value)
-    if epoch < 1:
-        raise ProtocolError("bad_message", "session_epoch must be >= 1")
-    return epoch
+    return _int_field("session_epoch", value, minimum=1)
 
 
 def validate_capabilities(caps: Any) -> dict[str, bool]:
@@ -175,10 +204,30 @@ def validate_capabilities(caps: Any) -> dict[str, bool]:
     for key in caps:
         if key not in CAP_KEYS:
             raise ProtocolError("bad_message", f"unknown capability {key!r}")
-        if not isinstance(caps[key], bool):
-            raise ProtocolError("bad_message", f"capability {key!r} must be boolean")
-        out[key] = bool(caps[key])
+        out[key] = _bool_field(f"capability {key!r}", caps[key])
     return out
+
+
+def validate_rgb_mode(mode: Any) -> dict[str, Any]:
+    if not isinstance(mode, dict):
+        raise ProtocolError("bad_message", "rgb mode must be an object")
+    width = _int_field("rgb.width", mode.get("width"))
+    height = _int_field("rgb.height", mode.get("height"))
+    if not (0 < width <= MAX_RGB_WIDTH and 0 < height <= MAX_RGB_HEIGHT):
+        raise ProtocolError(
+            "bad_message",
+            f"rgb frame {width}x{height} exceeds the negotiated "
+            f"{MAX_RGB_WIDTH}x{MAX_RGB_HEIGHT} cap")
+    encoding = mode.get("encoding")
+    if encoding not in IMAGE_ENCODINGS:
+        raise ProtocolError("bad_message", f"rgb.encoding unsupported: {encoding!r}")
+    if width * height * 3 > MAX_IMAGE_BYTES:
+        raise ProtocolError("bad_message", "rgb mode exceeds the image byte budget")
+    return {"width": width, "height": height, "encoding": encoding}
+
+
+def make_rgb_mode(width: int, height: int) -> dict[str, Any]:
+    return {"width": int(width), "height": int(height), "encoding": "raw_rgb8"}
 
 
 def validate_image(payload: Any, name: str) -> dict[str, Any]:
@@ -222,13 +271,42 @@ def validate_pose(payload: Any, name: str = "pose") -> dict[str, Any]:
         raise ProtocolError("bad_message", f"{name}.position must be [x, y, z]")
     if not (isinstance(quat, (list, tuple)) and len(quat) == 4):
         raise ProtocolError("bad_message", f"{name}.orientation must be [x, y, z, w]")
+    orientation = [_finite(f"{name}.orientation[{i}]", v) for i, v in enumerate(quat)]
+    norm = math.sqrt(sum(v * v for v in orientation))
+    if not (0.99 <= norm <= 1.01):
+        raise ProtocolError("bad_message", f"{name}.orientation is not a unit quaternion")
     return {
         "frame_id": _str_field(f"{name}.frame_id", payload.get("frame_id"), max_len=64),
         "child_frame_id": _str_field(f"{name}.child_frame_id",
                                      payload.get("child_frame_id"), max_len=64),
         "position": [_finite(f"{name}.position[{i}]", v) for i, v in enumerate(pos)],
-        "orientation": [_finite(f"{name}.orientation[{i}]", v) for i, v in enumerate(quat)],
+        "orientation": orientation,
         "sim_time_s": _finite(f"{name}.sim_time_s", payload.get("sim_time_s")),
+    }
+
+
+def validate_tf_link(payload: Any, name: str) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise ProtocolError("bad_message", f"{name} must be an object")
+    translation = payload.get("translation")
+    rotation = payload.get("rotation")
+    if not (isinstance(translation, (list, tuple)) and len(translation) == 3):
+        raise ProtocolError("bad_message", f"{name}.translation must be [x, y, z]")
+    rotation_values = [_finite(f"{name}.rotation[{i}]", v)
+                       for i, v in enumerate(rotation or [])]
+    if len(rotation_values) != 4:
+        raise ProtocolError("bad_message", f"{name}.rotation must be [x, y, z, w]")
+    norm = math.sqrt(sum(v * v for v in rotation_values))
+    if not (0.99 <= norm <= 1.01):
+        raise ProtocolError("bad_message", f"{name}.rotation is not a unit quaternion")
+    return {
+        "frame_id": _str_field(f"{name}.frame_id", payload.get("frame_id"), max_len=64),
+        "child_frame_id": _str_field(f"{name}.child_frame_id",
+                                     payload.get("child_frame_id"), max_len=64),
+        "translation": [_finite(f"{name}.translation[{i}]", v)
+                        for i, v in enumerate(translation)],
+        "rotation": rotation_values,
+        "ts": _finite(f"{name}.ts", payload.get("ts")),
     }
 
 
@@ -280,12 +358,15 @@ def validate_hello(message: dict[str, Any]) -> str:
     return _str_field("client", message.get("client"), max_len=64)
 
 
-def welcome(session_epoch: int, capabilities: dict[str, bool], *,
-            terminal: bool = False, terminal_reason: str | None = None) -> dict[str, Any]:
+def welcome(session_epoch: int, capabilities: dict[str, bool], rgb_mode: dict[str, Any],
+            *, terminal: bool = False, terminal_reason: str | None = None,
+            armed: bool = False) -> dict[str, Any]:
     message: dict[str, Any] = {
         "v": PROTOCOL_VERSION, "type": "welcome",
         "session_epoch": int(session_epoch),
         "capabilities": dict(capabilities),
+        "rgb": validate_rgb_mode(rgb_mode),
+        "armed": bool(armed),
     }
     if terminal:
         message["terminal"] = True
@@ -293,17 +374,75 @@ def welcome(session_epoch: int, capabilities: dict[str, bool], *,
     return message
 
 
-def validate_welcome(message: dict[str, Any]) -> tuple[int, dict[str, bool], bool, str | None]:
+def validate_welcome(message: dict[str, Any]) -> dict[str, Any]:
     _require_type(message, "welcome")
     terminal = message.get("terminal", False)
-    if not isinstance(terminal, bool):
-        raise ProtocolError("bad_message", "welcome.terminal must be boolean")
+    _bool_field("welcome.terminal", terminal)
     reason = message.get("terminal_reason")
     if reason is not None and not isinstance(reason, str):
         raise ProtocolError("bad_message", "welcome.terminal_reason must be a string")
-    return (_epoch(message.get("session_epoch")),
-            validate_capabilities(message.get("capabilities")),
-            terminal, reason)
+    return {
+        "session_epoch": _epoch(message.get("session_epoch")),
+        "capabilities": validate_capabilities(message.get("capabilities")),
+        "rgb_mode": validate_rgb_mode(message.get("rgb")),
+        "armed": _bool_field("welcome.armed", message.get("armed", False)),
+        "terminal": terminal,
+        "terminal_reason": reason,
+    }
+
+
+def arm(*, session_epoch: int, run_id: str, lease_ttl_s: float) -> dict[str, Any]:
+    return {"v": PROTOCOL_VERSION, "type": "arm",
+            "session_epoch": int(session_epoch), "run_id": str(run_id),
+            "lease_ttl_s": float(lease_ttl_s)}
+
+
+def validate_arm(message: dict[str, Any]) -> dict[str, Any]:
+    _require_type(message, "arm")
+    lease = _finite("lease_ttl_s", message.get("lease_ttl_s"))
+    if not (MIN_LEASE_S <= lease <= MAX_LEASE_S):
+        raise ProtocolError("bad_message",
+                            f"lease_ttl_s {lease} outside [{MIN_LEASE_S}, {MAX_LEASE_S}]")
+    return {"session_epoch": _epoch(message.get("session_epoch")),
+            "run_id": _str_field("run_id", message.get("run_id")),
+            "lease_ttl_s": lease}
+
+
+def armed(*, session_epoch: int, run_id: str, lease_s: float) -> dict[str, Any]:
+    return {"v": PROTOCOL_VERSION, "type": "armed",
+            "session_epoch": int(session_epoch), "run_id": run_id,
+            "lease_s": float(lease_s)}
+
+
+def validate_armed(message: dict[str, Any]) -> dict[str, Any]:
+    _require_type(message, "armed")
+    return {"session_epoch": _epoch(message.get("session_epoch")),
+            "run_id": _str_field("run_id", message.get("run_id")),
+            "lease_s": _finite("lease_s", message.get("lease_s"))}
+
+
+def renew(*, session_epoch: int, run_id: str) -> dict[str, Any]:
+    return {"v": PROTOCOL_VERSION, "type": "renew",
+            "session_epoch": int(session_epoch), "run_id": str(run_id)}
+
+
+def validate_renew(message: dict[str, Any]) -> dict[str, Any]:
+    _require_type(message, "renew")
+    return {"session_epoch": _epoch(message.get("session_epoch")),
+            "run_id": _str_field("run_id", message.get("run_id"))}
+
+
+def renewed(*, session_epoch: int, run_id: str, lease_s: float) -> dict[str, Any]:
+    return {"v": PROTOCOL_VERSION, "type": "renewed",
+            "session_epoch": int(session_epoch), "run_id": run_id,
+            "lease_s": float(lease_s)}
+
+
+def validate_renewed(message: dict[str, Any]) -> dict[str, Any]:
+    _require_type(message, "renewed")
+    return {"session_epoch": _epoch(message.get("session_epoch")),
+            "run_id": _str_field("run_id", message.get("run_id")),
+            "lease_s": _finite("lease_s", message.get("lease_s"))}
 
 
 def command(*, session_epoch: int, command_id: str, seq: int,
@@ -324,7 +463,7 @@ def validate_command(message: dict[str, Any]) -> dict[str, Any]:
     if len(nonzero) > 1:
         raise ProtocolError(
             "bad_message",
-            "combined-axis command is outside the single-axis qualification: "
+            "combined-axis command is outside the single-axis software cap: "
             f"{nonzero}")
     ttl = _finite("ttl_s", message.get("ttl_s"))
     if not (MIN_TTL_S <= ttl <= MAX_TTL_S):
@@ -332,7 +471,7 @@ def validate_command(message: dict[str, Any]) -> dict[str, Any]:
     return {
         "session_epoch": _epoch(message.get("session_epoch")),
         "command_id": _str_field("command_id", message.get("command_id")),
-        "seq": _int_field("seq", message.get("seq")),
+        "seq": _int_field("seq", message.get("seq"), minimum=0),
         "vx": vx, "vy": vy, "yaw_rate": wz, "ttl_s": ttl,
     }
 
@@ -348,7 +487,7 @@ def validate_stop(message: dict[str, Any]) -> dict[str, Any]:
     return {
         "session_epoch": _epoch(message.get("session_epoch")),
         "command_id": _str_field("command_id", message.get("command_id")),
-        "seq": _int_field("seq", message.get("seq")),
+        "seq": _int_field("seq", message.get("seq"), minimum=0),
     }
 
 
@@ -369,7 +508,7 @@ def validate_ack(message: dict[str, Any]) -> dict[str, Any]:
     return {
         "session_epoch": _epoch(message.get("session_epoch")),
         "command_id": _str_field("command_id", message.get("command_id")),
-        "seq": _int_field("seq", message.get("seq")),
+        "seq": _int_field("seq", message.get("seq"), minimum=0),
         "status": status,
         "reason": message.get("reason"),
     }
@@ -400,3 +539,83 @@ def validate_watchdog(message: dict[str, Any]) -> dict[str, Any]:
     return {"session_epoch": _epoch(message.get("session_epoch")),
             "reason": _str_field("reason", message.get("reason"), max_len=64),
             "ts": _finite("ts", message.get("ts"))}
+
+
+def validate_observation(message: dict[str, Any],
+                         expected_capabilities: dict[str, bool] | None = None,
+                         expected_rgb_mode: dict[str, Any] | None = None,
+                         ) -> dict[str, Any]:
+    """Strict observation schema (R3): exact keys, epoch, clocks, TF, RGB."""
+    _require_type(message, "observation")
+    unknown = set(message) - OBSERVATION_KEYS
+    if unknown:
+        raise ProtocolError("bad_message",
+                            f"observation carries non-contract fields {sorted(unknown)}")
+    epoch = _epoch(message.get("session_epoch"))
+    seq = _int_field("seq", message.get("seq"), minimum=0)
+    sim_time_s = _finite("sim_time_s", message.get("sim_time_s"))
+    if sim_time_s < 0.0:
+        raise ProtocolError("bad_message", "sim_time_s must be >= 0")
+    wall_time_s = _finite("wall_time_s", message.get("wall_time_s"))
+    backend = message.get("backend")
+    if not isinstance(backend, dict) or set(backend) != {"kind", "simulated"}:
+        raise ProtocolError("bad_message", "backend must be {kind, simulated}")
+    backend_kind = _str_field("backend.kind", backend.get("kind"), max_len=64)
+    simulated = _bool_field("backend.simulated", backend.get("simulated"))
+    if not simulated:
+        raise ProtocolError("bad_message", "backend.simulated must be true "
+                                           "(simulation-only contract)")
+    health = message.get("health")
+    if not isinstance(health, dict):
+        raise ProtocolError("bad_message", "health must be an object")
+    for key in ("fresh", "stale_s", "observed_rest"):
+        if key not in health:
+            raise ProtocolError("bad_message", f"health.{key} is required")
+    fresh = _bool_field("health.fresh", health["fresh"])
+    stale_s = _finite("health.stale_s", health["stale_s"])
+    if stale_s < 0.0:
+        raise ProtocolError("bad_message", "health.stale_s must be >= 0")
+    observed_rest = _bool_field("health.observed_rest", health["observed_rest"])
+    pose = validate_pose(message.get("pose"))
+    tf_raw = message.get("tf", [])
+    if not isinstance(tf_raw, Sequence) or isinstance(tf_raw, (str, bytes)):
+        raise ProtocolError("bad_message", "tf must be a list")
+    tf = [validate_tf_link(link, f"tf[{i}]") for i, link in enumerate(tf_raw)]
+    rgb = None
+    calibration = None
+    if "rgb" in message:
+        rgb = validate_image(message["rgb"], "rgb")
+        if expected_rgb_mode is not None:
+            if (rgb["width"], rgb["height"]) != (expected_rgb_mode["width"],
+                                                 expected_rgb_mode["height"]):
+                raise ProtocolError("bad_message",
+                                    "rgb dimensions do not match the negotiated mode")
+    if "calibration" in message:
+        calibration = validate_calibration(message["calibration"])
+        if rgb is not None and (calibration["width"], calibration["height"]) != (
+                rgb["width"], rgb["height"]):
+            raise ProtocolError("bad_message",
+                                "calibration dimensions do not match the rgb frame")
+    if expected_capabilities is not None:
+        if expected_capabilities.get("rgb") and rgb is None:
+            raise ProtocolError("bad_message", "rgb is declared but missing")
+        if expected_capabilities.get("calibration") and calibration is None:
+            raise ProtocolError("bad_message", "calibration is declared but missing")
+        if not expected_capabilities.get("rgb") and rgb is not None:
+            raise ProtocolError("bad_message", "rgb present but capability is unsupported")
+        if not expected_capabilities.get("tf") and tf:
+            raise ProtocolError("bad_message", "tf present but capability is unsupported")
+    return {
+        "session_epoch": epoch,
+        "seq": seq,
+        "sim_time_s": sim_time_s,
+        "wall_time_s": wall_time_s,
+        "backend_kind": backend_kind,
+        "fresh": fresh,
+        "stale_s": stale_s,
+        "observed_rest": observed_rest,
+        "pose": pose,
+        "tf": tf,
+        "rgb": rgb,
+        "calibration": calibration,
+    }

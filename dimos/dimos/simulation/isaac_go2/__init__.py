@@ -15,14 +15,16 @@
 """Simulation-only Dimos <-> Isaac Go2 connection (M3-01B, offline gate).
 
 Nothing here imports Isaac, torch or any hardware SDK; the real simulator
-binding is M3-01C scope. See ``protocol.py`` for the frozen v0.1.0 contract.
+binding is M3-01C scope. See ``protocol.py`` for the frozen v0.2.0 contract.
 """
 
 from dimos.simulation.isaac_go2.connection import (
+    DenyAllAuthority,
     IsaacGo2ClientCore,
     IsaacGo2Connection,
     IsaacGo2ConnectionConfig,
     IsaacGo2ConnectionError,
+    SimulationAuthority,
 )
 from dimos.simulation.isaac_go2.protocol import PROTOCOL_VERSION, ProtocolError
 from dimos.simulation.isaac_go2.server import (
@@ -34,6 +36,7 @@ from dimos.simulation.isaac_go2.server import (
 
 __all__ = [
     "PROTOCOL_VERSION",
+    "DenyAllAuthority",
     "FakeRuntimeBackend",
     "IsaacGo2ClientCore",
     "IsaacGo2Connection",
@@ -43,4 +46,5 @@ __all__ = [
     "IsaacGo2ServerCore",
     "IsaacRuntimeBackend",
     "ProtocolError",
+    "SimulationAuthority",
 ]

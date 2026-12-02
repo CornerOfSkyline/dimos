@@ -16,25 +16,34 @@
 
 The real Isaac Sim binding is NOT implemented here (M3-01C). This module
 provides the deterministic server core, the fake runtime backend used for
-offline tests, and a Unix-socket skeleton that owns the Isaac-side process
-boundary. The fake backend is explicitly labelled fixture data; it is never
-a navigation result or a physical claim.
+offline tests, and the socket/worker skeleton that owns the Isaac-side
+process boundary. The fake backend is explicitly labelled fixture data; it
+is never a navigation result or a physical claim.
 
 Server responsibilities (frozen):
   * owns physics stepping (the Dimos side never steps);
-  * owns command hold, TTL on a monotonic clock, and the watchdog;
-  * zeroes the command on TTL expiry, disconnect, backend failure and stop;
-  * latches a terminal stop until an explicit reset (new session epoch);
-  * rejects stale/out-of-order/cross-session traffic;
+  * requires an explicit simulation-only arm/lease and its own fresh
+    observations before any nonzero command is applied;
+  * owns command hold, TTL on a monotonic clock, and a watchdog that runs
+    independently of socket ingress;
+  * zeroes the command on TTL expiry, lease expiry, stale telemetry,
+    disconnect, backend failure and stop;
+  * serialises backend access on one command worker (single authority);
+  * latches a terminal stop or a backend fault until an explicit reset;
+  * rejects stale/out-of-order/cross-session traffic and bounds its state;
   * never emits goal/scene/oracle ground truth to the online side.
 """
 
 from __future__ import annotations
 
 import argparse
+from collections import OrderedDict
+from collections.abc import Callable
 import math
 import os
+import queue
 import socket
+import stat
 import threading
 import time
 from typing import Any
@@ -51,6 +60,13 @@ FAKE_CAPABILITIES = {
     "odometry": True,
     "calibration": True,
 }
+
+#: Negotiated fake camera mode (small on purpose: contract tests, not pixels).
+FAKE_RGB_MODE = protocol.make_rgb_mode(64, 36)
+
+#: Bounded session state (R4): replay protection must not grow forever.
+MAX_TRACKED_COMMAND_IDS = 4096
+MAX_COMMAND_QUEUE = 16
 
 
 class BackendError(RuntimeError):
@@ -105,7 +121,16 @@ class FakeRuntimeBackend:
 
 
 class IsaacRuntimeBackend:
-    """Placeholder for the real Isaac runtime (M3-01C live gate)."""
+    """Model-independent M3-01C boundary; NOT_RUN in M3-01B.
+
+    The real backend adapts a selected, externally provisioned pretrained
+    velocity policy (vendor weights or an approved alternative) to this
+    interface. The server core only needs ``apply``, ``stop``, ``advance``
+    and a pose/velocity readout; observation/action ordering, normalization,
+    joint mapping, gains and cadence belong to that backend's own deployment
+    configuration, never to the Dimos side. No policy is loaded or executed
+    in M3-01B.
+    """
 
     kind = "isaac"
     simulated = True
@@ -125,29 +150,45 @@ class IsaacRuntimeBackend:
 
 
 class IsaacGo2ServerCore:
-    """Transport-agnostic server state machine (deterministic, thread-free).
+    """Transport-agnostic server state machine (deterministic, thread-safe).
 
-    All deadlines are receiver-side monotonic-clock values supplied by the
-    caller; simulation time is only ever reported inside observations.
+    TTL/lease deadlines use the caller's receiver-side monotonic clock;
+    simulation time is only ever reported inside observations.
     """
 
     def __init__(self, backend: FakeRuntimeBackend | IsaacRuntimeBackend,
-                 capabilities: dict[str, bool] | None = None) -> None:
+                 capabilities: dict[str, bool] | None = None,
+                 rgb_mode: dict[str, Any] | None = None,
+                 *,
+                 clock: Callable[[], float] = time.monotonic,
+                 observation_freshness_s: float = 0.5,
+                 backend_timeout_s: float = 0.1) -> None:
         self.backend = backend
         self.capabilities = dict(capabilities or FAKE_CAPABILITIES)
+        self.rgb_mode = dict(rgb_mode or FAKE_RGB_MODE)
         self.session_epoch = 0
         self.ready = False
+        self.armed = False
+        self.run_id: str | None = None
+        self.lease_deadline: float | None = None
         self.terminal_latched = False
         self.terminal_reason: str | None = None
+        self.faulted = False
+        self.fault_reason: str | None = None
         self.last_seq = -1
-        self.seen_command_ids: set[str] = set()
+        self.seen_command_ids: OrderedDict[str, None] = OrderedDict()
         self.current: dict[str, Any] | None = None
         self.observation_seq = 0
         self.zero_dispatches = 0
         self.nonzero_dispatches = 0
-        #: Stop command awaiting a simulation-side observed-rest ACK.
         self.rest_ack: dict[str, Any] | None = None
+        self.last_observation_clock: float | None = None
+        self.telemetry_stale = False
         self.gt_never_emitted = True  # protocol emits no GT fields, by design
+        self._clock = clock
+        self.observation_freshness_s = float(observation_freshness_s)
+        self.backend_timeout_s = float(backend_timeout_s)
+        self._backend_lock = threading.RLock()
 
     # -- lifecycle -----------------------------------------------------
 
@@ -156,31 +197,41 @@ class IsaacGo2ServerCore:
             self.session_epoch = 1
         self.ready = True
         return protocol.welcome(
-            self.session_epoch, self.capabilities,
+            self.session_epoch, self.capabilities, self.rgb_mode,
             terminal=self.terminal_latched,
-            terminal_reason=self.terminal_reason)
+            terminal_reason=self.terminal_reason,
+            armed=self.armed and not self.terminal_latched and not self.faulted)
 
     def reset(self) -> int:
         """Explicit rearm: new session epoch; the old commands are void."""
-        self.backend.stop()
+        with self._backend_lock:
+            self.backend.stop()
         self.zero_dispatches += 1
         self.session_epoch += 1
         self.terminal_latched = False
         self.terminal_reason = None
+        self.faulted = False
+        self.fault_reason = None
+        self.armed = False
+        self.run_id = None
+        self.lease_deadline = None
         self.last_seq = -1
         self.seen_command_ids.clear()
         self.current = None
         self.rest_ack = None
+        self.last_observation_clock = None
+        self.telemetry_stale = False
         self.ready = False
         return self.session_epoch
 
     def disconnect(self) -> None:
         """Client vanished: zero, latch terminal, require a reset to rearm."""
-        if not self.terminal_latched:
-            self.backend.stop()
-            self.zero_dispatches += 1
+        self._zero("disconnect")
         self.terminal_latched = True
         self.terminal_reason = "disconnect"
+        self.armed = False
+        self.run_id = None
+        self.lease_deadline = None
         self.current = None
         self.rest_ack = None
         self.ready = False
@@ -193,6 +244,10 @@ class IsaacGo2ServerCore:
             if kind == "hello":
                 protocol.validate_hello(message)
                 return [self.hello()]
+            if kind == "arm":
+                return self._arm(message, now)
+            if kind == "renew":
+                return self._renew(message, now)
             if kind == "command":
                 return self._command(message, now)
             if kind == "stop":
@@ -209,19 +264,76 @@ class IsaacGo2ServerCore:
                 detail=f"stale session epoch {frame_epoch} != {self.session_epoch}")
         return None
 
-    def _command(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
-        cmd = protocol.validate_command(message)
+    def _guard_ready(self) -> dict[str, Any] | None:
         if not self.ready:
-            return [protocol.error(code="not_ready",
-                                   detail="no live session; hello first")]
-        err = self._require_session(cmd["session_epoch"])
+            return protocol.error(code="not_ready",
+                                  detail="no live session; hello first")
+        if self.terminal_latched:
+            return protocol.error(code="bad_state",
+                                  detail=f"terminal_latched:{self.terminal_reason}")
+        if self.faulted:
+            return protocol.error(code="faulted",
+                                  detail=self.fault_reason or "backend fault")
+        return None
+
+    def _arm(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
+        arm = protocol.validate_arm(message)
+        err = self._guard_ready()
         if err is not None:
             return [err]
-        if self.terminal_latched:
+        sess = self._require_session(arm["session_epoch"])
+        if sess is not None:
+            return [sess]
+        self.armed = True
+        self.run_id = arm["run_id"]
+        self.lease_deadline = now + arm["lease_ttl_s"]
+        return [protocol.armed(session_epoch=self.session_epoch,
+                               run_id=self.run_id,
+                               lease_s=arm["lease_ttl_s"])]
+
+    def _renew(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
+        renew = protocol.validate_renew(message)
+        err = self._guard_ready()
+        if err is not None:
+            return [err]
+        sess = self._require_session(renew["session_epoch"])
+        if sess is not None:
+            return [sess]
+        if not self.armed or self.run_id != renew["run_id"]:
+            return [protocol.error(code="not_armed",
+                                   detail="renew requires the active run/lease")]
+        if self.lease_deadline is None or now > self.lease_deadline:
+            self._expire_lease()
+            return [protocol.error(code="lease_expired",
+                                   detail="lease expired before renew")]
+        self.lease_deadline = now + 1.0  # renewed leases are one second
+        return [protocol.renewed(session_epoch=self.session_epoch,
+                                 run_id=self.run_id, lease_s=1.0)]
+
+    def _command(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
+        cmd = protocol.validate_command(message)
+        err = self._guard_ready()
+        if err is not None:
+            return [err]
+        sess = self._require_session(cmd["session_epoch"])
+        if sess is not None:
+            return [sess]
+        if not self.armed:
             return [protocol.ack(session_epoch=self.session_epoch,
                                  command_id=cmd["command_id"], seq=cmd["seq"],
-                                 status="rejected",
-                                 reason=f"terminal_latched:{self.terminal_reason}")]
+                                 status="rejected", reason="not_armed")]
+        if self.lease_deadline is None or now > self.lease_deadline:
+            self._expire_lease()
+            return [protocol.ack(session_epoch=self.session_epoch,
+                                 command_id=cmd["command_id"], seq=cmd["seq"],
+                                 status="rejected", reason="lease_expired")]
+        if self.last_observation_clock is None or (
+                self._clock() - self.last_observation_clock
+                > self.observation_freshness_s):
+            self._zero("stale_telemetry")
+            return [protocol.ack(session_epoch=self.session_epoch,
+                                 command_id=cmd["command_id"], seq=cmd["seq"],
+                                 status="rejected", reason="stale_telemetry")]
         if cmd["seq"] <= self.last_seq:
             return [protocol.ack(session_epoch=self.session_epoch,
                                  command_id=cmd["command_id"], seq=cmd["seq"],
@@ -234,27 +346,42 @@ class IsaacGo2ServerCore:
         out: list[dict[str, Any]] = [protocol.ack(
             session_epoch=self.session_epoch, command_id=cmd["command_id"],
             seq=cmd["seq"], status="accepted")]
+        deadline = now + cmd["ttl_s"]
+        started = self._clock()
         try:
-            self.backend.apply(cmd["vx"], cmd["vy"], cmd["yaw_rate"])
+            with self._backend_lock:
+                self.backend.apply(cmd["vx"], cmd["vy"], cmd["yaw_rate"])
         except BackendError as exc:
-            self.backend.stop()
-            self.zero_dispatches += 1
-            self.terminal_latched = True
-            self.terminal_reason = "backend_failure"
-            self.current = None
+            self._zero("backend_failure")
+            self.faulted = True
+            self.fault_reason = f"backend_failure:{exc}"
+            self.armed = False
             out.append(protocol.ack(session_epoch=self.session_epoch,
                                     command_id=cmd["command_id"], seq=cmd["seq"],
-                                    status="rejected", reason=f"backend_failure:{exc}"))
+                                    status="rejected", reason=self.fault_reason))
             out.append(protocol.watchdog(session_epoch=self.session_epoch,
-                                         reason="backend_failure", ts=now))
+                                         reason="backend_failure",
+                                         ts=self._clock()))
             return out
+        elapsed = self._clock() - started
+        self._remember_command(cmd["command_id"])
         self.last_seq = cmd["seq"]
-        self.seen_command_ids.add(cmd["command_id"])
-        self.current = {**cmd, "deadline": now + cmd["ttl_s"]}
         if cmd["vx"] == 0.0 and cmd["vy"] == 0.0 and cmd["yaw_rate"] == 0.0:
             self.zero_dispatches += 1
         else:
             self.nonzero_dispatches += 1
+        if elapsed > self.backend_timeout_s or self._clock() > deadline:
+            self._zero("apply_overran")
+            self.faulted = True
+            self.fault_reason = (f"backend_timeout({elapsed:.3f}s)"
+                                 if elapsed > self.backend_timeout_s
+                                 else "apply_exceeded_ttl")
+            self.armed = False
+            out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                         reason=self.fault_reason,
+                                         ts=self._clock()))
+            return out
+        self.current = {**cmd, "deadline": deadline}
         out.append(protocol.ack(session_epoch=self.session_epoch,
                                 command_id=cmd["command_id"], seq=cmd["seq"],
                                 status="applied"))
@@ -262,28 +389,29 @@ class IsaacGo2ServerCore:
 
     def _stop(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
         cmd = protocol.validate_stop(message)
-        err = self._require_session(cmd["session_epoch"])
-        if err is not None:
-            return [err]
-        already = self.terminal_latched
+        if not self.ready:
+            return [protocol.error(code="not_ready",
+                                   detail="no live session; hello first")]
+        sess = self._require_session(cmd["session_epoch"])
+        if sess is not None:
+            return [sess]
+        already = self.terminal_latched or self.faulted
         if not already:
-            self.backend.stop()
-            self.zero_dispatches += 1
+            self._zero("stop")
             self.rest_ack = {"command_id": cmd["command_id"], "seq": cmd["seq"]}
+            self.terminal_reason = "stop"
         self.terminal_latched = True
-        self.terminal_reason = "stop"
+        self.armed = False
+        self.run_id = None
+        self.lease_deadline = None
         self.current = None
         return [protocol.ack(session_epoch=self.session_epoch,
                              command_id=cmd["command_id"], seq=cmd["seq"],
                              status="already_stopped" if already else "accepted",
-                             reason="stop")]
+                             reason="stop" if not self.faulted else "fault_latched")]
 
     def drain_acks(self) -> list[dict[str, Any]]:
-        """Simulation-side observed-rest ACK, once the backend reports rest.
-
-        This is telemetry, not a physical stop/arrival claim: it is emitted
-        only when the backend's own velocity is exactly zero after a stop.
-        """
+        """Simulation-side observed-rest ACK, once the backend reports rest."""
         if self.rest_ack is None:
             return []
         velocity = getattr(self.backend, "velocity", None)
@@ -301,137 +429,317 @@ class IsaacGo2ServerCore:
         self.rest_ack = None
         return [ack]
 
+    def command_expired(self, receipt_now: float, ttl_s: float,
+                        now: float | None = None) -> bool:
+        now = self._clock() if now is None else now
+        return now - receipt_now > ttl_s
+
     # -- stepping / watchdog / observations ---------------------------
 
-    def advance_simulation(self, dt: float) -> float:
-        """Advance the fake fixture by *dt* (the real backend is M3-01C).
+    def _zero(self, _reason: str) -> None:
+        with self._backend_lock:
+            self.backend.stop()
+        self.zero_dispatches += 1
+        self.current = None
 
-        The held command is the only source of motion: after stop, TTL expiry
-        or a terminal latch ``current`` is None and the backend velocity is
-        zero, so motion cannot resume without a fresh command.
-        """
+    def _expire_lease(self) -> None:
+        self._zero("lease_expired")
+        self.armed = False
+        self.run_id = None
+        self.lease_deadline = None
+
+    def expire_queued(self, command_id: str, seq: int) -> list[dict[str, Any]]:
+        """A command sat in the ingress queue past its TTL: never apply it."""
+        return [protocol.ack(session_epoch=self.session_epoch,
+                             command_id=command_id, seq=seq,
+                             status="rejected", reason="expired_in_queue")]
+
+    def advance_simulation(self, dt: float) -> float:
+        """Advance the fake fixture by *dt* (the real backend is M3-01C)."""
         if not isinstance(self.backend, FakeRuntimeBackend):
             raise NotImplementedError(
                 "stepping a real Isaac backend is M3-01C scope")
-        self.backend.advance(dt)
+        with self._backend_lock:
+            self.backend.advance(dt)
         return self.backend.sim_time_s
 
     def tick(self, now: float) -> list[dict[str, Any]]:
-        if self.terminal_latched or self.current is None:
+        if self.terminal_latched or self.faulted:
             return []
-        if now <= self.current["deadline"]:
-            return []
-        self.backend.stop()
-        self.zero_dispatches += 1
-        self.current = None
-        return [protocol.watchdog(session_epoch=self.session_epoch,
-                                  reason="command_ttl_expired", ts=now)]
+        out: list[dict[str, Any]] = []
+        if self.armed and self.lease_deadline is not None \
+                and now > self.lease_deadline:
+            self._expire_lease()
+            out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                         reason="lease_expired", ts=now))
+        if self.current is not None and now > self.current["deadline"]:
+            self._zero("command_ttl_expired")
+            out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                         reason="command_ttl_expired", ts=now))
+        if self.armed and (self.last_observation_clock is None or (
+                now - self.last_observation_clock > self.observation_freshness_s)):
+            if not self.telemetry_stale:
+                self.telemetry_stale = True
+                self._zero("stale_telemetry")
+                out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                             reason="stale_telemetry", ts=now))
+        return out
 
-    def observation(self, wall_time: float | None = None, *, rgb: bytes | None = None,
-                    width: int = 4, height: int = 4) -> dict[str, Any]:
+    def observation(self, wall_time: float | None = None) -> dict[str, Any]:
         """Build one observation frame; simulator truth is labelled.
 
         ``wall_time`` is a wall-clock stamp for online freshness checks; the
-        TTL/watchdog path uses the receiver monotonic clock instead. No
-        goal/scene/oracle fields exist in this message by construction.
+        TTL/lease/watchdog path uses the receiver monotonic clock instead.
+        No goal/scene/oracle fields exist in this message by construction.
         """
         wall_time = time.time() if wall_time is None else wall_time
-        x, y, yaw = self.backend.pose  # type: ignore[attr-defined]
-        velocity = self.backend.velocity  # type: ignore[attr-defined]
-        observed_rest = (velocity == (0.0, 0.0, 0.0) and self.current is None)
+        with self._backend_lock:
+            x, y, yaw = self.backend.pose
+            velocity = self.backend.velocity
+            sim_time = self.backend.sim_time_s
+        observed_rest = (tuple(velocity) == (0.0, 0.0, 0.0)
+                         and self.current is None)
+        width = int(self.rgb_mode["width"])
+        height = int(self.rgb_mode["height"])
         frame: dict[str, Any] = {
             "v": protocol.PROTOCOL_VERSION, "type": "observation",
             "session_epoch": self.session_epoch,
             "seq": self.observation_seq,
-            "sim_time_s": self.backend.sim_time_s,  # type: ignore[attr-defined]
+            "sim_time_s": sim_time,
             "wall_time_s": wall_time,
             "backend": {"kind": self.backend.kind, "simulated": True},
-            "health": {"fresh": True, "stale_s": 0.0,
+            "health": {"fresh": not self.faulted, "stale_s": 0.0,
                        "observed_rest": observed_rest},
             "pose": {
                 "frame_id": "odom", "child_frame_id": "base_link",
                 "position": [x, y, 0.0],
                 "orientation": [0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)],
-                "sim_time_s": self.backend.sim_time_s,  # type: ignore[attr-defined]
+                "sim_time_s": sim_time,
             },
             "tf": [{
                 "frame_id": "odom", "child_frame_id": "base_link",
                 "translation": [x, y, 0.0],
                 "rotation": [0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)],
-                "ts": self.backend.sim_time_s,  # type: ignore[attr-defined]
+                "ts": sim_time,
             }],
         }
         if self.capabilities.get("calibration"):
             frame["calibration"] = protocol.make_calibration(
                 width, height, fx=width, fy=width, cx=width / 2.0, cy=height / 2.0)
-        if rgb is not None:
-            if not self.capabilities.get("rgb"):
-                raise ValueError("rgb supplied but the capability is disabled")
-            frame["rgb"] = protocol.make_image(width, height, rgb)
+        if self.capabilities.get("rgb"):
+            frame["rgb"] = protocol.make_image(
+                width, height, self._fixture_rgb(width, height))
+        self.last_observation_clock = self._clock()
+        self.telemetry_stale = False
         self.observation_seq += 1
         return frame
+
+    def _fixture_rgb(self, width: int, height: int) -> bytes:
+        """Deterministic test pattern (fixture only, never a visual claim)."""
+        seq = self.observation_seq
+        row = bytes((x + seq) % 256 for x in range(width * 3))
+        return row * height
+
+    def _remember_command(self, command_id: str) -> None:
+        self.seen_command_ids[command_id] = None
+        while len(self.seen_command_ids) > MAX_TRACKED_COMMAND_IDS:
+            self.seen_command_ids.popitem(last=False)
 
 
 # --------------------------------------------------------------- skeleton
 
 
 class IsaacGo2Server:
-    """Unix-socket skeleton owning the Isaac-side process boundary.
+    """Socket/worker skeleton owning the Isaac-side process boundary.
 
-    One client at a time (the Dimos connection). Bounded reads; the watchdog
-    tick runs on the caller thread while the socket is idle.
+    One client at a time. A watchdog thread enforces TTL/lease/telemetry
+    deadlines independently of socket ingress; a simulation thread advances
+    the fake backend and emits observations; a single command worker is the
+    only path that calls ``backend.apply``.
     """
 
     def __init__(self, endpoint: str, core: IsaacGo2ServerCore,
-                 tick_s: float = 0.05) -> None:
+                 *, tick_s: float = 0.05, sim_rate_hz: float = 50.0,
+                 observation_hz: float = 10.0,
+                 backend_timeout_s: float | None = None) -> None:
         self.endpoint = endpoint
         self.core = core
-        self.tick_s = tick_s
-        self._thread: threading.Thread | None = None
+        self.tick_s = float(tick_s)
+        self.sim_period_s = 1.0 / float(sim_rate_hz)
+        self.observation_period_s = 1.0 / float(observation_hz)
+        if backend_timeout_s is not None:
+            core.backend_timeout_s = float(backend_timeout_s)
         self._stop = threading.Event()
+        self._send_lock = threading.RLock()
+        self._client: socket.socket | None = None
+        self._connected = threading.Event()
+        self._commands: queue.Queue[tuple[dict[str, Any], float] | None] = queue.Queue(
+            maxsize=MAX_COMMAND_QUEUE)
+        self._srv: socket.socket | None = None
+        self._threads: dict[str, threading.Thread] = {}
+        self._errors: list[str] = []
+        self._unix_path: str | None = None
+
+    # -- send/close helpers -------------------------------------------
+
+    def _send(self, frame: dict[str, Any]) -> bool:
+        with self._send_lock:
+            client = self._client
+            if client is None:
+                return False
+            try:
+                client.sendall(protocol.encode_frame(frame))
+                return True
+            except OSError as exc:
+                self._errors.append(f"send_failed:{exc}")
+                self._close_client()
+                return False
+
+    def _close_client(self) -> None:
+        with self._send_lock:
+            client, self._client = self._client, None
+            if client is not None:
+                try:
+                    client.close()
+                except OSError:
+                    pass
+        self._connected.clear()
+
+    def _drain_commands(self) -> None:
+        while True:
+            try:
+                self._commands.get_nowait()
+            except queue.Empty:
+                return
+
+    # -- client handling ----------------------------------------------
 
     def _handle_client(self, conn: socket.socket) -> None:
         buffer = b""
-        conn.settimeout(self.tick_s)
+        self._client = conn
+        self._connected.set()
+        try:
+            conn.settimeout(self.tick_s)
+            while not self._stop.is_set():
+                try:
+                    data = conn.recv(65536)
+                except TimeoutError:
+                    continue
+                except OSError:
+                    break
+                if not data:
+                    break
+                buffer += data
+                if len(buffer) > protocol.MAX_FRAME_BYTES + 4:
+                    self._send(protocol.error(code="bad_frame",
+                                              detail="assembly buffer exceeded "
+                                                     "the frame cap"))
+                    break
+                while True:
+                    try:
+                        message, buffer = protocol.decode_at(buffer)
+                    except protocol.ProtocolError as exc:
+                        if exc.detail in ("incomplete frame",
+                                          "incomplete length prefix"):
+                            break
+                        self._send(protocol.error(code=exc.code, detail=exc.detail))
+                        raise _FatalClientError() from exc
+                    if not self._dispatch(message):
+                        raise _FatalClientError()
+        except _FatalClientError:
+            pass
+        except OSError as exc:
+            self._errors.append(f"client_io:{exc}")
+        finally:
+            self._drain_commands()
+            self.core.disconnect()
+            self._close_client()
+
+    def _dispatch(self, message: dict[str, Any]) -> bool:
+        """Route one client frame; False closes the connection (fail closed)."""
+        kind = message.get("type")
+        if kind == "command":
+            try:
+                cmd = protocol.validate_command(message)
+            except protocol.ProtocolError as exc:
+                self._send(protocol.error(code=exc.code, detail=exc.detail))
+                return False
+            try:
+                self._commands.put_nowait((message, time.monotonic()))
+            except queue.Full:
+                self._send(protocol.ack(
+                    session_epoch=self.core.session_epoch,
+                    command_id=cmd["command_id"], seq=cmd["seq"],
+                    status="rejected", reason="queue_full"))
+            return True
+        for frame in self.core.handle(message, time.monotonic()):
+            if not self._send(frame):
+                return False
+        return True
+
+    # -- worker threads -----------------------------------------------
+
+    def _command_loop(self) -> None:
         while not self._stop.is_set():
             try:
-                data = conn.recv(65536)
-            except TimeoutError:
-                now = time.monotonic()
-                for frame in self.core.tick(now):
-                    conn.sendall(protocol.encode_frame(frame))
-                if self.core.ready:
-                    conn.sendall(protocol.encode_frame(
-                        self.core.observation(time.time())))
-                    for ack in self.core.drain_acks():
-                        conn.sendall(protocol.encode_frame(ack))
+                item = self._commands.get(timeout=0.1)
+            except queue.Empty:
                 continue
-            except OSError:
-                break
-            if not data:
-                break
-            buffer += data
-            while True:
-                try:
-                    message, buffer = protocol.decode_at(buffer)
-                except protocol.ProtocolError as exc:
-                    if exc.detail in ("incomplete frame", "incomplete length prefix"):
-                        break
-                    conn.sendall(protocol.encode_frame(
-                        protocol.error(code=exc.code, detail=exc.detail)))
-                    break
-                out = self.core.handle(message, time.monotonic())
-                for frame in out:
-                    conn.sendall(protocol.encode_frame(frame))
-        self.core.disconnect()
-        conn.close()
+            if item is None:
+                return
+            message, receipt = item
+            try:
+                cmd = protocol.validate_command(message)
+            except protocol.ProtocolError as exc:
+                self._send(protocol.error(code=exc.code, detail=exc.detail))
+                continue
+            if self.core.command_expired(receipt, cmd["ttl_s"]):
+                self._send(self.core.expire_queued(cmd["command_id"], cmd["seq"])[0])
+                continue
+            for frame in self.core.handle(message, receipt):
+                if not self._send(frame):
+                    return
 
-    def serve_forever(self) -> None:
-        unix_path: str | None = None
+    def _watchdog_loop(self) -> None:
+        while not self._stop.wait(self.tick_s):
+            now = time.monotonic()
+            for frame in self.core.tick(now):
+                if not self._send(frame):
+                    return
+
+    def _simulation_loop(self) -> None:
+        last_sim = time.monotonic()
+        last_obs = 0.0
+        while not self._stop.is_set():
+            if self._stop.wait(self.sim_period_s):
+                return
+            now = time.monotonic()
+            dt = max(now - last_sim, 0.0)
+            last_sim = now
+            if isinstance(self.core.backend, FakeRuntimeBackend):
+                self.core.advance_simulation(dt)
+            if (self._connected.is_set() and self.core.ready
+                    and now - last_obs >= self.observation_period_s):
+                last_obs = now
+                if self._send(self.core.observation(time.time())):
+                    for ack in self.core.drain_acks():
+                        self._send(ack)
+
+    # -- lifecycle ----------------------------------------------------
+
+    def _bind(self) -> socket.socket:
         if self.endpoint.startswith("unix://"):
-            unix_path = self.endpoint[len("unix://"):]
+            path = self.endpoint[len("unix://"):]
+            if not path.startswith("/"):
+                raise ValueError("unix endpoint must be absolute")
+            if os.path.exists(path):
+                if not stat.S_ISSOCK(os.stat(path).st_mode):
+                    raise ValueError(f"refusing to unlink non-socket path {path}")
+                os.unlink(path)
+            self._unix_path = path
             srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            srv.bind(unix_path)
+            srv.bind(path)
+            os.chmod(path, 0o600)
         else:
             host, _, port = self.endpoint.partition(":")
             if host not in ("127.0.0.1", "localhost"):
@@ -440,42 +748,82 @@ class IsaacGo2Server:
             srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             srv.bind((host, int(port)))
         srv.listen(1)
+        srv.settimeout(self.tick_s)
+        self._srv = srv
+        return srv
+
+    def serve_forever(self) -> None:
+        srv = self._bind()
         try:
             while not self._stop.is_set():
                 try:
                     conn, _ = srv.accept()
+                except TimeoutError:
+                    continue
                 except OSError:
                     break
                 with conn:
                     self._handle_client(conn)
         finally:
-            srv.close()
-            if unix_path is not None:
-                try:
-                    os.unlink(unix_path)
-                except FileNotFoundError:
-                    pass
+            try:
+                srv.close()
+            finally:
+                if self._unix_path is not None:
+                    try:
+                        os.unlink(self._unix_path)
+                    except FileNotFoundError:
+                        pass
 
     def start_background(self) -> None:
-        self._thread = threading.Thread(target=self.serve_forever, daemon=True)
-        self._thread.start()
+        for name, target in (
+            ("accept", self.serve_forever),
+            ("watchdog", self._watchdog_loop),
+            ("simulation", self._simulation_loop),
+            ("command", self._command_loop),
+        ):
+            thread = threading.Thread(target=target, daemon=True, name=f"isaac-go2-{name}")
+            thread.start()
+            self._threads[name] = thread
 
-    def shutdown(self) -> None:
+    def shutdown(self) -> list[str]:
+        """Stop owned workers and close our own socket; report failures."""
         self._stop.set()
-        try:
-            if self.endpoint.startswith("unix://"):
-                path = self.endpoint[len("unix://"):]
-                client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self._commands.put(None)
+        srv = self._srv
+        if srv is not None:
+            try:
+                srv.close()
+            except OSError as exc:
+                self._errors.append(f"server_close:{exc}")
+        if self._unix_path is not None:
+            try:
+                probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
                 try:
-                    client.connect(path)
+                    probe.connect(self._unix_path)
                 finally:
-                    client.close()
-            else:
-                host, _, port = self.endpoint.partition(":")
-                client = socket.create_connection((host, int(port)), timeout=0.5)
-                client.close()
-        except OSError:
-            pass
+                    probe.close()
+            except OSError:
+                pass
+        elif self.endpoint.startswith("127.0.0.1"):
+            host, _, port = self.endpoint.partition(":")
+            try:
+                probe = socket.create_connection((host, int(port)), timeout=0.5)
+                probe.close()
+            except OSError:
+                pass
+        self._close_client()
+        current = threading.current_thread()
+        for name, thread in self._threads.items():
+            if thread is current:
+                continue
+            thread.join(timeout=5.0)
+            if thread.is_alive():
+                self._errors.append(f"thread_not_joined:{name}")
+        return list(self._errors)
+
+
+class _FatalClientError(Exception):
+    """Internal: close this client connection (fail closed)."""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -488,7 +836,11 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("M3-01C scope: the real Isaac backend is not available here; "
                          "use --fake for offline tests")
     core = IsaacGo2ServerCore(FakeRuntimeBackend())
-    IsaacGo2Server(args.endpoint, core).serve_forever()
+    server = IsaacGo2Server(args.endpoint, core)
+    try:
+        server.serve_forever()
+    finally:
+        server.shutdown()
     return 0
 
 

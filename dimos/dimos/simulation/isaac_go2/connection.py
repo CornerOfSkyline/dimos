@@ -22,19 +22,21 @@ existing skills and adapters keep working unchanged:
     cmd_vel      In[Twist]
 
 The connection never steps the simulation, never imports Isaac, never
-accepts ground truth, and never falls back to a physical robot. Nonzero
-commands are refused locally unless finite, bounded to the qualified
-single-axis envelope, covered by a live session and backed by a fresh
-observation; zero/stop commands stay available at all times.
+accepts ground truth, and never falls back to a physical robot. Any nonzero
+command requires an explicit simulation-only arm bound to an injected
+authority, a live lease, a fresh server observation and a fresh local
+readiness state; stop/cancel latch locally before they are sent and keep
+the observed-rest feedback in status.
 """
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Callable
 import math
 import threading
 import time
-from typing import Any
+from typing import Any, Protocol
 
 from reactivex.disposable import Disposable
 
@@ -52,186 +54,330 @@ from dimos.msgs.tf2_msgs.TFMessage import TFMessage
 from dimos.simulation.isaac_go2 import protocol
 from dimos.simulation.isaac_go2.transport import TransportError, UnixSocketClient
 
+#: Static camera mount chain, mirroring GO2Connection's convention.
+CAMERA_LINK = Transform(
+    translation=Vector3(0.3, 0.0, 0.0),
+    rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
+    frame_id="base_link",
+    child_frame_id="camera_link",
+)
+CAMERA_OPTICAL = Transform(
+    translation=Vector3(0.0, 0.0, 0.0),
+    rotation=Quaternion(-0.5, 0.5, -0.5, 0.5),
+    frame_id="camera_link",
+    child_frame_id="camera_optical",
+)
+MAX_ERRORS = 64
+
 
 class IsaacGo2ConnectionError(RuntimeError):
     """The client-side contract was violated (fail closed)."""
 
 
+class SimulationAuthority(Protocol):
+    """Existing authorization surface for a simulation run (mock in tests)."""
+
+    def authorize(self, run_id: str) -> bool: ...
+
+
+class DenyAllAuthority:
+    """Default: no run is authorized until an operator-provided authority says so."""
+
+    def authorize(self, run_id: str) -> bool:
+        return False
+
+
 class IsaacGo2ClientCore:
-    """Deterministic client state machine (transport-agnostic, thread-free)."""
+    """Deterministic client state machine (transport-agnostic, thread-safe)."""
 
     def __init__(self, send: Callable[[dict], None],
-                 freshness_s: float = 1.0) -> None:
+                 freshness_s: float = 0.5) -> None:
         self._send = send
         self.freshness_s = float(freshness_s)
         self.session_epoch: int | None = None
         self.capabilities: dict[str, bool] = {}
+        self.rgb_mode: dict[str, Any] = {}
         self.seq = 0
         self.connected = False
+        self.armed = False
+        self.pending_run_id: str | None = None
+        self.run_id: str | None = None
         self.terminal = False
+        self.faulted = False
+        self.ready_for_motion = False
         self.last_ack: dict | None = None
         self.last_watchdog: dict | None = None
-        self.errors: list[dict] = []
+        self.errors: deque[dict] = deque(maxlen=MAX_ERRORS)
         self.observations = 0
         self.dropped_observations = 0
         self.last_observation_seq = -1
-        self.last_fresh_wall: float | None = None
+        self.last_fresh_capture: float | None = None
+        self.last_fresh_receipt: float | None = None
+        self.last_sim_time_s: float | None = None
+        self.last_observed_rest: bool | None = None
+        self._lock = threading.RLock()
 
-    # -- handshake / inbound -------------------------------------------
+    # -- handshake / arm -----------------------------------------------
 
     def hello(self) -> None:
-        self._send(protocol.hello())
+        with self._lock:
+            self._send(protocol.hello())
+
+    def arm(self, run_id: str, lease_ttl_s: float = 2.0) -> str:
+        with self._lock:
+            if not self.connected or self.session_epoch is None:
+                raise IsaacGo2ConnectionError("cannot arm before welcome")
+            if self.terminal or self.faulted:
+                raise IsaacGo2ConnectionError("terminal/fault latch: reset required")
+            self.pending_run_id = run_id
+            self._send(protocol.arm(session_epoch=self.session_epoch,
+                                    run_id=run_id, lease_ttl_s=lease_ttl_s))
+            return run_id
+
+    def renew(self) -> None:
+        with self._lock:
+            if not self.armed or self.run_id is None or self.session_epoch is None:
+                raise IsaacGo2ConnectionError("cannot renew without an active arm")
+            self._send(protocol.renew(session_epoch=self.session_epoch,
+                                      run_id=self.run_id))
+
+    # -- inbound -------------------------------------------------------
 
     def on_frame(self, frame: dict, now: float | None = None) -> dict | None:
         """Apply one inbound frame; returns an observation event or None."""
         kind = frame.get("type")
-        if kind == "welcome":
-            epoch, caps, terminal, reason = protocol.validate_welcome(frame)
-            if self.session_epoch is not None and epoch < self.session_epoch:
-                raise IsaacGo2ConnectionError("stale welcome epoch")
-            self.session_epoch = epoch
-            self.capabilities = caps
-            self.connected = True
-            self.terminal = bool(terminal)
-            if self.terminal:
-                self.errors.append({"code": "bad_state",
-                                    "detail": f"terminal_latched:{reason}"})
-            return None
-        if kind == "ack":
-            ack = protocol.validate_ack(frame)
-            self._require_epoch(ack["session_epoch"])
-            self.last_ack = ack
-            reason = ack.get("reason") or ""
-            if ack["status"] == "rejected" and reason.startswith("terminal_latched"):
-                self.terminal = True
-            return None
-        if kind == "watchdog":
-            wd = protocol.validate_watchdog(frame)
-            self._require_epoch(wd["session_epoch"])
-            self.last_watchdog = wd
-            return None
-        if kind == "error":
-            err = protocol.validate_error(frame)
-            self.errors.append(err)
-            if err["code"] in ("bad_version", "bad_state"):
-                self.connected = False
-            return None
-        if kind == "observation":
-            return self._observation(frame, now)
+        with self._lock:
+            if kind == "welcome":
+                return self._welcome(frame)
+            if kind == "armed":
+                self._armed(frame)
+                return None
+            if kind == "renewed":
+                renewed = protocol.validate_renewed(frame)
+                self._require_epoch(renewed["session_epoch"])
+                if not self.armed or renewed["run_id"] != self.run_id:
+                    raise IsaacGo2ConnectionError("renewed for an inactive arm")
+                return None
+            if kind == "ack":
+                self._ack(frame)
+                return None
+            if kind == "watchdog":
+                self._watchdog(frame)
+                return None
+            if kind == "error":
+                self._error(frame)
+                return None
+            if kind == "observation":
+                return self._observation(frame, now)
         raise IsaacGo2ConnectionError(f"unexpected message type {kind!r}")
+
+    def _welcome(self, frame: dict) -> None:
+        welcome = protocol.validate_welcome(frame)
+        epoch = welcome["session_epoch"]
+        if self.session_epoch is not None and epoch < self.session_epoch:
+            raise IsaacGo2ConnectionError("stale welcome epoch")
+        if epoch != self.session_epoch:
+            # R3: a new epoch resets sequence, freshness and ACK state.
+            self.last_observation_seq = -1
+            self.last_fresh_capture = None
+            self.last_fresh_receipt = None
+            self.last_ack = None
+            self.last_watchdog = None
+            self.ready_for_motion = False
+        self.session_epoch = epoch
+        self.capabilities = welcome["capabilities"]
+        self.rgb_mode = welcome["rgb_mode"]
+        self.connected = True
+        self.terminal = bool(welcome["terminal"])
+        self.armed = bool(welcome["armed"]) and not self.terminal
+        self.run_id = None
+        self.faulted = False
+
+    def _armed(self, frame: dict) -> None:
+        armed = protocol.validate_armed(frame)
+        self._require_epoch(armed["session_epoch"])
+        if self.pending_run_id is None or armed["run_id"] != self.pending_run_id:
+            raise IsaacGo2ConnectionError("armed for an unexpected run")
+        self.armed = True
+        self.run_id = armed["run_id"]
+        self.pending_run_id = None
+
+    def _ack(self, frame: dict) -> None:
+        ack = protocol.validate_ack(frame)
+        self._require_epoch(ack["session_epoch"])
+        self.last_ack = ack
+        reason = ack.get("reason") or ""
+        if ack["status"] == "rejected" and (
+                reason.startswith("terminal_latched")
+                or reason in ("not_armed", "lease_expired", "faulted")):
+            if reason.startswith("terminal_latched"):
+                self.terminal = True
+            self.armed = False
+            self.ready_for_motion = False
+        if ack["status"] == "already_stopped":
+            self.terminal = True
+            self.armed = False
+            self.ready_for_motion = False
+        if ack["status"] == "observed_rest":
+            self.last_observed_rest = True
+
+    def _watchdog(self, frame: dict) -> None:
+        wd = protocol.validate_watchdog(frame)
+        self._require_epoch(wd["session_epoch"])
+        self.last_watchdog = wd
+        if wd["reason"] in ("lease_expired", "backend_failure",
+                            "stale_telemetry"):
+            self.armed = False
+            self.ready_for_motion = False
+        if wd["reason"] == "backend_failure":
+            self.faulted = True
+
+    def _error(self, frame: dict) -> None:
+        err = protocol.validate_error(frame)
+        self.errors.append(err)
+        if err["code"] in ("not_armed", "lease_expired"):
+            self.armed = False
+            self.ready_for_motion = False
+        if err["code"] == "faulted":
+            self.faulted = True
+            self.armed = False
+            self.ready_for_motion = False
+        if err["code"] in ("bad_version", "bad_state"):
+            self.connected = False
+            self.ready_for_motion = False
 
     def _require_epoch(self, epoch: int) -> None:
         if self.session_epoch is None or epoch != self.session_epoch:
             raise IsaacGo2ConnectionError(f"inbound frame epoch {epoch} != session "
-                                   f"{self.session_epoch}")
+                                          f"{self.session_epoch}")
 
     def _observation(self, frame: dict, now: float | None) -> dict:
-        self._require_epoch(int(frame.get("session_epoch", -1)))
+        obs = protocol.validate_observation(
+            frame, expected_capabilities=self.capabilities,
+            expected_rgb_mode=self.rgb_mode or None)
+        self._require_epoch(obs["session_epoch"])
         now = time.time() if now is None else now
-        seq = frame.get("seq")
-        if isinstance(seq, bool) or not isinstance(seq, int):
-            raise IsaacGo2ConnectionError("observation.seq must be an integer")
-        if seq <= self.last_observation_seq:
+        if obs["seq"] <= self.last_observation_seq:
             self.dropped_observations += 1
+            self.ready_for_motion = False
             return {"type": "observation", "stale": True,
                     "reason": "out_of_order"}
-        self.last_observation_seq = seq
-        wall = protocol.as_float("wall_time_s", frame.get("wall_time_s"))
-        age = max(now - wall, 0.0)
-        health = frame.get("health", {})
-        if not isinstance(health, dict):
-            raise IsaacGo2ConnectionError("observation.health must be an object")
-        fresh = bool(health.get("fresh", True))
-        pose = protocol.validate_pose(frame.get("pose"))
-        rgb = None
-        if "rgb" in frame:
-            if not self.capabilities.get("rgb"):
-                raise IsaacGo2ConnectionError("observation carries rgb but capability is unsupported")
-            rgb = protocol.validate_image(frame["rgb"], "rgb")
-        calibration = None
-        if "calibration" in frame:
-            if not self.capabilities.get("calibration"):
-                raise IsaacGo2ConnectionError(
-                    "observation carries calibration but capability is unsupported")
-            calibration = protocol.validate_calibration(frame["calibration"])
-        tf = frame.get("tf", [])
-        if tf and not self.capabilities.get("tf"):
-            raise IsaacGo2ConnectionError("observation carries tf but capability is unsupported")
+        self.last_observation_seq = obs["seq"]
         self.observations += 1
-        if not fresh or age > self.freshness_s:
+        wall = obs["wall_time_s"]
+        if wall > now + protocol.MAX_CLOCK_SKEW_S:
             self.dropped_observations += 1
+            self.ready_for_motion = False
+            return {"type": "observation", "stale": True, "reason": "future"}
+        age = max(now - wall, 0.0)
+        if not obs["fresh"] or age > self.freshness_s:
+            self.dropped_observations += 1
+            self.ready_for_motion = False
             return {"type": "observation", "stale": True, "age": age,
-                    "reason": "stale" if not fresh else "stale_age"}
-        self.last_fresh_wall = now
+                    "reason": "stale" if not obs["fresh"] else "stale_age"}
+        if self.capabilities.get("rgb") and obs["rgb"] is None:
+            raise IsaacGo2ConnectionError("declared rgb is missing")
+        self.ready_for_motion = True
+        self.last_fresh_capture = wall
+        self.last_fresh_receipt = now
+        self.last_sim_time_s = obs["sim_time_s"]
+        self.last_observed_rest = obs["observed_rest"]
         return {"type": "observation", "stale": False, "age": age,
-                "pose": pose, "rgb": rgb, "calibration": calibration,
-                "tf": tf, "sim_time_s": frame.get("sim_time_s"),
-                "observed_rest": bool(health.get("observed_rest", False))}
+                "pose": obs["pose"], "tf": obs["tf"], "rgb": obs["rgb"],
+                "calibration": obs["calibration"],
+                "sim_time_s": obs["sim_time_s"], "wall_time_s": wall,
+                "observed_rest": obs["observed_rest"]}
 
     # -- outbound ------------------------------------------------------
 
     def link_lost(self) -> None:
-        """The transport died: no further command may leave this client."""
-        self.connected = False
+        with self._lock:
+            self.connected = False
+            self.armed = False
+            self.ready_for_motion = False
 
     def send_velocity(self, vx: float, vy: float, yaw_rate: float,
                       ttl_s: float = 0.25, now: float | None = None) -> str:
-        if not self.connected or self.session_epoch is None:
-            raise IsaacGo2ConnectionError("cannot command before welcome (not ready)")
-        if self.terminal:
-            raise IsaacGo2ConnectionError("terminal latch: explicit rearm required")
-        values = {"vx": vx, "vy": vy, "yaw_rate": yaw_rate}
-        for name, value in values.items():
-            if isinstance(value, bool) or not isinstance(value, (int, float)) \
-                    or not math.isfinite(float(value)):
-                raise IsaacGo2ConnectionError(f"{name} must be finite")
-            if abs(float(value)) > protocol.MAX_ABS_VEL:
-                raise IsaacGo2ConnectionError(f"{name} exceeds the ±{protocol.MAX_ABS_VEL} envelope")
-        if sum(1 for v in values.values() if v != 0.0) > 1:
-            raise IsaacGo2ConnectionError("combined-axis command is not qualified")
-        nonzero = any(v != 0.0 for v in values.values())
-        now = time.time() if now is None else now
-        if nonzero and (self.last_fresh_wall is None
-                        or now - self.last_fresh_wall > self.freshness_s):
-            raise IsaacGo2ConnectionError("no fresh observation; nonzero command refused")
-        self.seq += 1
-        command_id = f"cmd-{self.session_epoch}-{self.seq}"
-        self._send(protocol.command(
-            session_epoch=self.session_epoch, command_id=command_id,
-            seq=self.seq, vx=float(vx), vy=float(vy),
-            yaw_rate=float(yaw_rate), ttl_s=float(ttl_s)))
-        return command_id
+        with self._lock:
+            if not self.connected or self.session_epoch is None:
+                raise IsaacGo2ConnectionError("cannot command before welcome (not ready)")
+            if self.terminal or self.faulted:
+                raise IsaacGo2ConnectionError("terminal/fault latch: explicit rearm required")
+            if not self.armed:
+                raise IsaacGo2ConnectionError("not armed: no simulation authorization")
+            values = {"vx": vx, "vy": vy, "yaw_rate": yaw_rate}
+            for name, value in values.items():
+                if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                        or not math.isfinite(float(value)):
+                    raise IsaacGo2ConnectionError(f"{name} must be finite")
+                if abs(float(value)) > protocol.MAX_ABS_VEL:
+                    raise IsaacGo2ConnectionError(
+                        f"{name} exceeds the ±{protocol.MAX_ABS_VEL} software cap")
+            if sum(1 for v in values.values() if v != 0.0) > 1:
+                raise IsaacGo2ConnectionError("combined-axis command is not allowed")
+            nonzero = any(v != 0.0 for v in values.values())
+            now = time.time() if now is None else now
+            if nonzero:
+                if not self.ready_for_motion:
+                    raise IsaacGo2ConnectionError("no fresh observation; nonzero refused")
+                if (self.last_fresh_capture is None or self.last_fresh_receipt is None
+                        or now - self.last_fresh_capture > self.freshness_s
+                        or now - self.last_fresh_receipt > self.freshness_s):
+                    self.ready_for_motion = False
+                    raise IsaacGo2ConnectionError("observation is stale; nonzero refused")
+            self.seq += 1
+            command_id = f"cmd-{self.session_epoch}-{self.seq}"
+            self._send(protocol.command(
+                session_epoch=self.session_epoch, command_id=command_id,
+                seq=self.seq, vx=float(vx), vy=float(vy),
+                yaw_rate=float(yaw_rate), ttl_s=float(ttl_s)))
+            return command_id
 
     def send_stop(self) -> str:
-        if not self.connected or self.session_epoch is None:
-            raise IsaacGo2ConnectionError("cannot stop before welcome")
-        self.seq += 1
-        command_id = f"stop-{self.session_epoch}-{self.seq}"
-        self._send(protocol.stop_command(
-            session_epoch=self.session_epoch, command_id=command_id,
-            seq=self.seq))
-        return command_id
+        # R2: latch locally BEFORE the send; a lost ACK or a racing cmd_vel
+        # can never re-authorize motion after a stop intent.
+        with self._lock:
+            self.terminal = True
+            self.armed = False
+            self.ready_for_motion = False
+            if not self.connected or self.session_epoch is None:
+                raise IsaacGo2ConnectionError("cannot stop before welcome")
+            self.seq += 1
+            command_id = f"stop-{self.session_epoch}-{self.seq}"
+            self._send(protocol.stop_command(
+                session_epoch=self.session_epoch, command_id=command_id,
+                seq=self.seq))
+            return command_id
 
     def status(self) -> dict[str, Any]:
-        return {
-            "connected": self.connected,
-            "session_epoch": self.session_epoch,
-            "capabilities": dict(self.capabilities),
-            "terminal": self.terminal,
-            "last_ack": self.last_ack,
-            "last_watchdog": self.last_watchdog,
-            "errors": list(self.errors),
-            "observations": self.observations,
-            "dropped_observations": self.dropped_observations,
-            "last_fresh_wall": self.last_fresh_wall,
-        }
+        with self._lock:
+            return {
+                "connected": self.connected,
+                "session_epoch": self.session_epoch,
+                "capabilities": dict(self.capabilities),
+                "rgb_mode": dict(self.rgb_mode),
+                "armed": self.armed,
+                "run_id": self.run_id,
+                "terminal": self.terminal,
+                "faulted": self.faulted,
+                "ready_for_motion": self.ready_for_motion,
+                "last_ack": self.last_ack,
+                "last_watchdog": self.last_watchdog,
+                "errors": list(self.errors),
+                "observations": self.observations,
+                "dropped_observations": self.dropped_observations,
+                "last_fresh_capture": self.last_fresh_capture,
+                "last_sim_time_s": self.last_sim_time_s,
+                "last_observed_rest": self.last_observed_rest,
+            }
 
 
 class IsaacGo2ConnectionConfig(ModuleConfig):
     endpoint: str = "unix:///tmp/dimos_isaac_go2.sock"
     ttl_s: float = 0.25
-    freshness_s: float = 1.0
+    freshness_s: float = 0.5
     connect_timeout_s: float = 3.0
+    lease_ttl_s: float = 2.0
 
 
 class IsaacGo2Connection(Module):
@@ -245,8 +391,11 @@ class IsaacGo2Connection(Module):
     camera_info: Out[CameraInfo]
     cmd_vel: In[Twist]
 
+    authority: SimulationAuthority
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
+        self.authority = DenyAllAuthority()
         self._client: UnixSocketClient | None = None
         self._core: IsaacGo2ClientCore | None = None
         self._thread: threading.Thread | None = None
@@ -300,38 +449,40 @@ class IsaacGo2Connection(Module):
                 continue
             try:
                 event = self._core.on_frame(frame)
-            except (IsaacGo2ConnectionError, protocol.ProtocolError):
+                if event is not None:
+                    self._publish_observation(event)
+            except Exception:
+                # R3: an invalid frame or a failing publish path closes the
+                # link; never stay connected with a contract violation.
                 self._core.link_lost()
                 break
-            if event is not None:
-                self._publish_observation(event)
 
     def _publish_observation(self, event: dict) -> None:
         if event.get("stale"):
             return
         pose = event["pose"]
-        self.odom.publish(PoseStamped(
-            ts=pose["sim_time_s"], frame_id=pose["frame_id"],
-            position=pose["position"], orientation=pose["orientation"]))
-        if event.get("tf"):
-            transforms = []
-            for link in event["tf"]:
-                transforms.append(Transform(
-                    translation=Vector3(*link["translation"]),
-                    rotation=Quaternion(*link["rotation"]),
-                    frame_id=link["frame_id"],
-                    child_frame_id=link["child_frame_id"],
-                    ts=link["ts"]))
-            if transforms:
-                self.tf.publish(TFMessage(*transforms))
+        wall = event["wall_time_s"]
+        odom = PoseStamped(
+            ts=wall, frame_id=pose["frame_id"],
+            position=pose["position"], orientation=pose["orientation"])
+        self.odom.publish(odom)
+        transforms = [Transform.from_pose("base_link", odom)]
+        transforms.append(Transform(
+            translation=CAMERA_LINK.translation, rotation=CAMERA_LINK.rotation,
+            frame_id="base_link", child_frame_id="camera_link", ts=wall))
+        transforms.append(Transform(
+            translation=CAMERA_OPTICAL.translation,
+            rotation=CAMERA_OPTICAL.rotation,
+            frame_id="camera_link", child_frame_id="camera_optical", ts=wall))
+        self.tf.publish(TFMessage(*transforms))
         rgb = event.get("rgb")
         if rgb is not None:
             import numpy as np
             array = np.frombuffer(rgb["raw"], dtype=np.uint8).reshape(
                 rgb["height"], rgb["width"], rgb["channels"])
             self.color_image.publish(Image.from_numpy(
-                array, format=ImageFormat.RGB, ts=pose["sim_time_s"],
-                frame_id=pose["frame_id"]))
+                array, format=ImageFormat.RGB, ts=wall,
+                frame_id="camera_optical"))
         calibration = event.get("calibration")
         if calibration is not None:
             self.camera_info.publish(CameraInfo(
@@ -339,7 +490,7 @@ class IsaacGo2Connection(Module):
                 distortion_model=calibration["distortion_model"],
                 D=list(calibration["D"]), K=list(calibration["K"]),
                 R=list(calibration["R"]), P=list(calibration["P"]),
-                frame_id="front_camera", ts=pose["sim_time_s"]))
+                frame_id="camera_optical", ts=wall))
 
     def _on_cmd_vel(self, twist: Twist) -> None:
         if self._core is None:
@@ -352,14 +503,52 @@ class IsaacGo2Connection(Module):
             # Fail closed: out-of-contract commands are dropped, never dispatched.
             return
 
+    # -- explicit simulation authorization ----------------------------
+
+    @rpc
+    def arm(self, run_id: str) -> dict[str, Any]:
+        """Authorize and arm one simulation run through the injected authority."""
+        if self._core is None:
+            return {"armed": False, "reason": "not started"}
+        if not self.authority.authorize(run_id):
+            return {"armed": False, "reason": "authorization denied"}
+        try:
+            self._core.arm(run_id, self.config.lease_ttl_s)
+        except (IsaacGo2ConnectionError, TransportError) as exc:
+            return {"armed": False, "reason": str(exc)}
+        return {"armed": True, "run_id": run_id}
+
+    @rpc
+    def renew(self) -> dict[str, Any]:
+        if self._core is None:
+            return {"renewed": False, "reason": "not started"}
+        try:
+            self._core.renew()
+        except (IsaacGo2ConnectionError, TransportError) as exc:
+            return {"renewed": False, "reason": str(exc)}
+        return {"renewed": True}
+
+    @rpc
+    def cancel(self) -> dict[str, Any]:
+        """VLN task-cancel intent: latch locally, then send the stop."""
+        if self._core is None:
+            return {"stopped": False, "reason": "not started"}
+        try:
+            command_id = self._core.send_stop()
+        except (IsaacGo2ConnectionError, TransportError) as exc:
+            return {"stopped": False, "reason": str(exc)}
+        return {"stopped": True, "command_id": command_id,
+                "last_ack": self._core.last_ack,
+                "last_observed_rest": self._core.last_observed_rest}
+
     @rpc
     def stop(self) -> None:
-        self._running.clear()
         if self._core is not None and self._core.connected:
             try:
                 self._core.send_stop()
             except (IsaacGo2ConnectionError, TransportError):
                 pass
+        self._running.clear()
         if self._thread is not None:
             self._thread.join(timeout=1.0)
         if self._client is not None:
