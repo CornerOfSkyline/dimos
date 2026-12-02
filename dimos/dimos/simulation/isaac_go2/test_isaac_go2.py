@@ -51,7 +51,7 @@ from dimos.simulation.isaac_go2.server import (
     IsaacGo2Server,
     IsaacGo2ServerCore,
     IsaacRuntimeBackend,
-    StaticRunAuthority,
+    FixtureRunAuthority,
     main as server_main,
 )
 from dimos.simulation.isaac_go2.transport import (
@@ -71,10 +71,11 @@ def _wait_for(predicate: Callable[[], bool], timeout: float = 3.0) -> bool:
     return False
 
 
-TEST_AUTHORITY = StaticRunAuthority(("run-1", "run-2", "r1"))
+TEST_AUTHORITY = FixtureRunAuthority(("run-1", "run-2", "r1"))
 
 
 def _core(backend: Any = None, **kwargs: Any) -> IsaacGo2ServerCore:
+    kwargs.setdefault("server_id", "s1")
     return IsaacGo2ServerCore(backend or FakeRuntimeBackend(),
                               authority=kwargs.pop("authority", TEST_AUTHORITY),
                               **kwargs)
@@ -98,10 +99,11 @@ def _arm(core: IsaacGo2ServerCore, run_id: str = "run-1", *,
 def _command(epoch: int = 1, command_id: str = "c1", seq: int = 0,
              vx: float = 0.2, vy: float = 0.0, yaw_rate: float = 0.0,
              ttl_s: float = 0.5, run_id: str = "run-1",
-             generation: int = 1) -> dict[str, Any]:
+             generation: int = 1, server_id: str = "s1") -> dict[str, Any]:
     return protocol.command(session_epoch=epoch, command_id=command_id, seq=seq,
                             vx=vx, vy=vy, yaw_rate=yaw_rate, ttl_s=ttl_s,
-                            run_id=run_id, generation=generation)
+                            run_id=run_id, generation=generation,
+                            server_id=server_id)
 
 
 class _FakeClock:
@@ -195,7 +197,8 @@ class TestProtocolFraming:
                                server_id="s1"),
             protocol.armed(session_epoch=1, run_id="r1", lease_s=1.0,
                            generation=1),
-            protocol.renew(session_epoch=1, run_id="r1"),
+            protocol.renew(session_epoch=1, run_id="r1", generation=1,
+                                  server_id="s1"),
             protocol.renewed(session_epoch=1, run_id="r1", lease_s=1.0,
                                        generation=1),
             _command(),
@@ -478,7 +481,8 @@ class TestServerCore:
         _arm(core, now=10.0, lease_s=0.5)
         core.observation(wall_time=time.time())
         assert core.handle(_command(), now=10.2)[-1]["status"] == "applied"
-        out = core.handle(protocol.renew(session_epoch=1, run_id="run-1"), now=10.4)
+        out = core.handle(protocol.renew(session_epoch=1, run_id="run-1", generation=1,
+                                      server_id="s1"), now=10.4)
         assert out[0]["type"] == "renewed"
         assert core.handle(_command(command_id="c2", seq=1), now=11.0)[-1]["status"] == "applied"
         watchdog = core.tick(11.5)
@@ -727,7 +731,7 @@ class TestServerCore:
         _welcome(old)
         _arm(old)
         old_server_id = old.server_id
-        new = _core()
+        new = _core(server_id="s2")
         _welcome(new)
         assert new.server_id != old_server_id
         replay_arm = new.handle(protocol.arm(session_epoch=1, run_id="run-1",
@@ -788,6 +792,87 @@ class TestServerCore:
         assert out[0]["reason"] == "lease_expired"
         assert core.armed is False
         assert core.run_generation == 2
+
+    def test_expired_renew_zeroes_before_tick(self) -> None:
+        clock = _FakeClock(0.0)
+        backend = FakeRuntimeBackend()
+        core = _core(backend, clock=clock)
+        _welcome(core)
+        _arm(core, now=0.0, lease_s=0.1)
+        core.observation(wall_time=time.time())
+        assert core.handle(_command(ttl_s=1.0), now=0.0)[-1]["status"] == "applied"
+        assert backend.velocity == (0.2, 0.0, 0.0)
+        clock.advance(0.2)
+        out = core.handle(protocol.renew(session_epoch=1, run_id="run-1",
+                                         generation=1, server_id="s1"), now=0.2)
+        assert out[0]["code"] == "lease_expired"
+        # Zeroed immediately by renew, not at the next watchdog tick.
+        assert backend.velocity == (0.0, 0.0, 0.0)
+        assert core.armed is False and core.current is None
+
+    def test_expired_arm_zeroes_before_rearm(self) -> None:
+        clock = _FakeClock(0.0)
+        backend = FakeRuntimeBackend()
+        core = _core(backend, clock=clock)
+        _welcome(core)
+        _arm(core, now=0.0, lease_s=0.1)
+        core.observation(wall_time=time.time())
+        core.handle(_command(ttl_s=1.0), now=0.0)
+        clock.advance(0.2)
+        armed = core.handle(protocol.arm(session_epoch=1, run_id="run-2",
+                                         lease_ttl_s=1.0, server_id="s1"), now=0.2)
+        assert armed[0]["type"] == "armed"
+        assert backend.velocity == (0.0, 0.0, 0.0)  # old run zeroed first
+        assert core.run_generation == armed[0]["generation"]
+
+    def test_renew_and_command_replay_after_restart(self) -> None:
+        old = _core(server_id="s1")
+        _welcome(old)
+        _arm(old, now=0.0)
+        new = _core(server_id="s2")
+        _welcome(new)
+        _arm(new, now=0.0)
+        old_renew = new.handle(protocol.renew(session_epoch=1, run_id="run-1",
+                                              generation=1, server_id="s1"),
+                               now=0.1)
+        assert old_renew[0]["code"] == "stale_run"
+        old_cmd = new.handle(_command(command_id="old", seq=0, server_id="s1"),
+                             now=0.1)
+        assert old_cmd[0]["reason"] == "stale_run"
+        wrong_gen = new.handle(protocol.renew(session_epoch=1, run_id="run-1",
+                                              generation=99, server_id="s2"),
+                               now=0.1)
+        assert wrong_gen[0]["code"] == "stale_run"
+
+    def test_expired_inflight_deadline_is_enforced(self) -> None:
+        clock = _FakeClock(0.0)
+        backend = FakeRuntimeBackend()
+        backend.apply_gate = threading.Event()
+        core = _core(backend, clock=clock)
+        _welcome(core)
+        _arm(core, now=0.0, lease_s=5.0)
+        core.observation(wall_time=time.time())
+        result: dict[str, Any] = {}
+
+        def run_command() -> None:
+            result["frames"] = core.handle(_command(ttl_s=0.1), now=0.0)
+
+        thread = threading.Thread(target=run_command)
+        thread.start()
+        assert backend.apply_started.wait(timeout=2.0)
+        clock.advance(0.2)
+        timer = threading.Timer(0.1, backend.apply_gate.set)
+        timer.start()
+        watchdog = core.tick(0.2)
+        timer.cancel()
+        assert any(frame.get("reason") == "command_ttl_expired"
+                   for frame in watchdog)
+        thread.join(timeout=2.0)
+        assert not thread.is_alive()
+        assert not any(frame.get("status") == "applied"
+                       for frame in result["frames"])
+        assert backend.velocity == (0.0, 0.0, 0.0)
+        assert core.current is None
 
     def test_observation_labels_truth_and_has_no_gt(self) -> None:
         core = _core(FakeRuntimeBackend())
@@ -920,9 +1005,19 @@ class TestClientCore:
         assert client.armed is False
 
     def test_terminal_ack_latches(self) -> None:
-        client, _, _ = self._client()
-        client.on_frame(protocol.ack(session_epoch=1, command_id="c", seq=0,
-                                     status="rejected",
+        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        _welcome(core)
+        client, link, _ = self._client()
+        client.arm("run-1")
+        link.take_client_frame()
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1",
+                                       lease_s=1.0, generation=1))
+        client.on_frame(core.observation(wall_time=time.time()))
+        client.send_velocity(0.2, 0.0, 0.0)
+        sent = link.take_client_frame()
+        client.on_frame(protocol.ack(session_epoch=1,
+                                     command_id=sent["command_id"],
+                                     seq=sent["seq"], status="rejected",
                                      reason="terminal_latched:stop"))
         assert client.terminal is True
         with pytest.raises(IsaacGo2ConnectionError):
@@ -1031,6 +1126,36 @@ class TestClientCore:
             client.on_frame(protocol.error(code="bad_message", detail="x"))
         assert len(client.status()["errors"]) <= 64
         assert len(client.errors) <= 64
+
+    def test_stale_ack_is_ignored(self) -> None:
+        core = IsaacGo2ServerCore(FakeRuntimeBackend())
+        _welcome(core)
+        client, link, _ = self._client()
+        client.arm("run-1")
+        link.take_client_frame()
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1",
+                                       lease_s=1.0, generation=1))
+        client.on_frame(core.observation(wall_time=time.time()))
+        client.send_velocity(0.2, 0.0, 0.0)
+        sent = link.take_client_frame()
+        stale = protocol.ack(session_epoch=1, command_id="not-ours", seq=0,
+                             status="rejected", reason="stale_run")
+        client.on_frame(stale)
+        assert client.last_ack is None
+        matching = protocol.ack(session_epoch=1, command_id=sent["command_id"],
+                                seq=sent["seq"], status="applied")
+        client.on_frame(matching)
+        assert client.last_ack is not None
+        assert client.last_ack["status"] == "applied"
+
+    def test_delayed_arm_after_cancel_does_not_rearm(self) -> None:
+        client, _, _ = self._client()
+        client.arm("run-1")
+        client.send_stop()
+        assert client.terminal is True
+        client.on_frame(protocol.armed(session_epoch=1, run_id="run-1",
+                                       lease_s=1.0, generation=1))
+        assert client.armed is False
 
     def test_link_lost_blocks_commands(self) -> None:
         client, link, _ = self._client()
@@ -1317,7 +1442,31 @@ class TestSocketLoopback:
                                      server_id=welcome["server_id"]))
             client.recv_until("armed")
             client.recv_until("observation")
-            client.send(_command(ttl_s=0.5, run_id="r1", generation=1))
+            client.send(_command(ttl_s=0.3, run_id="r1", generation=1,
+                                 server_id=welcome["server_id"]))
+            frames = []
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                frame = client.recv(0.2)
+                if frame and frame.get("type") == "ack":
+                    frames.append(frame)
+                    if frame.get("status") == "applied":
+                        break
+            assert any(frame.get("status") == "applied" for frame in frames)
+            # Actual TTL expiry: wait for the fake to report observed rest,
+            # then prove a fresh authorized command is accepted.
+            expired = False
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                frame = client.recv(0.2)
+                if (frame and frame.get("type") == "observation"
+                        and frame.get("health", {}).get("observed_rest")):
+                    expired = True
+                    break
+            assert expired
+            client.send(_command(command_id="c2", seq=1, ttl_s=0.3,
+                                 run_id="r1", generation=1,
+                                 server_id=welcome["server_id"]))
             frames = []
             deadline = time.monotonic() + 3.0
             while time.monotonic() < deadline:
@@ -1328,7 +1477,7 @@ class TestSocketLoopback:
                         break
             assert any(frame.get("status") == "applied" for frame in frames)
             client.send(protocol.stop_command(session_epoch=1,
-                                              command_id="s1", seq=1))
+                                              command_id="s1", seq=2))
             stop_ack = client.recv_until("ack")
             assert stop_ack["status"] in ("accepted", "already_stopped")
             client.close()

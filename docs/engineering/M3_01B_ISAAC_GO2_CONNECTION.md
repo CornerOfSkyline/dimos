@@ -60,7 +60,7 @@ reset behaviour come from that policy's own deployment configuration, never
 from Dimos. The wire contract carries velocity commands in and permitted
 observations out only.
 
-## 3. Protocol contract v0.3.0 (`dimos.isaac_go2/0.3.0`)
+## 3. Protocol contract v0.3.1 (`dimos.isaac_go2/0.3.1`)
 
 Module: `dimos/dimos/simulation/isaac_go2/protocol.py`.
 
@@ -83,8 +83,11 @@ Module: `dimos/dimos/simulation/isaac_go2/protocol.py`.
   default is **deny-all**: `arm` is accepted only if a server-side
   `ServerAuthority` authorizes the `run_id` and the `server_id` matches. `arm`
   binds a `run_id`, a monotonically increasing run `generation`, and a lease
-  (0.05–5 s) on the receiver monotonic clock; `renew` extends it. Re-arming an
-  active run is rejected (renew or reset). A nonzero command carries
+  (0.05–5 s) on the receiver monotonic clock; `renew` extends it and is bound
+  to `server_id` + `run_id` + generation and re-checks the server authority.
+  Re-arming an active run is rejected (renew or reset). An expired renew or
+  an arm replacing an expired lease zeroes the old motion **before** any new
+  authorization is installed. A nonzero command carries
   `run_id` + `generation`, requires `armed` **and** a live lease **and** the
   server's own fresh observations. Lease expiry zeroes the current command and
   clears the arm; terminal stop/cancel and faults require an explicit
@@ -96,9 +99,9 @@ Module: `dimos/dimos/simulation/isaac_go2/protocol.py`.
 - **Commands**: finite `vx`, `vy`, `yaw_rate` bounded to ±0.5 (an initial
   software cap, not an inherited controller qualification), **single-axis
   only**; `ttl_s` in [0.01, 1.0]; unique `command_id`; strictly increasing
-  `seq`; `run_id` + `generation` must match the active arm. Duplicate/
-  out-of-order/replayed/cross-run/stale-generation commands are rejected. A
-  zero command
+  `seq`; `server_id` + `run_id` + `generation` must match the active arm.
+  Duplicate/out-of-order/replayed/cross-run/stale-generation commands are
+  rejected. A zero command
   is permitted and counted separately.
 - **ACK semantics**: `accepted` (validated and taken), `applied` (dispatched
   to the backend), `rejected` (with reason), `already_stopped` (idempotent
@@ -157,9 +160,12 @@ Module: `dimos/dimos/simulation/isaac_go2/server.py`.
   expiry, stale telemetry, disconnect, reset or fault increments the run
   generation **before** waiting on the backend, so an in-flight `apply` that
   returns later is discarded (rechecked generation/run/terminal/lease/clock)
-  and never commits `current` or emits `applied`. A backend that blocks cannot
-  be interrupted in-process: the core faults (`backend_timeout` /
-  `apply_exceeded_ttl`) after return instead of claiming a hard stop.
+  and never commits `current` or emits `applied`. The exact admission identity
+  is revalidated immediately before dispatch, and the watchdog enforces the
+  in-flight deadline itself. A backend that blocks cannot be interrupted
+  in-process: the core faults (`backend_timeout` / `apply_exceeded_ttl`) after
+  return instead of claiming a hard stop; shutdown uses a bounded lock
+  acquire and reports `stop_unconfirmed` rather than blocking forever.
 - **Production/test lifecycle identity (REWORK-01)**: `run()` starts the
   watchdog, simulation and command workers and then serves; `start_background()`
   and the CLI `main()` use the same path. A process-level test launches the
@@ -169,7 +175,8 @@ Module: `dimos/dimos/simulation/isaac_go2/server.py`.
   server itself bound and owns. `shutdown()` uses a non-blocking sentinel,
   closes its own listener/client, zeroes+latch-disconnects the core, joins its
   workers with bounded timeouts and returns failures. It never kills unrelated
-  processes.
+  processes. Worker-level exceptions fault, close the client and keep the
+  worker alive; a failed send does the same.
 - **Cleanup**: on client exit the handler drains its queue, zeroes/latches,
   closes its connection and marks the client disconnected.
 - `FakeRuntimeBackend` is a deterministic kinematic fixture, explicitly
@@ -198,7 +205,10 @@ Module: `dimos/dimos/simulation/isaac_go2/connection.py`.
   There is no motion on `hello` or on module start. `cancel()` is the VLN
   task-cancel intent (local latch + stop, module stays alive) and returns
   `request_sent` + local `terminal` + last ACK/observed-rest, not "stopped";
-  module `stop()` teardown is separate.
+  module `stop()` teardown is separate. ACKs are correlated to outstanding
+  command/stop ids and bounded by monotonic receipt time; unsolicited or
+  stale ACKs cannot change the latch/readiness state, and a delayed `armed`
+  response after cancel is ignored.
 - **Fail-closed**: local finite/bounds/single-axis validation; nonzero
   commands require `armed`, a live session, a fresh capture **and** a fresh
   receipt; stale/out-of-order/future observations clear readiness; a stop
@@ -228,7 +238,7 @@ Artifact: `artifacts/vln_m3/m3_01b_isaac_go2_connection/`.
 
 Results (real exit codes in `logs/`):
 
-- reworked offline suite: **100 passed**, exit 0;
+- reworked offline suite: **106 passed**, exit 0;
 - regression suite — `test_execution_adapter.py`, `test_recovery_supervisor.py`,
   `test_connection.py` (Go2), `test_vln_task.py`, `test_auth_gate_matrix.py`:
   **102 passed**, exit 0;

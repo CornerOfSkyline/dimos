@@ -118,6 +118,8 @@ class IsaacGo2ClientCore:
         self.last_fresh_receipt: float | None = None
         self.last_sim_time_s: float | None = None
         self.last_observed_rest: bool | None = None
+        self._outstanding: dict[str, float] = {}
+        self.ack_timeout_s = 2.0
         self._lock = threading.RLock()
 
     # -- handshake / arm -----------------------------------------------
@@ -144,7 +146,9 @@ class IsaacGo2ClientCore:
                 raise IsaacGo2ConnectionError("cannot renew without an active arm")
             self.renew_requested_at = time.time()
             self._send(protocol.renew(session_epoch=self.session_epoch,
-                                      run_id=self.run_id))
+                                      run_id=self.run_id,
+                                      generation=self.run_generation,
+                                      server_id=self.server_id))
 
     # -- inbound -------------------------------------------------------
 
@@ -207,6 +211,10 @@ class IsaacGo2ClientCore:
     def _armed(self, frame: dict) -> None:
         armed = protocol.validate_armed(frame)
         self._require_epoch(armed["session_epoch"])
+        if self.terminal:
+            # A delayed arm response after cancel must not re-authorize.
+            self.pending_run_id = None
+            return
         if self.pending_run_id is None or armed["run_id"] != self.pending_run_id:
             raise IsaacGo2ConnectionError("armed for an unexpected run")
         self.armed = True
@@ -217,6 +225,11 @@ class IsaacGo2ClientCore:
     def _ack(self, frame: dict) -> None:
         ack = protocol.validate_ack(frame)
         self._require_epoch(ack["session_epoch"])
+        sent = self._outstanding.pop(ack["command_id"], None)
+        if sent is None:
+            return  # stale/unsolicited ACK: never changes latch/ready state
+        if time.monotonic() - sent > self.ack_timeout_s:
+            return  # stale result
         self.last_ack = ack
         reason = ack.get("reason") or ""
         if ack["status"] == "rejected" and (
@@ -302,6 +315,11 @@ class IsaacGo2ClientCore:
 
     # -- outbound ------------------------------------------------------
 
+    def _remember_outstanding(self, command_id: str) -> None:
+        self._outstanding[command_id] = time.monotonic()
+        while len(self._outstanding) > 64:
+            self._outstanding.pop(next(iter(self._outstanding)))
+
     def link_lost(self) -> None:
         with self._lock:
             self.connected = False
@@ -309,6 +327,7 @@ class IsaacGo2ClientCore:
             self.ready_for_motion = False
             self.pending_run_id = None
             self.renew_requested_at = None
+            self._outstanding.clear()
 
     def send_velocity(self, vx: float, vy: float, yaw_rate: float,
                       ttl_s: float = 0.25, now: float | None = None) -> str:
@@ -345,7 +364,9 @@ class IsaacGo2ClientCore:
                 session_epoch=self.session_epoch, command_id=command_id,
                 seq=self.seq, vx=float(vx), vy=float(vy),
                 yaw_rate=float(yaw_rate), ttl_s=float(ttl_s),
-                run_id=self.run_id, generation=self.run_generation))
+                run_id=self.run_id, generation=self.run_generation,
+                server_id=self.server_id))
+            self._remember_outstanding(command_id)
             return command_id
 
     def send_stop(self) -> str:
@@ -362,6 +383,7 @@ class IsaacGo2ClientCore:
             self._send(protocol.stop_command(
                 session_epoch=self.session_epoch, command_id=command_id,
                 seq=self.seq))
+            self._remember_outstanding(command_id)
             return command_id
 
     def status(self) -> dict[str, Any]:

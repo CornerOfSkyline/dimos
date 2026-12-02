@@ -1,0 +1,54 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> dimos/simulation/isaac_go2/test_isaac_go2.py:21:1
+   |
+19 |   """
+20 |
+21 | / from __future__ import annotations
+22 | |
+23 | | from collections.abc import Callable
+24 | | import json
+25 | | import math
+26 | | import os
+27 | | import signal
+28 | | import socket
+29 | | import struct
+30 | | import subprocess
+31 | | import sys
+32 | | import threading
+33 | | import time
+34 | | from typing import Any
+35 | |
+36 | | import pytest
+37 | |
+38 | | from dimos.core.stream import Transport
+39 | | from dimos.msgs.geometry_msgs.Twist import Twist
+40 | | from dimos.msgs.geometry_msgs.Vector3 import Vector3
+41 | | from dimos.simulation.isaac_go2 import protocol
+42 | | from dimos.simulation.isaac_go2.connection import (
+43 | |     IsaacGo2ClientCore,
+44 | |     IsaacGo2Connection,
+45 | |     IsaacGo2ConnectionError,
+46 | | )
+47 | | from dimos.simulation.isaac_go2.server import (
+48 | |     FAKE_CAPABILITIES,
+49 | |     MAX_TRACKED_COMMAND_IDS,
+50 | |     FakeRuntimeBackend,
+51 | |     IsaacGo2Server,
+52 | |     IsaacGo2ServerCore,
+53 | |     IsaacRuntimeBackend,
+54 | |     FixtureRunAuthority,
+55 | |     main as server_main,
+56 | | )
+57 | | from dimos.simulation.isaac_go2.transport import (
+58 | |     LoopbackLink,
+59 | |     TransportError,
+60 | |     UnixSocketClient,
+61 | |     parse_endpoint,
+62 | | )
+   | |_^
+   |
+help: Organize imports
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.
+EXIT_CODE=1

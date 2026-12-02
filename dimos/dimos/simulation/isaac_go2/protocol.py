@@ -42,7 +42,7 @@ import math
 import struct
 from typing import Any
 
-PROTOCOL_VERSION = "dimos.isaac_go2/0.3.0"
+PROTOCOL_VERSION = "dimos.isaac_go2/0.3.1"
 MAX_FRAME_BYTES = 1_048_576  # 1 MiB
 MAX_ABS_VEL = 0.5  # m/s and rad/s (initial software cap, single-axis only)
 MAX_TTL_S = 1.0
@@ -430,15 +430,21 @@ def validate_armed(message: dict[str, Any]) -> dict[str, Any]:
                                      minimum=1)}
 
 
-def renew(*, session_epoch: int, run_id: str) -> dict[str, Any]:
+def renew(*, session_epoch: int, run_id: str, generation: int,
+          server_id: str) -> dict[str, Any]:
     return {"v": PROTOCOL_VERSION, "type": "renew",
-            "session_epoch": int(session_epoch), "run_id": str(run_id)}
+            "session_epoch": int(session_epoch), "run_id": str(run_id),
+            "generation": int(generation), "server_id": str(server_id)}
 
 
 def validate_renew(message: dict[str, Any]) -> dict[str, Any]:
     _require_type(message, "renew")
     return {"session_epoch": _epoch(message.get("session_epoch")),
-            "run_id": _str_field("run_id", message.get("run_id"))}
+            "run_id": _str_field("run_id", message.get("run_id")),
+            "generation": _int_field("generation", message.get("generation"),
+                                     minimum=1),
+            "server_id": _str_field("server_id", message.get("server_id"),
+                                    max_len=64)}
 
 
 def renewed(*, session_epoch: int, run_id: str, lease_s: float,
@@ -459,12 +465,13 @@ def validate_renewed(message: dict[str, Any]) -> dict[str, Any]:
 
 def command(*, session_epoch: int, command_id: str, seq: int,
             vx: float, vy: float, yaw_rate: float, ttl_s: float,
-            run_id: str, generation: int) -> dict[str, Any]:
+            run_id: str, generation: int, server_id: str) -> dict[str, Any]:
     return {"v": PROTOCOL_VERSION, "type": "command",
             "session_epoch": int(session_epoch), "command_id": command_id,
             "seq": int(seq), "vx": float(vx), "vy": float(vy),
             "yaw_rate": float(yaw_rate), "ttl_s": float(ttl_s),
-            "run_id": str(run_id), "generation": int(generation)}
+            "run_id": str(run_id), "generation": int(generation),
+            "server_id": str(server_id)}
 
 
 def validate_command(message: dict[str, Any]) -> dict[str, Any]:
@@ -490,6 +497,8 @@ def validate_command(message: dict[str, Any]) -> dict[str, Any]:
         "run_id": _str_field("run_id", message.get("run_id")),
         "generation": _int_field("generation", message.get("generation"),
                                  minimum=1),
+        "server_id": _str_field("server_id", message.get("server_id"),
+                                max_len=64),
     }
 
 

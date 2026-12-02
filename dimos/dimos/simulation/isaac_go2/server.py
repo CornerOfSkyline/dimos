@@ -88,8 +88,12 @@ class DenyAllServerAuthority:
         return False
 
 
-class StaticRunAuthority:
-    """Explicit opt-in authority for offline tests / a named demo run."""
+class FixtureRunAuthority:
+    """Fixture-only authority for offline tests / a named demo run.
+
+    Not a production authorization mechanism: it only proves that the server
+    requires an explicit opt-in and that the default is deny-all.
+    """
 
     def __init__(self, run_ids: list[str] | tuple[str, ...]) -> None:
         self.run_ids = set(run_ids)
@@ -196,12 +200,13 @@ class IsaacGo2ServerCore:
                  *, clock: Callable[[], float] = time.monotonic,
                  observation_freshness_s: float = 0.5,
                  backend_timeout_s: float = 0.1,
-                 authority: ServerAuthority | None = None) -> None:
+                 authority: ServerAuthority | None = None,
+                 server_id: str | None = None) -> None:
         self.backend = backend
         self.capabilities = dict(capabilities or FAKE_CAPABILITIES)
         self.rgb_mode = dict(rgb_mode or FAKE_RGB_MODE)
         self.authority = authority or DenyAllServerAuthority()
-        self.server_id = uuid.uuid4().hex
+        self.server_id = server_id or uuid.uuid4().hex
         self.session_epoch = 0
         self.ready = False
         self.armed = False
@@ -228,6 +233,7 @@ class IsaacGo2ServerCore:
         self.backend_timeout_s = float(backend_timeout_s)
         self.state_lock = threading.RLock()
         self._backend_lock = threading.RLock()
+        self._arm_lock = threading.RLock()
 
     # -- lifecycle -----------------------------------------------------
 
@@ -265,7 +271,7 @@ class IsaacGo2ServerCore:
         self._zero("reset")
         return self.session_epoch
 
-    def disconnect(self) -> None:
+    def disconnect(self, timeout: float | None = None) -> bool:
         """Client vanished: zero, latch terminal, require a reset to rearm."""
         with self.state_lock:
             self.terminal_latched = True
@@ -277,7 +283,7 @@ class IsaacGo2ServerCore:
             self.current = None
             self.rest_ack = None
             self.ready = False
-        self._zero("disconnect")
+        return self._zero("disconnect", timeout=timeout)
 
     def fault(self, reason: str) -> None:
         """External fault (worker/send failure): zero and latch."""
@@ -345,18 +351,34 @@ class IsaacGo2ServerCore:
         if not self.authority.authorize(arm["run_id"], self.server_id):
             return [protocol.error(code="not_armed",
                                    detail=f"run {arm['run_id']!r} is not authorized")]
-        with self.state_lock:
-            if (self.armed and self.lease_deadline is not None
-                    and self._clock() <= self.lease_deadline):
-                return [protocol.error(code="bad_state",
-                                       detail="already armed; renew or reset")]
-            self.armed = True
-            self.run_id = arm["run_id"]
-            self.run_generation += 1
-            self.lease_deadline = now + arm["lease_ttl_s"]
-            generation = self.run_generation
+        with self._arm_lock:
+            expired = False
+            with self.state_lock:
+                if (self.armed and self.lease_deadline is not None
+                        and self._clock() <= self.lease_deadline):
+                    return [protocol.error(code="bad_state",
+                                           detail="already armed; renew or reset")]
+                if self.armed:
+                    self._expire_lease_locked()
+                    expired = True
+            if expired:
+                # Zero the old run BEFORE a new arm can be installed.
+                self._zero("lease_expired")
+            with self.state_lock:
+                if self.terminal_latched:
+                    return [protocol.error(code="bad_state",
+                                           detail=f"terminal_latched:{self.terminal_reason}")]
+                if self.faulted:
+                    return [protocol.error(code="faulted",
+                                           detail=self.fault_reason or "backend fault")]
+                self.armed = True
+                self.run_id = arm["run_id"]
+                self.run_generation += 1
+                self.lease_deadline = self._clock() + arm["lease_ttl_s"]
+                generation = self.run_generation
+                run_id = self.run_id
         return [protocol.armed(session_epoch=self.session_epoch,
-                               run_id=self.run_id, lease_s=arm["lease_ttl_s"],
+                               run_id=run_id, lease_s=arm["lease_ttl_s"],
                                generation=generation)]
 
     def _renew(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
@@ -367,22 +389,33 @@ class IsaacGo2ServerCore:
         sess = self._require_session(renew["session_epoch"])
         if sess is not None:
             return [sess]
-        with self.state_lock:
-            if not self.armed or self.run_id != renew["run_id"]:
-                return [protocol.error(code="not_armed",
-                                       detail="renew requires the active run/lease")]
-            if self.lease_deadline is None or self._clock() > self.lease_deadline:
-                self._expire_lease_locked()
-                lease_expired = True
-            else:
-                lease_expired = False
-            if lease_expired:
+        if renew["server_id"] != self.server_id:
+            return [protocol.error(code="stale_run",
+                                   detail="renew was issued for a different server process")]
+        if not self.authority.authorize(renew["run_id"], self.server_id):
+            return [protocol.error(code="not_armed",
+                                   detail=f"run {renew['run_id']!r} is no longer authorized")]
+        with self._arm_lock:
+            expired = False
+            with self.state_lock:
+                if (not self.armed or self.run_id != renew["run_id"]
+                        or renew["generation"] != self.run_generation):
+                    return [protocol.error(code="stale_run",
+                                           detail="renew does not match the active run/generation")]
+                if self.lease_deadline is None or self._clock() > self.lease_deadline:
+                    self._expire_lease_locked()
+                    expired = True
+                else:
+                    self.lease_deadline = self._clock() + 1.0
+                    generation = self.run_generation
+            if expired:
+                # Expired authorization zeroes the held command immediately,
+                # not at the next watchdog tick.
+                self._zero("lease_expired")
                 return [protocol.error(code="lease_expired",
                                        detail="lease expired before renew")]
-            self.lease_deadline = now + 1.0
-            generation = self.run_generation
         return [protocol.renewed(session_epoch=self.session_epoch,
-                                 run_id=self.run_id, lease_s=1.0,
+                                 run_id=renew["run_id"], lease_s=1.0,
                                  generation=generation)]
 
     def _command(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
@@ -396,7 +429,9 @@ class IsaacGo2ServerCore:
         with self.state_lock:
             if not self.armed:
                 return [self._reject(cmd, "not_armed")]
-            if cmd["run_id"] != self.run_id or cmd["generation"] != self.run_generation:
+            if (cmd["server_id"] != self.server_id
+                or cmd["run_id"] != self.run_id
+                or cmd["generation"] != self.run_generation):
                 return [self._reject(cmd, "stale_run")]
             if self.lease_deadline is None or self._clock() > self.lease_deadline:
                 self._expire_lease_locked()
@@ -421,7 +456,28 @@ class IsaacGo2ServerCore:
         with self.state_lock:
             captured_generation = self.run_generation
             captured_run = self.run_id
-            self._inflight = {"receipt": now, "deadline": deadline}
+            captured_lease = self.lease_deadline
+        with self.state_lock:
+            # Atomic revalidation of the exact identity captured at admission,
+            # immediately before dispatch. A stop/expiry in between refuses
+            # the apply instead of letting it land after invalidation.
+            if (self.terminal_latched or self.faulted
+                    or not self.armed
+                    or self.run_id != captured_run
+                    or self.run_generation != captured_generation):
+                return [self._reject(cmd, "stale_run")]
+            if captured_lease is None or self._clock() > captured_lease:
+                self._expire_lease_locked()
+                lease_expired = True
+            else:
+                lease_expired = False
+            if lease_expired:
+                self._inflight = None
+            else:
+                self._inflight = {"receipt": now, "deadline": deadline}
+        if lease_expired:
+            self._zero("lease_expired")
+            return [self._reject(cmd, "lease_expired")]
         out: list[dict[str, Any]] = [protocol.ack(
             session_epoch=self.session_epoch, command_id=cmd["command_id"],
             seq=cmd["seq"], status="accepted")]
@@ -543,12 +599,28 @@ class IsaacGo2ServerCore:
 
     # -- stepping / watchdog / observations ---------------------------
 
-    def _zero(self, _reason: str) -> None:
-        with self._backend_lock:
-            self.backend.stop()
+    def _zero(self, _reason: str, timeout: float | None = None) -> bool:
+        if timeout is None:
+            with self._backend_lock:
+                self.backend.stop()
+            confirmed = True
+        else:
+            acquired = self._backend_lock.acquire(timeout=timeout)
+            try:
+                if acquired:
+                    self.backend.stop()
+                    confirmed = True
+                else:
+                    confirmed = False
+                    self.faulted = True
+                    self.fault_reason = "stop_unconfirmed"
+            finally:
+                if acquired:
+                    self._backend_lock.release()
         with self.state_lock:
             self.zero_dispatches += 1
             self.current = None
+        return confirmed
 
     def _expire_lease_locked(self) -> None:
         self.armed = False
@@ -583,6 +655,12 @@ class IsaacGo2ServerCore:
                 zero_reason = "lease_expired"
                 out.append(protocol.watchdog(session_epoch=self.session_epoch,
                                              reason="lease_expired", ts=now))
+            if self._inflight is not None and now > self._inflight["deadline"]:
+                self.run_generation += 1
+                self._inflight = None
+                zero_reason = zero_reason or "command_ttl_expired"
+                out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                             reason="command_ttl_expired", ts=now))
             if self.current is not None and now > self.current["deadline"]:
                 newer_inflight = (self._inflight is not None
                                   and self._inflight["receipt"]
@@ -828,13 +906,25 @@ class IsaacGo2Server:
             if self.core.command_expired(receipt, cmd["ttl_s"]):
                 self._send(self.core.expire_queued(cmd["command_id"], cmd["seq"])[0])
                 continue
-            for frame in self.core.handle(message, receipt):
+            try:
+                frames = self.core.handle(message, receipt)
+            except Exception:
+                self.core.fault("worker_exception")
+                self._close_client()
+                continue
+            for frame in frames:
                 if not self._send(frame):
                     break
 
     def _watchdog_loop(self) -> None:
         while not self._stop.wait(self.tick_s):
-            for frame in self.core.tick(time.monotonic()):
+            try:
+                frames = self.core.tick(time.monotonic())
+            except Exception:
+                self.core.fault("worker_exception")
+                self._close_client()
+                continue
+            for frame in frames:
                 if not self._send(frame):
                     break
 
@@ -852,7 +942,13 @@ class IsaacGo2Server:
             if (self._connected.is_set() and self.core.ready
                     and now - last_obs >= self.observation_period_s):
                 last_obs = now
-                if self._send(self.core.observation(time.time())):
+                try:
+                    observation = self.core.observation(time.time())
+                except Exception:
+                    self.core.fault("worker_exception")
+                    self._close_client()
+                    continue
+                if self._send(observation):
                     for ack in self.core.drain_acks():
                         self._send(ack)
 
@@ -970,7 +1066,6 @@ class IsaacGo2Server:
             except OSError:
                 pass
         self._close_client()
-        self.core.disconnect()
         current = threading.current_thread()
         for name, thread in self._threads.items():
             if thread is current:
@@ -978,6 +1073,8 @@ class IsaacGo2Server:
             thread.join(timeout=5.0)
             if thread.is_alive():
                 self._errors.append(f"thread_not_joined:{name}")
+        if not self.core.disconnect(timeout=0.5):
+            self._errors.append("stop_unconfirmed:backend_lock_busy")
         self._cleanup_endpoint()
         return list(self._errors)
 
@@ -999,7 +1096,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.fake:
         raise SystemExit("M3-01C scope: the real Isaac backend is not available here; "
                          "use --fake for offline tests")
-    authority = StaticRunAuthority(tuple(args.allow_run))
+    authority = FixtureRunAuthority(tuple(args.allow_run))
     core = IsaacGo2ServerCore(FakeRuntimeBackend(), authority=authority)
     server = IsaacGo2Server(args.endpoint, core)
     try:
