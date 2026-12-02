@@ -3,8 +3,8 @@
 - **Task ID**: M3-01A2-PRETRAINED-GO2-PROVISIONING (Issue #19)
 - **Branch**: `task/m3-01a2-pretrained-go2-provisioning`
 - **Base**: `main` @ `3ef7de046cf973b99950942e85254af368943d9f`
-- **Implementation SHA**: `9feecd23455a61ec7e5f309582bd899c0152a93d`
-- **Head SHA (report convention)**: `9feecd23455a61ec7e5f309582bd899c0152a93d`
+- **Implementation SHA**: `3377529859d55d8236b195c4fd70bf7fcd05128b`
+- **Head SHA (report convention)**: `3377529859d55d8236b195c4fd70bf7fcd05128b`
 - **Execution Status**: **REVIEW_READY**
 - **Merge Authorization**: NOT AUTHORIZED
 
