@@ -1,0 +1,150 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01B-ISAAC-GO2-CONNECTION",
+  "issue_number": 16,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/16",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "3ef7de046cf973b99950942e85254af368943d9f",
+  "head_sha": "a59928f764725f96221669f26e3137fb31c28296",
+  "implementation_sha": "02a7659f9abb7a737d874e33254626d035b9e2a4",
+  "branch": "task/m3-01b-isaac-go2-connection",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10 (dimos venv)",
+    "git": "2.34.1",
+    "gh": "2.4.0",
+    "ruff": "0.14.3"
+  },
+  "execution_start": "2026-12-02T13:40:00Z",
+  "execution_end": "2026-12-02T16:20:00Z",
+  "modified_files": [
+    "dimos/dimos/simulation/isaac_go2/__init__.py",
+    "dimos/dimos/simulation/isaac_go2/protocol.py",
+    "dimos/dimos/simulation/isaac_go2/server.py",
+    "dimos/dimos/simulation/isaac_go2/transport.py",
+    "dimos/dimos/simulation/isaac_go2/connection.py",
+    "dimos/dimos/simulation/isaac_go2/test_isaac_go2.py",
+    "docs/engineering/M3_01B_ISAAC_GO2_CONNECTION.md",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/environment.txt",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes.txt",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/execution_report.md",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "02a7659f9abb7a737d874e33254626d035b9e2a4",
+      "subject": "feat(sim): M3-01B Isaac Go2 connection and server offline adapter"
+    },
+    {
+      "sha": "a59928f764725f96221669f26e3137fb31c28296",
+      "subject": "docs(vln): M3-01B protocol contract, interface mapping and M3-01C handoff"
+    }
+  ],
+  "tests": [
+    {
+      "name": "M3-01B offline protocol/server/client/socket suite",
+      "command": "cd dimos && PYTHONPATH=$PWD /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q",
+      "environment": "local, no Isaac/torch/hardware imports; fake backend + loopback sockets",
+      "exit_code": 0,
+      "result": "65 passed",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite.log",
+      "status": "PASS"
+    },
+    {
+      "name": "navigation/authorization/connection regressions",
+      "command": "cd dimos && PYTHONPATH=$PWD /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_execution_adapter.py dimos/navigation/experimental/test_recovery_supervisor.py dimos/robot/unitree/go2/test_connection.py dimos/navigation/experimental/test_vln_task.py dimos/navigation/experimental/test_auth_gate_matrix.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "102 passed",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite.log",
+      "status": "PASS"
+    },
+    {
+      "name": "ruff lint on the new package",
+      "command": "ruff check dimos/simulation/isaac_go2/",
+      "environment": "ruff 0.14.3",
+      "exit_code": 0,
+      "result": "All checks passed",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff.log",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "B1",
+      "item": "local and remote exact baseline verified; isolated branch/worktree",
+      "status": "PASS",
+      "evidence": "main 3ef7de0 local==origin==API before branching; task branch in an independent worktree"
+    },
+    {
+      "id": "B2",
+      "item": "actual interface mapping; versioned protocol roundtrip and negative tests pass",
+      "status": "PASS",
+      "evidence": "docs/engineering/M3_01B_ISAAC_GO2_CONNECTION.md section 2; TestProtocolFraming + TestProtocolValidation"
+    },
+    {
+      "id": "B3",
+      "item": "server/fake lifecycle/command/telemetry implemented; bounded waits and queues",
+      "status": "PASS",
+      "evidence": "TestServerCore + TestSocketLoopback (bounded recv, tick watchdog, unix socket lifecycle)"
+    },
+    {
+      "id": "B4",
+      "item": "Dimos connection preserves stream/control types, frame/time/session metadata; no default path changes",
+      "status": "PASS",
+      "evidence": "same In[Twist]/Out[Image,PoseStamped,TFMessage,CameraInfo] ports as GO2Connection; no blueprint/default path added"
+    },
+    {
+      "id": "B5",
+      "item": "stop/cancel/TTL/watchdog/disconnect/replay/terminal offline cases fail closed; no physical stop claim based on ACK",
+      "status": "PASS",
+      "evidence": "TestServerCore.* and TestClientCore.*; observed_rest is telemetry, ACK statuses carry no physical claim"
+    },
+    {
+      "id": "B6",
+      "item": "no GT leakage, no hardware fallback or unauthorized motion path; regressions pass or blockers identified",
+      "status": "PASS",
+      "evidence": "fresh-interpreter import isolation; protocol observation key whitelist; 102 regression tests passed"
+    },
+    {
+      "id": "B7",
+      "item": "actual Isaac runtime/physical settling explicitly NOT_RUN; M3-01C handoff prepared",
+      "status": "PASS",
+      "evidence": "IsaacRuntimeBackend.status == NOT_RUN; handoff section 7 with pins, topology, rates, predeclared thresholds"
+    },
+    {
+      "id": "B8",
+      "item": "exact evidence and report; all scope restrictions respected",
+      "status": "PASS",
+      "evidence": "this report, committed logs/hashes, no Isaac/hardware/RLinf/V2/benchmark changes"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/execution_report.md",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/execution_report.json",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes.txt",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/environment.txt",
+    "docs/engineering/M3_01B_ISAAC_GO2_CONNECTION.md"
+  ],
+  "known_issues": [
+    "Actual Isaac Sim/Kit launch, real simulation stepping, S1 loading/inference and physical settling are NOT_RUN by design (M3-01C).",
+    "The fake backend is a deterministic contract fixture (kind=fake, simulated=true), not a locomotion model, benchmark result or physical claim.",
+    "Depth and IMU capabilities are declared false by the fake; the real backend must declare them truthfully in M3-01C.",
+    "M3-01C live validation remains blocked on M3-01A A2 (exact S1 artifact) and on separate live-simulation authorization.",
+    "Predeclared live thresholds (stop-to-zero <= one tick, observed speed <= 0.02 m/s within 0.5 s, observation age <= 0.2 s) are unmeasured until M3-01C."
+  ],
+  "blocked_items": [
+    "M3-01C live Isaac integration — requires M3-01A acceptance and separate live authorization; not executed"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
