@@ -492,9 +492,15 @@ class TestServerCore:
         core.handle(_command(), now=10.0)
         held = core.observation(wall_time=100.1)
         assert held["health"]["observed_rest"] is False
+        assert core.drain_acks() == []  # no rest ACK while a command is held
         stop = core.handle(protocol.stop_command(session_epoch=1,
                                                  command_id="s1", seq=1), now=10.1)
         assert stop[0]["status"] == "accepted"  # an ACK, not a physical claim
+        rest_ack = core.drain_acks()
+        assert len(rest_ack) == 1
+        assert rest_ack[0]["status"] == "observed_rest"
+        assert rest_ack[0]["reason"] == "simulation_velocity_zero"
+        assert core.drain_acks() == []  # emitted once per stop
         rest = core.observation(wall_time=100.2)
         assert rest["health"]["observed_rest"] is True
 

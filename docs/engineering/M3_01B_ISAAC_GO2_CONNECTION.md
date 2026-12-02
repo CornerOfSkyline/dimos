@@ -78,8 +78,11 @@ Module: `dimos/dimos/simulation/isaac_go2/protocol.py`.
 - **ACK semantics**: `accepted` (validated and taken), `applied` (dispatched
   to the backend), `rejected` (with reason), `already_stopped` (idempotent
   stop), `observed_rest` (a simulation-backend observation, never a physical
-  stop/arrival claim). Stop is always prioritised: it zeroes immediately and
-  latches the terminal state; repeated stops are idempotent.
+  stop/arrival claim). The server emits `observed_rest` via `drain_acks()`
+  after a stop once the backend's own velocity is exactly zero (reason
+  `simulation_velocity_zero`), once per stop. Stop is always prioritised: it
+  zeroes immediately and latches the terminal state; repeated stops are
+  idempotent.
 - **Terminal latch**: set by stop, disconnect, or backend failure; nonzero
   commands are rejected (`terminal_latched:<reason>`); only an explicit
   server-side `reset()` (new epoch) rearms. A reconnecting client sees

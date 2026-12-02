@@ -145,6 +145,8 @@ class IsaacGo2ServerCore:
         self.observation_seq = 0
         self.zero_dispatches = 0
         self.nonzero_dispatches = 0
+        #: Stop command awaiting a simulation-side observed-rest ACK.
+        self.rest_ack: dict[str, Any] | None = None
         self.gt_never_emitted = True  # protocol emits no GT fields, by design
 
     # -- lifecycle -----------------------------------------------------
@@ -168,6 +170,7 @@ class IsaacGo2ServerCore:
         self.last_seq = -1
         self.seen_command_ids.clear()
         self.current = None
+        self.rest_ack = None
         self.ready = False
         return self.session_epoch
 
@@ -179,6 +182,7 @@ class IsaacGo2ServerCore:
         self.terminal_latched = True
         self.terminal_reason = "disconnect"
         self.current = None
+        self.rest_ack = None
         self.ready = False
 
     # -- command path --------------------------------------------------
@@ -265,6 +269,7 @@ class IsaacGo2ServerCore:
         if not already:
             self.backend.stop()
             self.zero_dispatches += 1
+            self.rest_ack = {"command_id": cmd["command_id"], "seq": cmd["seq"]}
         self.terminal_latched = True
         self.terminal_reason = "stop"
         self.current = None
@@ -272,6 +277,29 @@ class IsaacGo2ServerCore:
                              command_id=cmd["command_id"], seq=cmd["seq"],
                              status="already_stopped" if already else "accepted",
                              reason="stop")]
+
+    def drain_acks(self) -> list[dict[str, Any]]:
+        """Simulation-side observed-rest ACK, once the backend reports rest.
+
+        This is telemetry, not a physical stop/arrival claim: it is emitted
+        only when the backend's own velocity is exactly zero after a stop.
+        """
+        if self.rest_ack is None:
+            return []
+        velocity = getattr(self.backend, "velocity", None)
+        if velocity is None:
+            return []
+        try:
+            if any(float(value) != 0.0 for value in velocity):
+                return []
+        except (TypeError, ValueError):
+            return []
+        ack = protocol.ack(session_epoch=self.session_epoch,
+                           command_id=self.rest_ack["command_id"],
+                           seq=self.rest_ack["seq"], status="observed_rest",
+                           reason="simulation_velocity_zero")
+        self.rest_ack = None
+        return [ack]
 
     # -- stepping / watchdog / observations ---------------------------
 
@@ -375,6 +403,8 @@ class IsaacGo2Server:
                 if self.core.ready:
                     conn.sendall(protocol.encode_frame(
                         self.core.observation(time.time())))
+                    for ack in self.core.drain_acks():
+                        conn.sendall(protocol.encode_frame(ack))
                 continue
             except OSError:
                 break
