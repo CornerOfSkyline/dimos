@@ -1,0 +1,148 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-00-VLNVERSE-GO2-ARCH-REVIEW-01",
+  "issue_number": 13,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/13",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "bf4d9fcc77a2317e881556b56a795a2ebacd4e7b",
+  "head_sha": "167f5865e12e7b9079497c98cd39b6683efff8f4",
+  "implementation_sha": "167f5865e12e7b9079497c98cd39b6683efff8f4",
+  "branch": "task/m3-00-vlnverse-go2-arch-review-01",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0"
+  },
+  "execution_start": "2026-12-02T03:41:37Z",
+  "execution_end": "2026-12-02T03:58:00Z",
+  "modified_files": [
+    "docs/engineering/M3_VLNVERSE_GO2_ARCHITECTURE_REVIEW.md",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.md",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.json",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/issue_13_original_body.md",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/upstream_sources.json"
+  ],
+  "commits": [
+    {
+      "sha": "167f5865e12e7b9079497c98cd39b6683efff8f4",
+      "subject": "docs(vln): M3-00 VLNVerse x Isaac Sim 5.1 x Go2 architecture review"
+    }
+  ],
+  "tests": [
+    {
+      "name": "docs-only scope check (no runtime/environment changes)",
+      "command": "git diff --name-only bf4d9fcc77a2317e881556b56a795a2ebacd4e7b..167f5865e12e7b9079497c98cd39b6683efff8f4",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "PASS",
+      "status": "PASS",
+      "note": "diff contains only docs/engineering/M3_VLNVERSE_GO2_ARCHITECTURE_REVIEW.md"
+    },
+    {
+      "name": "deliverable sections present in the review document",
+      "command": "grep -cE '^## (1\\. Executive summary|2\\. Architecture|3\\. A |4\\. B |5\\. C |6\\. D |7\\. E |8\\. F |9\\. G |10\\. Compatibility|11\\. Open questions|12\\. Evidence index)' docs/engineering/M3_VLNVERSE_GO2_ARCHITECTURE_REVIEW.md",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "PASS (12/12 sections)",
+      "status": "PASS"
+    },
+    {
+      "name": "upstream pins re-verified via GitHub API",
+      "command": "gh api repos/sihaoevery/vlnverse_emr/commits/d444c0412ac50583b0162f690edc0ce1b2aa8639; gh api repos/InternRobotics/InternUtopia/git/ref/tags/v2.2.1",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "PASS (commit/tag identities match the pinned SHAs)",
+      "status": "PASS"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.json",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "PASS \u2014 strict schema + git-object/ancestry + evidence + head-consistency valid",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "AC1",
+      "item": "Every compatibility claim tied to a source file, upstream commit, or reproducible environment evidence",
+      "status": "PASS",
+      "evidence": "review doc sections 3-5 and the evidence index (section 12); upstream_sources.json pins every fetched source"
+    },
+    {
+      "id": "AC2",
+      "item": "H1-specific assumptions identified explicitly",
+      "status": "PASS",
+      "evidence": "review doc section 3 'H1 coupling found...' with file:line evidence (vln_pe_evaluator.py:34-39; eval.py:5,26; configs/robots/h1.py)"
+    },
+    {
+      "id": "AC3",
+      "item": "Go2 camera/footprint/action-space/locomotion differences addressed",
+      "status": "PASS",
+      "evidence": "review doc section 4 (camera fisheye 1280x720 vs 256x256 pinhole; footprint; discrete action vs velocity; P1-03 locomotion blocker)"
+    },
+    {
+      "id": "AC4",
+      "item": "Same Dimos-VLN task/navigation semantics exercisable against simulation and later physical Go2 through separate adapters",
+      "status": "PASS",
+      "evidence": "adapter contract v0.1 (section 6) with the two-adapter model and staged gates G0-G6 (section 8)"
+    },
+    {
+      "id": "AC5",
+      "item": "Plan distinguishes VLN model inference/navigation evaluation from Go2 low-level locomotion control and training",
+      "status": "PASS",
+      "evidence": "section 7 (inference-only model artifact contract) and section 4 (locomotion owned by the locomotion stack)"
+    },
+    {
+      "id": "AC6",
+      "item": "RLinf not added as a runtime/training/orchestration dependency; only externally trained model artifacts in scope",
+      "status": "PASS",
+      "evidence": "architecture diagram (RLinf as external dashed provenance only) and section 7 statement"
+    },
+    {
+      "id": "AC7",
+      "item": "Isaac Sim 5.1 / Isaac Lab 2.3.2 remains the simulation target; no destructive environment changes",
+      "status": "PASS",
+      "evidence": "sections 5 and 10; vln_isaac51 inspected read-only (pip show), no installs/upgrades executed"
+    },
+    {
+      "id": "AC8",
+      "item": "License constraints explicit and block unauthorized data use",
+      "status": "PASS",
+      "evidence": "section 9 license matrix (unknowns marked UNKNOWN; no download performed; smallest-subset proposal awaits separate approval)"
+    },
+    {
+      "id": "AC9",
+      "item": "No runtime code changes, no environment changes, no full dataset downloads, no simulator launch, no real-robot connection or motion",
+      "status": "PASS",
+      "evidence": "scope check test (diff = one docs file); upstream sources fetched as code tarballs only; no Isaac/robot process started; no dataset files downloaded"
+    },
+    {
+      "id": "AC10",
+      "item": "Report exact branch/head SHA, changed files, review commands and test/document checks",
+      "status": "PASS",
+      "evidence": "this report (branch, base/implementation/head SHAs, modified files, test commands and exit codes)"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.md",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.json",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/issue_13_original_body.md",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/upstream_sources.json"
+  ],
+  "known_issues": [
+    "Issue #13's body was authored in free-form markdown; start_task.py requires the Issue-Form '### <label>' format. The operator authorized a mechanical normalization (headings only; 'Corrected project objective and scope' -> 'Task goals'; 'Acceptance criteria' -> 'Acceptance conditions'; base branch/SHA fields added verbatim from the issue's own Repository baseline section). The original body is preserved at artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/issue_13_original_body.md.",
+    "Issue #13 was status:proposed; the operator authorized flipping it to status:ready (documented operator triage) before start_task.py accepted it.",
+    "Upstream reproducibility defect: VLNVerse's README installs internutopia unpinned; this review pins 2.2.1 (latest PyPI release / tag v2.2.1) and records the author-confirmation need as open question Q1.",
+    "HF dataset cards for the Eyz/VLNVerse* datasets expose no license metadata; the review treats them as restricted until author confirmation (Q2).",
+    "GitHub network on this host is flaky: start_task.py's git ls-remote needed retries (its 90 s timeout can surface as a traceback; retry succeeded)."
+  ],
+  "blocked_items": [],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
