@@ -3,7 +3,7 @@
 - **Task ID**: M3-00-VLNVERSE-GO2-ARCH-REVIEW-01 (Issue #13)
 - **Branch**: `task/m3-00-vlnverse-go2-arch-review-01`
 - **Base**: `main` @ `bf4d9fcc77a2317e881556b56a795a2ebacd4e7b`（local == origin 核实）
-- **Implementation SHA**: `167f5865e12e7b9079497c98cd39b6683efff8f4`（文档提交）
+- **Implementation SHA**: `51c67b0875cebce80b74215d916a2e6f9a49c752`（REWORK-01 文档提交；前序评审绑定 head `f5dc3aa3bf4ab5b346a636e5212b8cf97e7fa0b3`）
 - **Head SHA (report convention)**: 同上；尾部证据/报告提交按 schema 豁免，最终 PR Head 推送后三方核读
 - **Execution Status**: REVIEW_READY
 - **Merge Authorization**: NOT AUTHORIZED
@@ -22,6 +22,30 @@
 | 6. 版本化 adapter 契约 + 模型推理契约 | §6、§7（contract v0.1；POLICY_STOP/VERIFIED_SUCCESS 分离） |
 | 7. License/data 治理矩阵 | §9 |
 | 8. 显式未决问题与证据索引 | §11（Q1–Q8）、§12 |
+
+## REWORK-01 (review-driven corrections)
+
+Reviewed head: `f5dc3aa3bf4ab5b346a636e5212b8cf97e7fa0b3` (PR #14, first review).
+Bounded documentation-only rework per the review text; the architecture
+document was edited surgically (no rewrite).
+
+| Item | Required | Status | Where |
+|---|---|---|---|
+| R1 | Correct the Go2 controller status; distinguish historical PPO lineage / qualified S1 controller / external mature controller | DONE | review doc §1 item 5, §4 row, §4.1 identities table; evidence `controller_qualification_evidence.md` |
+| R2 | Record controller artifact provisioning (artifact SHA256, checkpoint SHA256, manifest path, local provisioning, runtime hash verification; do not commit the binary) | DONE | review doc §4.1 provisioning table; evidence file; local stale-artifact check recorded |
+| R3 | Update the M3 roadmap — remove the kinematic/flash default; preferred path Dimos-VLN → Isaac Go2 Connection → Go2VelocityPolicyBridge → Isaac Lab Go2 Articulation → Isaac Sim Physics; controller simulation-qualified only; vln_benchmark read-only | DONE | review doc §1 item 5, §4.1 integration path, §8 dependency paragraph |
+| R4 | Rename the licensing subset wording | DONE | review doc §9: "Proposed minimum smoke-test subset, pending rights-holder approval" |
+| R5 | Correct execution-report authorization claims — only where an approval record exists; preserve the Issue body backup | DONE | `operator_approvals.md` (verbatim approval records for the label triage and body normalization); `issue_13_original_body.md` preserved |
+| R6 | Scope compliance | DONE | this rework commit touches only `docs/engineering/M3_VLNVERSE_GO2_ARCHITECTURE_REVIEW.md`; evidence commit touches only this task directory |
+
+Controller facts as corrected (sources: P1-04B record @ `49289bc…`; manifest @
+main `ef5b5db`): S1 CONTROL `go2.velocity_policy` v0.1 — PASS, all six
+frozen A–F criteria, zero falls, zero realized ground-violation probes,
+envelope ±0.5 m/s / ±0.5 rad/s, `simulation_validated`,
+`physical_robot_validated: false`. P1-04C production-bridge integration and
+autonomous navigation remain unfinished and are not claimed. `vln_benchmark`
+was not modified.
+
 
 ## Method (evidence base)
 
@@ -53,6 +77,8 @@
 | Deliverable sections | `grep -cE '^## (1\. …|12\. Evidence index)' <doc>` | 0 | PASS — 12/12 sections |
 | Upstream pins re-verified | `gh api repos/sihaoevery/vlnverse_emr/commits/d444c04...`；`gh api repos/InternRobotics/InternUtopia/git/ref/tags/v2.2.1` | 0 | PASS — 返回与固定 SHA 一致 |
 | Report schema validation | `python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.json` | 0 | PASS |
+| Rework docs-only scope | `git diff --name-only f5dc3aa..51c67b0` | 0 | PASS — 唯一文件为评审文档 |
+| Rework deliverable sections | `grep -cE '^## (1\. …|12\. Evidence index)' <doc>` | 0 | PASS — 12/12 sections（含 §4.1） |
 
 ## Scope and safety compliance
 
@@ -67,3 +93,5 @@
 3. 上游可复现性缺陷：VLNVerse README 不锁 `internutopia` 版本；本评审按 PyPI 最新发布（2.2.1）固定，作者确认需求记为 Q1。
 4. HF `Eyz/VLNVerse*` 数据集卡片无 license 元数据；按受限处理（Q2）。
 5. 网络：本机 GitHub 抖动，`start_task.py` 的 `git ls-remote` 90 s 超时需重试（重试后成功）。
+6. **REWORK-01 补记 — 源项目文档不一致**：`vln_benchmark` main `ef5b5db` 的 `PROJECT_STATUS.md` 仍保留过时的 "Current blocker" 段（声称 manifest `not_validated`），与同提交的 manifest（`simulation_validated`）及 P1-04B 记录矛盾；以 manifest + P1-04B 记录为准，已在评审文档 §4.1 记录（vln_benchmark 本任务只读，未修改）。
+7. **REWORK-01 补记 — 本地产装状态**：本机 `artifacts/controllers/go2_velocity/v0_1/policy/policy.pt` 为过时的 Run-15 产物（sha256 `eff2d30c…a5412`），且合格 checkpoint 目录 `train/20261011_213856/` 不存在；部署前必须从 P1-04B 证据库重新产装并经 bridge 哈希校验。

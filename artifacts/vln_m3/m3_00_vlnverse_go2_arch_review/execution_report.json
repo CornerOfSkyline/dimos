@@ -3,12 +3,12 @@
   "task_id": "M3-00-VLNVERSE-GO2-ARCH-REVIEW-01",
   "issue_number": 13,
   "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/13",
-  "pr_number": null,
-  "pr_url": null,
+  "pr_number": 14,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/14",
   "base_branch": "main",
   "base_sha": "bf4d9fcc77a2317e881556b56a795a2ebacd4e7b",
-  "head_sha": "167f5865e12e7b9079497c98cd39b6683efff8f4",
-  "implementation_sha": "167f5865e12e7b9079497c98cd39b6683efff8f4",
+  "head_sha": "51c67b0875cebce80b74215d916a2e6f9a49c752",
+  "implementation_sha": "51c67b0875cebce80b74215d916a2e6f9a49c752",
   "branch": "task/m3-00-vlnverse-go2-arch-review-01",
   "executor": "claude-code",
   "execution_environment": {
@@ -18,18 +18,24 @@
     "gh": "2.4.0"
   },
   "execution_start": "2026-12-02T03:41:37Z",
-  "execution_end": "2026-12-02T03:58:00Z",
+  "execution_end": "2026-12-02T04:45:00Z",
   "modified_files": [
     "docs/engineering/M3_VLNVERSE_GO2_ARCHITECTURE_REVIEW.md",
     "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.md",
     "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/execution_report.json",
     "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/issue_13_original_body.md",
-    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/upstream_sources.json"
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/upstream_sources.json",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/controller_qualification_evidence.md",
+    "artifacts/vln_m3/m3_00_vlnverse_go2_arch_review/operator_approvals.md"
   ],
   "commits": [
     {
       "sha": "167f5865e12e7b9079497c98cd39b6683efff8f4",
       "subject": "docs(vln): M3-00 VLNVerse x Isaac Sim 5.1 x Go2 architecture review"
+    },
+    {
+      "sha": "51c67b0875cebce80b74215d916a2e6f9a49c752",
+      "subject": "docs(vln): M3-00 rework \u2014 correct Go2 controller qualification and roadmap"
     }
   ],
   "tests": [
@@ -64,6 +70,22 @@
       "environment": "local workspace",
       "exit_code": 0,
       "result": "PASS \u2014 strict schema + git-object/ancestry + evidence + head-consistency valid",
+      "status": "PASS"
+    },
+    {
+      "name": "rework docs-only scope check",
+      "command": "git diff --name-only f5dc3aa3bf4ab5b346a636e5212b8cf97e7fa0b3..51c67b0875cebce80b74215d916a2e6f9a49c752",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "PASS \u2014 the rework commit changes only docs/engineering/M3_VLNVERSE_GO2_ARCHITECTURE_REVIEW.md",
+      "status": "PASS"
+    },
+    {
+      "name": "rework deliverable sections present (incl. \u00a74.1)",
+      "command": "grep -cE '^## (1\\. Executive summary|2\\. Architecture|3\\. A |4\\. B |5\\. C |6\\. D |7\\. E |8\\. F |9\\. G |10\\. Compatibility|11\\. Open questions|12\\. Evidence index)' docs/engineering/M3_VLNVERSE_GO2_ARCHITECTURE_REVIEW.md",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "PASS (12/12 sections; \u00a74.1 present)",
       "status": "PASS"
     }
   ],
@@ -140,7 +162,9 @@
     "Issue #13 was status:proposed; the operator authorized flipping it to status:ready (documented operator triage) before start_task.py accepted it.",
     "Upstream reproducibility defect: VLNVerse's README installs internutopia unpinned; this review pins 2.2.1 (latest PyPI release / tag v2.2.1) and records the author-confirmation need as open question Q1.",
     "HF dataset cards for the Eyz/VLNVerse* datasets expose no license metadata; the review treats them as restricted until author confirmation (Q2).",
-    "GitHub network on this host is flaky: start_task.py's git ls-remote needed retries (its 90 s timeout can surface as a traceback; retry succeeded)."
+    "GitHub network on this host is flaky: start_task.py's git ls-remote needed retries (its 90 s timeout can surface as a traceback; retry succeeded).",
+    "REWORK-01: vln_benchmark PROJECT_STATUS.md @ main ef5b5db retains a stale 'Current blocker' paragraph claiming the manifest stays not_validated \u2014 contradicted by the manifest (simulation_validated) and the P1-04B record; recorded in the review doc \u00a74.1, vln_benchmark not modified.",
+    "REWORK-01: the local policy.pt on this workstation is the stale Run-15 artifact (sha256 eff2d30c...a5412) and the qualified checkpoint directory train/20261011_213856/ is absent \u2014 provisioning from the P1-04B evidence store is required before the bridge's require_qualified + SHA-256 gates can pass."
   ],
   "blocked_items": [],
   "execution_status": "REVIEW_READY",
