@@ -198,7 +198,7 @@ Artifact: `artifacts/vln_m3/m3_01b_isaac_go2_connection/`.
 
 Results (real exit codes in `logs/`):
 
-- reworked offline suite: **90 passed**, exit 0;
+- reworked offline suite: **91 passed**, exit 0;
 - regression suite — `test_execution_adapter.py`, `test_recovery_supervisor.py`,
   `test_connection.py` (Go2), `test_vln_task.py`, `test_auth_gate_matrix.py`:
   **102 passed**, exit 0;
