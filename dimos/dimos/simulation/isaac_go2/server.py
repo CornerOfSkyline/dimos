@@ -247,6 +247,12 @@ class IsaacGo2ServerCore:
         self.state_lock = threading.RLock()
         self._backend_lock = threading.RLock()
         self._arm_lock = threading.RLock()
+        # Deferred-commit backends (native Isaac) confirm a zero only when the
+        # physics owner has physically committed it; a blocked owner must be
+        # reported as stop_unconfirmed, never as a synthetic stop.
+        self._zero_pending: dict[str, Any] | None = None
+        self.zero_events: list[dict[str, Any]] = []
+        self._control_frames: list[dict[str, Any]] = []
 
     # -- lifecycle -----------------------------------------------------
 
@@ -516,6 +522,14 @@ class IsaacGo2ServerCore:
                     return True
                 return self._clock() > deadline
 
+        if getattr(self.backend, "deferred_commit", False):
+            # Native executor: the command worker only stages plain state.
+            # The applied/rejected ACK is emitted after the physics owner
+            # commits (or discards) it at the execution boundary.
+            return self._stage_deferred(cmd, now, deadline,
+                                        captured_generation, captured_run,
+                                        should_abort, out)
+
         started = self._clock()
         try:
             with self._backend_lock:
@@ -611,6 +625,94 @@ class IsaacGo2ServerCore:
                                 status="applied"))
         return out
 
+    def _stage_deferred(self, cmd: dict[str, Any], now: float,
+                        deadline: float, captured_generation: int,
+                        captured_run: str | None,
+                        should_abort: Callable[[], bool],
+                        out: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Stage a command for the native physics owner; no applied ACK here."""
+        with self.state_lock:
+            self._inflight = {
+                "receipt": now, "deadline": deadline,
+                "command_id": cmd["command_id"], "seq": cmd["seq"],
+                "generation": captured_generation, "run_id": captured_run,
+            }
+            self._remember_command(cmd["command_id"])
+            self.last_seq = cmd["seq"]
+        try:
+            with self._backend_lock:
+                self.backend.apply(
+                    cmd["vx"], cmd["vy"], cmd["yaw_rate"],
+                    should_abort=should_abort,
+                    command_id=cmd["command_id"], seq=cmd["seq"],
+                    session_epoch=self.session_epoch,
+                    deadline=deadline, receipt=now)
+        except BackendError as exc:
+            with self.state_lock:
+                self._inflight = None
+            self.fault(f"backend_failure:{exc}")
+            out.append(protocol.ack(session_epoch=self.session_epoch,
+                                    command_id=cmd["command_id"],
+                                    seq=cmd["seq"], status="rejected",
+                                    reason=f"backend_failure:{exc}"))
+            out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                         reason="backend_failure",
+                                         ts=self._clock()))
+            return out
+        return out
+
+    def take_commit_events(self) -> list[dict[str, Any]]:
+        """Deferred applied/rejected ACKs produced by the physics owner."""
+        with self.state_lock:
+            frames = list(self._control_frames)
+            self._control_frames.clear()
+        take = getattr(self.backend, "take_commit_events", None)
+        events = take() if callable(take) else []
+        for event in events:
+            frames.extend(self._apply_commit_event(event))
+        return frames
+
+    def _apply_commit_event(self, event: dict[str, Any]
+                            ) -> list[dict[str, Any]]:
+        epoch = event.get("session_epoch")
+        command_id = str(event.get("command_id") or "")
+        with self.state_lock:
+            if self._inflight is not None \
+                    and self._inflight.get("command_id") == command_id:
+                self._inflight = None
+            if epoch not in (None, self.session_epoch):
+                # Invalidated session: never send an ACK the current client
+                # would reject as a contract violation.
+                return []
+            status = event.get("status")
+            if status == "applied":
+                applied = tuple(float(v) for v in
+                                (event.get("applied_command") or (0.0, 0.0, 0.0)))
+                self.current = {
+                    "command_id": command_id, "seq": event.get("seq"),
+                    "vx": applied[0], "vy": applied[1],
+                    "yaw_rate": applied[2],
+                    "deadline": event.get("deadline"),
+                    "receipt": event.get("receipt"),
+                }
+                if applied == (0.0, 0.0, 0.0):
+                    self.zero_dispatches += 1
+                else:
+                    self.nonzero_dispatches += 1
+                return [protocol.ack(
+                    session_epoch=self.session_epoch, command_id=command_id,
+                    seq=int(event.get("seq") or 0), status="applied")]
+            reason = str(event.get("reason") or "aborted_before_commit")
+            frames = [protocol.ack(
+                session_epoch=self.session_epoch, command_id=command_id,
+                seq=int(event.get("seq") or 0), status="rejected",
+                reason=reason)]
+            if reason == "expired_before_commit":
+                frames.append(protocol.watchdog(
+                    session_epoch=self.session_epoch,
+                    reason="command_ttl_expired", ts=self._clock()))
+            return frames
+
     def _reject(self, cmd: dict[str, Any], reason: str) -> dict[str, Any]:
         return protocol.ack(session_epoch=self.session_epoch,
                             command_id=cmd["command_id"], seq=cmd["seq"],
@@ -648,14 +750,27 @@ class IsaacGo2ServerCore:
         """Simulation-side observed-rest ACK, once the backend reports rest."""
         if self.rest_ack is None:
             return []
-        velocity = getattr(self.backend, "velocity", None)
-        if velocity is None:
-            return []
-        try:
-            if any(float(value) != 0.0 for value in velocity):
+        observed = getattr(self.backend, "observed_rest", None)
+        if observed is not None:
+            try:
+                rest = bool(observed() if callable(observed) else observed)
+            except Exception:
+                rest = False
+            if not rest:
                 return []
-        except (TypeError, ValueError):
-            return []
+            if (self.last_observation_clock is None
+                    or self._clock() - self.last_observation_clock
+                    > self.observation_freshness_s):
+                return []
+        else:
+            velocity = getattr(self.backend, "velocity", None)
+            if velocity is None:
+                return []
+            try:
+                if any(float(value) != 0.0 for value in velocity):
+                    return []
+            except (TypeError, ValueError):
+                return []
         ack = protocol.ack(session_epoch=self.session_epoch,
                            command_id=self.rest_ack["command_id"],
                            seq=self.rest_ack["seq"], status="observed_rest",
@@ -670,19 +785,18 @@ class IsaacGo2ServerCore:
 
     # -- stepping / watchdog / observations ---------------------------
 
-    def _zero(self, _reason: str, timeout: float | None = None) -> bool:
+    def _zero(self, reason: str, timeout: float | None = None) -> bool:
+        """Stage a zero; deferred backends confirm only on a real commit."""
         if timeout is None:
             with self._backend_lock:
                 self.backend.stop()
-            confirmed = True
+            acquired = True
         else:
             acquired = self._backend_lock.acquire(timeout=timeout)
             try:
                 if acquired:
                     self.backend.stop()
-                    confirmed = True
                 else:
-                    confirmed = False
                     self.faulted = True
                     self.fault_reason = "stop_unconfirmed"
             finally:
@@ -691,7 +805,59 @@ class IsaacGo2ServerCore:
         with self.state_lock:
             self.zero_dispatches += 1
             self.current = None
+            self.zero_events.append({
+                "reason": reason,
+                "clock": self._clock(),
+                "wall_time_s": time.time(),
+                "sim_time_s": float(getattr(self.backend, "sim_time_s", 0.0)),
+                "stop_requests": getattr(self.backend, "stop_requests", None),
+                "confirmed": bool(acquired and not getattr(
+                    self.backend, "deferred_commit", False)),
+            })
+            confirmed = bool(acquired)
+            if acquired and getattr(self.backend, "deferred_commit", False):
+                target = getattr(self.backend, "command_target", None)
+                pending = bool(getattr(self.backend, "pending_present", False))
+                if target == (0.0, 0.0, 0.0) and not pending:
+                    self._zero_pending = None
+                    self.zero_events[-1]["confirmed"] = True
+                else:
+                    stop_requests = int(getattr(
+                        self.backend, "stop_requests", 0) or 0)
+                    self._zero_pending = {
+                        "requested": self._clock(),
+                        "stop_requests": stop_requests,
+                        "reason": reason,
+                    }
+                    confirmed = False
         return confirmed
+
+    def _check_zero_confirmation(self, now: float) -> dict[str, Any] | None:
+        """Clear a satisfied zero or report an honest stop_unconfirmed."""
+        with self.state_lock:
+            pending = self._zero_pending
+            if pending is None:
+                return None
+            backend = self.backend
+            committed = int(getattr(backend, "zero_commit_stop_request", 0)) >= int(
+                pending["stop_requests"])
+            target = getattr(backend, "command_target", None)
+            no_pending = not bool(getattr(backend, "pending_present", False))
+            if committed or (target == (0.0, 0.0, 0.0) and no_pending):
+                self._zero_pending = None
+                for event in reversed(self.zero_events):
+                    if event.get("stop_requests") == pending["stop_requests"]:
+                        event["confirmed"] = True
+                        break
+                return None
+            if now - pending["requested"] > self.backend_timeout_s:
+                self._zero_pending = None
+                self.faulted = True
+                self.fault_reason = "stop_unconfirmed"
+                return protocol.watchdog(
+                    session_epoch=self.session_epoch,
+                    reason="stop_unconfirmed", ts=now)
+            return None
 
     def _expire_lease_locked(self) -> None:
         self.armed = False
@@ -714,16 +880,28 @@ class IsaacGo2ServerCore:
         """
         if not getattr(self.backend, "simulated", False):
             raise NotImplementedError("backend is not a simulation backend")
-        with self._backend_lock:
+        if getattr(self.backend, "deferred_commit", False):
+            # Never hold the authority lock over policy inference/render/step;
+            # the backend's own commit barrier serializes plain command state.
             self.backend.advance(dt)
+        else:
+            with self._backend_lock:
+                self.backend.advance(dt)
+        watchdog = self._check_zero_confirmation(self._clock())
+        if watchdog is not None:
+            with self.state_lock:
+                self._control_frames.append(watchdog)
         return float(getattr(self.backend, "sim_time_s", 0.0))
 
     def tick(self, now: float) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
+        watchdog = self._check_zero_confirmation(now)
+        if watchdog is not None:
+            out.append(watchdog)
         zero_reason: str | None = None
         with self.state_lock:
             if self.terminal_latched or self.faulted:
-                return []
+                return out
             if self.armed and self.lease_deadline is not None \
                     and now > self.lease_deadline:
                 self._expire_lease_locked()
@@ -765,20 +943,70 @@ class IsaacGo2ServerCore:
     def observation(self, wall_time: float | None = None) -> dict[str, Any]:
         """Build one observation frame; simulator truth is labelled.
 
-        ``wall_time`` is a wall-clock stamp for online freshness checks; the
-        TTL/lease/watchdog path uses the receiver monotonic clock instead.
-        No goal/scene/oracle fields exist in this message by construction.
+        For the native backend the frame, wall clock and sim time come from the
+        actual front-camera capture; a missing/stale capture raises instead of
+        fabricating an image or stamping health fresh (REWORK-01 R1).  The
+        external demo camera never enters this message.
         """
-        wall_time = time.time() if wall_time is None else wall_time
+        width = int(self.rgb_mode["width"])
+        height = int(self.rgb_mode["height"])
+        stale_s = 0.0
+        capture = None
+        snapshot_source = getattr(self.backend, "rgb_snapshot", None)
+        if callable(snapshot_source):
+            capture = snapshot_source()
+            if capture is None and getattr(
+                    self.backend, "requires_fresh_rgb", False):
+                raise BackendError(
+                    "front camera capture missing/stale; refusing to publish "
+                    "an observation")
+            if capture is not None:
+                if (int(capture["width"]), int(capture["height"])) != (width,
+                                                                       height):
+                    raise BackendError(
+                        "front camera capture dimensions do not match the "
+                        "negotiated rgb mode")
+                stale_s = float(capture.get("stale_s", 0.0))
         with self._backend_lock:
             x, y, yaw = self.backend.pose
+            position = tuple(getattr(self.backend, "position", (x, y, 0.0)))
+            orientation = tuple(getattr(self.backend, "orientation_wxyz", None)
+                                or (math.cos(yaw / 2.0), 0.0, 0.0,
+                                    math.sin(yaw / 2.0)))
             velocity = self.backend.velocity
             sim_time = self.backend.sim_time_s
         with self.state_lock:
-            observed_rest = (tuple(velocity) == (0.0, 0.0, 0.0)
-                             and self.current is None)
-            width = int(self.rgb_mode["width"])
-            height = int(self.rgb_mode["height"])
+            observed_rest_source = getattr(self.backend, "observed_rest", None)
+            if observed_rest_source is not None:
+                try:
+                    observed_rest = bool(
+                        observed_rest_source() if callable(observed_rest_source)
+                        else observed_rest_source)
+                except Exception:
+                    observed_rest = False
+            else:
+                observed_rest = (tuple(velocity) == (0.0, 0.0, 0.0)
+                                 and self.current is None)
+            if capture is not None:
+                wall_time = float(capture["capture_wall_s"])
+                sim_time = float(capture["capture_sim_s"])
+            elif wall_time is None:
+                wall_time = time.time()
+            tf = [{
+                "frame_id": "odom", "child_frame_id": "base_link",
+                "translation": [float(position[0]), float(position[1]),
+                                float(position[2])],
+                "rotation": [float(orientation[1]), float(orientation[2]),
+                             float(orientation[3]), float(orientation[0])],
+                "ts": sim_time,
+            }]
+            camera_tf_source = getattr(self.backend, "camera_tf", None)
+            if callable(camera_tf_source):
+                for link in camera_tf_source():
+                    tf.append({**link, "ts": sim_time})
+            fresh = not self.faulted
+            if getattr(self.backend, "requires_fresh_rgb", False):
+                fresh = fresh and capture is not None
             frame: dict[str, Any] = {
                 "v": protocol.PROTOCOL_VERSION, "type": "observation",
                 "session_epoch": self.session_epoch,
@@ -786,22 +1014,19 @@ class IsaacGo2ServerCore:
                 "sim_time_s": sim_time,
                 "wall_time_s": wall_time,
                 "backend": {"kind": self.backend.kind, "simulated": True},
-                "health": {"fresh": not self.faulted, "stale_s": 0.0,
+                "health": {"fresh": fresh, "stale_s": stale_s,
                            "observed_rest": observed_rest},
                 "pose": {
                     "frame_id": "odom", "child_frame_id": "base_link",
-                    "position": [x, y, 0.0],
-                    "orientation": [0.0, 0.0, math.sin(yaw / 2.0),
-                                    math.cos(yaw / 2.0)],
+                    "position": [float(position[0]), float(position[1]),
+                                 float(position[2])],
+                    "orientation": [float(orientation[1]),
+                                    float(orientation[2]),
+                                    float(orientation[3]),
+                                    float(orientation[0])],
                     "sim_time_s": sim_time,
                 },
-                "tf": [{
-                    "frame_id": "odom", "child_frame_id": "base_link",
-                    "translation": [x, y, 0.0],
-                    "rotation": [0.0, 0.0, math.sin(yaw / 2.0),
-                                 math.cos(yaw / 2.0)],
-                    "ts": sim_time,
-                }],
+                "tf": tf,
             }
             if self.capabilities.get("calibration"):
                 calibration_source = getattr(self.backend, "calibration", None)
@@ -814,12 +1039,21 @@ class IsaacGo2ServerCore:
                         cx=width / 2.0, cy=height / 2.0)
                 frame["calibration"] = calibration
             if self.capabilities.get("rgb"):
-                rgb_source = getattr(self.backend, "rgb_frame", None)
-                rgb = rgb_source() if callable(rgb_source) else None
+                rgb = None
+                if capture is not None:
+                    rgb = capture["raw"]
+                else:
+                    rgb_source = getattr(self.backend, "rgb_frame", None)
+                    if callable(rgb_source):
+                        rgb = rgb_source()
                 if rgb is None:
+                    if getattr(self.backend, "requires_fresh_rgb", False):
+                        raise BackendError(
+                            "front camera capture missing; no fixture fallback "
+                            "is allowed for the native backend")
                     rgb = self._fixture_rgb(width, height)
                 if len(rgb) != width * height * 3:
-                    raise RuntimeError(
+                    raise BackendError(
                         f"backend rgb frame has {len(rgb)} bytes, expected "
                         f"{width * height * 3}")
                 frame["rgb"] = protocol.make_image(width, height, rgb)
@@ -877,6 +1111,11 @@ class IsaacGo2Server:
         self._unix_path: str | None = None
         self._bound_inode: tuple[int, int] | None = None
         self._include_simulation = True
+        self._fatal_error: str | None = None
+
+    @property
+    def fatal_error(self) -> str | None:
+        return self._fatal_error
 
     # -- send/close helpers -------------------------------------------
 
@@ -918,7 +1157,9 @@ class IsaacGo2Server:
         self._client = conn
         self._connected.set()
         try:
-            conn.settimeout(self.tick_s)
+            # Large RGB frames must not trip the short watchdog cadence; the
+            # timeout also bounds recv so shutdown/disconnect stay responsive.
+            conn.settimeout(max(self.tick_s, 0.5))
             while not self._stop.is_set():
                 try:
                     data = conn.recv(65536)
@@ -1029,19 +1270,31 @@ class IsaacGo2Server:
             if getattr(self.core.backend, "simulated", False):
                 try:
                     self.core.advance_simulation(dt)
-                except Exception:
+                except Exception as exc:
+                    # Fail closed: a physics/policy fault must stop the run,
+                    # never continue stepping or silently reset.
+                    self._errors.append(f"simulation_failure:{exc}")
                     self.core.fault("native_step_failure")
+                    self._fatal_error = "native_step_failure"
                     self._close_client()
-                    continue
-            if (self._connected.is_set() and self.core.ready
+                    self._stop.set()
+                    return
+                for frame in self.core.take_commit_events():
+                    if self._connected.is_set() and not self._send(frame):
+                        break
+            capture_ready = getattr(self.core.backend, "capture_ready", True)
+            if (self._connected.is_set() and self.core.ready and capture_ready
                     and now - last_obs >= self.observation_period_s):
                 last_obs = now
                 try:
                     observation = self.core.observation(time.time())
-                except Exception:
-                    self.core.fault("worker_exception")
+                except Exception as exc:
+                    self._errors.append(f"observation_failure:{exc}")
+                    self.core.fault("observation_failure")
+                    self._fatal_error = "observation_failure"
                     self._close_client()
-                    continue
+                    self._stop.set()
+                    return
                 if self._send(observation):
                     for ack in self.core.drain_acks():
                         self._send(ack)
@@ -1093,7 +1346,7 @@ class IsaacGo2Server:
     def _start_workers(self, include_simulation: bool = True) -> None:
         workers = [("watchdog", self._watchdog_loop)]
         if include_simulation:
-            workers.append(("simulation", self._simulation_loop))
+            workers.append(("simulation", self.simulation_loop))
         workers.append(("command", self._command_loop))
         for name, target in workers:
             thread = self._threads.get(name)
@@ -1124,19 +1377,42 @@ class IsaacGo2Server:
             finally:
                 self._cleanup_endpoint()
 
+    def _run_accept(self) -> None:
+        """Accept loop wrapper: a bind/accept failure must stop the run."""
+        try:
+            self.run()
+        except Exception as exc:
+            self._errors.append(f"accept_failed:{exc}")
+            self._fatal_error = "accept_failed"
+            self._stop.set()
+
     def start_background(self, include_simulation: bool = True) -> None:
         # The native Isaac runner owns the Kit main thread and calls
         # simulation_loop() itself; all other worker threads still start in
         # the accept thread.
         self._include_simulation = include_simulation
-        thread = threading.Thread(target=self.run, daemon=True,
+        thread = threading.Thread(target=self._run_accept, daemon=True,
                                   name="isaac-go2-accept")
         thread.start()
         self._threads["accept"] = thread
 
     def simulation_loop(self) -> None:
         """Run the simulation loop on the calling (Kit main) thread."""
-        self._simulation_loop()
+        try:
+            self._simulation_loop()
+        finally:
+            self._final_zero_on_physics_thread()
+
+    def _final_zero_on_physics_thread(self) -> None:
+        """Commit a final zero on the physics thread when the run ends."""
+        try:
+            self.core._zero("shutdown")
+            self.core.advance_simulation(self.sim_period_s)
+            for frame in self.core.take_commit_events():
+                if self._connected.is_set():
+                    self._send(frame)
+        except Exception as exc:
+            self._errors.append(f"final_zero_failed:{exc}")
 
     def shutdown(self) -> list[str]:
         """Stop owned workers and close our own socket; report failures."""

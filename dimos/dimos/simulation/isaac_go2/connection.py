@@ -54,19 +54,6 @@ from dimos.msgs.tf2_msgs.TFMessage import TFMessage
 from dimos.simulation.isaac_go2 import protocol
 from dimos.simulation.isaac_go2.transport import TransportError, UnixSocketClient
 
-#: Static camera mount chain, mirroring GO2Connection's convention.
-CAMERA_LINK = Transform(
-    translation=Vector3(0.3, 0.0, 0.0),
-    rotation=Quaternion(0.0, 0.0, 0.0, 1.0),
-    frame_id="base_link",
-    child_frame_id="camera_link",
-)
-CAMERA_OPTICAL = Transform(
-    translation=Vector3(0.0, 0.0, 0.0),
-    rotation=Quaternion(-0.5, 0.5, -0.5, 0.5),
-    frame_id="camera_link",
-    child_frame_id="camera_optical",
-)
 MAX_ERRORS = 64
 
 
@@ -116,8 +103,13 @@ class IsaacGo2ClientCore:
         self.last_observation_seq = -1
         self.last_fresh_capture: float | None = None
         self.last_fresh_receipt: float | None = None
+        self.last_capture_wall_time_s: float | None = None
+        self.last_receipt_monotonic: float | None = None
         self.last_sim_time_s: float | None = None
         self.last_observed_rest: bool | None = None
+        self.last_tf: list[dict] = []
+        self._link_lost = False
+        self.ack_history: deque[dict] = deque(maxlen=256)
         self._outstanding: dict[str, float] = {}
         self.ack_timeout_s = 2.0
         self._lock = threading.RLock()
@@ -200,6 +192,7 @@ class IsaacGo2ClientCore:
         self.capabilities = welcome["capabilities"]
         self.rgb_mode = welcome["rgb_mode"]
         self.connected = True
+        self._link_lost = False
         self.terminal = bool(welcome["terminal"])
         self.armed = bool(welcome["armed"]) and not self.terminal
         self.run_id = None
@@ -225,6 +218,14 @@ class IsaacGo2ClientCore:
     def _ack(self, frame: dict) -> None:
         ack = protocol.validate_ack(frame)
         self._require_epoch(ack["session_epoch"])
+        self.ack_history.append({
+            "command_id": ack["command_id"],
+            "seq": ack["seq"],
+            "status": ack["status"],
+            "reason": ack.get("reason") or "",
+            "receipt_monotonic_ns": time.monotonic_ns(),
+            "receipt_wall_s": time.time(),
+        })
         sent = self._outstanding.pop(ack["command_id"], None)
         if sent is None:
             return  # stale/unsolicited ACK: never changes latch/ready state
@@ -303,14 +304,20 @@ class IsaacGo2ClientCore:
         if self.capabilities.get("rgb") and obs["rgb"] is None:
             raise IsaacGo2ConnectionError("declared rgb is missing")
         self.ready_for_motion = True
+        receipt_monotonic = time.monotonic()
         self.last_fresh_capture = wall
         self.last_fresh_receipt = now
+        self.last_capture_wall_time_s = wall
+        self.last_receipt_monotonic = receipt_monotonic
         self.last_sim_time_s = obs["sim_time_s"]
         self.last_observed_rest = obs["observed_rest"]
+        self.last_tf = list(obs["tf"])
         return {"type": "observation", "stale": False, "age": age,
-                "pose": obs["pose"], "tf": obs["tf"], "rgb": obs["rgb"],
-                "calibration": obs["calibration"],
+                "seq": obs["seq"], "pose": obs["pose"], "tf": obs["tf"],
+                "rgb": obs["rgb"], "calibration": obs["calibration"],
                 "sim_time_s": obs["sim_time_s"], "wall_time_s": wall,
+                "receipt_monotonic": receipt_monotonic,
+                "receipt_monotonic_ns": time.monotonic_ns(),
                 "observed_rest": obs["observed_rest"]}
 
     # -- outbound ------------------------------------------------------
@@ -323,6 +330,7 @@ class IsaacGo2ClientCore:
     def link_lost(self) -> None:
         with self._lock:
             self.connected = False
+            self._link_lost = True
             self.armed = False
             self.ready_for_motion = False
             self.pending_run_id = None
@@ -399,7 +407,6 @@ class IsaacGo2ClientCore:
                 "run_generation": self.run_generation,
                 "pending_run_id": self.pending_run_id,
                 "renew_pending": self.renew_requested_at is not None,
-                "extrinsics_source": "fixture",
                 "terminal": self.terminal,
                 "faulted": self.faulted,
                 "ready_for_motion": self.ready_for_motion,
@@ -408,9 +415,17 @@ class IsaacGo2ClientCore:
                 "errors": list(self.errors),
                 "observations": self.observations,
                 "dropped_observations": self.dropped_observations,
+                "last_observation_seq": self.last_observation_seq,
                 "last_fresh_capture": self.last_fresh_capture,
+                "last_capture_wall_time_s": self.last_capture_wall_time_s,
+                "last_receipt_monotonic": self.last_receipt_monotonic,
                 "last_sim_time_s": self.last_sim_time_s,
                 "last_observed_rest": self.last_observed_rest,
+                "last_tf": list(self.last_tf),
+                "extrinsics_source": ("isaac_observation_tf"
+                                      if self.last_tf else "none"),
+                "link_lost": self._link_lost,
+                "ack_history": list(self.ack_history),
             }
 
 
@@ -493,9 +508,11 @@ class IsaacGo2Connection(Module):
                 event = self._core.on_frame(frame)
                 if event is not None:
                     self._publish_observation(event)
-            except Exception:
+            except Exception as exc:
                 # R3: an invalid frame or a failing publish path closes the
                 # link; never stay connected with a contract violation.
+                self._core.errors.append({
+                    "code": "reader_exception", "detail": str(exc)})
                 self._drop_link()
                 break
 
@@ -508,15 +525,21 @@ class IsaacGo2Connection(Module):
             ts=wall, frame_id=pose["frame_id"],
             position=pose["position"], orientation=pose["orientation"])
         self.odom.publish(odom)
-        transforms = [Transform.from_pose("base_link", odom)]
-        transforms.append(Transform(
-            translation=CAMERA_LINK.translation, rotation=CAMERA_LINK.rotation,
-            frame_id="base_link", child_frame_id="camera_link", ts=wall))
-        transforms.append(Transform(
-            translation=CAMERA_OPTICAL.translation,
-            rotation=CAMERA_OPTICAL.rotation,
-            frame_id="camera_link", child_frame_id="camera_optical", ts=wall))
-        self.tf.publish(TFMessage(*transforms))
+        # Publish only transforms the server actually measured in Isaac; the
+        # fixture base_link->camera_link->camera_optical chain is gone.
+        transforms: list[Transform] = []
+        camera_frame = "camera_optical"
+        for link in event.get("tf", []):
+            transforms.append(Transform(
+                translation=Vector3(*link["translation"]),
+                rotation=Quaternion(*link["rotation"]),
+                frame_id=link["frame_id"],
+                child_frame_id=link["child_frame_id"],
+                ts=link.get("ts", wall)))
+            if link["frame_id"] == "base_link":
+                camera_frame = link["child_frame_id"]
+        if transforms:
+            self.tf.publish(TFMessage(*transforms))
         rgb = event.get("rgb")
         if rgb is not None:
             import numpy as np
@@ -524,7 +547,7 @@ class IsaacGo2Connection(Module):
                 rgb["height"], rgb["width"], rgb["channels"])
             self.color_image.publish(Image.from_numpy(
                 array, format=ImageFormat.RGB, ts=wall,
-                frame_id="camera_optical"))
+                frame_id=camera_frame))
         calibration = event.get("calibration")
         if calibration is not None:
             self.camera_info.publish(CameraInfo(
@@ -532,7 +555,7 @@ class IsaacGo2Connection(Module):
                 distortion_model=calibration["distortion_model"],
                 D=list(calibration["D"]), K=list(calibration["K"]),
                 R=list(calibration["R"]), P=list(calibration["P"]),
-                frame_id="camera_optical", ts=wall))
+                frame_id=camera_frame, ts=wall))
 
     def _on_cmd_vel(self, twist: Twist) -> None:
         if self._core is None:
@@ -602,6 +625,30 @@ class IsaacGo2Connection(Module):
                 "terminal": self._core.terminal,  # local latch, not a server claim
                 "last_ack": self._core.last_ack,
                 "last_observed_rest": self._core.last_observed_rest}
+
+    def send_velocity_once(self, vx: float, vy: float, yaw_rate: float,
+                           ttl_s: float) -> str | None:
+        """Send one command with an explicit TTL (used by TTL/lease tests)."""
+        if self._core is None:
+            return None
+        try:
+            return self._core.send_velocity(
+                float(vx), float(vy), float(yaw_rate), ttl_s=float(ttl_s))
+        except IsaacGo2ConnectionError:
+            return None
+        except TransportError:
+            self._drop_link()
+            return None
+
+    def abort_link(self) -> None:
+        """Abruptly drop the transport without sending a stop (disconnect test)."""
+        self._running.clear()
+        if self._client is not None:
+            self._client.close()
+        if self._core is not None:
+            self._core.link_lost()
+        if self._thread is not None:
+            self._thread.join(timeout=1.0)
 
     @rpc
     def stop(self) -> None:
