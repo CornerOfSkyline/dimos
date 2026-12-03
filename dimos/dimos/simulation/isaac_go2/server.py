@@ -205,6 +205,15 @@ class IsaacGo2ServerCore:
     transitions are protected by ``state_lock``; backend effects by
     ``backend_lock``. A generation counter invalidates in-flight work when a
     stop/lease expiry/disconnect/reset happens while ``apply`` is running.
+
+    Lock order (REWORK-02): backend locks are always acquired *before*
+    ``state_lock`` or not at all; ``state_lock`` is never held while taking a
+    backend lock.  The native commit path holds the backend lock and calls the
+    core's ``should_abort`` closure (which takes ``state_lock``), so backend ->
+    state is the only permitted nesting.  Backend data needed by a ``state_lock``
+    section is captured first through a snapshot (for example
+    ``zero_snapshot()``); ``observation()`` likewise snapshots pose, rest,
+    calibration and camera TF before entering ``state_lock``.
     """
 
     def __init__(self, backend: FakeRuntimeBackend | IsaacRuntimeBackend,
@@ -646,6 +655,7 @@ class IsaacGo2ServerCore:
                     should_abort=should_abort,
                     command_id=cmd["command_id"], seq=cmd["seq"],
                     session_epoch=self.session_epoch,
+                    generation=captured_generation,
                     deadline=deadline, receipt=now)
         except BackendError as exc:
             with self.state_lock:
@@ -785,6 +795,15 @@ class IsaacGo2ServerCore:
 
     # -- stepping / watchdog / observations ---------------------------
 
+    def _backend_zero_snapshot(self) -> dict[str, Any] | None:
+        snapshot = getattr(self.backend, "zero_snapshot", None)
+        if not callable(snapshot):
+            return None
+        try:
+            return snapshot()
+        except Exception:
+            return None
+
     def _zero(self, reason: str, timeout: float | None = None) -> bool:
         """Stage a zero; deferred backends confirm only on a real commit."""
         if timeout is None:
@@ -802,47 +821,67 @@ class IsaacGo2ServerCore:
             finally:
                 if acquired:
                     self._backend_lock.release()
+        # Snapshot the backend BEFORE state_lock (lock order backend -> state).
+        snapshot = self._backend_zero_snapshot() if acquired else None
+        now = self._clock()
         with self.state_lock:
             self.zero_dispatches += 1
             self.current = None
-            self.zero_events.append({
+            if snapshot is not None:
+                sim_time = float(snapshot.get("sim_time_s", 0.0))
+                stop_requests = int(snapshot.get("stop_requests", 0))
+            else:
+                sim_time = float(getattr(self.backend, "sim_time_s", 0.0))
+                stop_requests = getattr(self.backend, "stop_requests", None)
+            event = {
                 "reason": reason,
-                "clock": self._clock(),
+                "clock": now,
+                "monotonic_s": now,
                 "wall_time_s": time.time(),
-                "sim_time_s": float(getattr(self.backend, "sim_time_s", 0.0)),
-                "stop_requests": getattr(self.backend, "stop_requests", None),
+                "sim_time_s": sim_time,
+                "stop_requests": stop_requests,
                 "confirmed": bool(acquired and not getattr(
                     self.backend, "deferred_commit", False)),
-            })
+            }
+            self.zero_events.append(event)
             confirmed = bool(acquired)
-            if acquired and getattr(self.backend, "deferred_commit", False):
-                target = getattr(self.backend, "command_target", None)
-                pending = bool(getattr(self.backend, "pending_present", False))
+            if (acquired and snapshot is not None
+                    and getattr(self.backend, "deferred_commit", False)):
+                target = tuple(snapshot.get("command_target")
+                               or (0.0, 0.0, 0.0))
+                pending = bool(snapshot.get("pending_present", False))
                 if target == (0.0, 0.0, 0.0) and not pending:
                     self._zero_pending = None
-                    self.zero_events[-1]["confirmed"] = True
+                    event["confirmed"] = True
                 else:
-                    stop_requests = int(getattr(
-                        self.backend, "stop_requests", 0) or 0)
                     self._zero_pending = {
-                        "requested": self._clock(),
-                        "stop_requests": stop_requests,
+                        "requested": now,
+                        "stop_requests": int(stop_requests or 0),
                         "reason": reason,
                     }
                     confirmed = False
+            if not acquired:
+                event["confirmed"] = False
         return confirmed
 
     def _check_zero_confirmation(self, now: float) -> dict[str, Any] | None:
         """Clear a satisfied zero or report an honest stop_unconfirmed."""
         with self.state_lock:
             pending = self._zero_pending
-            if pending is None:
+        if pending is None:
+            return None
+        # No state_lock while acquiring the backend snapshot (lock order).
+        snapshot = self._backend_zero_snapshot()
+        with self.state_lock:
+            if self._zero_pending is not pending:
+                return None  # a newer zero request superseded this one
+            if snapshot is None:
+                self._zero_pending = None
                 return None
-            backend = self.backend
-            committed = int(getattr(backend, "zero_commit_stop_request", 0)) >= int(
+            committed = int(snapshot.get("zero_commit_stop_request", 0)) >= int(
                 pending["stop_requests"])
-            target = getattr(backend, "command_target", None)
-            no_pending = not bool(getattr(backend, "pending_present", False))
+            target = tuple(snapshot.get("command_target") or (0.0, 0.0, 0.0))
+            no_pending = not bool(snapshot.get("pending_present", False))
             if committed or (target == (0.0, 0.0, 0.0) and no_pending):
                 self._zero_pending = None
                 for event in reversed(self.zero_events):
@@ -967,6 +1006,8 @@ class IsaacGo2ServerCore:
                         "front camera capture dimensions do not match the "
                         "negotiated rgb mode")
                 stale_s = float(capture.get("stale_s", 0.0))
+        # Snapshot every backend field BEFORE state_lock (REWORK-02 lock order:
+        # backend locks -> state_lock, never the reverse).
         with self._backend_lock:
             x, y, yaw = self.backend.pose
             position = tuple(getattr(self.backend, "position", (x, y, 0.0)))
@@ -975,8 +1016,8 @@ class IsaacGo2ServerCore:
                                     math.sin(yaw / 2.0)))
             velocity = self.backend.velocity
             sim_time = self.backend.sim_time_s
-        with self.state_lock:
             observed_rest_source = getattr(self.backend, "observed_rest", None)
+            observed_rest: bool | None = None
             if observed_rest_source is not None:
                 try:
                     observed_rest = bool(
@@ -984,7 +1025,26 @@ class IsaacGo2ServerCore:
                         else observed_rest_source)
                 except Exception:
                     observed_rest = False
-            else:
+            camera_tf: list[dict[str, Any]] = []
+            camera_tf_source = getattr(self.backend, "camera_tf", None)
+            if callable(camera_tf_source):
+                camera_tf = list(camera_tf_source())
+            calibration = None
+            if self.capabilities.get("calibration"):
+                calibration_source = getattr(self.backend, "calibration", None)
+                if callable(calibration_source):
+                    calibration = protocol.validate_calibration(
+                        calibration_source())
+            rgb_fallback = None
+            if capture is None:
+                rgb_source = getattr(self.backend, "rgb_frame", None)
+                if callable(rgb_source):
+                    rgb_fallback = rgb_source()
+            requires_fresh_rgb = bool(
+                getattr(self.backend, "requires_fresh_rgb", False))
+            faulted = bool(getattr(self.backend, "faulted", False))
+        with self.state_lock:
+            if observed_rest is None:
                 observed_rest = (tuple(velocity) == (0.0, 0.0, 0.0)
                                  and self.current is None)
             if capture is not None:
@@ -1000,12 +1060,10 @@ class IsaacGo2ServerCore:
                              float(orientation[3]), float(orientation[0])],
                 "ts": sim_time,
             }]
-            camera_tf_source = getattr(self.backend, "camera_tf", None)
-            if callable(camera_tf_source):
-                for link in camera_tf_source():
-                    tf.append({**link, "ts": sim_time})
-            fresh = not self.faulted
-            if getattr(self.backend, "requires_fresh_rgb", False):
+            for link in camera_tf:
+                tf.append({**link, "ts": sim_time})
+            fresh = not self.faulted and not faulted
+            if requires_fresh_rgb:
                 fresh = fresh and capture is not None
             frame: dict[str, Any] = {
                 "v": protocol.PROTOCOL_VERSION, "type": "observation",
@@ -1029,25 +1087,15 @@ class IsaacGo2ServerCore:
                 "tf": tf,
             }
             if self.capabilities.get("calibration"):
-                calibration_source = getattr(self.backend, "calibration", None)
-                if callable(calibration_source):
-                    calibration = protocol.validate_calibration(
-                        calibration_source())
-                else:
+                if calibration is None:
                     calibration = protocol.make_calibration(
                         width, height, fx=width, fy=width,
                         cx=width / 2.0, cy=height / 2.0)
                 frame["calibration"] = calibration
             if self.capabilities.get("rgb"):
-                rgb = None
-                if capture is not None:
-                    rgb = capture["raw"]
-                else:
-                    rgb_source = getattr(self.backend, "rgb_frame", None)
-                    if callable(rgb_source):
-                        rgb = rgb_source()
+                rgb = capture["raw"] if capture is not None else rgb_fallback
                 if rgb is None:
-                    if getattr(self.backend, "requires_fresh_rgb", False):
+                    if requires_fresh_rgb:
                         raise BackendError(
                             "front camera capture missing; no fixture fallback "
                             "is allowed for the native backend")
@@ -1112,10 +1160,15 @@ class IsaacGo2Server:
         self._bound_inode: tuple[int, int] | None = None
         self._include_simulation = True
         self._fatal_error: str | None = None
+        self._link_failures: list[str] = []
 
     @property
     def fatal_error(self) -> str | None:
         return self._fatal_error
+
+    @property
+    def link_failures(self) -> list[str]:
+        return list(self._link_failures)
 
     # -- send/close helpers -------------------------------------------
 
@@ -1128,9 +1181,14 @@ class IsaacGo2Server:
                 client.sendall(protocol.encode_frame(frame))
                 return True
             except OSError as exc:
-                self._errors.append(f"send_failed:{exc}")
+                # A send failure means the peer is gone (for example the
+                # intentional disconnect scenario).  Treat it as a link loss:
+                # zero and latch terminal, but do not turn it into a server
+                # fault/exit failure.  The zero itself is still confirmed by
+                # the physics-owner commit before shutdown.
+                self._link_failures.append(f"send_failed:{exc}")
                 self._close_client()
-                self.core.fault("send_failed")
+                self.core.disconnect(timeout=0.5)
                 return False
 
     def _close_client(self) -> None:

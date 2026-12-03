@@ -66,6 +66,7 @@ class _PendingCommand:
     command_id: str
     seq: int
     session_epoch: int
+    generation: int
     deadline: float | None
     receipt: float | None
     should_abort: Callable[[], bool] | None
@@ -180,6 +181,9 @@ class NativeIsaacBackend:
         self._last_applied = (0.0, 0.0, 0.0)
         self._last_commit_status = "idle"
         self._last_commit_ok = True
+        self._last_commit_event: dict[str, Any] | None = None
+        self._step_commit_event: dict[str, Any] | None = None
+        self._step_new_commit = False
         self._rest_since_sim: float | None = None
         self.rest_window_s = float(rest_window_s)
         self.rest_linear_mps = float(rest_linear_mps)
@@ -216,6 +220,10 @@ class NativeIsaacBackend:
             self._pending = None
             self._stop_pending = False
             self._rest_since_sim = None
+            self._commit_events.clear()
+            self._last_commit_event = None
+            self._step_commit_event = None
+            self._step_new_commit = False
             self._obs = obs
             self._update_state()
             self._refresh_calibration()
@@ -229,7 +237,8 @@ class NativeIsaacBackend:
     def apply(self, vx: float, vy: float, yaw_rate: float,
               should_abort: Callable[[], bool] | None = None, *,
               command_id: str = "", seq: int = 0,
-              session_epoch: int = 0, deadline: float | None = None,
+              session_epoch: int = 0, generation: int = 0,
+              deadline: float | None = None,
               receipt: float | None = None) -> None:
         """Stage one command; never touches an Isaac tensor.
 
@@ -242,24 +251,34 @@ class NativeIsaacBackend:
                 raise NativeEnvError(self.fault_error or "native backend faulted")
             if self._pending is not None:
                 old = self._pending
-                self._commit_events.append({
-                    "status": "rejected", "reason": "superseded",
-                    "command_id": old.command_id, "seq": old.seq,
-                    "session_epoch": old.session_epoch,
-                    "requested_command": [old.vx, old.vy, old.yaw_rate],
-                })
+                self._commit_events.append(self._event_payload(
+                    status="rejected", reason="superseded", pending=old,
+                    requested=(old.vx, old.vy, old.yaw_rate),
+                    applied=None, new_commit=False))
             self._pending = _PendingCommand(
                 vx=float(vx), vy=float(vy), yaw_rate=float(yaw_rate),
                 command_id=command_id, seq=int(seq),
-                session_epoch=int(session_epoch), deadline=deadline,
+                session_epoch=int(session_epoch),
+                generation=int(generation), deadline=deadline,
                 receipt=receipt, should_abort=should_abort,
                 staged_wall=time.monotonic(), staged_sim=self.sim_time_s)
 
     def stop(self) -> None:
-        """Stage a zero target; the physics owner commits it at the next step."""
+        """Stage a zero target; close any accepted-but-uncommitted command.
+
+        The discarded command keeps its identity and receives exactly one
+        terminal ``rejected`` (``stopped_before_commit``) event.  The zero
+        target itself is committed by the physics owner on the next step.
+        """
         with self._lock:
+            pending, self._pending = self._pending, None
             self.stop_requests += 1
-            self._pending = None
+            if pending is not None:
+                self._commit_events.append(self._event_payload(
+                    status="rejected", reason="stopped_before_commit",
+                    pending=pending,
+                    requested=(pending.vx, pending.vy, pending.yaw_rate),
+                    applied=None, new_commit=False))
             self._stop_pending = True
             self._rest_since_sim = None
 
@@ -267,6 +286,23 @@ class NativeIsaacBackend:
     def pending_present(self) -> bool:
         with self._lock:
             return self._pending is not None
+
+    def zero_snapshot(self) -> dict[str, Any]:
+        """Backend state needed by zero confirmation, under one backend lock.
+
+        The server core calls this *before* taking its ``state_lock`` so the
+        documented lock order (backend lock -> state lock) is never inverted.
+        """
+        with self._lock:
+            return {
+                "command_target": tuple(self.command_target),
+                "pending_present": self._pending is not None,
+                "zero_commit_stop_request": int(
+                    self.zero_commit_stop_request),
+                "stop_requests": int(self.stop_requests),
+                "sim_time_s": float(self.sim_time_s),
+                "faulted": bool(self.faulted),
+            }
 
     # -- sole physics step (Isaac API effects only here) --------------
 
@@ -309,24 +345,28 @@ class NativeIsaacBackend:
         """Atomic execution-boundary commit; caller holds ``_lock``.
 
         A pending stop always wins: a command staged before a cancel is
-        discarded and a command staged after a cancel (core rejection normally
-        prevents this) is still not allowed to commit.
+        discarded (with exactly one terminal rejected event) and a command
+        staged after a cancel (core rejection normally prevents this) is still
+        not allowed to commit.  Every physical write produces one step-level
+        commit event with identity and sim/wall/monotonic timestamps.
         """
+        self._step_new_commit = False
+        self._step_commit_event = None
         pending, self._pending = self._pending, None
         if self._stop_pending:
             self._stop_pending = False
             requested = ((pending.vx, pending.vy, pending.yaw_rate)
                          if pending is not None else (0.0, 0.0, 0.0))
             self._write_target(0.0, 0.0, 0.0)
-            self._command_committed_zero("stopped_before_commit", requested,
-                                         pending)
+            self._record_zero_commit(
+                reason=("stopped_before_commit" if pending is not None
+                        else "stop_zero"),
+                pending=pending, requested=requested)
             if pending is not None:
-                self._commit_events.append({
-                    "status": "rejected", "reason": "stopped_before_commit",
-                    "command_id": pending.command_id, "seq": pending.seq,
-                    "session_epoch": pending.session_epoch,
-                    "requested_command": list(requested),
-                })
+                self._commit_events.append(self._event_payload(
+                    status="rejected", reason="stopped_before_commit",
+                    pending=pending, requested=requested, applied=None,
+                    new_commit=False))
             return requested, (0.0, 0.0, 0.0), "stopped_before_commit", False
         if pending is None:
             return (0.0, 0.0, 0.0), self.command_target, "idle", True
@@ -348,13 +388,11 @@ class NativeIsaacBackend:
                 reason = "expired_before_commit"
         if abort:
             self._write_target(0.0, 0.0, 0.0)
-            self._command_committed_zero(reason, requested, pending)
-            self._commit_events.append({
-                "status": "rejected", "reason": reason,
-                "command_id": pending.command_id, "seq": pending.seq,
-                "session_epoch": pending.session_epoch,
-                "requested_command": list(requested),
-            })
+            self._record_zero_commit(reason=reason, pending=pending,
+                                     requested=requested)
+            self._commit_events.append(self._event_payload(
+                status="rejected", reason=reason, pending=pending,
+                requested=requested, applied=None, new_commit=False))
             return requested, (0.0, 0.0, 0.0), reason, False
         self._write_target(*requested)
         self.command_target = requested
@@ -367,29 +405,56 @@ class NativeIsaacBackend:
             self.nonzero_effect_times.append(time.monotonic())
             self.nonzero_effect_sim_times.append(self.sim_time_s)
             self._rest_since_sim = None
-        self._commit_events.append({
-            "status": "applied", "reason": "",
-            "command_id": pending.command_id, "seq": pending.seq,
-            "session_epoch": pending.session_epoch,
-            "requested_command": list(requested),
-            "applied_command": list(applied),
-            "deadline": pending.deadline, "receipt": pending.receipt,
-            "commit_sim_time_s": self.sim_time_s,
-            "commit_wall_s": time.time(),
-            "commit_monotonic_s": time.monotonic(),
-        })
+        event = self._event_payload(
+            status="applied", reason="", pending=pending,
+            requested=requested, applied=applied, new_commit=True)
+        self._record_step_commit(event)
+        self._commit_events.append(event)
         return requested, applied, "applied", True
 
-    def _command_committed_zero(self, status: str,
-                                requested: tuple[float, float, float],
-                                pending: _PendingCommand | None) -> None:
+    def _event_payload(self, *, status: str, reason: str,
+                       pending: _PendingCommand | None,
+                       requested: tuple[float, float, float],
+                       applied: tuple[float, float, float] | None,
+                       new_commit: bool) -> dict[str, Any]:
+        """One terminal/commit event with full identity and clocks."""
+        return {
+            "status": status, "reason": reason,
+            "command_id": pending.command_id if pending is not None else "",
+            "seq": pending.seq if pending is not None else 0,
+            "session_epoch": (pending.session_epoch
+                              if pending is not None else 0),
+            "generation": pending.generation if pending is not None else 0,
+            "requested_command": list(requested),
+            "applied_command": (list(applied) if applied is not None else None),
+            "deadline": pending.deadline if pending is not None else None,
+            "receipt": pending.receipt if pending is not None else None,
+            "commit_sim_time_s": float(self.sim_time_s),
+            "commit_wall_s": time.time(),
+            "commit_monotonic_s": time.monotonic(),
+            "new_commit": bool(new_commit),
+        }
+
+    def _record_step_commit(self, event: dict[str, Any]) -> None:
+        self._step_new_commit = True
+        self._step_commit_event = event
+        self._last_commit_event = event
+        self._last_commit_status = event["status"]
+        self._last_commit_ok = event["status"] == "applied"
+
+    def _record_zero_commit(self, *, reason: str,
+                            pending: _PendingCommand | None,
+                            requested: tuple[float, float, float]) -> None:
         self.command_target = (0.0, 0.0, 0.0)
         self.zero_commit_stop_request = self.stop_requests
         self.last_zero_commit_wall = time.monotonic()
         self.last_zero_commit_sim = self.sim_time_s
         self.zero_dispatches += 1
         self._rest_since_sim = self.sim_time_s
-        self._last_commit_status = status
+        event = self._event_payload(
+            status="zero_committed", reason=reason, pending=pending,
+            requested=requested, applied=(0.0, 0.0, 0.0), new_commit=True)
+        self._record_step_commit(event)
 
     def _write_target(self, vx: float, vy: float, yaw_rate: float) -> None:
         """Isaac tensor write; only called on the physics-owner thread."""
@@ -624,6 +689,7 @@ class NativeIsaacBackend:
     def _append_step_record(self) -> None:
         joints = _vector(self.robot.data, "joint_pos")
         joint_vel = _vector(self.robot.data, "joint_vel")
+        event = self._step_commit_event
         self.step_records.append({
             "step_index": self.step_index,
             "sim_time_s": self.sim_time_s,
@@ -640,6 +706,20 @@ class NativeIsaacBackend:
             "requested_command": list(self._last_requested),
             "applied_command": list(self._last_applied),
             "commit_status": self._last_commit_status,
+            "new_commit": bool(self._step_new_commit),
+            "commit_event": event,
+            "last_commit_event": self._last_commit_event,
+            "commit_command_id": event["command_id"] if event else None,
+            "commit_seq": event["seq"] if event else None,
+            "commit_session_epoch": (event["session_epoch"] if event
+                                     else None),
+            "commit_generation": event["generation"] if event else None,
+            "commit_sim_time_s": (event["commit_sim_time_s"] if event
+                                  else None),
+            "commit_wall_time_s": (event["commit_wall_s"] if event else None),
+            "commit_monotonic_s": (event["commit_monotonic_s"] if event
+                                   else None),
+            "commit_reason": event["reason"] if event else None,
             "observed_rest": self._observed_rest_locked(),
             "camera_seq": self._capture_seq,
             "camera_capture_wall_s": self._capture_wall_s,
@@ -647,6 +727,8 @@ class NativeIsaacBackend:
             "camera_sha256": self._rgb_sha256,
         })
         self.step_index += 1
+        self._step_commit_event = None
+        self._step_new_commit = False
 
     def write_step_records(self, path: str) -> int:
         import json
@@ -657,9 +739,15 @@ class NativeIsaacBackend:
 
     def _fault(self, message: str) -> None:
         with self._lock:
+            pending, self._pending = self._pending, None
             self.faulted = True
             self.fault_error = message
-            self._pending = None
+            if pending is not None:
+                self._commit_events.append(self._event_payload(
+                    status="rejected", reason="backend_faulted",
+                    pending=pending,
+                    requested=(pending.vx, pending.vy, pending.yaw_rate),
+                    applied=None, new_commit=False))
 
 
 def _vector(data: Any, name: str) -> list[float] | None:

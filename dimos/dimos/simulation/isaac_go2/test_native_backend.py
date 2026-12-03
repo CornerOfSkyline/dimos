@@ -172,7 +172,14 @@ class TestExecutionBoundary:
         assert backend.nonzero_dispatches == 0
         assert backend.command_target == (0.0, 0.0, 0.0)
         events = backend.take_commit_events()
-        assert not any(event["status"] == "applied" for event in events)
+        assert len(events) == 1
+        assert events[0]["status"] == "rejected"
+        assert events[0]["reason"] == "stopped_before_commit"
+        assert events[0]["command_id"] == "cmd-1"
+        assert events[0]["commit_monotonic_s"] is not None
+        snapshot = backend.zero_snapshot()
+        assert snapshot["pending_present"] is False
+        assert snapshot["command_target"] == (0.0, 0.0, 0.0)
 
     def test_late_command_during_inference_is_stopped_before_next_commit(
             self) -> None:
@@ -286,6 +293,20 @@ class TestTelemetry:
         assert len(record["joint_positions"]) == 12
         assert record["sim_time_s"] == pytest.approx(0.02)
         assert record["camera_sha256"]
+        assert record["new_commit"] is True
+        assert record["commit_event"]["status"] == "applied"
+        assert record["commit_command_id"] == "cmd-1"
+        assert record["commit_seq"] == 1
+        assert record["commit_generation"] == 0
+        assert record["commit_monotonic_s"] is not None
+        assert record["commit_sim_time_s"] == pytest.approx(0.0)
+        # The next step has no new commit but still holds the applied target.
+        backend.advance(0.02)
+        idle = backend.step_records[-1]
+        assert idle["new_commit"] is False
+        assert idle["applied_command"] == [0.2, 0.0, 0.0]
+        assert idle["commit_event"] is None
+        assert idle["last_commit_event"]["command_id"] == "cmd-1"
 
 
 class TestCameraIdentity:
@@ -402,10 +423,94 @@ class TestServerDeferredFlow:
         core.advance_simulation(0.02)
         assert float(command_term.vel_command_b[0, 0]) == 0.0
         events = core.take_commit_events()
-        assert not any(e.get("type") == "ack"
-                       and e.get("status") == "applied" for e in events)
+        acks = [e for e in events if e.get("type") == "ack"]
+        assert [(a["status"], a["reason"]) for a in acks] == [
+            ("rejected", "stopped_before_commit")]
+        assert core._inflight is None
         assert backend.command_target == (0.0, 0.0, 0.0)
         assert backend.nonzero_dispatches == 0
+        # Terminal ACK is emitted exactly once.
+        assert core.take_commit_events() == []
+        record = backend.step_records[-1]
+        assert record["new_commit"] is True
+        assert record["commit_event"]["status"] == "zero_committed"
+        assert record["commit_event"]["reason"] == "stop_zero"
+        assert record["applied_command"] == [0.0, 0.0, 0.0]
+
+    def test_stop_after_commit_does_not_duplicate_terminal_ack(self) -> None:
+        core, backend, _env, command_term, fake_now = _native_core()
+        _arm_core(core, fake_now)
+        core.observation(wall_time=fake_now["t"])
+        fake_now["t"] += 0.05
+        cmd = protocol.command(
+            session_epoch=core.session_epoch, command_id="c-1", seq=1,
+            vx=0.2, vy=0.0, yaw_rate=0.0, ttl_s=0.25, run_id="r1",
+            generation=core.run_generation, server_id=core.server_id)
+        core.handle(cmd, now=fake_now["t"])
+        core.advance_simulation(0.02)
+        applied = [a for a in core.take_commit_events()
+                   if a.get("type") == "ack"]
+        assert [a["status"] for a in applied] == ["applied"]
+        core.handle(protocol.stop_command(
+            session_epoch=core.session_epoch, command_id="s-1", seq=2),
+            now=fake_now["t"] + 0.01)
+        fake_now["t"] += 0.02
+        core.advance_simulation(0.02)
+        after = core.take_commit_events()
+        assert not any(a.get("command_id") == "c-1" for a in after)
+        assert core._inflight is None
+        assert backend.command_target == (0.0, 0.0, 0.0)
+
+    def test_zero_confirmation_lock_order_barrier(self) -> None:
+        core, backend, _env, _command_term, _fake_now = _native_core()
+        entered = threading.Event()
+        release = threading.Event()
+        state = {"abort": False}
+
+        def should_abort() -> bool:
+            entered.set()
+            assert release.wait(timeout=2.0)
+            # The real core closure takes state_lock while the backend lock is
+            # held.  A zero-confirmation path that takes state_lock first and
+            # then the backend lock would deadlock here.
+            with core.state_lock:
+                return state["abort"]
+
+        backend.apply(0.2, 0.0, 0.0, command_id="c-1", seq=1,
+                      session_epoch=core.session_epoch,
+                      should_abort=should_abort)
+        results: dict = {}
+
+        def run_advance() -> None:
+            backend.bind_owner_thread()
+            try:
+                results["sim"] = backend.advance(0.02)
+            except Exception as exc:  # pragma: no cover - failure path
+                results["error"] = exc
+
+        def run_check() -> None:
+            results["check"] = core._check_zero_confirmation(core._clock())
+
+        advance_thread = threading.Thread(target=run_advance, daemon=True)
+        advance_thread.start()
+        assert entered.wait(timeout=2.0)
+        with core.state_lock:
+            core._zero_pending = {
+                "requested": core._clock(),
+                "stop_requests": backend.stop_requests,
+                "reason": "test",
+            }
+        check_thread = threading.Thread(target=run_check, daemon=True)
+        check_thread.start()
+        time.sleep(0.05)  # let the check path try its backend snapshot
+        release.set()
+        advance_thread.join(timeout=2.0)
+        check_thread.join(timeout=2.0)
+        assert not advance_thread.is_alive()
+        assert not check_thread.is_alive()
+        assert "error" not in results
+        assert core.faulted is False
+        assert backend.command_target == (0.2, 0.0, 0.0)
 
     def test_blocked_zero_commit_reports_stop_unconfirmed(self) -> None:
         core, backend, _env, _term, fake_now = _native_core()

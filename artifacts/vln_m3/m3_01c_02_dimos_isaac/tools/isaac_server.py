@@ -4,7 +4,7 @@ The Kit app and the native environment live in THIS process; physics is
 stepped only by the server simulation loop on the main thread. The Dimos
 process talks to it over the versioned Unix-socket protocol.
 
-REWORK-01: the official ``color_image`` comes from a robot-body-mounted front
+REWORK-02: the official ``color_image`` comes from a robot-body-mounted front
 camera; the external camera is demo-only and is written to a separate video.
 All Isaac tensor writes, command commits, policy inference and physics steps
 happen on this process's main thread.
@@ -22,6 +22,8 @@ import shutil
 import signal
 import threading
 import time
+
+from fiducials import FIDUCIALS
 
 CHECKPOINT_SHA256 = "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439"
 POLICY_SHA256 = "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda"
@@ -217,7 +219,7 @@ def main() -> int:
     os.makedirs(demo_dir, exist_ok=True)
     record = {
         "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
-        "rework": "M3-01C-02-REWORK-01",
+        "rework": "M3-01C-02-REWORK-02",
         "checkpoint_sha256": sha256(args.checkpoint),
         "policy_sha256": sha256(args.policy),
         "checkpoint_expected": CHECKPOINT_SHA256,
@@ -373,6 +375,36 @@ def main() -> int:
             ),
             init_state=AssetBaseCfg.InitialStateCfg(pos=(-1.5, -1.5, 0.35)),
         )
+        fiducial_red: AssetBaseCfg = AssetBaseCfg(
+            prim_path="{ENV_REGEX_NS}/fiducial_red",
+            spawn=sim_utils.SphereCfg(
+                radius=FIDUCIALS[0]["radius"],
+                visual_material=sim_utils.PreviewSurfaceCfg(
+                    diffuse_color=FIDUCIALS[0]["rgb"]),
+            ),
+            init_state=AssetBaseCfg.InitialStateCfg(
+                pos=FIDUCIALS[0]["pos"]),
+        )
+        fiducial_blue: AssetBaseCfg = AssetBaseCfg(
+            prim_path="{ENV_REGEX_NS}/fiducial_blue",
+            spawn=sim_utils.SphereCfg(
+                radius=FIDUCIALS[1]["radius"],
+                visual_material=sim_utils.PreviewSurfaceCfg(
+                    diffuse_color=FIDUCIALS[1]["rgb"]),
+            ),
+            init_state=AssetBaseCfg.InitialStateCfg(
+                pos=FIDUCIALS[1]["pos"]),
+        )
+        fiducial_magenta: AssetBaseCfg = AssetBaseCfg(
+            prim_path="{ENV_REGEX_NS}/fiducial_magenta",
+            spawn=sim_utils.SphereCfg(
+                radius=FIDUCIALS[2]["radius"],
+                visual_material=sim_utils.PreviewSurfaceCfg(
+                    diffuse_color=FIDUCIALS[2]["rgb"]),
+            ),
+            init_state=AssetBaseCfg.InitialStateCfg(
+                pos=FIDUCIALS[2]["pos"]),
+        )
 
     cfg = UnitreeGo2FlatEnvCfg_PLAY()
     cfg.seed = 42
@@ -479,6 +511,11 @@ def main() -> int:
                 "height": demo_height,
             },
             "joint_names": list(robot.joint_names),
+            "fiducials": [
+                {"name": item["name"], "pos": list(item["pos"]),
+                 "radius": item["radius"], "rgb": list(item["rgb"])}
+                for item in FIDUCIALS
+            ],
             "obs_terms": list(env.observation_manager.active_terms["policy"]),
             "control_dt_s": float(cfg.decimation) * float(cfg.sim.dt),
         },
@@ -516,6 +553,7 @@ def main() -> int:
             "camera_tf": backend.camera_tf(),
         }
         record["zero_events"] = list(core.zero_events)
+        record["link_failures"] = server.link_failures
         record["step_records"] = backend.write_step_records(
             os.path.join(args.out, "server_steps.jsonl"))
         with open(os.path.join(args.out, "server_observations.jsonl"), "w",

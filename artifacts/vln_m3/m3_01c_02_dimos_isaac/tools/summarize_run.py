@@ -1,4 +1,4 @@
-"""Summarize REWORK-01 evidence and evaluate predeclared acceptance criteria.
+"""Summarize REWORK-02 evidence and evaluate predeclared acceptance criteria.
 
 Physical stop acceptance uses the Isaac server's per-control-step measured
 linear/angular velocity and simulation time.  Wall-clock latency is reported
@@ -41,7 +41,15 @@ def _load_jsonl(path: pathlib.Path) -> list[dict[str, Any]]:
 def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
             cfg: dict[str, Any], *, min_pre_linear: float = 0.0,
             min_pre_angular: float = 0.0) -> dict[str, Any]:
-    """Find the first stable below-threshold window after a zero request."""
+    """Judge invalidation -> zero commit -> settle from actual commits.
+
+    The scan starts at the invalidation event, not at the zero commit.  A
+    step that still carries the previously committed nonzero target is an
+    already-in-flight physics step (``new_commit == false``); it is reported
+    separately and is not counted as a new command commit.  Only a
+    ``new_commit`` whose monotonic commit time is at/after the invalidation
+    time is a post-invalidation commit, and a nonzero one fails acceptance.
+    """
     linear = cfg["linear_mps"]
     angular = cfg["angular_radps"]
     window = cfg["settle_window_sim_s"]
@@ -49,19 +57,19 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
     confirm = int(cfg["confirm_steps"])
     req_sim = float(event.get("sim_time_s") or 0.0)
     req_wall = float(event.get("wall_time_s") or 0.0)
-    zero_index = None
-    for index, step in enumerate(steps):
-        if float(step["sim_time_s"]) < req_sim - 1e-9:
-            continue
-        applied = step.get("applied_command") or [1.0, 0.0, 0.0]
-        if all(abs(float(v)) < 1e-9 for v in applied):
-            zero_index = index
+    req_mono = event.get("monotonic_s")
+    if req_mono is None:
+        req_mono = event.get("clock")
+    req_mono = float(req_mono) if req_mono is not None else None
+
+    # Pre-invalidation measured speed: the last completed step at/before the
+    # event, not the step before the later zero commit.
+    previous = None
+    for step in steps:
+        if float(step["sim_time_s"]) <= req_sim + 1e-9:
+            previous = step
+        else:
             break
-    if zero_index is None:
-        return {"passed": False, "reason": "no_zero_commit_after_request",
-                "request_sim_time_s": req_sim}
-    zero_sim = float(steps[zero_index]["sim_time_s"])
-    previous = steps[zero_index - 1] if zero_index > 0 else None
     previous_twist = ((previous or {}).get("measured_velocity_planar")
                       or [0.0, 0.0, 0.0])
     pre_linear = math.hypot(float(previous_twist[0]),
@@ -70,12 +78,75 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
     precondition_passed = (
         pre_linear >= min_pre_linear - 1e-9
         and pre_angular >= min_pre_angular - 1e-9)
+
+    telemetry_complete = True
+    in_flight: list[dict[str, Any]] = []
+    new_nonzero_commits: list[dict[str, Any]] = []
+    zero_step = None
+    zero_index = None
+    window_end = req_sim + window
+    for step_index, step in enumerate(steps):
+        sim = float(step["sim_time_s"])
+        if sim < req_sim - 1e-9:
+            continue
+        if sim > window_end + 1e-9:
+            break  # later fresh scenarios are outside this invalidation
+        if "new_commit" not in step:
+            telemetry_complete = False
+            continue
+        applied = step.get("applied_command") or [0.0, 0.0, 0.0]
+        nonzero = any(abs(float(value)) > 1e-9 for value in applied)
+        if not step.get("new_commit"):
+            if nonzero and sim > req_sim + 1e-9:
+                last = step.get("last_commit_event") or {}
+                in_flight.append({
+                    "sim_time_s": sim,
+                    "applied_command": list(applied),
+                    "held_from_command_id": last.get("command_id"),
+                    "held_from_commit_monotonic_s": last.get(
+                        "commit_monotonic_s"),
+                })
+            continue
+        commit_mono = step.get("commit_monotonic_s")
+        if commit_mono is None:
+            telemetry_complete = False
+            continue
+        commit_mono = float(commit_mono)
+        if req_mono is not None and commit_mono < req_mono - 1e-9:
+            # A commit that was already in flight before the invalidation.
+            continue
+        if nonzero:
+            new_nonzero_commits.append({
+                "sim_time_s": sim,
+                "applied_command": list(applied),
+                "command_id": step.get("commit_command_id"),
+                "commit_monotonic_s": commit_mono,
+            })
+        elif zero_step is None:
+            zero_step = step
+            zero_index = step_index
+    if zero_step is None:
+        return {
+            "passed": False,
+            "reason": ("missing_commit_telemetry" if not telemetry_complete
+                       else "no_zero_commit_after_invalidation"),
+            "request_sim_time_s": req_sim,
+            "in_flight_physics_steps": in_flight,
+            "new_nonzero_commits": new_nonzero_commits,
+            "pre_invalidation_linear_mps": pre_linear,
+            "pre_invalidation_angular_radps": pre_angular,
+        }
+    zero_sim = float(zero_step["sim_time_s"])
+    zero_wall = float(zero_step.get("commit_wall_time_s")
+                      or zero_step.get("wall_time_s") or 0.0)
+    zero_mono = float(zero_step.get("commit_monotonic_s"))
+    assert zero_index is not None
     settle_index = None
     for index in range(zero_index, len(steps)):
         window_rows = steps[index:index + confirm]
         if len(window_rows) < confirm:
             break
-        if float(window_rows[-1]["sim_time_s"]) - zero_sim > window + 1e-9:
+        if float(window_rows[-1]["sim_time_s"]) - req_sim > window + 1e-9:
             break
         if all(
             math.hypot(
@@ -88,45 +159,56 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
             settle_index = index
             break
     if settle_index is None:
-        return {"passed": False, "reason": "no_stable_settle_window",
-                "request_sim_time_s": req_sim, "zero_commit_sim_s": zero_sim}
+        return {
+            "passed": False,
+            "reason": ("missing_commit_telemetry" if not telemetry_complete
+                       else "no_stable_settle_window"),
+            "request_sim_time_s": req_sim,
+            "zero_commit_sim_s": zero_sim,
+            "in_flight_physics_steps": in_flight,
+            "new_nonzero_commits": new_nonzero_commits,
+            "pre_invalidation_linear_mps": pre_linear,
+            "pre_invalidation_angular_radps": pre_angular,
+        }
     settle_sim = float(steps[settle_index]["sim_time_s"])
     settle_wall = float(steps[settle_index]["wall_time_s"])
-    window_end_sim = min(settle_sim + window, zero_sim + window)
+    window_end_sim = min(settle_sim + window, req_sim + window)
     after = [row for row in steps
              if settle_sim - 1e-9 <= float(row["sim_time_s"])
              <= window_end_sim + 1e-9]
-    # Only the declared settle window after this invalidation is in scope;
-    # a later fresh authorized scenario legitimately sends new commands.
-    nonzero_after = [
-        row for row in steps
-        if zero_sim - 1e-9 <= float(row["sim_time_s"])
-        <= zero_sim + window + 1e-9
-        and any(abs(float(v)) > 1e-9
-                for v in (row.get("applied_command") or [0.0, 0.0, 0.0]))
-    ]
     max_linear = max((math.hypot(
         float(row["measured_velocity_planar"][0]),
         float(row["measured_velocity_planar"][1])) for row in after),
         default=0.0)
     max_angular = max((abs(float(row["measured_velocity_planar"][2]))
                        for row in after), default=0.0)
-    linear_latency = settle_sim - req_sim
-    wall_latency = settle_wall - req_wall
-    passed = (precondition_passed
-              and linear_latency <= window + 1e-9
-              and wall_latency <= wall_window + 1e-9
-              and not nonzero_after)
+    settle_latency_sim = settle_sim - req_sim
+    settle_latency_wall = settle_wall - req_wall
+    zero_commit_latency_sim = zero_sim - req_sim
+    zero_commit_latency_wall = zero_wall - req_wall if zero_wall else None
+    passed = (telemetry_complete
+              and precondition_passed
+              and not new_nonzero_commits
+              and settle_latency_sim <= window + 1e-9
+              and settle_latency_wall <= wall_window + 1e-9)
     return {
         "passed": bool(passed),
         "request_sim_time_s": req_sim,
+        "request_monotonic_s": req_mono,
         "zero_commit_sim_s": zero_sim,
+        "zero_commit_monotonic_s": zero_mono,
+        "zero_commit_latency_sim_s": zero_commit_latency_sim,
+        "zero_commit_latency_wall_s": zero_commit_latency_wall,
         "settle_sim_time_s": settle_sim,
-        "settle_latency_sim_s": linear_latency,
-        "settle_latency_wall_s": wall_latency,
+        "settle_latency_sim_s": settle_latency_sim,
+        "settle_latency_wall_s": settle_latency_wall,
         "max_linear_after_settle_mps": max_linear,
         "max_angular_after_settle_radps": max_angular,
-        "post_invalidation_nonzero_targets": len(nonzero_after),
+        "in_flight_physics_steps": in_flight,
+        "in_flight_physics_step_count": len(in_flight),
+        "new_nonzero_commits": new_nonzero_commits,
+        "post_invalidation_nonzero_targets": len(new_nonzero_commits),
+        "commit_telemetry_complete": telemetry_complete,
         "pre_invalidation_linear_mps": pre_linear,
         "pre_invalidation_angular_radps": pre_angular,
         "precondition": {
@@ -141,6 +223,103 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
             "confirm_steps": confirm,
         },
     }
+
+
+def _percentile(sorted_values: list[float], fraction: float) -> float | None:
+    if not sorted_values:
+        return None
+    index = min(len(sorted_values) - 1,
+                max(0, math.ceil(fraction * len(sorted_values)) - 1))
+    return sorted_values[index]
+
+
+def _fiducial_acceptance(images: list[dict[str, Any]],
+                         cfg: dict[str, Any],
+                         camera_info: dict[str, Any]) -> dict[str, Any]:
+    """Predeclared robust camera-geometry rule over known fiducials.
+
+    Eligibility is explicit: only the declared validation phases are used;
+    within them a marker must project in front of the camera and inside a
+    safety margin.  Frames outside those conditions are reported by reason,
+    not silently dropped.  A marker passes only with sufficient eligible
+    samples, detection coverage, and median/p95 projection error.
+    """
+    phases = set(cfg["validation_phases"])
+    margin = float(cfg["safe_margin_px"])
+    width = int(camera_info.get("width") or 0)
+    height = int(camera_info.get("height") or 0)
+    names = [item["name"] for item in (camera_info.get("fiducials") or [])]
+    per = {name: {"eligible": 0, "detected": 0, "errors": []}
+           for name in names}
+    excluded = {"phase_not_used": 0, "no_projection": 0,
+                "behind_camera": 0, "outside_safe_margin": 0,
+                "no_calibration": 0}
+    for image in images:
+        if image.get("phase") not in phases:
+            excluded["phase_not_used"] += 1
+            continue
+        if not width or not height:
+            excluded["no_calibration"] += 1
+            continue
+        for entry in image.get("fiducials") or []:
+            name = entry.get("name")
+            if name not in per:
+                continue
+            projected = entry.get("projected") or {}
+            if not projected:
+                excluded["no_projection"] += 1
+                continue
+            if not projected.get("visible"):
+                excluded["behind_camera"] += 1
+                continue
+            u = projected.get("u")
+            v = projected.get("v")
+            if (u is None or v is None
+                    or not (margin <= float(u) <= width - 1 - margin)
+                    or not (margin <= float(v) <= height - 1 - margin)):
+                excluded["outside_safe_margin"] += 1
+                continue
+            stats = per[name]
+            stats["eligible"] += 1
+            if entry.get("detected"):
+                stats["detected"] += 1
+                if entry.get("error_px") is not None:
+                    stats["errors"].append(float(entry["error_px"]))
+    result: dict[str, Any] = {
+        "phases": sorted(phases),
+        "safe_margin_px": margin,
+        "excluded": excluded,
+        "per_fiducial": {},
+        "passed": True,
+    }
+    if not per:
+        result["passed"] = False
+        result["reason"] = "no_fiducial_definitions"
+        return result
+    for name, stats in per.items():
+        errors = sorted(stats["errors"])
+        coverage = (stats["detected"] / stats["eligible"]
+                    if stats["eligible"] else 0.0)
+        median = _percentile(errors, 0.5)
+        p95 = _percentile(errors, 0.95)
+        maximum = errors[-1] if errors else None
+        ok = (stats["eligible"] >= int(cfg["min_samples_per_fiducial"])
+              and coverage >= float(cfg["min_detection_coverage"])
+              and median is not None
+              and median <= float(cfg["max_median_error_px"])
+              and p95 is not None
+              and p95 <= float(cfg["max_p95_error_px"]))
+        result["per_fiducial"][name] = {
+            "eligible": stats["eligible"],
+            "detected": stats["detected"],
+            "coverage": coverage,
+            "median_error_px": median,
+            "p95_error_px": p95,
+            "max_error_px": maximum,
+            "passed": bool(ok),
+        }
+        result["passed"] = bool(result["passed"] and ok)
+    return result
 
 
 def _scenario_events(events: list[dict[str, Any]],
@@ -172,7 +351,7 @@ def main() -> int:
     campaign = json.loads((out / "campaign.json").read_text())
     stop_cfg = acceptance["stop"]
     report: dict[str, Any] = {
-        "task": "M3-01C-02-REWORK-01",
+        "task": "M3-01C-02-REWORK-02",
         "acceptance_config_sha256": _sha256(pathlib.Path(args.acceptance)),
         "acceptance_config": acceptance,
         "sessions": {},
@@ -272,8 +451,12 @@ def main() -> int:
                 len(matched_pairs) >= 10 and identity_mismatches == 0),
         }
         if mode == "campaign_a":
-            checks["landmark_projection"] = bool(
-                (client.get("landmark_summary") or {}).get("passed"))
+            camera_info = dict(client.get("camera_info") or {})
+            camera_info["fiducials"] = client.get("fiducials") or []
+            geometry = _fiducial_acceptance(
+                client_images, acceptance["camera"], camera_info)
+            session_result["camera_geometry"] = geometry
+            checks["camera_geometry"] = bool(geometry.get("passed"))
             checks["front_motion_change"] = bool(
                 (client.get("camera_checks") or {}).get("motion_passed"))
             checks["front_turn_change"] = bool(

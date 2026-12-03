@@ -1,4 +1,4 @@
-"""M3-01C-02-REWORK-01 orchestrator: fresh authorized sessions per scenario.
+"""M3-01C-02-REWORK-02 orchestrator: fresh authorized sessions per scenario.
 
 Each scenario runs against its own Isaac server process and client process:
 ``campaign_a`` (motion + TTL expiry + lease expiry + cancel while moving),
@@ -134,7 +134,7 @@ def main() -> int:
         "CUDA_VISIBLE_DEVICES": "0",
         "PYTHONPATH": str(DIMOS_ROOT),
     })
-    campaign = {"task": "M3-01C-02-REWORK-01",
+    campaign = {"task": "M3-01C-02-REWORK-02",
                 "started_at": time.time(), "modes": modes, "sessions": {}}
     for mode in modes:
         print(f"[orchestrator] session {mode}", flush=True)

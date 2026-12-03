@@ -1,5 +1,5 @@
 {
-  "task": "M3-01C-02-REWORK-01",
+  "task": "M3-01C-02-REWORK-02",
   "declared_before_run": true,
   "stop": {
     "linear_mps": 0.05,
@@ -13,7 +13,16 @@
   "camera": {
     "landmark_tolerance_px": 60.0,
     "motion_mad_min": 3.0,
-    "turn_mad_min": 3.0
+    "turn_mad_min": 3.0,
+    "validation_phases": [
+      "stand",
+      "forward"
+    ],
+    "safe_margin_px": 5.0,
+    "min_samples_per_fiducial": 20,
+    "min_detection_coverage": 0.85,
+    "max_median_error_px": 10.0,
+    "max_p95_error_px": 20.0
   },
   "scenarios": {
     "campaign_a": [

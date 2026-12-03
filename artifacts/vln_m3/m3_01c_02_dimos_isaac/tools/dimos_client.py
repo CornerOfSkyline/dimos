@@ -1,6 +1,6 @@
 """M3-01C-02 Dimos-side client: IsaacGo2Connection closed loop.
 
-REWORK-01: the official color_image is the robot-mounted front camera.  This
+REWORK-02: the official color_image is the robot-mounted front camera.  This
 client records observation seq / receipt monotonic / capture wall time / TF /
 commands / ACKs, drives the predeclared motion and invalidation scenarios,
 and measures what the Dimos side can see.  Physical stop acceptance is
@@ -23,6 +23,8 @@ from dimos.core.stream import Transport
 from dimos.msgs.geometry_msgs.Twist import Twist
 from dimos.msgs.geometry_msgs.Vector3 import Vector3
 from dimos.simulation.isaac_go2.connection import IsaacGo2Connection
+
+from fiducials import FIDUCIALS
 
 
 class _MemoryTransport(Transport[Any]):
@@ -129,7 +131,8 @@ def main() -> int:
     def status() -> dict[str, Any]:
         return module.status()
 
-    def projected_landmark() -> dict[str, Any] | None:
+    def project_point(world: tuple[float, float, float]
+                      ) -> dict[str, Any] | None:
         st = status()
         tf = st.get("last_tf") or []
         camera = next((link for link in tf
@@ -152,8 +155,8 @@ def main() -> int:
         cam_world = (float(last["x"]) + offset[0],
                      float(last["y"]) + offset[1],
                      float(last["z"]) + offset[2])
-        rel = (landmark[0] - cam_world[0], landmark[1] - cam_world[1],
-               landmark[2] - cam_world[2])
+        rel = (world[0] - cam_world[0], world[1] - cam_world[1],
+               world[2] - cam_world[2])
         q_inv = (q_world_cam[0], -q_world_cam[1], -q_world_cam[2],
                  -q_world_cam[3])
         p_cam = quat_rotate(q_inv, rel)
@@ -164,6 +167,28 @@ def main() -> int:
         return {"visible": True, "u": u, "v": v, "z": p_cam[2],
                 "inside": 0.0 <= u < float(camera_info["width"])
                 and 0.0 <= v < float(camera_info["height"])}
+
+    def projected_landmark() -> dict[str, Any] | None:
+        return project_point(landmark)
+
+    def detect_hsv_ranges(hsv, ranges, min_area: int = 8
+                          ) -> dict[str, Any] | None:
+        import cv2
+        import numpy as np
+        mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
+        for low, high in ranges:
+            mask |= cv2.inRange(hsv, tuple(low), tuple(high))
+        count, _labels, stats, centroids = cv2.connectedComponentsWithStats(
+            mask, connectivity=8)
+        if count <= 1:
+            return None
+        best = max(range(1, count),
+                   key=lambda idx: int(stats[idx, cv2.CC_STAT_AREA]))
+        area = int(stats[best, cv2.CC_STAT_AREA])
+        if area < min_area:
+            return None
+        return {"u": float(centroids[best][0]),
+                "v": float(centroids[best][1]), "area": area}
 
     def detect_orange(array) -> dict[str, Any] | None:
         import cv2
@@ -229,6 +254,37 @@ def main() -> int:
         except Exception as exc:
             landmark_errors.append(str(exc))
             blob = None
+        hsv = None
+        try:
+            import cv2
+            hsv = cv2.cvtColor(array, cv2.COLOR_RGB2HSV)
+        except Exception as exc:
+            landmark_errors.append(f"hsv:{exc}")
+        fiducial_entries = []
+        for fiducial in FIDUCIALS:
+            projected = None
+            try:
+                projected = project_point(tuple(fiducial["pos"]))
+            except Exception as exc:
+                projected = {"error": str(exc)}
+            detected = None
+            if hsv is not None:
+                try:
+                    detected = detect_hsv_ranges(
+                        hsv, fiducial["hsv_ranges"])
+                except Exception as exc:
+                    landmark_errors.append(f"fiducial:{exc}")
+            error_px = None
+            if (projected and projected.get("visible")
+                    and detected is not None):
+                error_px = math.hypot(projected["u"] - detected["u"],
+                                      projected["v"] - detected["v"])
+            fiducial_entries.append({
+                "name": fiducial["name"],
+                "projected": projected,
+                "detected": detected,
+                "error_px": error_px,
+            })
         landmark_entry = {"u": None, "v": None, "error_px": None}
         if projection and projection.get("visible") and blob is not None:
             error = math.hypot(projection["u"] - blob["u"],
@@ -247,6 +303,7 @@ def main() -> int:
             "sha256": digest,
             "projection": projection,
             "landmark": landmark_entry,
+            "fiducials": fiducial_entries,
         }
         with lock:
             images.append(entry)
@@ -495,8 +552,9 @@ def main() -> int:
         "passed": bool(selected) and min(
             e["error_px"] for e in selected) <= args.landmark_tolerance_px,
     }
-    if landmark_summary["required"] and not landmark_summary["passed"]:
-        failures.append("landmark_projection_failed")
+    # The orange-box min-error check is informational only; REWORK-02 camera
+    # acceptance uses the per-fiducial median/p95/coverage rule in the
+    # campaign summarizer.
 
     def mad(a, b) -> float | None:
         import numpy as np
@@ -575,7 +633,7 @@ def main() -> int:
 
     result = {
         "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
-        "rework": "M3-01C-02-REWORK-01",
+        "rework": "M3-01C-02-REWORK-02",
         "mode": args.mode,
         "endpoint": args.endpoint,
         "run_id": args.run_id,
@@ -585,6 +643,11 @@ def main() -> int:
         "camera_info": camera_info,
         "camera_checks": camera_checks,
         "landmark_summary": landmark_summary,
+        "fiducials": [
+            {"name": item["name"], "pos": list(item["pos"]),
+             "radius": item["radius"], "rgb": list(item["rgb"])}
+            for item in FIDUCIALS
+        ],
         "landmark_detection_errors": len(landmark_errors),
         "tf_records": len(tf_records),
         "frames": len(images),
