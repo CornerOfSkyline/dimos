@@ -6,35 +6,65 @@
       "copy": "keyframes/campaign_a/first.png",
       "phase": "init",
       "obs_seq": 0,
-      "sim_time_s": 0.2699999939650297
+      "sim_time_s": 0.2899999935179949
     },
     "motion": {
-      "image_index": 52,
+      "image_index": 51,
       "source": "campaign_a/client/front_frames/frame_0055.png",
       "copy": "keyframes/campaign_a/motion.png",
       "phase": "forward",
-      "obs_seq": 52,
-      "sim_time_s": 2.0899999532848597
+      "obs_seq": 51,
+      "sim_time_s": 2.12999995239079
     },
     "turn": {
-      "image_index": 175,
-      "source": "campaign_a/client/front_frames/frame_0180.png",
+      "image_index": 165,
+      "source": "campaign_a/client/front_frames/frame_0170.png",
       "copy": "keyframes/campaign_a/turn.png",
       "phase": "turn_left",
-      "obs_seq": 175,
-      "sim_time_s": 6.469999855384231
+      "obs_seq": 165,
+      "sim_time_s": 6.489999854937196
     },
     "last": {
-      "image_index": 422,
-      "source": "campaign_a/client/front_frames/frame_0420.png",
+      "image_index": 329,
+      "source": "campaign_a/client/front_frames/frame_0330.png",
       "copy": "keyframes/campaign_a/last.png",
-      "phase": "cancel_motion_pre",
-      "obs_seq": 422,
-      "sim_time_s": 15.549999652430415
+      "phase": "lease_expiry",
+      "obs_seq": 329,
+      "sim_time_s": 12.809999713674188
     },
     "demo_first": {
       "source": "campaign_a/server/demo_frames/frame_0001.jpg",
       "copy": "keyframes/campaign_a/demo_first.jpg"
+    }
+  },
+  "cancel_motion": {
+    "first": {
+      "image_index": 0,
+      "source": "cancel_motion/client/front_frames/frame_0005.png",
+      "copy": "keyframes/cancel_motion/first.png",
+      "phase": "init",
+      "obs_seq": 0,
+      "sim_time_s": 0.2699999939650297
+    },
+    "motion": {
+      "image_index": 36,
+      "source": "cancel_motion/client/front_frames/frame_0040.png",
+      "copy": "keyframes/cancel_motion/motion.png",
+      "phase": "cancel_motion_pre",
+      "obs_seq": 36,
+      "sim_time_s": 1.6299999635666609
+    },
+    "last": {
+      "image_index": 71,
+      "source": "cancel_motion/client/front_frames/frame_0070.png",
+      "copy": "keyframes/cancel_motion/last.png",
+      "phase": "cancel_motion_pre",
+      "obs_seq": 71,
+      "sim_time_s": 3.0299999322742224
+    },
+    "demo_first": {
+      "source": "cancel_motion/server/demo_frames/frame_0001.jpg",
+      "copy": "keyframes/cancel_motion/demo_first.jpg"
     }
   },
   "cancel_turn": {
@@ -44,23 +74,23 @@
       "copy": "keyframes/cancel_turn/first.png",
       "phase": "init",
       "obs_seq": 0,
-      "sim_time_s": 0.24999999441206455
+      "sim_time_s": 0.2899999935179949
     },
     "motion": {
-      "image_index": 37,
-      "source": "cancel_turn/client/front_frames/frame_0040.png",
+      "image_index": 30,
+      "source": "cancel_turn/client/front_frames/frame_0035.png",
       "copy": "keyframes/cancel_turn/motion.png",
       "phase": "turn_pre",
-      "obs_seq": 37,
-      "sim_time_s": 1.6099999640136957
+      "obs_seq": 30,
+      "sim_time_s": 1.4499999675899744
     },
     "last": {
-      "image_index": 73,
-      "source": "cancel_turn/client/front_frames/frame_0070.png",
+      "image_index": 59,
+      "source": "cancel_turn/client/front_frames/frame_0060.png",
       "copy": "keyframes/cancel_turn/last.png",
       "phase": "turn_pre",
-      "obs_seq": 73,
-      "sim_time_s": 3.009999932721257
+      "obs_seq": 59,
+      "sim_time_s": 2.5699999425560236
     },
     "demo_first": {
       "source": "cancel_turn/server/demo_frames/frame_0001.jpg",
@@ -77,20 +107,20 @@
       "sim_time_s": 0.3299999926239252
     },
     "motion": {
-      "image_index": 23,
+      "image_index": 21,
       "source": "disconnect/client/front_frames/frame_0025.png",
       "copy": "keyframes/disconnect/motion.png",
       "phase": "disconnect_pre",
-      "obs_seq": 23,
-      "sim_time_s": 1.0899999756366014
+      "obs_seq": 21,
+      "sim_time_s": 1.1299999747425318
     },
     "last": {
-      "image_index": 45,
-      "source": "disconnect/client/front_frames/frame_0045.png",
+      "image_index": 40,
+      "source": "disconnect/client/front_frames/frame_0040.png",
       "copy": "keyframes/disconnect/last.png",
       "phase": "disconnect_pre",
-      "obs_seq": 45,
-      "sim_time_s": 1.889999957755208
+      "obs_seq": 40,
+      "sim_time_s": 1.8499999586492777
     },
     "demo_first": {
       "source": "disconnect/server/demo_frames/frame_0001.jpg",

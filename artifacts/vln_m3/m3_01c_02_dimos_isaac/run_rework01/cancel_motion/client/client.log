@@ -1,0 +1,87 @@
+{
+  "mode": "cancel_motion",
+  "phase_records": [
+    {
+      "phase": "cancel_motion_pre",
+      "command": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "delta_pos": [
+        0.3509618230164051,
+        -0.00962834432721138
+      ],
+      "delta_yaw_wrapped": 0.055031311700350916,
+      "start_sim_time_s": 0.2699999939650297,
+      "end_sim_time_s": 1.7899999599903822,
+      "samples": 40
+    }
+  ],
+  "events": [
+    {
+      "name": "cancel_motion",
+      "kind": "cancel",
+      "wall_s": 1796286855.0606105,
+      "monotonic_s": 198356.487718381,
+      "sim_time_s": 1.7899999599903822,
+      "obs_seq": 40,
+      "armed": true,
+      "terminal": false,
+      "last_ack": {
+        "session_epoch": 1,
+        "command_id": "cmd-1-69",
+        "seq": 69,
+        "status": "accepted",
+        "reason": null
+      },
+      "last_watchdog": null
+    },
+    {
+      "name": "cancel_ack",
+      "kind": "cancel",
+      "wall_s": 1796286855.0607867,
+      "monotonic_s": 198356.487893583,
+      "sim_time_s": 1.7899999599903822,
+      "obs_seq": 40,
+      "armed": false,
+      "terminal": true,
+      "last_ack": {
+        "session_epoch": 1,
+        "command_id": "cmd-1-69",
+        "seq": 69,
+        "status": "accepted",
+        "reason": null
+      },
+      "last_watchdog": null,
+      "cancel": {
+        "request_sent": true,
+        "command_id": "stop-1-70",
+        "terminal": true,
+        "last_ack": {
+          "session_epoch": 1,
+          "command_id": "cmd-1-69",
+          "seq": 69,
+          "status": "accepted",
+          "reason": null
+        },
+        "last_observed_rest": false
+      }
+    }
+  ],
+  "camera_checks": {
+    "motion_mad": 21.78849826388889,
+    "turn_mad": null,
+    "motion_threshold": 3.0,
+    "motion_passed": true,
+    "turn_passed": null
+  },
+  "landmark_summary": {
+    "samples_with_blob": 71,
+    "best_error_px": 45.17585654196155,
+    "tolerance_px": 60.0,
+    "required": false,
+    "passed": true
+  },
+  "failures": []
+}

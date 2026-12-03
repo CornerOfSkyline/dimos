@@ -2,12 +2,12 @@
   "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
   "rework": "M3-01C-02-REWORK-01",
   "mode": "cancel_turn",
-  "endpoint": "unix:///tmp/dimos_c02r1_cancel_turn_2165862.sock",
+  "endpoint": "unix:///tmp/dimos_c02r1_cancel_turn_2318842.sock",
   "run_id": "r1-cancel_turn",
   "status": {
     "connected": true,
     "session_epoch": 1,
-    "server_id": "f0addfb9bfd34ab6ac0a50f46483295e",
+    "server_id": "77153d6470a348b3b74b11d4f7eaa3c9",
     "capabilities": {
       "rgb": true,
       "depth": false,
@@ -31,37 +31,37 @@
     "ready_for_motion": true,
     "last_ack": {
       "session_epoch": 1,
-      "command_id": "stop-1-71",
-      "seq": 71,
+      "command_id": "stop-1-47",
+      "seq": 47,
       "status": "accepted",
       "reason": "stop"
     },
     "last_watchdog": null,
     "errors": [],
-    "observations": 74,
+    "observations": 60,
     "dropped_observations": 0,
-    "last_observation_seq": 73,
-    "last_fresh_capture": 1796284510.1885922,
-    "last_capture_wall_time_s": 1796284510.1885922,
-    "last_receipt_monotonic": 196011.624056707,
-    "last_sim_time_s": 3.009999932721257,
+    "last_observation_seq": 59,
+    "last_fresh_capture": 1796286901.8106747,
+    "last_capture_wall_time_s": 1796286901.8106747,
+    "last_receipt_monotonic": 198403.24625987,
+    "last_sim_time_s": 2.5699999425560236,
     "last_observed_rest": true,
     "last_tf": [
       {
         "frame_id": "odom",
         "child_frame_id": "base_link",
         "translation": [
-          -0.06397195160388947,
-          -0.04104601591825485,
-          0.25141438841819763
+          -0.04982414096593857,
+          -0.036932215094566345,
+          0.24075718224048615
         ],
         "rotation": [
-          -0.0006049961084499955,
-          0.013895487412810326,
-          0.11674270033836365,
-          0.993064820766449
+          -0.009499281644821167,
+          -0.002455298323184252,
+          0.2031347155570984,
+          0.9791017174720764
         ],
-        "ts": 3.009999932721257
+        "ts": 2.5699999425560236
       },
       {
         "frame_id": "base_link",
@@ -77,7 +77,7 @@
           -0.5,
           0.5
         ],
-        "ts": 3.009999932721257
+        "ts": 2.5699999425560236
       }
     ],
     "extrinsics_source": "isaac_observation_tf",
@@ -88,1136 +88,752 @@
         "seq": 1,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195998867811383,
-        "receipt_wall_s": 1796284497.440706
-      },
-      {
-        "command_id": "cmd-1-2",
-        "seq": 2,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 195998968201976,
-        "receipt_wall_s": 1796284497.5410974
+        "receipt_monotonic_ns": 198393008325241,
+        "receipt_wall_s": 1796286891.5812197
       },
       {
         "command_id": "cmd-1-1",
         "seq": 1,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195998999461845,
-        "receipt_wall_s": 1796284497.572358
+        "receipt_monotonic_ns": 198393078736696,
+        "receipt_wall_s": 1796286891.651632
+      },
+      {
+        "command_id": "cmd-1-2",
+        "seq": 2,
+        "status": "accepted",
+        "reason": "",
+        "receipt_monotonic_ns": 198393106498615,
+        "receipt_wall_s": 1796286891.6793938
       },
       {
         "command_id": "cmd-1-3",
         "seq": 3,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999068543627,
-        "receipt_wall_s": 1796284497.6414392
+        "receipt_monotonic_ns": 198393208836851,
+        "receipt_wall_s": 1796286891.781732
       },
       {
         "command_id": "cmd-1-2",
         "seq": 2,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999098269408,
-        "receipt_wall_s": 1796284497.671165
+        "receipt_monotonic_ns": 198393251500939,
+        "receipt_wall_s": 1796286891.8243964
       },
       {
         "command_id": "cmd-1-4",
         "seq": 4,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999168946707,
-        "receipt_wall_s": 1796284497.7418423
+        "receipt_monotonic_ns": 198393305650579,
+        "receipt_wall_s": 1796286891.878546
       },
       {
         "command_id": "cmd-1-3",
         "seq": 3,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999191745026,
-        "receipt_wall_s": 1796284497.7646408
+        "receipt_monotonic_ns": 198393337337169,
+        "receipt_wall_s": 1796286891.9102328
       },
       {
         "command_id": "cmd-1-5",
         "seq": 5,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999269436502,
-        "receipt_wall_s": 1796284497.8423321
+        "receipt_monotonic_ns": 198393406416881,
+        "receipt_wall_s": 1796286891.979312
       },
       {
         "command_id": "cmd-1-4",
         "seq": 4,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999285995367,
-        "receipt_wall_s": 1796284497.858891
+        "receipt_monotonic_ns": 198393430681290,
+        "receipt_wall_s": 1796286892.0035763
       },
       {
         "command_id": "cmd-1-6",
         "seq": 6,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999369675080,
-        "receipt_wall_s": 1796284497.9425707
+        "receipt_monotonic_ns": 198393506783514,
+        "receipt_wall_s": 1796286892.0796788
       },
       {
         "command_id": "cmd-1-5",
         "seq": 5,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999377782254,
-        "receipt_wall_s": 1796284497.9506779
+        "receipt_monotonic_ns": 198393522496713,
+        "receipt_wall_s": 1796286892.0953915
       },
       {
         "command_id": "cmd-1-7",
         "seq": 7,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999470245808,
-        "receipt_wall_s": 1796284498.0431416
+        "receipt_monotonic_ns": 198393608044351,
+        "receipt_wall_s": 1796286892.1809394
       },
       {
         "command_id": "cmd-1-6",
         "seq": 6,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999474698094,
-        "receipt_wall_s": 1796284498.047593
+        "receipt_monotonic_ns": 198393613450504,
+        "receipt_wall_s": 1796286892.1863456
       },
       {
         "command_id": "cmd-1-7",
         "seq": 7,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999565470546,
-        "receipt_wall_s": 1796284498.1383665
+        "receipt_monotonic_ns": 198393701755835,
+        "receipt_wall_s": 1796286892.274651
       },
       {
         "command_id": "cmd-1-8",
         "seq": 8,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999579694053,
-        "receipt_wall_s": 1796284498.1525886
+        "receipt_monotonic_ns": 198393718763426,
+        "receipt_wall_s": 1796286892.2916582
       },
       {
         "command_id": "cmd-1-8",
         "seq": 8,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999658732163,
-        "receipt_wall_s": 1796284498.231628
+        "receipt_monotonic_ns": 198393796827079,
+        "receipt_wall_s": 1796286892.3697224
       },
       {
         "command_id": "cmd-1-9",
         "seq": 9,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999675969559,
-        "receipt_wall_s": 1796284498.2488647
+        "receipt_monotonic_ns": 198393813824816,
+        "receipt_wall_s": 1796286892.3867197
       },
       {
         "command_id": "cmd-1-9",
         "seq": 9,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999752807219,
-        "receipt_wall_s": 1796284498.3257034
+        "receipt_monotonic_ns": 198393891639407,
+        "receipt_wall_s": 1796286892.464535
       },
       {
         "command_id": "cmd-1-10",
         "seq": 10,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999776487110,
-        "receipt_wall_s": 1796284498.349382
+        "receipt_monotonic_ns": 198393914728106,
+        "receipt_wall_s": 1796286892.487623
       },
       {
         "command_id": "cmd-1-10",
         "seq": 10,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 195999849175729,
-        "receipt_wall_s": 1796284498.4220717
+        "receipt_monotonic_ns": 198393987125258,
+        "receipt_wall_s": 1796286892.5600204
       },
       {
         "command_id": "cmd-1-11",
         "seq": 11,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999877636295,
-        "receipt_wall_s": 1796284498.4505317
+        "receipt_monotonic_ns": 198394017654291,
+        "receipt_wall_s": 1796286892.5905495
       },
       {
         "command_id": "cmd-1-12",
         "seq": 12,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 195999977506409,
-        "receipt_wall_s": 1796284498.5504022
+        "receipt_monotonic_ns": 198394118725723,
+        "receipt_wall_s": 1796286892.6916208
       },
       {
         "command_id": "cmd-1-11",
         "seq": 11,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000038990164,
-        "receipt_wall_s": 1796284498.6118858
+        "receipt_monotonic_ns": 198394182500440,
+        "receipt_wall_s": 1796286892.755396
       },
       {
         "command_id": "cmd-1-13",
         "seq": 13,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000077699972,
-        "receipt_wall_s": 1796284498.6505957
+        "receipt_monotonic_ns": 198394215695133,
+        "receipt_wall_s": 1796286892.7885902
       },
       {
         "command_id": "cmd-1-12",
         "seq": 12,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000132964226,
-        "receipt_wall_s": 1796284498.7058601
+        "receipt_monotonic_ns": 198394279421918,
+        "receipt_wall_s": 1796286892.852317
       },
       {
         "command_id": "cmd-1-14",
         "seq": 14,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000180318647,
-        "receipt_wall_s": 1796284498.7532136
+        "receipt_monotonic_ns": 198394316456230,
+        "receipt_wall_s": 1796286892.8893514
       },
       {
         "command_id": "cmd-1-13",
         "seq": 13,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000228423618,
-        "receipt_wall_s": 1796284498.8013196
+        "receipt_monotonic_ns": 198394374424535,
+        "receipt_wall_s": 1796286892.9473197
       },
       {
         "command_id": "cmd-1-15",
         "seq": 15,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000281841381,
-        "receipt_wall_s": 1796284498.854737
+        "receipt_monotonic_ns": 198394419874294,
+        "receipt_wall_s": 1796286892.9927692
       },
       {
         "command_id": "cmd-1-14",
         "seq": 14,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000318893738,
-        "receipt_wall_s": 1796284498.8917897
+        "receipt_monotonic_ns": 198394466585749,
+        "receipt_wall_s": 1796286893.039481
       },
       {
         "command_id": "cmd-1-16",
         "seq": 16,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000379161265,
-        "receipt_wall_s": 1796284498.952057
+        "receipt_monotonic_ns": 198394516909537,
+        "receipt_wall_s": 1796286893.0898046
       },
       {
         "command_id": "cmd-1-15",
         "seq": 15,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000410474056,
-        "receipt_wall_s": 1796284498.98337
+        "receipt_monotonic_ns": 198394558851108,
+        "receipt_wall_s": 1796286893.1317463
       },
       {
         "command_id": "cmd-1-17",
         "seq": 17,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000479256589,
-        "receipt_wall_s": 1796284499.0521524
+        "receipt_monotonic_ns": 198394617628662,
+        "receipt_wall_s": 1796286893.1905234
       },
       {
         "command_id": "cmd-1-16",
         "seq": 16,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000502410491,
-        "receipt_wall_s": 1796284499.0753064
+        "receipt_monotonic_ns": 198394656131019,
+        "receipt_wall_s": 1796286893.229026
       },
       {
         "command_id": "cmd-1-18",
         "seq": 18,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000580141837,
-        "receipt_wall_s": 1796284499.1530375
+        "receipt_monotonic_ns": 198394717850516,
+        "receipt_wall_s": 1796286893.2907455
       },
       {
         "command_id": "cmd-1-17",
         "seq": 17,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000596646561,
-        "receipt_wall_s": 1796284499.169542
+        "receipt_monotonic_ns": 198394743898190,
+        "receipt_wall_s": 1796286893.3167932
       },
       {
         "command_id": "cmd-1-19",
         "seq": 19,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000680589357,
-        "receipt_wall_s": 1796284499.253485
+        "receipt_monotonic_ns": 198394818905284,
+        "receipt_wall_s": 1796286893.3918004
       },
       {
         "command_id": "cmd-1-18",
         "seq": 18,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000689943604,
-        "receipt_wall_s": 1796284499.2628393
+        "receipt_monotonic_ns": 198394836785393,
+        "receipt_wall_s": 1796286893.4096801
+      },
+      {
+        "command_id": "cmd-1-20",
+        "seq": 20,
+        "status": "accepted",
+        "reason": "",
+        "receipt_monotonic_ns": 198394918980247,
+        "receipt_wall_s": 1796286893.4918754
       },
       {
         "command_id": "cmd-1-19",
         "seq": 19,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000785763448,
-        "receipt_wall_s": 1796284499.358659
-      },
-      {
-        "command_id": "cmd-1-20",
-        "seq": 20,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196000785869879,
-        "receipt_wall_s": 1796284499.358764
-      },
-      {
-        "command_id": "cmd-1-20",
-        "seq": 20,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196000873212715,
-        "receipt_wall_s": 1796284499.4461086
+        "receipt_monotonic_ns": 198394933359635,
+        "receipt_wall_s": 1796286893.5062547
       },
       {
         "command_id": "cmd-1-21",
         "seq": 21,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000886614083,
-        "receipt_wall_s": 1796284499.459509
+        "receipt_monotonic_ns": 198395019334375,
+        "receipt_wall_s": 1796286893.5922291
+      },
+      {
+        "command_id": "cmd-1-20",
+        "seq": 20,
+        "status": "applied",
+        "reason": "",
+        "receipt_monotonic_ns": 198395029059463,
+        "receipt_wall_s": 1796286893.6019542
       },
       {
         "command_id": "cmd-1-21",
         "seq": 21,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196000965658042,
-        "receipt_wall_s": 1796284499.538554
+        "receipt_monotonic_ns": 198395119598960,
+        "receipt_wall_s": 1796286893.6924946
       },
       {
         "command_id": "cmd-1-22",
         "seq": 22,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196000983434925,
-        "receipt_wall_s": 1796284499.5563302
+        "receipt_monotonic_ns": 198395119774530,
+        "receipt_wall_s": 1796286893.692669
       },
       {
         "command_id": "cmd-1-22",
         "seq": 22,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001055710001,
-        "receipt_wall_s": 1796284499.6286058
+        "receipt_monotonic_ns": 198395209515911,
+        "receipt_wall_s": 1796286893.7824113
       },
       {
         "command_id": "cmd-1-23",
         "seq": 23,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001084226827,
-        "receipt_wall_s": 1796284499.6571221
-      },
-      {
-        "command_id": "cmd-1-24",
-        "seq": 24,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196001184608685,
-        "receipt_wall_s": 1796284499.7575042
+        "receipt_monotonic_ns": 198395232496310,
+        "receipt_wall_s": 1796286893.8053908
       },
       {
         "command_id": "cmd-1-23",
         "seq": 23,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001246155664,
-        "receipt_wall_s": 1796284499.8190517
+        "receipt_monotonic_ns": 198395300740005,
+        "receipt_wall_s": 1796286893.873635
+      },
+      {
+        "command_id": "cmd-1-24",
+        "seq": 24,
+        "status": "accepted",
+        "reason": "",
+        "receipt_monotonic_ns": 198395321462642,
+        "receipt_wall_s": 1796286893.8943577
       },
       {
         "command_id": "cmd-1-25",
         "seq": 25,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001285580389,
-        "receipt_wall_s": 1796284499.8584754
+        "receipt_monotonic_ns": 198395421541960,
+        "receipt_wall_s": 1796286893.994437
       },
       {
         "command_id": "cmd-1-24",
         "seq": 24,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001342437270,
-        "receipt_wall_s": 1796284499.9153333
+        "receipt_monotonic_ns": 198395479812269,
+        "receipt_wall_s": 1796286894.052708
       },
       {
         "command_id": "cmd-1-26",
         "seq": 26,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001386144363,
-        "receipt_wall_s": 1796284499.95904
+        "receipt_monotonic_ns": 198395522033239,
+        "receipt_wall_s": 1796286894.094928
       },
       {
         "command_id": "cmd-1-25",
         "seq": 25,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001440840528,
-        "receipt_wall_s": 1796284500.0137365
+        "receipt_monotonic_ns": 198395566663258,
+        "receipt_wall_s": 1796286894.1395583
       },
       {
         "command_id": "cmd-1-27",
         "seq": 27,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001487850686,
-        "receipt_wall_s": 1796284500.0607462
+        "receipt_monotonic_ns": 198395622652209,
+        "receipt_wall_s": 1796286894.195547
       },
       {
         "command_id": "cmd-1-26",
         "seq": 26,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001536730356,
-        "receipt_wall_s": 1796284500.109626
+        "receipt_monotonic_ns": 198395658546208,
+        "receipt_wall_s": 1796286894.2314415
       },
       {
         "command_id": "cmd-1-28",
         "seq": 28,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001590969776,
-        "receipt_wall_s": 1796284500.1638656
+        "receipt_monotonic_ns": 198395722873754,
+        "receipt_wall_s": 1796286894.2957687
       },
       {
         "command_id": "cmd-1-27",
         "seq": 27,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001627887657,
-        "receipt_wall_s": 1796284500.2007837
+        "receipt_monotonic_ns": 198395751193964,
+        "receipt_wall_s": 1796286894.324089
       },
       {
         "command_id": "cmd-1-29",
         "seq": 29,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001686934644,
-        "receipt_wall_s": 1796284500.2598307
+        "receipt_monotonic_ns": 198395823574400,
+        "receipt_wall_s": 1796286894.3964694
       },
       {
         "command_id": "cmd-1-28",
         "seq": 28,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001720502550,
-        "receipt_wall_s": 1796284500.2933986
+        "receipt_monotonic_ns": 198395839853731,
+        "receipt_wall_s": 1796286894.4127486
       },
       {
         "command_id": "cmd-1-30",
         "seq": 30,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001787560753,
-        "receipt_wall_s": 1796284500.3604567
+        "receipt_monotonic_ns": 198395923741546,
+        "receipt_wall_s": 1796286894.4966366
       },
       {
         "command_id": "cmd-1-29",
         "seq": 29,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001817039839,
-        "receipt_wall_s": 1796284500.3899353
+        "receipt_monotonic_ns": 198395933561194,
+        "receipt_wall_s": 1796286894.5064561
       },
       {
         "command_id": "cmd-1-31",
         "seq": 31,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196001888683102,
-        "receipt_wall_s": 1796284500.461579
+        "receipt_monotonic_ns": 198396026263056,
+        "receipt_wall_s": 1796286894.5991583
       },
       {
         "command_id": "cmd-1-30",
         "seq": 30,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196001910124360,
-        "receipt_wall_s": 1796284500.4830198
-      },
-      {
-        "command_id": "cmd-1-32",
-        "seq": 32,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196001989920524,
-        "receipt_wall_s": 1796284500.5628161
+        "receipt_monotonic_ns": 198396026331563,
+        "receipt_wall_s": 1796286894.5992255
       },
       {
         "command_id": "cmd-1-31",
         "seq": 31,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002001830869,
-        "receipt_wall_s": 1796284500.5747259
+        "receipt_monotonic_ns": 198396117630710,
+        "receipt_wall_s": 1796286894.6905262
       },
       {
-        "command_id": "cmd-1-33",
-        "seq": 33,
+        "command_id": "cmd-1-32",
+        "seq": 32,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196002089328148,
-        "receipt_wall_s": 1796284500.6622233
+        "receipt_monotonic_ns": 198396132562800,
+        "receipt_wall_s": 1796286894.7054572
       },
       {
         "command_id": "cmd-1-32",
         "seq": 32,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002097415519,
-        "receipt_wall_s": 1796284500.6703112
+        "receipt_monotonic_ns": 198396213740679,
+        "receipt_wall_s": 1796286894.7866356
+      },
+      {
+        "command_id": "cmd-1-33",
+        "seq": 33,
+        "status": "accepted",
+        "reason": "",
+        "receipt_monotonic_ns": 198396226845133,
+        "receipt_wall_s": 1796286894.7997398
       },
       {
         "command_id": "cmd-1-33",
         "seq": 33,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002188452082,
-        "receipt_wall_s": 1796284500.7613473
+        "receipt_monotonic_ns": 198396303635687,
+        "receipt_wall_s": 1796286894.876531
       },
       {
         "command_id": "cmd-1-34",
         "seq": 34,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196002189157036,
-        "receipt_wall_s": 1796284500.7620516
+        "receipt_monotonic_ns": 198396327509478,
+        "receipt_wall_s": 1796286894.9004045
       },
       {
         "command_id": "cmd-1-34",
         "seq": 34,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002285282911,
-        "receipt_wall_s": 1796284500.8581784
+        "receipt_monotonic_ns": 198396398571618,
+        "receipt_wall_s": 1796286894.9714665
       },
       {
         "command_id": "cmd-1-35",
         "seq": 35,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196002304037419,
-        "receipt_wall_s": 1796284500.8769321
+        "receipt_monotonic_ns": 198396427366503,
+        "receipt_wall_s": 1796286895.0002613
+      },
+      {
+        "command_id": "cmd-1-36",
+        "seq": 36,
+        "status": "accepted",
+        "reason": "",
+        "receipt_monotonic_ns": 198396531300169,
+        "receipt_wall_s": 1796286895.1041954
       },
       {
         "command_id": "cmd-1-35",
         "seq": 35,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002379884586,
-        "receipt_wall_s": 1796284500.9527798
-      },
-      {
-        "command_id": "cmd-1-36",
-        "seq": 36,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196002398524782,
-        "receipt_wall_s": 1796284500.9714196
-      },
-      {
-        "command_id": "cmd-1-36",
-        "seq": 36,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196002472738736,
-        "receipt_wall_s": 1796284501.0456347
+        "receipt_monotonic_ns": 198396576920860,
+        "receipt_wall_s": 1796286895.1498156
       },
       {
         "command_id": "cmd-1-37",
         "seq": 37,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196002493386847,
-        "receipt_wall_s": 1796284501.0662825
+        "receipt_monotonic_ns": 198396629869666,
+        "receipt_wall_s": 1796286895.2027645
+      },
+      {
+        "command_id": "cmd-1-36",
+        "seq": 36,
+        "status": "applied",
+        "reason": "",
+        "receipt_monotonic_ns": 198396669272332,
+        "receipt_wall_s": 1796286895.2421672
+      },
+      {
+        "command_id": "cmd-1-38",
+        "seq": 38,
+        "status": "accepted",
+        "reason": "",
+        "receipt_monotonic_ns": 198396728915487,
+        "receipt_wall_s": 1796286895.3018105
       },
       {
         "command_id": "cmd-1-37",
         "seq": 37,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002562641685,
-        "receipt_wall_s": 1796284501.135538
-      },
-      {
-        "command_id": "cmd-1-38",
-        "seq": 38,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196002595354094,
-        "receipt_wall_s": 1796284501.1682494
+        "receipt_monotonic_ns": 198396759384012,
+        "receipt_wall_s": 1796286895.3322785
       },
       {
         "command_id": "cmd-1-39",
         "seq": 39,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196002698477562,
-        "receipt_wall_s": 1796284501.2713735
+        "receipt_monotonic_ns": 198396828764917,
+        "receipt_wall_s": 1796286895.40166
       },
       {
         "command_id": "cmd-1-38",
         "seq": 38,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002754254872,
-        "receipt_wall_s": 1796284501.327151
+        "receipt_monotonic_ns": 198396848532799,
+        "receipt_wall_s": 1796286895.4214277
       },
       {
         "command_id": "cmd-1-40",
         "seq": 40,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196002794764434,
-        "receipt_wall_s": 1796284501.3676603
+        "receipt_monotonic_ns": 198396929493771,
+        "receipt_wall_s": 1796286895.502389
       },
       {
         "command_id": "cmd-1-39",
         "seq": 39,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002850371414,
-        "receipt_wall_s": 1796284501.4232674
-      },
-      {
-        "command_id": "cmd-1-41",
-        "seq": 41,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196002895350400,
-        "receipt_wall_s": 1796284501.4682465
+        "receipt_monotonic_ns": 198396941527126,
+        "receipt_wall_s": 1796286895.5144215
       },
       {
         "command_id": "cmd-1-40",
         "seq": 40,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196002943319285,
-        "receipt_wall_s": 1796284501.516215
+        "receipt_monotonic_ns": 198397030856447,
+        "receipt_wall_s": 1796286895.6037512
       },
       {
-        "command_id": "cmd-1-42",
-        "seq": 42,
+        "command_id": "cmd-1-41",
+        "seq": 41,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196003000125472,
-        "receipt_wall_s": 1796284501.5730207
+        "receipt_monotonic_ns": 198397032103105,
+        "receipt_wall_s": 1796286895.6049976
       },
       {
         "command_id": "cmd-1-41",
         "seq": 41,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196003037575497,
-        "receipt_wall_s": 1796284501.6104717
+        "receipt_monotonic_ns": 198397125474604,
+        "receipt_wall_s": 1796286895.6983697
       },
       {
-        "command_id": "cmd-1-43",
-        "seq": 43,
+        "command_id": "cmd-1-42",
+        "seq": 42,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196003096295709,
-        "receipt_wall_s": 1796284501.6691918
+        "receipt_monotonic_ns": 198397129832381,
+        "receipt_wall_s": 1796286895.7027266
       },
       {
         "command_id": "cmd-1-42",
         "seq": 42,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196003129535222,
-        "receipt_wall_s": 1796284501.702431
+        "receipt_monotonic_ns": 198397212957643,
+        "receipt_wall_s": 1796286895.785853
       },
       {
-        "command_id": "cmd-1-44",
-        "seq": 44,
+        "command_id": "cmd-1-43",
+        "seq": 43,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196003196563166,
-        "receipt_wall_s": 1796284501.7694585
+        "receipt_monotonic_ns": 198397230319670,
+        "receipt_wall_s": 1796286895.803214
       },
       {
         "command_id": "cmd-1-43",
         "seq": 43,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196003231206404,
-        "receipt_wall_s": 1796284501.8041015
+        "receipt_monotonic_ns": 198397302107084,
+        "receipt_wall_s": 1796286895.8750021
+      },
+      {
+        "command_id": "cmd-1-44",
+        "seq": 44,
+        "status": "accepted",
+        "reason": "",
+        "receipt_monotonic_ns": 198397330991267,
+        "receipt_wall_s": 1796286895.9038863
       },
       {
         "command_id": "cmd-1-45",
         "seq": 45,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196003297155886,
-        "receipt_wall_s": 1796284501.8700519
+        "receipt_monotonic_ns": 198397430715025,
+        "receipt_wall_s": 1796286896.0036097
       },
       {
         "command_id": "cmd-1-44",
         "seq": 44,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196003333633598,
-        "receipt_wall_s": 1796284501.9065292
+        "receipt_monotonic_ns": 198397484204947,
+        "receipt_wall_s": 1796286896.0570996
       },
       {
         "command_id": "cmd-1-46",
         "seq": 46,
         "status": "accepted",
         "reason": "",
-        "receipt_monotonic_ns": 196003397956555,
-        "receipt_wall_s": 1796284501.970852
+        "receipt_monotonic_ns": 198397531113104,
+        "receipt_wall_s": 1796286896.104008
       },
       {
         "command_id": "cmd-1-45",
         "seq": 45,
         "status": "applied",
         "reason": "",
-        "receipt_monotonic_ns": 196003428612900,
-        "receipt_wall_s": 1796284502.0015087
+        "receipt_monotonic_ns": 198397579868819,
+        "receipt_wall_s": 1796286896.1527638
       },
       {
-        "command_id": "cmd-1-47",
+        "command_id": "stop-1-47",
         "seq": 47,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196003498214676,
-        "receipt_wall_s": 1796284502.0711102
-      },
-      {
-        "command_id": "cmd-1-46",
-        "seq": 46,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196003521874546,
-        "receipt_wall_s": 1796284502.0947697
-      },
-      {
-        "command_id": "cmd-1-48",
-        "seq": 48,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196003599118409,
-        "receipt_wall_s": 1796284502.172014
-      },
-      {
-        "command_id": "cmd-1-47",
-        "seq": 47,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196003616522210,
-        "receipt_wall_s": 1796284502.1894174
-      },
-      {
-        "command_id": "cmd-1-49",
-        "seq": 49,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196003699345956,
-        "receipt_wall_s": 1796284502.2722416
-      },
-      {
-        "command_id": "cmd-1-48",
-        "seq": 48,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196003710588078,
-        "receipt_wall_s": 1796284502.283483
-      },
-      {
-        "command_id": "cmd-1-50",
-        "seq": 50,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196003799680150,
-        "receipt_wall_s": 1796284502.3725758
-      },
-      {
-        "command_id": "cmd-1-49",
-        "seq": 49,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196003806389334,
-        "receipt_wall_s": 1796284502.3792844
-      },
-      {
-        "command_id": "cmd-1-50",
-        "seq": 50,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196003895503666,
-        "receipt_wall_s": 1796284502.4684002
-      },
-      {
-        "command_id": "cmd-1-51",
-        "seq": 51,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196003899971342,
-        "receipt_wall_s": 1796284502.4728663
-      },
-      {
-        "command_id": "cmd-1-51",
-        "seq": 51,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196003988255843,
-        "receipt_wall_s": 1796284502.5611522
-      },
-      {
-        "command_id": "cmd-1-52",
-        "seq": 52,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004003262125,
-        "receipt_wall_s": 1796284502.576157
-      },
-      {
-        "command_id": "cmd-1-52",
-        "seq": 52,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004089352805,
-        "receipt_wall_s": 1796284502.6622488
-      },
-      {
-        "command_id": "cmd-1-53",
-        "seq": 53,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004101216263,
-        "receipt_wall_s": 1796284502.6741116
-      },
-      {
-        "command_id": "cmd-1-53",
-        "seq": 53,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004188786018,
-        "receipt_wall_s": 1796284502.761682
-      },
-      {
-        "command_id": "cmd-1-54",
-        "seq": 54,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004207145198,
-        "receipt_wall_s": 1796284502.78004
-      },
-      {
-        "command_id": "cmd-1-54",
-        "seq": 54,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004298123285,
-        "receipt_wall_s": 1796284502.8710196
-      },
-      {
-        "command_id": "cmd-1-55",
-        "seq": 55,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004314203460,
-        "receipt_wall_s": 1796284502.8870978
-      },
-      {
-        "command_id": "cmd-1-55",
-        "seq": 55,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004394404307,
-        "receipt_wall_s": 1796284502.9673004
-      },
-      {
-        "command_id": "cmd-1-56",
-        "seq": 56,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004408231042,
-        "receipt_wall_s": 1796284502.9811256
-      },
-      {
-        "command_id": "cmd-1-56",
-        "seq": 56,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004498285778,
-        "receipt_wall_s": 1796284503.0711818
-      },
-      {
-        "command_id": "cmd-1-57",
-        "seq": 57,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004505828290,
-        "receipt_wall_s": 1796284503.0787237
-      },
-      {
-        "command_id": "cmd-1-57",
-        "seq": 57,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004592302196,
-        "receipt_wall_s": 1796284503.165198
-      },
-      {
-        "command_id": "cmd-1-58",
-        "seq": 58,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004613271087,
-        "receipt_wall_s": 1796284503.1861658
-      },
-      {
-        "command_id": "cmd-1-58",
-        "seq": 58,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004679400212,
-        "receipt_wall_s": 1796284503.2522962
-      },
-      {
-        "command_id": "cmd-1-59",
-        "seq": 59,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004707584575,
-        "receipt_wall_s": 1796284503.28048
-      },
-      {
-        "command_id": "cmd-1-60",
-        "seq": 60,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004807912702,
-        "receipt_wall_s": 1796284503.380808
-      },
-      {
-        "command_id": "cmd-1-59",
-        "seq": 59,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004860423817,
-        "receipt_wall_s": 1796284503.4333203
-      },
-      {
-        "command_id": "cmd-1-61",
-        "seq": 61,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196004908331901,
-        "receipt_wall_s": 1796284503.4812276
-      },
-      {
-        "command_id": "cmd-1-60",
-        "seq": 60,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196004954774739,
-        "receipt_wall_s": 1796284503.5276709
-      },
-      {
-        "command_id": "cmd-1-62",
-        "seq": 62,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005012281150,
-        "receipt_wall_s": 1796284503.5851762
-      },
-      {
-        "command_id": "cmd-1-61",
-        "seq": 61,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005046862684,
-        "receipt_wall_s": 1796284503.6197581
-      },
-      {
-        "command_id": "cmd-1-63",
-        "seq": 63,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005108536479,
-        "receipt_wall_s": 1796284503.681432
-      },
-      {
-        "command_id": "cmd-1-62",
-        "seq": 62,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005138151337,
-        "receipt_wall_s": 1796284503.7110465
-      },
-      {
-        "command_id": "cmd-1-64",
-        "seq": 64,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005209126836,
-        "receipt_wall_s": 1796284503.7820222
-      },
-      {
-        "command_id": "cmd-1-63",
-        "seq": 63,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005234970198,
-        "receipt_wall_s": 1796284503.8078656
-      },
-      {
-        "command_id": "cmd-1-65",
-        "seq": 65,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005309382764,
-        "receipt_wall_s": 1796284503.8822782
-      },
-      {
-        "command_id": "cmd-1-64",
-        "seq": 64,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005325359429,
-        "receipt_wall_s": 1796284503.8982544
-      },
-      {
-        "command_id": "cmd-1-66",
-        "seq": 66,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005410557388,
-        "receipt_wall_s": 1796284503.983453
-      },
-      {
-        "command_id": "cmd-1-65",
-        "seq": 65,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005421482224,
-        "receipt_wall_s": 1796284503.9943771
-      },
-      {
-        "command_id": "cmd-1-67",
-        "seq": 67,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005510464711,
-        "receipt_wall_s": 1796284504.0833602
-      },
-      {
-        "command_id": "cmd-1-66",
-        "seq": 66,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005514646657,
-        "receipt_wall_s": 1796284504.0875416
-      },
-      {
-        "command_id": "cmd-1-67",
-        "seq": 67,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005609143844,
-        "receipt_wall_s": 1796284504.1820397
-      },
-      {
-        "command_id": "cmd-1-68",
-        "seq": 68,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005610743766,
-        "receipt_wall_s": 1796284504.1836388
-      },
-      {
-        "command_id": "cmd-1-68",
-        "seq": 68,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005701167887,
-        "receipt_wall_s": 1796284504.2740636
-      },
-      {
-        "command_id": "cmd-1-69",
-        "seq": 69,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005716584216,
-        "receipt_wall_s": 1796284504.289479
-      },
-      {
-        "command_id": "cmd-1-69",
-        "seq": 69,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005795224826,
-        "receipt_wall_s": 1796284504.3681207
-      },
-      {
-        "command_id": "cmd-1-70",
-        "seq": 70,
-        "status": "accepted",
-        "reason": "",
-        "receipt_monotonic_ns": 196005812519397,
-        "receipt_wall_s": 1796284504.3854146
-      },
-      {
-        "command_id": "cmd-1-70",
-        "seq": 70,
-        "status": "applied",
-        "reason": "",
-        "receipt_monotonic_ns": 196005890460278,
-        "receipt_wall_s": 1796284504.4633563
-      },
-      {
-        "command_id": "stop-1-71",
-        "seq": 71,
         "status": "accepted",
         "reason": "stop",
-        "receipt_monotonic_ns": 196005912776558,
-        "receipt_wall_s": 1796284504.4856715
+        "receipt_monotonic_ns": 198397634125024,
+        "receipt_wall_s": 1796286896.2070198
       },
       {
-        "command_id": "stop-1-71",
-        "seq": 71,
+        "command_id": "cmd-1-46",
+        "seq": 46,
+        "status": "applied",
+        "reason": "",
+        "receipt_monotonic_ns": 198397669341267,
+        "receipt_wall_s": 1796286896.242236
+      },
+      {
+        "command_id": "stop-1-47",
+        "seq": 47,
         "status": "observed_rest",
         "reason": "simulation_velocity_zero",
-        "receipt_monotonic_ns": 196011450070310,
-        "receipt_wall_s": 1796284510.0229652
+        "receipt_monotonic_ns": 198401487730479,
+        "receipt_wall_s": 1796286900.0606248
       }
     ]
   },
@@ -1227,32 +843,32 @@
       "command": [
         0.0,
         0.0,
-        0.3
+        0.5
       ],
       "delta_pos": [
-        -0.04212478641420603,
-        -0.04491277830675244
+        -0.018937017768621445,
+        -0.04303480195812881
       ],
-      "delta_yaw_wrapped": 0.3427097080753221,
-      "start_sim_time_s": 0.24999999441206455,
-      "end_sim_time_s": 1.769999960437417,
-      "samples": 41
+      "delta_yaw_wrapped": 0.49358112400657994,
+      "start_sim_time_s": 0.2899999935179949,
+      "end_sim_time_s": 1.3299999702721834,
+      "samples": 27
     }
   ],
   "events": [
     {
       "name": "cancel_turn",
       "kind": "cancel",
-      "wall_s": 1796284504.4846103,
-      "monotonic_s": 196005.911718178,
-      "sim_time_s": 1.769999960437417,
-      "obs_seq": 41,
+      "wall_s": 1796286896.2033582,
+      "monotonic_s": 198397.630465474,
+      "sim_time_s": 1.3299999702721834,
+      "obs_seq": 27,
       "armed": true,
       "terminal": false,
       "last_ack": {
         "session_epoch": 1,
-        "command_id": "cmd-1-70",
-        "seq": 70,
+        "command_id": "cmd-1-46",
+        "seq": 46,
         "status": "accepted",
         "reason": null
       },
@@ -1261,28 +877,28 @@
     {
       "name": "cancel_ack",
       "kind": "cancel",
-      "wall_s": 1796284504.4847817,
-      "monotonic_s": 196005.911888721,
-      "sim_time_s": 1.769999960437417,
-      "obs_seq": 41,
+      "wall_s": 1796286896.2034593,
+      "monotonic_s": 198397.630565714,
+      "sim_time_s": 1.3299999702721834,
+      "obs_seq": 27,
       "armed": false,
       "terminal": true,
       "last_ack": {
         "session_epoch": 1,
-        "command_id": "cmd-1-70",
-        "seq": 70,
+        "command_id": "cmd-1-46",
+        "seq": 46,
         "status": "accepted",
         "reason": null
       },
       "last_watchdog": null,
       "cancel": {
         "request_sent": true,
-        "command_id": "stop-1-71",
+        "command_id": "stop-1-47",
         "terminal": true,
         "last_ack": {
           "session_epoch": 1,
-          "command_id": "cmd-1-70",
-          "seq": 70,
+          "command_id": "cmd-1-46",
+          "seq": 46,
           "status": "accepted",
           "reason": null
         },
@@ -1338,28 +954,28 @@
       0.0
     ],
     "frame_id": "front_camera_optical",
-    "ts": 1796284510.1885922
+    "ts": 1796286901.8106747
   },
   "camera_checks": {
     "motion_mad": null,
-    "turn_mad": 47.11959201388889,
+    "turn_mad": 71.2704296875,
     "motion_threshold": 3.0,
     "motion_passed": null,
     "turn_passed": true
   },
   "landmark_summary": {
-    "samples_with_blob": 73,
-    "best_error_px": 44.7011187067076,
+    "samples_with_blob": 59,
+    "best_error_px": 45.04772142998533,
     "tolerance_px": 60.0,
     "required": false,
     "passed": true
   },
   "landmark_detection_errors": 0,
-  "tf_records": 74,
-  "frames": 74,
+  "tf_records": 60,
+  "frames": 60,
   "video": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/client/front_camera.mp4",
-  "video_frames": 74,
-  "continuous_samples": 74,
+  "video_frames": 60,
+  "continuous_samples": 60,
   "failures": [],
   "passed": true
 }

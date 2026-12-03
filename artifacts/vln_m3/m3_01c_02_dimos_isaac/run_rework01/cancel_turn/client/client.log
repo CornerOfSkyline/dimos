@@ -6,32 +6,32 @@
       "command": [
         0.0,
         0.0,
-        0.3
+        0.5
       ],
       "delta_pos": [
-        -0.04212478641420603,
-        -0.04491277830675244
+        -0.018937017768621445,
+        -0.04303480195812881
       ],
-      "delta_yaw_wrapped": 0.3427097080753221,
-      "start_sim_time_s": 0.24999999441206455,
-      "end_sim_time_s": 1.769999960437417,
-      "samples": 41
+      "delta_yaw_wrapped": 0.49358112400657994,
+      "start_sim_time_s": 0.2899999935179949,
+      "end_sim_time_s": 1.3299999702721834,
+      "samples": 27
     }
   ],
   "events": [
     {
       "name": "cancel_turn",
       "kind": "cancel",
-      "wall_s": 1796284504.4846103,
-      "monotonic_s": 196005.911718178,
-      "sim_time_s": 1.769999960437417,
-      "obs_seq": 41,
+      "wall_s": 1796286896.2033582,
+      "monotonic_s": 198397.630465474,
+      "sim_time_s": 1.3299999702721834,
+      "obs_seq": 27,
       "armed": true,
       "terminal": false,
       "last_ack": {
         "session_epoch": 1,
-        "command_id": "cmd-1-70",
-        "seq": 70,
+        "command_id": "cmd-1-46",
+        "seq": 46,
         "status": "accepted",
         "reason": null
       },
@@ -40,28 +40,28 @@
     {
       "name": "cancel_ack",
       "kind": "cancel",
-      "wall_s": 1796284504.4847817,
-      "monotonic_s": 196005.911888721,
-      "sim_time_s": 1.769999960437417,
-      "obs_seq": 41,
+      "wall_s": 1796286896.2034593,
+      "monotonic_s": 198397.630565714,
+      "sim_time_s": 1.3299999702721834,
+      "obs_seq": 27,
       "armed": false,
       "terminal": true,
       "last_ack": {
         "session_epoch": 1,
-        "command_id": "cmd-1-70",
-        "seq": 70,
+        "command_id": "cmd-1-46",
+        "seq": 46,
         "status": "accepted",
         "reason": null
       },
       "last_watchdog": null,
       "cancel": {
         "request_sent": true,
-        "command_id": "stop-1-71",
+        "command_id": "stop-1-47",
         "terminal": true,
         "last_ack": {
           "session_epoch": 1,
-          "command_id": "cmd-1-70",
-          "seq": 70,
+          "command_id": "cmd-1-46",
+          "seq": 46,
           "status": "accepted",
           "reason": null
         },
@@ -71,14 +71,14 @@
   ],
   "camera_checks": {
     "motion_mad": null,
-    "turn_mad": 47.11959201388889,
+    "turn_mad": 71.2704296875,
     "motion_threshold": 3.0,
     "motion_passed": null,
     "turn_passed": true
   },
   "landmark_summary": {
-    "samples_with_blob": 73,
-    "best_error_px": 44.7011187067076,
+    "samples_with_blob": 59,
+    "best_error_px": 45.04772142998533,
     "tolerance_px": 60.0,
     "required": false,
     "passed": true

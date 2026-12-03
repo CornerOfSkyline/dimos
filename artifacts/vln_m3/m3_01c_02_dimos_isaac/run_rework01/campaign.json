@@ -1,52 +1,65 @@
 {
   "task": "M3-01C-02-REWORK-01",
-  "started_at": 1796284363.3800824,
+  "started_at": 1796286733.5226023,
   "modes": [
     "campaign_a",
+    "cancel_motion",
     "cancel_turn",
     "disconnect"
   ],
   "sessions": {
     "campaign_a": {
       "mode": "campaign_a",
-      "endpoint": "unix:///tmp/dimos_c02r1_campaign_a_2165862.sock",
-      "started_at": 1796284363.380317,
-      "server_pid": 2165863,
+      "endpoint": "unix:///tmp/dimos_c02r1_campaign_a_2318842.sock",
+      "started_at": 1796286733.522849,
+      "server_pid": 2318858,
       "server_ready": true,
       "client_exit": 0,
       "server_exit": 0,
       "socket_removed": true,
-      "ended_at": 1796284469.457109,
-      "duration_s": 106.07679200172424
+      "ended_at": 1796286822.616706,
+      "duration_s": 89.09385681152344
+    },
+    "cancel_motion": {
+      "mode": "cancel_motion",
+      "endpoint": "unix:///tmp/dimos_c02r1_cancel_motion_2318842.sock",
+      "started_at": 1796286822.6178849,
+      "server_pid": 2325327,
+      "server_ready": true,
+      "client_exit": 0,
+      "server_exit": 0,
+      "socket_removed": true,
+      "ended_at": 1796286864.5617955,
+      "duration_s": 41.94391059875488
     },
     "cancel_turn": {
       "mode": "cancel_turn",
-      "endpoint": "unix:///tmp/dimos_c02r1_cancel_turn_2165862.sock",
-      "started_at": 1796284469.4582455,
-      "server_pid": 2173294,
+      "endpoint": "unix:///tmp/dimos_c02r1_cancel_turn_2318842.sock",
+      "started_at": 1796286864.5632083,
+      "server_pid": 2329093,
       "server_ready": true,
       "client_exit": 0,
       "server_exit": 0,
       "socket_removed": true,
-      "ended_at": 1796284514.1535983,
-      "duration_s": 44.69535279273987
+      "ended_at": 1796286905.753626,
+      "duration_s": 41.190417766571045
     },
     "disconnect": {
       "mode": "disconnect",
-      "endpoint": "unix:///tmp/dimos_c02r1_disconnect_2165862.sock",
-      "started_at": 1796284514.1549752,
-      "server_pid": 2177108,
+      "endpoint": "unix:///tmp/dimos_c02r1_disconnect_2318842.sock",
+      "started_at": 1796286905.7550926,
+      "server_pid": 2332927,
       "server_ready": true,
       "client_exit": 0,
       "server_exit": 0,
       "socket_removed": true,
-      "ended_at": 1796284585.1745946,
-      "duration_s": 71.01961946487427
+      "ended_at": 1796286951.059422,
+      "duration_s": 45.30432939529419
     }
   },
   "all_sessions_clean": true,
-  "ended_at": 1796284585.1755142,
-  "duration_s": 221.7954318523407,
+  "ended_at": 1796286951.0607138,
+  "duration_s": 217.53811144828796,
   "summary_exit": 0,
   "acceptance_passed": true,
   "passed": true
