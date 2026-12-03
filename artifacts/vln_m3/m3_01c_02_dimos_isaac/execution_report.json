@@ -7,7 +7,7 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/24",
   "base_branch": "main",
   "base_sha": "efaa2214a803e94b3033554ac2a8902b95d26251",
-  "head_sha": "246a9f74c8a9fbaaea023fcb2aa0df2417d6575e",
+  "head_sha": "d03d00ea240145d8fb6e92b882df84c6f6c29b7e",
   "implementation_sha": "cbb23ba7ad5092ef170f2e4de53272412e22a5f8",
   "branch": "task/m3-01c-02-dimos-isaac-integration",
   "executor": "claude-code",
@@ -17,11 +17,13 @@
     "review_comment": "https://github.com/CornerOfSkyline/dimos/pull/24#issuecomment-7370345477",
     "review_verdict": "REWORK_REQUIRED",
     "new_implementation_sha": "cbb23ba7ad5092ef170f2e4de53272412e22a5f8",
-    "new_head_sha": "246a9f74c8a9fbaaea023fcb2aa0df2417d6575e",
+    "harness_revision_sha": "360826d8c4e7476fd43fe803c9b165ec9d98b062",
+    "new_head_sha": "d03d00ea240145d8fb6e92b882df84c6f6c29b7e",
+    "acceptance_config_sha256": "d0f74f30db3e4c78057a5fd5a0db74482c82250afbd68abf251917b5f7f376d3",
     "items": {
       "R1": "PASS - robot-mounted front camera is the official color_image; actual intrinsics/frozen TF; external demo-only; no fake RGB/TF",
       "R2": "PASS - ingress stages plain state; main-thread commit boundary; deferred ACKs; stop_unconfirmed; fail closed",
-      "R3": "PASS - actual measured twist + sim time for TTL/lease/cancel/disconnect; predeclared thresholds",
+      "R3": "PASS - four fresh sessions (TTL, lease, moving cancel, turning cancel, disconnect); measured twist + sim time; pre-invalidation motion precondition",
       "R4": "PASS - per-step telemetry, capture identity, verified cached asset, fail-closed exit codes"
     }
   },
@@ -33,8 +35,8 @@
     "torch": "2.7.0+cu128",
     "gpu": "NVIDIA RTX 4090 (GPU 0)"
   },
-  "execution_start": "2026-12-03T07:52:43Z",
-  "execution_end": "2026-12-03T07:56:25Z",
+  "execution_start": "2026-12-03T08:32:13Z",
+  "execution_end": "2026-12-03T08:35:51Z",
   "modified_files": [
     "dimos/dimos/simulation/isaac_go2/native_backend.py",
     "dimos/dimos/simulation/isaac_go2/server.py",
@@ -56,8 +58,12 @@
       "subject": "fix(vln): M3-01C-02-REWORK-01 first-person camera and sole executor"
     },
     {
-      "sha": "246a9f74c8a9fbaaea023fcb2aa0df2417d6575e",
-      "subject": "test(vln): M3-01C-02-REWORK-01 live campaign evidence"
+      "sha": "360826d8c4e7476fd43fe803c9b165ec9d98b062",
+      "subject": "fix(vln): explicit moving-cancel precondition and fresh session"
+    },
+    {
+      "sha": "d03d00ea240145d8fb6e92b882df84c6f6c29b7e",
+      "subject": "test(vln): M3-01C-02-REWORK-01 four-session live evidence"
     }
   ],
   "tests": [
@@ -89,11 +95,11 @@
       "status": "PASS"
     },
     {
-      "name": "live REWORK-01 campaign (three fresh sessions)",
+      "name": "live REWORK-01 campaign (four fresh sessions)",
       "command": "cd /home/zjf/workspace/dimos_ws-m3-01c02 && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/run_integration.py --out artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01 --run-id r1",
       "environment": "Isaac Sim 5.1 headless + Dimos venv over a Unix socket",
       "exit_code": 0,
-      "result": "campaign_a + cancel_turn + disconnect clean; acceptance_passed=true; sim/wall ratio 0.21",
+      "result": "campaign_a + cancel_motion + cancel_turn + disconnect clean; acceptance_passed=true; sim/wall ratio 0.21",
       "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/campaign.log",
       "status": "PASS"
     },
@@ -102,7 +108,7 @@
       "command": "/home/zjf/workspace/dimos_ws/dimos/.venv/bin/python artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/summarize_run.py --out artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01 --acceptance artifacts/vln_m3/m3_01c_02_dimos_isaac/acceptance_config.json --summary artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/summary.json",
       "environment": "local dimos venv over committed session records",
       "exit_code": 0,
-      "result": "acceptance_passed=true (stop, camera identity, landmark, motion/turn, global checks)",
+      "result": "acceptance_passed=true (stop + pre-invalidation motion, camera identity, landmark, motion/turn, global checks)",
       "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/summary_stdout.log",
       "status": "PASS"
     }
@@ -118,25 +124,25 @@
       "id": "E2",
       "item": "arm/command/telemetry at native 50 Hz with one physics owner",
       "status": "PASS",
-      "evidence": "three sessions, 1114 server steps, no faults; 22 native owner/commit tests"
+      "evidence": "four sessions, 1111 server steps, no faults; 22 native owner/commit tests"
     },
     {
       "id": "E3",
       "item": "motion phases with correct signs; continuous per-step data; corrected yaw",
       "status": "PASS",
-      "evidence": "phase table; continuous.jsonl 423/74/46 rows; server_steps.jsonl"
+      "evidence": "phase table; continuous.jsonl 330/72/60/41 rows; server_steps.jsonl"
     },
     {
       "id": "E4",
       "item": "front camera intrinsics/extrinsics/TF; sim/wall/monotonic mapping; capture identity",
       "status": "PASS",
-      "evidence": "actual K; frozen mount axis (1,0,0); 423/423 RGB SHA matches; landmark 45.0 px < 60 px; motion/turn MAD 18.96/54.95"
+      "evidence": "actual K; frozen mount axis (1,0,0); all linked RGB SHA matches; landmark 45.1 px < 60 px; motion/turn MAD 18.94/59.36"
     },
     {
       "id": "E5",
       "item": "actual linear+angular stop after cancel/TTL/lease/disconnect; no nonzero after invalidation; honest stop_unconfirmed",
       "status": "PASS",
-      "evidence": "settle table (0.10-0.52 s sim); server_zero_events.json all confirmed; post-invalidation nonzero 0; stop_unconfirmed test"
+      "evidence": "settle table (0.08-0.38 s sim) with pre-invalidation 0.186-0.299; post-invalidation nonzero 0; stop_unconfirmed test"
     },
     {
       "id": "E6",
@@ -148,7 +154,7 @@
       "id": "E7",
       "item": "reproducible launch/config; scope restrictions",
       "status": "PASS",
-      "evidence": "run_integration command; acceptance_config.json SHA fb7c847f; scope statement"
+      "evidence": "run_integration command; acceptance_config.json SHA d0f74f30; scope statement"
     },
     {
       "id": "E8",
@@ -183,6 +189,14 @@
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/server_observations.jsonl",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/server_zero_events.json",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/demo_third_person.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/continuous.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/images.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/front_camera.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/server_steps.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/server_zero_events.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_third_person.mp4",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/client/client_record.json",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/client/front_camera.mp4",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/server/server_record.json",
@@ -198,7 +212,8 @@
   "known_issues": [
     "Headless RTF approx 0.21 with two cameras; settle judged in sim time, wall latency reported separately",
     "Simple static room, not a benchmark environment",
-    "Reference box is large/clipped in the close front view; best landmark error 45.0 px against a predeclared 60 px tolerance",
+    "Reference box is large/clipped in the close front view; best landmark error 45.1 px against a predeclared 60 px tolerance",
+    "An earlier three-session campaign's cancel approach was blocked by the box and is retained only as a local debug attempt; the final campaign uses a fresh cancel_motion session and a pre-invalidation speed precondition",
     "Raw front/demo frame captures and the verified local asset copy are retained on disk but gitignored; selected keyframes and videos are committed"
   ],
   "blocked_items": [],

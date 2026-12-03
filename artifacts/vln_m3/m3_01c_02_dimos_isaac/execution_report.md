@@ -5,30 +5,30 @@
 - **Branch**: `task/m3-01c-02-dimos-isaac-integration`
 - **Base**: `main` @ `efaa2214a803e94b3033554ac2a8902b95d26251`
 - **Implementation SHA**: `cbb23ba7ad5092ef170f2e4de53272412e22a5f8`
-- **Head SHA (report convention)**: `246a9f74c8a9fbaaea023fcb2aa0df2417d6575e`
+- **Head SHA (report convention)**: `d03d00ea240145d8fb6e92b882df84c6f6c29b7e`
 - **Execution Status**: **REVIEW_READY**
 - **Merge Authorization**: NOT AUTHORIZED
 
 ## Outcome
 
 All four required REWORK-01 fixes were implemented and exercised in one
-focused live campaign of three fresh authorized Isaac sessions. The
+focused live campaign of four fresh authorized Isaac sessions. The
 acceptance summary passes every predeclared criterion:
 
 - 131 `isaac_go2` tests (22 native-executor tests), 102 navigation/auth
   regressions, ruff clean before the live launch.
-- Three sessions: `campaign_a` (TTL expiry, lease expiry, cancel while
-  moving), `cancel_turn` (cancel while turning), `disconnect` (link loss
-  while moving). Client/server exit 0, sockets removed, no shutdown errors.
-- Actual measured stop settle after removing authority: 0.10–0.52 s sim
-  (0.47–2.46 s wall) for the campaign A scenarios, 0.26 s sim for the
-  turning cancel and 0.40 s sim for the disconnect; zero post-invalidation
-  nonzero targets in every case.
+- Sessions: `campaign_a` (TTL expiry, lease expiry), `cancel_motion` (cancel
+  while moving forward in free space), `cancel_turn` (cancel while turning),
+  `disconnect` (link loss while moving). Client/server exit 0, sockets
+  removed, no shutdown errors, no faults, no capture failures.
+- Actual measured stop settle after removing authority: 0.08–0.38 s sim
+  (0.31–1.72 s wall), with pre-invalidation motion 0.207–0.299 m/s or
+  0.186 rad/s; zero post-invalidation nonzero targets in every case.
 - Front camera: actual Isaac intrinsics, frozen base→optical mount, optical
-  axis `(1,0,0)`; 422/423 frames with the reference box landmark and best
-  projection error 45.0 px (60 px predeclared tolerance); motion/turn image
-  change 18.96 / 54.95 (threshold 3.0). 423/423 client frames match the
-  server RGB SHA256 by observation seq.
+  axis `(1,0,0)`; 329/330 campaign-A frames with the reference box landmark
+  and best projection error 45.1 px (60 px predeclared tolerance);
+  motion/turn image change 18.94 / 59.36 (threshold 3.0). Every linked client
+  frame matches the server RGB SHA256 by observation seq.
 
 No Dimos Agent, VLN model, VLNVerse dataset, training, real robot, V2 or
 RLinf was involved.
@@ -66,25 +66,30 @@ RLinf was involved.
 
 ### R3 — actual stop verification
 
-- Predeclared in `acceptance_config.json` (SHA `fb7c847f…`): vxy ≤ 0.05 m/s,
-  |wz| ≤ 0.10 rad/s, 1.0 s sim window, 5 confirm steps, 20 s wall cap.
-- Fresh sessions per scenario; no command-zero phase before cancel. Settle
-  is computed from Isaac measured body twist and sim time; wall latency is
-  reported separately. All zero commits are confirmed by the physics owner.
+- Predeclared in `acceptance_config.json` (SHA
+  `d0f74f30db3e4c78057a5fd5a0db74482c82250afbd68abf251917b5f7f376d3`):
+  vxy ≤ 0.05 m/s, |wz| ≤ 0.10 rad/s, 1.0 s sim window, 5 confirm steps, 20 s
+  wall cap, and pre-invalidation motion ≥ 0.10 m/s (linear) or ≥ 0.10 rad/s
+  (turn).
+- Four fresh sessions; no command-zero phase before any cancel. The
+  dedicated `cancel_motion` session was added because the earlier campaign's
+  final approach had been blocked by the reference box; the summary now
+  rejects a blocked-robot stop as a moving-cancel result. Settle is computed
+  from Isaac measured body twist and sim time; wall latency is separate.
 
-| Scenario | settle sim | settle wall | max vxy after | max \|wz\| after | post-invalidation nonzero |
-|---|---|---|---|---|---|
-| TTL expiry while moving | 0.12 s | 0.473 s | 0.0447 | 0.0860 | 0 |
-| lease expiry while moving | 0.10 s | 0.479 s | 0.0377 | 0.0675 | 0 |
-| cancel while moving | 0.52 s | 2.460 s | 0.0485 | 0.0141 | 0 |
-| cancel while turning | 0.26 s | 1.176 s | 0.0117 | 0.0998 | 0 |
-| disconnect while moving | 0.40 s | 1.887 s | 0.0494 | 0.0674 | 0 |
+| Scenario | pre-invalidation | settle sim | settle wall | max vxy after | max \|wz\| after | post-invalidation nonzero |
+|---|---|---|---|---|---|---|
+| TTL expiry while moving | 0.259 m/s | 0.12 s | 0.472 s | 0.0440 | 0.0840 | 0 |
+| lease expiry while moving | 0.256 m/s | 0.12 s | 0.533 s | 0.0354 | 0.0737 | 0 |
+| cancel while moving | 0.207 m/s | 0.08 s | 0.308 s | 0.0398 | 0.0574 | 0 |
+| cancel while turning | 0.186 rad/s | 0.28 s | 1.205 s | 0.0213 | 0.0806 | 0 |
+| disconnect while moving | 0.299 m/s | 0.38 s | 1.721 s | 0.0469 | 0.0753 | 0 |
 
 ### R4 — complete records
 
-- `server_steps.jsonl` 780/153/181 steps: pose/quaternion, measured twist,
-  joint positions/velocities, requested/applied commands, commit status,
-  sim and wall clocks, camera capture identity.
+- `server_steps.jsonl` 643/154/131/183 steps: pose/quaternion, measured
+  twist, joint positions/velocities, requested/applied commands, commit
+  status, sim and wall clocks, camera capture identity.
 - `server_observations.jsonl` links observation seq to capture wall time and
   RGB SHA256; client `continuous.jsonl` records obs seq, capture wall,
   receipt monotonic ns, TF, commands and `ack_history`; `images.jsonl`
@@ -104,36 +109,41 @@ RLinf was involved.
 
 ## Live campaign
 
-Campaign total 221.8 s; sim/wall ratio ≈ 0.21 (headless, two cameras).
+Campaign total 217.5 s; sim/wall ratio ≈ 0.21 (headless, two cameras).
 All sessions: client exit 0, server exit 0, socket removed, `faulted=false`,
 `capture_failures=0`, no shutdown errors.
 
 | Session | duration | sim | samples/steps | front video | third-person |
 |---|---|---|---|---|---|
-| campaign_a | 106.1 s | 15.65 s | 423 / 780 | 526,710 B / 423 f | 323,044 B / 156 f |
-| cancel_turn | 44.7 s | 3.11 s | 74 / 153 | 121,580 B / 74 f | 62,100 B / 30 f |
-| disconnect | 71.0 s | 3.67 s | 46 / 181 | 71,822 B / 46 f | 73,042 B / 36 f |
+| campaign_a | 89.1 s | 12.91 s | 330 / 643 | 443,881 B / 330 f | 269,277 B / 128 f |
+| cancel_motion | 41.9 s | 3.13 s | 72 / 154 | 99,810 B / 72 f | 67,785 B / 31 f |
+| cancel_turn | 41.2 s | 2.67 s | 60 / 131 | 105,946 B / 60 f | 57,744 B / 26 f |
+| disconnect | 45.3 s | 3.71 s | 41 / 183 | 65,519 B / 41 f | 72,662 B / 36 f |
 
 ### Motion phases (campaign_a)
 
 | Phase | command | Δx | Δy | Δyaw |
 |---|---|---|---|---|
-| stand | 0,0,0 | −0.007 | −0.019 | 0.022 |
+| stand | 0,0,0 | −0.005 | −0.018 | 0.021 |
 | forward | 0.3,0,0 | +0.383 | 0.018 | 0.026 |
 | backward | −0.2,0,0 | −0.123 | −0.002 | 0.025 |
-| lateral left | 0,0.2,0 | 0.029 | +0.071 | −0.032 |
-| lateral right | 0,−0.2,0 | 0.019 | −0.179 | 0.024 |
-| turn left | 0,0,0.3 | −0.011 | −0.021 | +0.317 |
-| turn right | 0,0,−0.3 | −0.014 | 0.014 | −0.271 |
+| lateral left | 0,0.2,0 | 0.030 | +0.072 | −0.033 |
+| lateral right | 0,−0.2,0 | 0.019 | −0.181 | 0.020 |
+| turn left | 0,0,0.3 | −0.009 | −0.016 | +0.335 |
+| turn right | 0,0,−0.3 | −0.015 | 0.015 | −0.277 |
+
+`cancel_motion` moved +0.351 m in 1.52 s before cancel; `cancel_turn` turned
++0.494 rad in 1.04 s; `disconnect` moved +0.355 m in 1.52 s before link
+loss.
 
 ## Acceptance matrix
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
 | E1 | PR #17 merged; C01 accepted; pinned model/license; verified asset | PASS | model SHA in `server_record.json`; `asset_verification` |
-| E2 | arm/command/telemetry at 50 Hz with one physics owner | PASS | 1114 server steps; owner-only tests; no faults |
+| E2 | arm/command/telemetry at 50 Hz with one physics owner | PASS | 1111 server steps; owner-only tests; no faults |
 | E3 | motion signs, continuous data, corrected yaw | PASS | phase table; `continuous.jsonl` |
-| E4 | front camera intrinsics/extrinsics/TF; sim/wall/monotonic; capture identity | PASS | actual K; frozen mount; 423/423 SHA match; landmark/motion/turn |
+| E4 | front camera intrinsics/extrinsics/TF; sim/wall/monotonic; capture identity | PASS | actual K; frozen mount; all linked SHA matches; landmark/motion/turn |
 | E5 | actual linear+angular settle for cancel/TTL/lease/disconnect; no nonzero after invalidation; honest unconfirmed | PASS | stop table; `server_zero_events.json`; `stop_unconfirmed` test |
 | E6 | cleanup verified | PASS | orchestrator exits/sockets; no shutdown errors |
 | E7 | reproducible launch/config; scope restrictions | PASS | §commands; `acceptance_config.json`; scope statement |
@@ -161,12 +171,15 @@ gitignored; selected keyframes and both videos are committed.
 - The room is a simple static cuboid scene for integration smoke, not a
   benchmark environment.
 - The reference box is large/clipped in the close front view; the landmark
-  check uses the predeclared 60 px tolerance, best observed error 45.0 px.
+  check uses the predeclared 60 px tolerance, best observed error 45.1 px.
+- The earlier three-session campaign's cancel approach was blocked by the
+  box; it is retained only as a local debug attempt and is superseded by the
+  four-session campaign plus the pre-invalidation precondition.
 - No Dimos Agent or VLN policy is part of this task.
 
 ## Required user actions
 
-- Independent review of this new head (PR #24); merge is NOT AUTHORIZED.
+- Independent review of the new head (PR #24); merge is NOT AUTHORIZED.
 - No branch deletion, no PR #11/#12 changes, no V2/RLinf/real robot.
 
 ## Scope compliance
