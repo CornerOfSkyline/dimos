@@ -1,0 +1,168 @@
+{
+  "acceptance_passed": true,
+  "sessions": {
+    "campaign_a": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "landmark_projection": true,
+        "front_motion_change": true,
+        "front_turn_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 9.109999796375632,
+          "zero_commit_sim_s": 9.149999795481563,
+          "settle_sim_time_s": 9.229999793693423,
+          "settle_latency_sim_s": 0.11999999731779099,
+          "settle_latency_wall_s": 0.4724459648132324,
+          "max_linear_after_settle_mps": 0.043958143399840346,
+          "max_angular_after_settle_radps": 0.08404211699962616,
+          "post_invalidation_nonzero_targets": 0,
+          "pre_invalidation_linear_mps": 0.2588297838156949,
+          "pre_invalidation_angular_radps": 0.06176488474011421,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "passed": true,
+          "request_sim_time_s": 11.609999740496278,
+          "zero_commit_sim_s": 11.649999739602208,
+          "settle_sim_time_s": 11.729999737814069,
+          "settle_latency_sim_s": 0.11999999731779099,
+          "settle_latency_wall_s": 0.5334064960479736,
+          "max_linear_after_settle_mps": 0.035408092047243545,
+          "max_angular_after_settle_radps": 0.07365179061889648,
+          "post_invalidation_nonzero_targets": 0,
+          "pre_invalidation_linear_mps": 0.25641833655832696,
+          "pre_invalidation_angular_radps": 0.09647136181592941,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        }
+      ]
+    },
+    "cancel_motion": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_motion_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.7899999599903822,
+          "zero_commit_sim_s": 1.8299999590963125,
+          "settle_sim_time_s": 1.8699999582022429,
+          "settle_latency_sim_s": 0.07999999821186066,
+          "settle_latency_wall_s": 0.30820417404174805,
+          "max_linear_after_settle_mps": 0.03977588148523577,
+          "max_angular_after_settle_radps": 0.05738423019647598,
+          "post_invalidation_nonzero_targets": 0,
+          "pre_invalidation_linear_mps": 0.20729264557123492,
+          "pre_invalidation_angular_radps": 0.015871338546276093,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        }
+      ]
+    },
+    "cancel_turn": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_turn_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.3299999702721834,
+          "zero_commit_sim_s": 1.3699999693781137,
+          "settle_sim_time_s": 1.6099999640136957,
+          "settle_latency_sim_s": 0.2799999937415123,
+          "settle_latency_wall_s": 1.2045307159423828,
+          "max_linear_after_settle_mps": 0.02126309478334275,
+          "max_angular_after_settle_radps": 0.08062487095594406,
+          "post_invalidation_nonzero_targets": 0,
+          "pre_invalidation_linear_mps": 0.04278256934574516,
+          "pre_invalidation_angular_radps": 0.18641604483127594,
+          "precondition": {
+            "min_linear_mps": 0.0,
+            "min_angular_radps": 0.1,
+            "passed": true
+          }
+        }
+      ]
+    },
+    "disconnect": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_motion_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.8699999582022429,
+          "zero_commit_sim_s": 1.889999957755208,
+          "settle_sim_time_s": 2.249999949708581,
+          "settle_latency_sim_s": 0.3799999915063381,
+          "settle_latency_wall_s": 1.7205395698547363,
+          "max_linear_after_settle_mps": 0.04690098651294547,
+          "max_angular_after_settle_radps": 0.0753442645072937,
+          "post_invalidation_nonzero_targets": 0,
+          "pre_invalidation_linear_mps": 0.29890842975888837,
+          "pre_invalidation_angular_radps": 0.024168821051716805,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        }
+      ]
+    }
+  },
+  "global_checks": {
+    "all_sessions_present": true,
+    "asset_verified": true,
+    "calibration_from_isaac": true,
+    "camera_axis_forward": true,
+    "all_required_stop_scenarios": true
+  }
+}

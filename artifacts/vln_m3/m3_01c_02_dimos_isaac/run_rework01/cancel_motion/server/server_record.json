@@ -1,0 +1,505 @@
+{
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "rework": "M3-01C-02-REWORK-01",
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "checkpoint_expected": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_expected": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "started_at": "2026-12-03T08:33:42Z",
+  "acceptance_predeclared": {
+    "stop_linear_mps": 0.05,
+    "stop_angular_radps": 0.1,
+    "settle_window_sim_s": 1.0,
+    "settle_window_wall_s": 20.0,
+    "confirm_steps": 5
+  },
+  "asset_verification": {
+    "ok": true,
+    "source": "verified_local_cache",
+    "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd",
+    "cache": {
+      "root_path": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "root_size": 8142,
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd",
+      "meshes_size": 18802187,
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5"
+    },
+    "local_copy": {
+      "source": "verified_cached_asset_local_copy",
+      "usd_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/assets/go2/go2.usd",
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/assets/go2/Props/instanceable_meshes.usd",
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5",
+      "cached_root_source": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "cached_meshes_source": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd"
+    }
+  },
+  "environment": {
+    "env_id": "Isaac-Velocity-Flat-Unitree-Go2-Play-v0",
+    "num_envs": 1,
+    "seed": 42,
+    "device": "cuda:0",
+    "protocol_version": "dimos.isaac_go2/0.3.1",
+    "front_camera": {
+      "prim_path": "{ENV_REGEX_NS}/Robot/base/front_camera",
+      "mount_pos_ros": [
+        0.3,
+        0.0,
+        0.1
+      ],
+      "mount_rot_wxyz_ros": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "width": 320,
+      "height": 240,
+      "calibration": {
+        "width": 320,
+        "height": 240,
+        "distortion_model": "plumb_bob",
+        "D": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "K": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "R": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "P": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "calibration_source": "isaac_camera_data",
+      "camera_mount": {
+        "translation_base": [
+          0.30000001192092896,
+          0.0,
+          0.09999999403953552
+        ],
+        "rotation_wxyz_base": [
+          0.5,
+          -0.5,
+          0.5,
+          -0.5
+        ],
+        "optical_axis_base": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "source": "isaac_camera_world_pose_frozen",
+        "sim_time_s": 0.04999999888241291
+      }
+    },
+    "demo_camera": {
+      "prim_path": "/World/envs/env_.*/DemoCamera",
+      "pos": [
+        3.0,
+        0.0,
+        2.0
+      ],
+      "target": [
+        0.8,
+        0.0,
+        0.35
+      ],
+      "rot_wxyz": [
+        0.31622776601683794,
+        -0.0,
+        0.9486832980505138,
+        0.0
+      ],
+      "width": 320,
+      "height": 240
+    },
+    "joint_names": [
+      "FL_hip_joint",
+      "FR_hip_joint",
+      "RL_hip_joint",
+      "RR_hip_joint",
+      "FL_thigh_joint",
+      "FR_thigh_joint",
+      "RL_thigh_joint",
+      "RR_thigh_joint",
+      "FL_calf_joint",
+      "FR_calf_joint",
+      "RL_calf_joint",
+      "RR_calf_joint"
+    ],
+    "obs_terms": [
+      "base_lin_vel",
+      "base_ang_vel",
+      "projected_gravity",
+      "velocity_commands",
+      "joint_pos",
+      "joint_vel",
+      "actions"
+    ],
+    "control_dt_s": 0.02
+  },
+  "endpoint": "unix:///tmp/dimos_c02r1_cancel_motion_2318842.sock",
+  "shutdown_errors": [],
+  "fatal_error": null,
+  "backend": {
+    "zero_dispatches": 3,
+    "nonzero_dispatches": 69,
+    "faulted": false,
+    "fault_error": null,
+    "sim_time_s": 3.129999930039048,
+    "capture_failures": 0,
+    "demo_frames": 31,
+    "demo_failures": 0,
+    "calibration": {
+      "width": 320,
+      "height": 240,
+      "distortion_model": "plumb_bob",
+      "D": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "K": [
+        274.8747253417969,
+        0.0,
+        160.0,
+        0.0,
+        274.8747253417969,
+        120.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "R": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "P": [
+        274.8747253417969,
+        0.0,
+        160.0,
+        0.0,
+        0.0,
+        274.8747253417969,
+        120.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "calibration_source": "isaac_camera_data",
+    "camera_mount": {
+      "translation_base": [
+        0.30000001192092896,
+        0.0,
+        0.09999999403953552
+      ],
+      "rotation_wxyz_base": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "optical_axis_base": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "source": "isaac_camera_world_pose_frozen",
+      "sim_time_s": 0.04999999888241291
+    },
+    "camera_tf": [
+      {
+        "frame_id": "base_link",
+        "child_frame_id": "front_camera_optical",
+        "translation": [
+          0.30000001192092896,
+          0.0,
+          0.09999999403953552
+        ],
+        "rotation": [
+          -0.5,
+          0.5,
+          -0.5,
+          0.5
+        ],
+        "ts": 0.04999999888241291
+      }
+    ]
+  },
+  "zero_events": [
+    {
+      "reason": "stop",
+      "clock": 198356.488256725,
+      "wall_time_s": 1796286855.0611527,
+      "sim_time_s": 1.7899999599903822,
+      "stop_requests": 1,
+      "confirmed": true
+    },
+    {
+      "reason": "disconnect",
+      "clock": 198362.061563157,
+      "wall_time_s": 1796286860.634459,
+      "sim_time_s": 3.0299999322742224,
+      "stop_requests": 2,
+      "confirmed": true
+    },
+    {
+      "reason": "shutdown",
+      "clock": 198362.413941819,
+      "wall_time_s": 1796286860.9868367,
+      "sim_time_s": 3.109999930486083,
+      "stop_requests": 3,
+      "confirmed": true
+    },
+    {
+      "reason": "disconnect",
+      "clock": 198362.470179779,
+      "wall_time_s": 1796286861.0430748,
+      "sim_time_s": 3.129999930039048,
+      "stop_requests": 4,
+      "confirmed": true
+    }
+  ],
+  "step_records": 154,
+  "demo_video": {
+    "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_third_person.mp4",
+    "frames": 31,
+    "bytes": 67785
+  },
+  "demo_video_meta": [
+    {
+      "index": 1,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0001.jpg",
+      "sim_time_s": 0.12999999709427357,
+      "wall_time_s": 1796286847.384922
+    },
+    {
+      "index": 2,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0002.jpg",
+      "sim_time_s": 0.2299999948590994,
+      "wall_time_s": 1796286847.7837856
+    },
+    {
+      "index": 3,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0003.jpg",
+      "sim_time_s": 0.3299999926239252,
+      "wall_time_s": 1796286848.2434962
+    },
+    {
+      "index": 4,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0004.jpg",
+      "sim_time_s": 0.42999999038875103,
+      "wall_time_s": 1796286848.7061129
+    },
+    {
+      "index": 5,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0005.jpg",
+      "sim_time_s": 0.5299999881535769,
+      "wall_time_s": 1796286849.1692789
+    },
+    {
+      "index": 6,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0006.jpg",
+      "sim_time_s": 0.6299999859184027,
+      "wall_time_s": 1796286849.629136
+    },
+    {
+      "index": 7,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0007.jpg",
+      "sim_time_s": 0.7299999836832285,
+      "wall_time_s": 1796286850.0869918
+    },
+    {
+      "index": 8,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0008.jpg",
+      "sim_time_s": 0.8299999814480543,
+      "wall_time_s": 1796286850.5455604
+    },
+    {
+      "index": 9,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0009.jpg",
+      "sim_time_s": 0.9299999792128801,
+      "wall_time_s": 1796286851.0205023
+    },
+    {
+      "index": 10,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0010.jpg",
+      "sim_time_s": 1.029999976977706,
+      "wall_time_s": 1796286851.493715
+    },
+    {
+      "index": 11,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0011.jpg",
+      "sim_time_s": 1.1299999747425318,
+      "wall_time_s": 1796286851.9688482
+    },
+    {
+      "index": 12,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0012.jpg",
+      "sim_time_s": 1.2299999725073576,
+      "wall_time_s": 1796286852.4348168
+    },
+    {
+      "index": 13,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0013.jpg",
+      "sim_time_s": 1.3299999702721834,
+      "wall_time_s": 1796286852.9137597
+    },
+    {
+      "index": 14,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0014.jpg",
+      "sim_time_s": 1.4299999680370092,
+      "wall_time_s": 1796286853.371727
+    },
+    {
+      "index": 15,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0015.jpg",
+      "sim_time_s": 1.529999965801835,
+      "wall_time_s": 1796286853.8308332
+    },
+    {
+      "index": 16,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0016.jpg",
+      "sim_time_s": 1.6299999635666609,
+      "wall_time_s": 1796286854.2773373
+    },
+    {
+      "index": 17,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0017.jpg",
+      "sim_time_s": 1.7299999613314867,
+      "wall_time_s": 1796286854.7100294
+    },
+    {
+      "index": 18,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0018.jpg",
+      "sim_time_s": 1.8299999590963125,
+      "wall_time_s": 1796286855.1867971
+    },
+    {
+      "index": 19,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0019.jpg",
+      "sim_time_s": 1.9299999568611383,
+      "wall_time_s": 1796286855.6329675
+    },
+    {
+      "index": 20,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0020.jpg",
+      "sim_time_s": 2.029999954625964,
+      "wall_time_s": 1796286856.097783
+    },
+    {
+      "index": 21,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0021.jpg",
+      "sim_time_s": 2.12999995239079,
+      "wall_time_s": 1796286856.5326886
+    },
+    {
+      "index": 22,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0022.jpg",
+      "sim_time_s": 2.229999950155616,
+      "wall_time_s": 1796286856.9874196
+    },
+    {
+      "index": 23,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0023.jpg",
+      "sim_time_s": 2.3299999479204416,
+      "wall_time_s": 1796286857.4359655
+    },
+    {
+      "index": 24,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0024.jpg",
+      "sim_time_s": 2.4299999456852674,
+      "wall_time_s": 1796286857.899809
+    },
+    {
+      "index": 25,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0025.jpg",
+      "sim_time_s": 2.5299999434500933,
+      "wall_time_s": 1796286858.366716
+    },
+    {
+      "index": 26,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0026.jpg",
+      "sim_time_s": 2.629999941214919,
+      "wall_time_s": 1796286858.8322837
+    },
+    {
+      "index": 27,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0027.jpg",
+      "sim_time_s": 2.729999938979745,
+      "wall_time_s": 1796286859.2817912
+    },
+    {
+      "index": 28,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0028.jpg",
+      "sim_time_s": 2.8299999367445707,
+      "wall_time_s": 1796286859.7207978
+    },
+    {
+      "index": 29,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0029.jpg",
+      "sim_time_s": 2.9299999345093966,
+      "wall_time_s": 1796286860.176191
+    },
+    {
+      "index": 30,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0030.jpg",
+      "sim_time_s": 3.0299999322742224,
+      "wall_time_s": 1796286860.6168182
+    },
+    {
+      "index": 31,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_frames/frame_0031.jpg",
+      "sim_time_s": 3.129999930039048,
+      "wall_time_s": 1796286861.0417204
+    }
+  ],
+  "ended_at": "2026-12-03T08:34:21Z",
+  "exit_ok": true
+}

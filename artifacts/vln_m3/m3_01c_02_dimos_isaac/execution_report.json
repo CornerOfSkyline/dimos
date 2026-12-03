@@ -1,0 +1,219 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "issue_number": 23,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/23",
+  "pr_number": 24,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/24",
+  "base_branch": "main",
+  "base_sha": "efaa2214a803e94b3033554ac2a8902b95d26251",
+  "head_sha": "5f06e1f47cc3a00281b30a184e308e30cd9ea139",
+  "implementation_sha": "a8bdfb8f933ce47ab75dfc679643d24996bad5c9",
+  "branch": "task/m3-01c-02-dimos-isaac-integration",
+  "executor": "claude-code",
+  "revision": {
+    "rework": "M3-01C-02-REWORK-03",
+    "authorization": "OPERATOR_AUTHORIZED_MANUAL_REWORK",
+    "reviewed_head_sha": "ce35d6de397feecab29073bbedfa5530e1f8c3ca",
+    "review_url": "https://github.com/CornerOfSkyline/dimos/pull/24#pullrequestreview-6168442101",
+    "task_comment": "https://github.com/CornerOfSkyline/dimos/pull/24#issuecomment-7376431438",
+    "auto_trusted_gate": "BLOCKED (unchanged by operator decision; not used as a pass)",
+    "new_implementation_sha": "a8bdfb8f933ce47ab75dfc679643d24996bad5c9",
+    "new_head_sha": "5f06e1f47cc3a00281b30a184e308e30cd9ea139",
+    "items": {
+      "R3-A": "PASS - three post-invalidation categories; held target=1 TTL, pre-invalidation-commit-completed-after=1 cancel_motion and 1 cancel_turn, new nonzero commits=0; regression test added",
+      "R2-B": "PASS - genuine pending stop (stop_requests > zero_commit_stop_request), zero_snapshot Event barrier, unconfirmed until the real physics-owner zero commit; no timing sleep",
+      "summary_recomputed": "PASS - r2c summary regenerated from unchanged raw JSONL; acceptance_passed=true",
+      "isaac_rerun": "NOT_RUN - no runtime logic changed"
+    }
+  },
+  "execution_environment": {
+    "os": "Ubuntu 22.04.5 (Linux 6.8)",
+    "python": "3.11.16 (Isaac env); 3.12.10 (Dimos venv)",
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA RTX 4090 (GPU 0)"
+  },
+  "execution_start": "2026-12-03T13:14:42Z",
+  "execution_end": "2026-12-03T13:15:06Z",
+  "modified_files": [
+    "dimos/dimos/simulation/isaac_go2/test_native_backend.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/summarize_run.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/test_summarize_run.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/summary.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/*",
+    "docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.md",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "a8bdfb8f933ce47ab75dfc679643d24996bad5c9",
+      "subject": "fix(vln): M3-01C-02-REWORK-03 in-flight classification and barrier test"
+    },
+    {
+      "sha": "5f06e1f47cc3a00281b30a184e308e30cd9ea139",
+      "subject": "test(vln): M3-01C-02-REWORK-03 recomputed evidence"
+    }
+  ],
+  "tests": [
+    {
+      "name": "offline isaac_go2 gate (incl. 24 native-executor tests)",
+      "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
+      "environment": "local dimos venv, no Isaac import",
+      "exit_code": 0,
+      "result": "133 passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/offline_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "summarizer invalidation/fiducial rule tests",
+      "command": "cd artifacts/vln_m3/m3_01c_02_dimos_isaac/tools && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest test_summarize_run.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "8 passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/summarizer_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "navigation/authorization regressions",
+      "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_auth_gate_matrix.py dimos/navigation/experimental/test_execution_adapter.py dimos/navigation/experimental/test_recovery_supervisor.py dimos/navigation/experimental/test_vln_task.py dimos/robot/unitree/go2/test_connection.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "102 passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/regression_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "adapter ruff",
+      "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m ruff check dimos/simulation/isaac_go2/",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "all checks passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/ruff_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "tools ruff",
+      "command": "cd artifacts/vln_m3/m3_01c_02_dimos_isaac/tools && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m ruff check .",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "all checks passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/tools_ruff_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "summary recomputation from unchanged r2c raw JSONL",
+      "command": "cd artifacts/vln_m3/m3_01c_02_dimos_isaac && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python tools/summarize_run.py --out run_rework02 --acceptance acceptance_config.json --summary run_rework02/summary.json",
+      "environment": "local dimos venv over committed raw session records",
+      "exit_code": 0,
+      "result": "acceptance_passed=true; held-target TTL=1; pre-invalidation commit completed after=1 cancel_motion, 1 cancel_turn; lease/disconnect 0; new nonzero commits=0",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/summary_recompute.log",
+      "status": "PASS"
+    },
+    {
+      "name": "live REWORK-02 campaign r2c (unchanged; not rerun)",
+      "command": "see REWORK-02 report: run_integration.py --out run_rework02 --run-id r2c",
+      "environment": "Isaac Sim 5.1 headless + Dimos venv (original run)",
+      "exit_code": 0,
+      "result": "four clean sessions; acceptance_passed=true; no rerun needed because only summarizer/test/report changed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/campaign.log",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "E1",
+      "item": "PR #17 merged; C01 accepted; pinned model/license preflight; verified cached asset",
+      "status": "PASS",
+      "evidence": "unchanged r2c server_record/asset verification"
+    },
+    {
+      "id": "E2",
+      "item": "arm/command/telemetry at native 50 Hz with one physics owner",
+      "status": "PASS",
+      "evidence": "unchanged r2c 1114 steps; owner/lifecycle tests"
+    },
+    {
+      "id": "E3",
+      "item": "motion phases with correct signs; continuous per-step data; corrected yaw",
+      "status": "PASS",
+      "evidence": "unchanged r2c phase/continuous records"
+    },
+    {
+      "id": "E4",
+      "item": "front camera intrinsics/extrinsics/TF; statistical fiducial projection; capture identity",
+      "status": "PASS",
+      "evidence": "unchanged r2c: 66 samples/marker, coverage 1.0, median 0.652-1.112 px, p95 0.790-1.285 px; RGB SHAs match"
+    },
+    {
+      "id": "E5",
+      "item": "stop lifecycle + actual settle; no new nonzero commit after invalidation; honest unconfirmed",
+      "status": "PASS",
+      "evidence": "R3-A categories: TTL held=1; cancel_motion/cancel_turn pre-invalidation commit completed after=1 each; lease/disconnect 0; new nonzero=0; R2-B deterministic barrier test"
+    },
+    {
+      "id": "E6",
+      "item": "cleanup verified; no leftover Isaac/Dimos process; logs retained",
+      "status": "PASS",
+      "evidence": "unchanged r2c exits/sockets; no processes now"
+    },
+    {
+      "id": "E7",
+      "item": "reproducible launch/config; scope restrictions",
+      "status": "PASS",
+      "evidence": "acceptance_config unchanged; reproducible commands"
+    },
+    {
+      "id": "E8",
+      "item": "report/evidence complete; no Agent/VLN/training/real robot/V2/RLinf",
+      "status": "PASS",
+      "evidence": "this report and evidence tree; automatic trusted gate remains BLOCKED and is not claimed as a pass"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.md",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/acceptance_config.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/summarize_run.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/test_summarize_run.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/offline_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/summarizer_tests.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/regression_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/ruff_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/tools_ruff_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/summary_recompute.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework03/file_hashes_gate.txt",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/summary.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/summary_stdout.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/server_steps.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/server_zero_events.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/server/server_steps.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/server/server_zero_events.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/server/server_steps.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/server/server_zero_events.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/server/server_steps.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/server/server_zero_events.json",
+    "docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md"
+  ],
+  "known_issues": [
+    "Automatic trusted-review reader remains BLOCKED by operator decision; this is an operator-authorized manual rework, not an automatic gate pass",
+    "No Isaac campaign rerun; summary recomputed from unchanged committed raw JSONL because the corrections are summarizer/test/report only",
+    "Headless RTF approx 0.21; settle judged in sim time with wall latency reported separately",
+    "Simple static room/fiducials, not a benchmark environment",
+    "Raw front/demo captures and the verified local asset copy are retained on disk but gitignored"
+  ],
+  "blocked_items": [],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

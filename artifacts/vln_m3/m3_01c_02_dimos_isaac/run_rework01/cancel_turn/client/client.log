@@ -1,0 +1,87 @@
+{
+  "mode": "cancel_turn",
+  "phase_records": [
+    {
+      "phase": "turn_pre",
+      "command": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "delta_pos": [
+        -0.018937017768621445,
+        -0.04303480195812881
+      ],
+      "delta_yaw_wrapped": 0.49358112400657994,
+      "start_sim_time_s": 0.2899999935179949,
+      "end_sim_time_s": 1.3299999702721834,
+      "samples": 27
+    }
+  ],
+  "events": [
+    {
+      "name": "cancel_turn",
+      "kind": "cancel",
+      "wall_s": 1796286896.2033582,
+      "monotonic_s": 198397.630465474,
+      "sim_time_s": 1.3299999702721834,
+      "obs_seq": 27,
+      "armed": true,
+      "terminal": false,
+      "last_ack": {
+        "session_epoch": 1,
+        "command_id": "cmd-1-46",
+        "seq": 46,
+        "status": "accepted",
+        "reason": null
+      },
+      "last_watchdog": null
+    },
+    {
+      "name": "cancel_ack",
+      "kind": "cancel",
+      "wall_s": 1796286896.2034593,
+      "monotonic_s": 198397.630565714,
+      "sim_time_s": 1.3299999702721834,
+      "obs_seq": 27,
+      "armed": false,
+      "terminal": true,
+      "last_ack": {
+        "session_epoch": 1,
+        "command_id": "cmd-1-46",
+        "seq": 46,
+        "status": "accepted",
+        "reason": null
+      },
+      "last_watchdog": null,
+      "cancel": {
+        "request_sent": true,
+        "command_id": "stop-1-47",
+        "terminal": true,
+        "last_ack": {
+          "session_epoch": 1,
+          "command_id": "cmd-1-46",
+          "seq": 46,
+          "status": "accepted",
+          "reason": null
+        },
+        "last_observed_rest": false
+      }
+    }
+  ],
+  "camera_checks": {
+    "motion_mad": null,
+    "turn_mad": 71.2704296875,
+    "motion_threshold": 3.0,
+    "motion_passed": null,
+    "turn_passed": true
+  },
+  "landmark_summary": {
+    "samples_with_blob": 59,
+    "best_error_px": 45.04772142998533,
+    "tolerance_px": 60.0,
+    "required": false,
+    "passed": true
+  },
+  "failures": []
+}

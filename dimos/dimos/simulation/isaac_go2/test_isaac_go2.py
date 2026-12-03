@@ -1385,8 +1385,9 @@ class TestSocketLoopback:
             assert infos[-1].frame_id == "camera_optical"
             assert images[-1].data.shape == (36, 64, 3)
             frames = {(t.frame_id, t.child_frame_id) for t in tf[-1].transforms}
-            assert ("base_link", "camera_link") in frames
-            assert ("camera_link", "camera_optical") in frames
+            # REWORK-01: no fabricated camera TF for a backend that did not
+            # measure one; only the server-reported odom->base_link remains.
+            assert frames == {("odom", "base_link")}
             cancel = module.cancel()
             assert cancel["request_sent"] is True
             assert cancel["terminal"] is True  # local latch, not a server claim

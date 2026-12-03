@@ -1,0 +1,56 @@
+{
+  "mode": "disconnect",
+  "phase_records": [
+    {
+      "phase": "disconnect_pre",
+      "command": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "delta_pos": [
+        0.3450947552919388,
+        0.01585617591626942
+      ],
+      "delta_yaw_wrapped": 0.057938160153799156,
+      "start_sim_time_s": 0.2899999935179949,
+      "end_sim_time_s": 1.8099999595433474,
+      "samples": 41
+    }
+  ],
+  "events": [
+    {
+      "name": "disconnect",
+      "kind": "disconnect",
+      "wall_s": 1796293510.3204129,
+      "monotonic_s": 205011.747520818,
+      "sim_time_s": 1.8099999595433474,
+      "obs_seq": 41,
+      "armed": true,
+      "terminal": false,
+      "last_ack": {
+        "session_epoch": 1,
+        "command_id": "cmd-1-71",
+        "seq": 71,
+        "status": "accepted",
+        "reason": null
+      },
+      "last_watchdog": null
+    }
+  ],
+  "camera_checks": {
+    "motion_mad": 20.0848828125,
+    "turn_mad": null,
+    "motion_threshold": 3.0,
+    "motion_passed": true,
+    "turn_passed": null
+  },
+  "landmark_summary": {
+    "samples_with_blob": 41,
+    "best_error_px": 45.22210115306885,
+    "tolerance_px": 60.0,
+    "required": false,
+    "passed": true
+  },
+  "failures": []
+}

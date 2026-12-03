@@ -1,0 +1,219 @@
+{
+  "acceptance_passed": true,
+  "sessions": {
+    "campaign_a": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "camera_geometry": true,
+        "front_motion_change": true,
+        "front_turn_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 9.129999795928597,
+          "request_monotonic_s": 204664.502219292,
+          "zero_commit_sim_s": 9.169999795034528,
+          "zero_commit_monotonic_s": 204664.567978844,
+          "zero_commit_latency_sim_s": 0.03999999910593033,
+          "zero_commit_latency_wall_s": 0.0657508373260498,
+          "settle_sim_time_s": 9.249999793246388,
+          "settle_latency_sim_s": 0.11999999731779099,
+          "settle_latency_wall_s": 0.5036742687225342,
+          "max_linear_after_settle_mps": 0.04130878973537451,
+          "max_angular_after_settle_radps": 0.07962831854820251,
+          "in_flight_physics_steps": [
+            {
+              "sim_time_s": 9.149999795481563,
+              "applied_command": [
+                0.3,
+                0.0,
+                0.0
+              ],
+              "held_from_command_id": "cmd-1-403",
+              "held_from_commit_monotonic_s": 204664.201292492
+            }
+          ],
+          "in_flight_physics_step_count": 1,
+          "new_nonzero_commits": [],
+          "post_invalidation_nonzero_targets": 0,
+          "commit_telemetry_complete": true,
+          "pre_invalidation_linear_mps": 0.25266055967265943,
+          "pre_invalidation_angular_radps": 0.0642583891749382,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "passed": true,
+          "request_sim_time_s": 11.629999740049243,
+          "request_monotonic_s": 204675.814764332,
+          "zero_commit_sim_s": 11.649999739602208,
+          "zero_commit_monotonic_s": 204675.821520355,
+          "zero_commit_latency_sim_s": 0.019999999552965164,
+          "zero_commit_latency_wall_s": 0.006747007369995117,
+          "settle_sim_time_s": 12.109999729320407,
+          "settle_latency_sim_s": 0.47999998927116394,
+          "settle_latency_wall_s": 2.140364646911621,
+          "max_linear_after_settle_mps": 0.04747991964548181,
+          "max_angular_after_settle_radps": 0.01225487980991602,
+          "in_flight_physics_steps": [],
+          "in_flight_physics_step_count": 0,
+          "new_nonzero_commits": [],
+          "post_invalidation_nonzero_targets": 0,
+          "commit_telemetry_complete": true,
+          "pre_invalidation_linear_mps": 0.15788249794126072,
+          "pre_invalidation_angular_radps": 0.07551337778568268,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        }
+      ]
+    },
+    "cancel_motion": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_motion_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.8699999582022429,
+          "request_monotonic_s": 204794.671679765,
+          "zero_commit_sim_s": 1.9099999573081732,
+          "zero_commit_monotonic_s": 204794.717393662,
+          "zero_commit_latency_sim_s": 0.03999999910593033,
+          "zero_commit_latency_wall_s": 0.045705556869506836,
+          "settle_sim_time_s": 2.269999949261546,
+          "settle_latency_sim_s": 0.3999999910593033,
+          "settle_latency_wall_s": 1.818058967590332,
+          "max_linear_after_settle_mps": 0.049817405687368775,
+          "max_angular_after_settle_radps": 0.07121755182743073,
+          "in_flight_physics_steps": [],
+          "in_flight_physics_step_count": 0,
+          "new_nonzero_commits": [],
+          "post_invalidation_nonzero_targets": 0,
+          "commit_telemetry_complete": true,
+          "pre_invalidation_linear_mps": 0.2971522379083783,
+          "pre_invalidation_angular_radps": 0.040375255048274994,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        }
+      ]
+    },
+    "cancel_turn": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_turn_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.3699999693781137,
+          "request_monotonic_s": 204968.547082928,
+          "zero_commit_sim_s": 1.409999968484044,
+          "zero_commit_monotonic_s": 204968.589348888,
+          "zero_commit_latency_sim_s": 0.03999999910593033,
+          "zero_commit_latency_wall_s": 0.04225802421569824,
+          "settle_sim_time_s": 1.649999963119626,
+          "settle_latency_sim_s": 0.2799999937415123,
+          "settle_latency_wall_s": 1.1935019493103027,
+          "max_linear_after_settle_mps": 0.015158980438071781,
+          "max_angular_after_settle_radps": 0.07850769907236099,
+          "in_flight_physics_steps": [],
+          "in_flight_physics_step_count": 0,
+          "new_nonzero_commits": [],
+          "post_invalidation_nonzero_targets": 0,
+          "commit_telemetry_complete": true,
+          "pre_invalidation_linear_mps": 0.04271197056797487,
+          "pre_invalidation_angular_radps": 0.15895120799541473,
+          "precondition": {
+            "min_linear_mps": 0.0,
+            "min_angular_radps": 0.1,
+            "passed": true
+          }
+        }
+      ]
+    },
+    "disconnect": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_motion_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.8299999590963125,
+          "request_monotonic_s": 205011.754125321,
+          "zero_commit_sim_s": 1.8499999586492777,
+          "zero_commit_monotonic_s": 205011.77427774,
+          "zero_commit_latency_sim_s": 0.019999999552965164,
+          "zero_commit_latency_wall_s": 0.020145654678344727,
+          "settle_sim_time_s": 2.1899999510496855,
+          "settle_latency_sim_s": 0.35999999195337296,
+          "settle_latency_wall_s": 1.6863677501678467,
+          "max_linear_after_settle_mps": 0.048105416346104296,
+          "max_angular_after_settle_radps": 0.08391306549310684,
+          "in_flight_physics_steps": [],
+          "in_flight_physics_step_count": 0,
+          "new_nonzero_commits": [],
+          "post_invalidation_nonzero_targets": 0,
+          "commit_telemetry_complete": true,
+          "pre_invalidation_linear_mps": 0.30475638080132955,
+          "pre_invalidation_angular_radps": 0.027963440865278244,
+          "precondition": {
+            "min_linear_mps": 0.1,
+            "min_angular_radps": 0.0,
+            "passed": true
+          }
+        }
+      ]
+    }
+  },
+  "global_checks": {
+    "all_sessions_present": true,
+    "asset_verified": true,
+    "calibration_from_isaac": true,
+    "camera_axis_forward": true,
+    "all_required_stop_scenarios": true
+  }
+}

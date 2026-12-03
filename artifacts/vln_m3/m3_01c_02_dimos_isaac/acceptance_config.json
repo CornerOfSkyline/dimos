@@ -1,0 +1,42 @@
+{
+  "task": "M3-01C-02-REWORK-02",
+  "declared_before_run": true,
+  "stop": {
+    "linear_mps": 0.05,
+    "angular_radps": 0.1,
+    "settle_window_sim_s": 1.0,
+    "settle_window_wall_s": 20.0,
+    "confirm_steps": 5,
+    "pre_cancel_linear_mps": 0.1,
+    "pre_cancel_angular_radps": 0.1
+  },
+  "camera": {
+    "landmark_tolerance_px": 60.0,
+    "motion_mad_min": 3.0,
+    "turn_mad_min": 3.0,
+    "validation_phases": [
+      "stand",
+      "forward"
+    ],
+    "safe_margin_px": 5.0,
+    "min_samples_per_fiducial": 20,
+    "min_detection_coverage": 0.85,
+    "max_median_error_px": 10.0,
+    "max_p95_error_px": 20.0
+  },
+  "scenarios": {
+    "campaign_a": [
+      "command_ttl_expired",
+      "lease_expired"
+    ],
+    "cancel_motion": [
+      "stop"
+    ],
+    "cancel_turn": [
+      "stop"
+    ],
+    "disconnect": [
+      "disconnect"
+    ]
+  }
+}
