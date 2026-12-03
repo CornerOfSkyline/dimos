@@ -1,140 +1,110 @@
-# M3-02B execution report — atomic observation envelope and binding
+# M3-02B-REWORK-01 execution report — bounded observation closure
 
-- **Task**: M3-02B-OBSERVATION-CONTRACT (Issue #27; parent M3-02 Issue #25)
-- **PR**: #28 (https://github.com/CornerOfSkyline/dimos/pull/28)
+- **Task**: M3-02B-OBSERVATION-CONTRACT / REWORK-01 (Issue #27, PR #28)
 - **Branch**: `task/m3-02b-observation-contract`
-- **Base**: `main` @ `a5ab36117abeaecfb72f265b8cef1abdb4950cb0` (PR #26 merge)
-- **Implementation SHA**: `735518e45d279c65af60cd607228da1f522a237a`
-- **Head SHA (report convention)**: `735518e45d279c65af60cd607228da1f522a237a`
+- **Base**: `main` @ `a5ab36117abeaecfb72f265b8cef1abdb4950cb0`
+- **Reviewed Head**: `1f42a5b3aaa72ff682c8aba15e29398c9c29abf0`
+- **New Implementation SHA**: `770ba603f356a3e1dc303e26cadeddd96e788a9e`
+- **New Head SHA (report convention)**: `770ba603f356a3e1dc303e26cadeddd96e788a9e`
 - **Execution Status**: **REVIEW_READY**
 - **Merge Authorization**: NOT AUTHORIZED
-- **Authorization**: operator instruction of 2026-12-03 authorized M3-02B on
-  the post-merge main, with one static Isaac observation capture allowed and
-  **no nonzero velocity command**. Issue #27 was created as a standard task
-  issue and `start_task.py 27` prepared the branch; no manual bypass was
-  needed this time.
+- **Authorization**: `OPERATOR_AUTHORIZED_MANUAL_REWORK`; the automatic
+  trusted-reviewer identity gate remains unchanged and was not used as a pass.
+- **Review**: https://github.com/CornerOfSkyline/dimos/pull/28#issuecomment-7395797439
 
-## Outcome
+## REWORK-01 scope and result
 
-M3-02B delivered the embodied observation contract and binding:
+The review's four bounded findings were closed without protocol, server,
+native-backend, control-policy or live-simulation changes:
 
-1. `dimos/simulation/isaac_go2/observation.py` — `ObservationEnvelope`,
-   `ObservationGate` and the input gate. One accepted server event produces
-   one atomic envelope; no joining of latest independent streams.
-2. `connection.py` — publishes `observation: Out[ObservationEnvelope]` from
-   the same event as `color_image`/`odom`/`tf`/`camera_info`, after the image.
-   The envelope carries the exact image SHA-256, so consumers bind the image
-   by content.
-3. Rejection of missing, stale, duplicate, out-of-order, cross-session and
-   mismatched observations with explicit reasons; the input gate additionally
-   rejects stale, repeated, session-changed and unbound images.
-4. RGB channel order verified offline (C02 keyframe + projected fiducials)
-   and live (three static frames, all three fiducials channel-dominant).
-5. Offline tests use the committed C02 campaign records first: all 331
-   `campaign_a` observations join the client images exactly; the keyframe
-   (observation seq 4) builds a complete envelope.
-6. One static Isaac capture (no arm, no velocity): 40/40 envelopes, 0
-   rejections, 0 commands, 40/40 server observation joins, 40/40 camera-seq
-   offline joins, server exit 0, socket removed.
-
-The `dimos.isaac_go2/0.3.1` wire contract and the server/native backend were
-not modified. The wire has no camera capture sequence or server publish
-timestamp; the envelope records both as `None` with explicit source strings
-and never relabels capture time.
-
-## Source availability (verified before implementation)
-
-| Field | Wire source | Envelope |
-|---|---|---|
-| server identity | welcome `server_id` | preserved |
-| session epoch / observation seq | observation frame | preserved |
-| camera capture wall/sim | observation `wall_time_s`/`sim_time_s` (native backend sets from `rgb_snapshot`) | preserved as capture clocks |
-| camera capture sequence | **absent on wire** | `None` + `capture_seq_source` |
-| server publish wall | **absent on wire** | `None` + `publish_time_source` |
-| receipt wall / monotonic | client | preserved |
-| client publish wall | Dimos connection | preserved |
-| RGB bytes/hash | observation `rgb.raw` | SHA-256; no bytes in envelope |
-| pose / TF / calibration | observation frame | bound, timestamp-checked |
-| fresh / stale_s / observed_rest | observation `health` | preserved and gated |
-
-## Acceptance matrix (Issue #27)
-
-| ID | Condition | Status | Evidence |
+| ID | Finding | Correction | Status |
 |---|---|---|---|
-| B1 | One record per accepted event; coherent envelope | **PASS** | `observation.py`; 28 tests; live 40/40 |
-| B2 | server/session/seq, capture wall+sim, wall, monotonic receipt preserved; capture time not relabelled | **PASS** | envelope fields + source strings; live samples |
-| B3 | RGB/hash, pose, TF, CameraInfo bound from the same event | **PASS** | keyframe envelope + live server-observation join 40/40 |
-| B4 | RGB channel order verified; wrong order fails closed | **PASS** | C02 projected-fiducial test; live color checks; unit test |
-| B5 | missing/stale/duplicate/out-of-order/cross-session/mismatched rejected | **PASS** | rejection matrix test (transport + input) |
-| B6 | stable traceable observation interface for future model input | **PASS** | envelope + observation stream + input gate + CBOR round-trip |
-| B7 | offline tests use C02 data first | **PASS** | 331/331 join; keyframe seq 4 |
-| B8 | at most one static Isaac capture; no nonzero velocity; clean shutdown; validated | **PASS** | `run/static/session.json`, 0 commands, exit 0 |
-| B9 | no protocol/control change, no model inference, scope guardrails | **PASS** | diff list; report |
+| R1 | Production publication bypassed the gate | `IsaacGo2Connection.start()` installs one `ObservationGate` after the verified welcome (negotiated RGB dimensions, explicit `bind_session`). `_publish_observation()` validates **before** publishing any observation-derived stream; a rejected event publishes no envelope/streams, clears motion readiness via `note_observation_rejected`, and records the reason/counters in `status()`. The run/generation context is snapshotted under the core lock and labelled client receipt context. Stub-core and real-socket tests cover invalid events, gaps, repeats, duplicate captures and no partial model record. | **PASS** |
+| R2 | Capture identity was confused with content identity | `capture_id = (server, epoch, capture wall, capture sim)` is separate from the image SHA. Same pixels at a new capture are accepted as a real new observation (`content_repeat`); the same capture at a new observation seq is flagged `capture_duplicate`; the same capture with different bytes is rejected; capture-clock regression beyond 50 ms wall / 1 µs sim is rejected. Server identity is tracked separately from the integer epoch; only an explicit `bind_session()` resets state; an invalid event cannot reset valid state. No wire field is fabricated (`capture_seq`, server publish time = `None` + source). | **PASS** |
+| R3 | Input gate was only a caller boolean | `ObservationBinder` buffers images/envelopes (bounded, 64) and binds the exact RGB bytes to the envelope in either arrival order. It verifies SHA-256, dimensions, byte count, `RGB` format, camera frame id, image timestamp = capture wall, monotonic receipt age (local clock), wall capture age/future skew, server/epoch, optional run context, fixture backend, duplicate consumption (envelope or capture identity within tolerance) and duplicate captures. A consumed capture cannot be silently reused; every rejection carries identity. | **PASS** |
+| R4 | Static tool/evidence rigor | The tool now binds the session, audits actually sent frames (only `hello`), requires the requested sample count and zero unexpected rejects, and performs positive **and** R/B-swap negative color checks on every saved frame. The existing static raw data is preserved unmodified and re-verified offline (counts, joins, zero nonzero applied targets, positive/negative color). No new live Isaac run was performed (not authorized). | **PASS** |
 
-## Tests and checks (real executions)
+## Tests and gates (real executions)
 
-| # | Check | Command | Result | Log |
-|---|---|---|---|---|
-| 1 | isaac_go2 offline gate (existing + new) | `pytest dimos/simulation/isaac_go2/ -q` | **161 passed** | `logs/offline_gate.log` |
-| 2 | observation contract tests | `pytest .../test_observation.py -q` | **28 passed** | `logs/observation_tests.log` |
-| 3 | package ruff | `ruff check dimos/simulation/isaac_go2/` | all checks passed | `logs/ruff.log` |
-| 4 | tools ruff | `ruff check .` in the evidence tools | all checks passed | `logs/tools_ruff.log` |
-| 5 | one static Isaac capture | `run_static_capture.py --max-observations 40` | **PASS** (exit 0) | `logs/static_capture_stdout.log`, `run/static/session.json` |
-| 6 | report schema validation | `validate_report.py` | PASS (run after the report commit) | completion reply |
-| 7 | real VLN model inference | — | **NOT_RUN** (not authorized) | — |
-| 8 | robot motion / nonzero command | — | **NOT_RUN** (not authorized; never sent) | — |
+| # | Check | Result | Log |
+|---|---|---|---|
+| 1 | `pytest dimos/simulation/isaac_go2/ -q` | **171 passed** | `logs_rework01/offline_gate.log` |
+| 2 | observation contract tests | **38 passed** | `logs_rework01/observation_tests.log` |
+| 3 | navigation/authorization regressions | **102 passed** | `logs_rework01/regression_gate.log` |
+| 4 | package ruff | all checks passed | `logs_rework01/ruff_gate.log` |
+| 5 | tools ruff | all checks passed | `logs_rework01/tools_ruff_gate.log` |
+| 6 | committed static evidence re-verification | 1 passed | `logs_rework01/static_evidence_verification.log` |
+| 7 | real-socket production-path integration | 1 passed | `logs_rework01/socket_integration.log` |
+| 8 | report schema validation | PASS (after report commit) | completion reply |
+| 9 | real VLN model inference | **NOT_RUN** (not authorized) | — |
+| 10 | Isaac live run | **NOT_RUN** (not authorized this round) | — |
+| 11 | robot motion / nonzero velocity | **NOT_RUN** (never sent) | — |
 
-## Static capture details (`run/static/session.json`)
+## REWORK-01 test coverage highlights
 
-- server id `470a4344cdde4a4f9286c397c0d12613`, epoch 1; server exit 0,
-  socket removed, session 34.1 s (including Isaac start/stop), capture 6.3 s.
-- 40 observations received; **40 envelopes accepted; 0 rejected**; seq 0–39;
-  0 gaps; 0 repeated captures.
-- **0 commands sent**, 0 nonzero; no arm, renew or stop; only `hello`.
-- Capture age at receipt 7.7–16.1 ms (median 8.9 ms).
-- 3 saved raw RGB frames; all three fiducials visible and channel-dominant
-  in each (red 230,116; blue 159,69; magenta 198,53 at seq 0).
-- Camera-seq offline join 40/40 by exact `(capture wall, capture sim, sha256)`;
-  camera seq 3,5,7,… (50 Hz camera vs 20 Hz observation).
-- Server observation join 40/40 on seq/hash/sim/wall/fresh.
-- The 40 `envelopes.jsonl` records carry `capture_seq=null` and
-  `server_publish_wall_time_s=null` throughout; no fabricated clock.
+- **C02 replay**: 331/331 observation ↔ image joins; keyframe envelope
+  (seq 4, schema v2, `capture_id`); projected-fiducial RGB positive check and
+  an R/B-swap negative counterexample on the exact wire bytes.
+- **Gate**: explicit session binding; cross-server same-epoch rejection;
+  explicit re-bind; gaps; same content/new capture accepted; same capture/new
+  seq flagged; same capture/different bytes rejected; clock regression;
+  duplicate/out-of-order; full rejection matrix; resolution/camera-TF; repeated
+  content policy.
+- **Binder**: both arrival orders; duplicate consumption; capture-duplicate
+  input; new-capture content repeat allowed; unbound/mismatched frame/time/
+  format; wrong server/epoch; fixture rejection; monotonic stale/rollback;
+  wall stale/future; run-context mismatch; unknown envelope identity.
+- **Production path**: stub-core publication (valid/invalid/gap/repeat/
+  duplicate/no partial stream) and a real Unix-socket integration test against
+  the actual `IsaacGo2Connection` module.
+- **Static evidence**: 40 requested = accepted, 0 rejects, 0 commands, exact
+  camera-seq and server-observation joins, zero nonzero applied targets,
+  positive color checks and swap-negative checks on the preserved raw frames.
+- **CBOR**: envelope crosses the worker boundary preserving identity/capture
+  id and carrying no raw bytes.
+
+## Preserved static evidence and its limitation
+
+The previously authorized static capture (40 observations, no arm, no
+velocity) remains byte-identical in `run/static/`. It was produced by the
+pre-rework tool, which used `IsaacGo2ClientCore` + gate directly rather than
+the module Out path. That limitation is recorded; the data is re-verified
+offline with the tightened rules. The new sent-frame audit applies to future
+runs; the old run's no-command state is evidenced by `commands_sent=0`, no
+arm/renew/stop, and zero nonzero applied targets in the server step records.
 
 ## Evidence
 
 - `artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md`
-- `artifacts/vln_m3/m3_02b_observation_contract/logs/`
-- `artifacts/vln_m3/m3_02b_observation_contract/run/static/`
+- `artifacts/vln_m3/m3_02b_observation_contract/logs_rework01/`
+- `artifacts/vln_m3/m3_02b_observation_contract/run/static/` (unchanged)
 - `docs/engineering/M3_02B_OBSERVATION_CONTRACT.md`
 - code: `dimos/dimos/simulation/isaac_go2/{observation.py,connection.py,test_observation.py}`
 
 ## Known issues / notes
 
-- The v0.3.1 wire has no camera capture sequence and no server publish time.
-  They are recorded as unavailable; the camera sequence in the live evidence
-  is an offline join annotation only. The wire contract was not expanded.
-- `armed_run_id=None` in the authorized run (no arm). The arm/generation
-  context fields are pass-through receipt-time values; they were not
-  exercised live because arm is motion authorization and was not authorized.
-- The live run was healthy (no stale/duplicate/out-of-order frames), so those
-  rejection paths are proven by the offline tests rather than induced on the
-  live server. Inducing wire faults was outside scope.
-- The fake-backend socket test uses the fixture RGB; native RGB order is
-  proven by the C02 keyframe projection and the live static capture.
+- The v0.3.1 wire has no camera capture sequence or server publish timestamp;
+  both remain `None` with explicit sources. The camera sequence in the static
+  evidence is an offline join annotation only.
+- No live arm context was exercised; the binder supports an explicit
+  run-context requirement for M3-02C.
+- The old static run was healthy; rejection/regression paths are proven by
+  offline and socket tests, not by inducing live faults.
 - No model inference, no motion, no training, no RLinf, no real robot, no V2,
   no PR #11/#12 changes, no branch deletion, no merge.
 
 ## Required user actions
 
-- Independent review of the M3-02B PR; merge remains NOT AUTHORIZED.
-- Authorize M3-02C (model adapter / isolated inference) separately; the
-  ActiveVLN rights position remains a precondition.
-- M3-02D must use the carry-forward design corrections (Isaac-specific
+- Independent review of the new head; merge remains NOT AUTHORIZED.
+- M3-02C remains separately authorized (ActiveVLN fixture inference and the
+  recorded rights position).
+- M3-02D must follow the carry-forward design corrections (Isaac-specific
   micro-action executor with measured odometry; no unconditional
   `stop_movement` → terminal cancel; no blind combined-Twist decomposition).
 
 ## Scope compliance
 
-No wire-protocol or control-policy change, no model inference, no training,
-no RLinf, no real robot, no V2, no PR #11/#12 changes, no branch deletion,
-no merge. The static capture sent no arm/renew/stop/velocity command.
+No `protocol.py`/`server.py`/`native_backend.py` change, no control-policy
+change, no model inference, no motion/nonzero velocity, no training, no
+RLinf, no real robot, no V2, no PR #11/#12 changes, no branch deletion, no
+merge.
