@@ -1,0 +1,89 @@
+# M3-02A source inventory (static inspection at 461540377dbf28d8351a91a35f5b9413c49cb3ea)
+# date: 2026-12-03T21:39:39+08:00
+
+## ActiveVLN streams/config/lifecycle
+346:    color_image: In[Image]
+347:    odom: In[PoseStamped]
+352:    global_costmap: In[OccupancyGrid]
+358:    tele_cmd_vel: Out[Twist]
+406:    @skill(uses=[CAP_MOVEMENT])
+474:    @skill(uses=[CAP_MOVEMENT], lifecycle="background")
+
+## ActiveVLN navigation + PD publish
+417:        self._navigation.cancel_goal()
+523:            self._navigation.cancel_goal()
+1181:        skill.tele_cmd_vel.publish(Twist(linear=Vector3(v, 0.0, 0.0), angular=Vector3(0.0, 0.0, w)))
+
+## StreamVLN streams/lifecycle/navigation/wire
+94:    server_url: str = "http://localhost:5801/eval_vln"
+193:    color_image: In[Image]
+194:    odom: In[PoseStamped]
+197:    global_costmap: In[OccupancyGrid]
+200:    tele_cmd_vel: Out[Twist]
+240:    @skill(uses=[CAP_MOVEMENT])
+252:        self._navigation.cancel_goal()
+286:    @skill(uses=[CAP_MOVEMENT], lifecycle="background")
+334:            self._navigation.cancel_goal()
+
+## Isaac connection contract
+123:    def arm(self, run_id: str, lease_ttl_s: float = 2.0) -> str:
+131:                                    run_id=run_id, lease_ttl_s=lease_ttl_s,
+135:    def renew(self) -> None:
+358:                raise IsaacGo2ConnectionError("combined-axis command is not allowed")
+380:    def send_stop(self) -> str:
+432:class IsaacGo2ConnectionConfig(ModuleConfig):
+437:    lease_ttl_s: float = 2.0
+449:    cmd_vel: In[Twist]
+451:    authority: SimulationAuthority
+584:    def arm(self, run_id: str) -> dict[str, Any]:
+592:            self._core.arm(run_id, self.config.lease_ttl_s)
+601:    def renew(self) -> dict[str, Any]:
+614:    def cancel(self) -> dict[str, Any]:
+
+## Isaac server reset (not on the wire)
+280:    def reset(self) -> int:
+
+## MovementManager
+56:    clicked_point: In[PointStamped]
+57:    nav_cmd_vel: In[Twist]
+58:    tele_cmd_vel: In[Twist]
+62:    cmd_vel: Out[Twist]
+63:    stop_movement: Out[Bool]
+
+## NavigationInterfaceSpec
+23:    def set_goal(self, goal: PoseStamped) -> bool: ...
+24:    def get_state(self) -> NavigationState: ...
+25:    def is_goal_reached(self) -> bool: ...
+26:    def cancel_goal(self) -> bool: ...
+
+## Blueprint composition
+41:from dimos.navigation.experimental.active_vln import active_vln_skill
+42:from dimos.navigation.experimental.stream_vln import stream_vln_skill
+43-from dimos.robot.unitree.go2.blueprints.agentic._common_agentic import _common_agentic
+44-from dimos.robot.unitree.go2.blueprints.smart.unitree_go2_spatial import unitree_go2_spatial
+45-
+46:_vln_skill = stream_vln_skill if global_config.vln_policy == "streamvln" else active_vln_skill
+47-
+48:unitree_go2_agentic_vln = autoconnect(
+49-    unitree_go2_spatial,
+50-    McpServer.blueprint(),
+51-    Agent.blueprint(),
+52-    _common_agentic,
+53:    _vln_skill,
+54-)
+55-
+56-# The original name keeps working (it is this same composition).
+57-unitree_go2_agentic_activevln = unitree_go2_agentic_vln
+21:from dimos.mapping.costmapper import CostMapper
+33:from dimos.navigation.go2.loop_closure.module import PGOVoxelMapper
+34:from dimos.navigation.go2.replanning_a_star.module import ReplanningAStarPlanner
+35:from dimos.navigation.movement_manager.movement_manager import MovementManager
+44:    PGOVoxelMapper.blueprint(emit_every=5),
+45:    CostMapper.blueprint(),
+46:    ReplanningAStarPlanner.blueprint(),
+49:    MovementManager.blueprint(),
+55:    PGOVoxelMapper.blueprint(emit_every=5, save_map=True, map_file="map_go2"),
+
+## Test counts (historical, not rerun)
+57:| `cd dimos && .venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py` | **45 PASS / 0 FAIL / 0 BLOCKED**（无 GPU mock：解析、合并、拒收、抓线指令/reset/BGR、PD 含卡死/odom 丢失/紧急停止/放大平台收敛、实例隔离、脚本化策略回合、每异常路径零速） |
+58:| `.venv/bin/python -m dimos.navigation.experimental.active_vln.demo_vln_motion_check --out ../artifacts/vln_m0/basic_actions` | **6 PASS / 0 FAIL**（MuJoCo 实机闭环，odom 证据） |
