@@ -1,0 +1,76 @@
+{
+  "checkpoint": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/checkpoint.pt",
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "checkpoint_iter": 299,
+  "actor_layers": [
+    [
+      "0.weight",
+      [
+        128,
+        48
+      ]
+    ],
+    [
+      "0.bias",
+      [
+        128
+      ]
+    ],
+    [
+      "2.weight",
+      [
+        128,
+        128
+      ]
+    ],
+    [
+      "2.bias",
+      [
+        128
+      ]
+    ],
+    [
+      "4.weight",
+      [
+        128,
+        128
+      ]
+    ],
+    [
+      "4.bias",
+      [
+        128
+      ]
+    ],
+    [
+      "6.weight",
+      [
+        12,
+        128
+      ]
+    ],
+    [
+      "6.bias",
+      [
+        12
+      ]
+    ]
+  ],
+  "obs_dim": 48,
+  "action_dim": 12,
+  "exported_policy": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt",
+  "exported_policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "exported_policy_bytes": 174356,
+  "forward_input_shape": [
+    1,
+    48
+  ],
+  "forward_output_shape": [
+    1,
+    12
+  ],
+  "finite": true,
+  "max_abs_diff_vs_actor": 0.0,
+  "exporter": "/home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages/isaaclab/source/isaaclab_rl/isaaclab_rl/rsl_rl/exporter.py",
+  "torch": "2.7.0+cu128"
+}

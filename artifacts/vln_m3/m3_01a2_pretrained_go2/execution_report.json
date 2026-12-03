@@ -1,0 +1,203 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01A2-PRETRAINED-GO2-PROVISIONING",
+  "issue_number": 19,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/19",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "3ef7de046cf973b99950942e85254af368943d9f",
+  "head_sha": "3377529859d55d8236b195c4fd70bf7fcd05128b",
+  "implementation_sha": "3377529859d55d8236b195c4fd70bf7fcd05128b",
+  "branch": "task/m3-01a2-pretrained-go2-provisioning",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.11.16 (vln_isaac51)",
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "torch": "2.7.0+cu128",
+    "rsl_rl": "3.0.1",
+    "git": "2.34.1",
+    "gh": "2.4.0"
+  },
+  "execution_start": "2026-12-02T22:50:00Z",
+  "execution_end": "2026-12-03T04:10:00Z",
+  "modified_files": [
+    "docs/engineering/M3_01A2_PRETRAINED_GO2_PROVISIONING.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/provisioning.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/inspect_checkpoint.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/inspect_state_dict.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/export_policy.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/smoke_policy.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/SHA256SUMS.txt",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/go2__init__.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/go2_flat_env_cfg.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/go2_rough_env_cfg.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/go2_rsl_rl_ppo_cfg.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/velocity_env_cfg.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_assets_unitree.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_rl_exporter.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_rl_pretrained_checkpoint.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_LICENSE.txt",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/checkpoint.headers.txt",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/download_verify.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/inspect_checkpoint.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/inspect_state_dict.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/export_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/smoke_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/verify_policy.py",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/effective_config.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_v2.3.2_README.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaacsim_5.1_additional_materials_license.html",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaacsim_5.1_additional_materials_license.txt"
+  ],
+  "commits": [
+    {
+      "sha": "9feecd23455a61ec7e5f309582bd899c0152a93d",
+      "subject": "feat(vln): M3-01A2 provision NVIDIA Isaac Lab Go2 flat checkpoint"
+    },
+    {
+      "sha": "3377529859d55d8236b195c4fd70bf7fcd05128b",
+      "subject": "fix(vln): M3-01A2 license, pre-load hash and equivalence closure"
+    }
+  ],
+  "tests": [
+    {
+      "name": "checkpoint download and integrity",
+      "command": "curl -sSL --fail -D headers -o checkpoint.pt <verified NVIDIA URL>; sha256sum; md5sum",
+      "environment": "local network, read-only official asset",
+      "exit_code": 0,
+      "result": "983322 bytes; MD5 50f9fe1f7ae965ab3e7dc975156f3adb matches S3 ETag; SHA-256 47ccb204...f40c50439",
+      "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/download_verify.log",
+      "status": "PASS"
+    },
+    {
+      "name": "checkpoint format inspection",
+      "command": "vln_isaac51 python tools/inspect_checkpoint.py + tools/inspect_state_dict.py",
+      "environment": "vln_isaac51, CPU, no Kit/Isaac import",
+      "exit_code": 0,
+      "result": "TorchScript load fails as expected; rsl_rl training checkpoint dict, iter 299, actor 48->128->128->128->12",
+      "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/inspect_checkpoint.log",
+      "status": "PASS"
+    },
+    {
+      "name": "official TorchScript export",
+      "command": "vln_isaac51 python tools/export_policy.py --checkpoint ... --out-dir .../exported",
+      "environment": "vln_isaac51, CPU, official isaaclab_rl exporter loaded by file path",
+      "exit_code": 0,
+      "result": "policy.pt 174356 bytes SHA-256 2a41b2ca...a6cda; 48->12; max abs diff vs actor 0.0",
+      "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/export_policy.log",
+      "status": "PASS"
+    },
+    {
+      "name": "offline inference smoke",
+      "command": "vln_isaac51 python tools/smoke_policy.py .../exported/policy.pt",
+      "environment": "vln_isaac51, CPU, no Kit",
+      "exit_code": 0,
+      "result": "finite/deterministic 12-dim outputs for zeros/ones/random/uniform 48-dim inputs",
+      "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/smoke_policy.log",
+      "status": "PASS"
+    },
+    {
+      "name": "pre-load hash verification and fixed-seed equivalence",
+      "command": "vln_isaac51 python tools/verify_policy.py --checkpoint ... --policy ... --exporter ...",
+      "environment": "vln_isaac51, CPU, no Kit",
+      "exit_code": 0,
+      "result": "pinned checkpoint/policy/exporter SHA-256 checked before load (weights_only=True); fixed-seed 1/64/256 batches fit 48->12 finite; max diff vs actor 0.0; no re-export",
+      "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+      "status": "PASS"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.json",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "strict schema + git-object/ancestry + evidence + head-consistency valid",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "C1",
+      "item": "baseline verified; isolated branch/worktree",
+      "status": "PASS",
+      "evidence": "main 3ef7de0; dedicated worktree dimos_ws-m3-01a2"
+    },
+    {
+      "id": "C2",
+      "item": "exact artifact downloaded; size and SHA-256 recorded",
+      "status": "PASS",
+      "evidence": "provisioning.json; logs/download_verify.log; headers"
+    },
+    {
+      "id": "C3",
+      "item": "license/provenance recorded; framework vs asset terms distinguished; not Unitree official; no redistribution assumed",
+      "status": "PASS",
+      "evidence": "config/isaaclab_v2.3.2_README.md; config/isaacsim_5.1_additional_materials_license.txt; config/isaaclab_LICENSE.txt; doc section 2"
+    },
+    {
+      "id": "C4",
+      "item": "format identified; pinned hashes checked before load; fixed-seed equivalence; official export retained",
+      "status": "PASS",
+      "evidence": "logs/verify_policy.log; logs/export_policy.log; logs/smoke_policy.log"
+    },
+    {
+      "id": "C5",
+      "item": "deployment config identity archived; resolved joint order deferred to C01",
+      "status": "PASS",
+      "evidence": "config/effective_config.json + SHA256SUMS.txt"
+    },
+    {
+      "id": "C6",
+      "item": "provisioning path/re-fetch recorded; no training; no benchmark dependency",
+      "status": "PASS",
+      "evidence": "doc section 5; provisioning.json flags"
+    },
+    {
+      "id": "C7",
+      "item": "evidence complete; scope restrictions respected",
+      "status": "PASS",
+      "evidence": "this report + logs/hashes"
+    },
+    {
+      "id": "C8",
+      "item": "M3-01C handoff updated; live gate separately authorized",
+      "status": "PASS",
+      "evidence": "doc section 6; live still NOT_RUN"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/execution_report.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/provisioning.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/SHA256SUMS.txt",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/download_verify.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/checkpoint.headers.txt",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/inspect_checkpoint.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/inspect_state_dict.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/export_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/smoke_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/export_policy.py",
+    "docs/engineering/M3_01A2_PRETRAINED_GO2_PROVISIONING.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/effective_config.json",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaaclab_v2.3.2_README.md",
+    "artifacts/vln_m3/m3_01a2_pretrained_go2/config/isaacsim_5.1_additional_materials_license.txt"
+  ],
+  "known_issues": [
+    "The artifact is NVIDIA-published, not Unitree official; it is used under explicit operator approval.",
+    "Checkpoint/asset use is governed by the proprietary NVIDIA Isaac Sim Additional Software and Materials License; this project does not redistribute or sublicense the checkpoint. Future redistribution would require separate rights-holder approval.",
+    "The published checkpoint is an rsl_rl training checkpoint; the deployable policy is the official-exporter TorchScript policy.pt produced here (no training).",
+    "Exact Go2 joint ordering/defaults and the command-term override are deferred to the C01 native smoke; the archived config records the effective values and name patterns.",
+    "No simulation rollout was performed in A2 (offline inference only); live Kit launch, policy rollout and stop/settling remain M3-01C."
+  ],
+  "blocked_items": [
+    "M3-01C live Isaac integration \u2014 separate authorization required; not executed"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

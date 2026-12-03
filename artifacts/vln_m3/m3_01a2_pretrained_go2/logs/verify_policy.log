@@ -1,0 +1,79 @@
+{
+  "ok": true,
+  "checkpoint": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/checkpoint.pt",
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt",
+  "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "exporter_sha256": "9f58909058b969923921d1ea052f912eb1ae3f7ecbe3d947164c06b584737e16",
+  "checkpoint_iter": 299,
+  "torch": "2.7.0+cu128",
+  "cases": {
+    "zeros_1": {
+      "input_shape": [
+        1,
+        48
+      ],
+      "output_shape": [
+        1,
+        12
+      ],
+      "shapes_ok": true,
+      "finite": true,
+      "max_abs_diff_vs_actor": 0.0
+    },
+    "ones_1": {
+      "input_shape": [
+        1,
+        48
+      ],
+      "output_shape": [
+        1,
+        12
+      ],
+      "shapes_ok": true,
+      "finite": true,
+      "max_abs_diff_vs_actor": 0.0
+    },
+    "randn_1": {
+      "input_shape": [
+        1,
+        48
+      ],
+      "output_shape": [
+        1,
+        12
+      ],
+      "shapes_ok": true,
+      "finite": true,
+      "max_abs_diff_vs_actor": 0.0
+    },
+    "randn_64": {
+      "input_shape": [
+        64,
+        48
+      ],
+      "output_shape": [
+        64,
+        12
+      ],
+      "shapes_ok": true,
+      "finite": true,
+      "max_abs_diff_vs_actor": 0.0
+    },
+    "uniform_256": {
+      "input_shape": [
+        256,
+        48
+      ],
+      "output_shape": [
+        256,
+        12
+      ],
+      "shapes_ok": true,
+      "finite": true,
+      "max_abs_diff_vs_actor": 0.0
+    }
+  },
+  "reexported": false
+}
+EXIT_CODE=0
