@@ -7,8 +7,8 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/17",
   "base_branch": "main",
   "base_sha": "3ef7de046cf973b99950942e85254af368943d9f",
-  "head_sha": "82d232b042bef2274a4693e0ff9a3fcd3811c2b4",
-  "implementation_sha": "82d232b042bef2274a4693e0ff9a3fcd3811c2b4",
+  "head_sha": "9ed4d4473fbaefb76acbc4bf02fadcaca45303bc",
+  "implementation_sha": "16df7e2c25d93d35f50321086f7e446ff32156fd",
   "branch": "task/m3-01b-isaac-go2-connection",
   "executor": "claude-code",
   "execution_environment": {
@@ -19,7 +19,7 @@
     "ruff": "0.14.3"
   },
   "execution_start": "2026-12-02T13:40:00Z",
-  "execution_end": "2026-12-03T03:40:00Z",
+  "execution_end": "2026-12-03T04:40:00Z",
   "modified_files": [
     "dimos/dimos/simulation/isaac_go2/__init__.py",
     "dimos/dimos/simulation/isaac_go2/protocol.py",
@@ -46,7 +46,10 @@
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.1.log",
-    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1.txt"
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1.txt",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1_final.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1_final.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1_final.txt"
   ],
   "commits": [
     {
@@ -76,6 +79,14 @@
     {
       "sha": "82d232b042bef2274a4693e0ff9a3fcd3811c2b4",
       "subject": "fix(sim): M3-01B REWORK-01 follow-up \u2014 lease zeroing, dispatch atomicity, ACK correlation"
+    },
+    {
+      "sha": "16df7e2c25d93d35f50321086f7e446ff32156fd",
+      "subject": "fix(sim): M3-01B cooperative commit and effect-level cancellation closure"
+    },
+    {
+      "sha": "9ed4d4473fbaefb76acbc4bf02fadcaca45303bc",
+      "subject": "Merge main (c7e90d3) into task/m3-01b-isaac-go2-connection"
     }
   ],
   "tests": [
@@ -84,8 +95,8 @@
       "command": "cd dimos && PYTHONPATH=$PWD /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q",
       "environment": "local, no Isaac/torch/vln_benchmark/hardware imports; fake backend + loopback sockets",
       "exit_code": 0,
-      "result": "106 passed",
-      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1.log",
+      "result": "109 passed",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1_final.log",
       "status": "PASS"
     },
     {
@@ -94,7 +105,7 @@
       "environment": "local dimos venv",
       "exit_code": 0,
       "result": "102 passed",
-      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1.log",
+      "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1_final.log",
       "status": "PASS"
     },
     {
@@ -102,7 +113,7 @@
       "command": "ruff check dimos/simulation/isaac_go2/",
       "environment": "ruff 0.14.3",
       "exit_code": 0,
-      "result": "All checks passed",
+      "result": "All checks passed (regenerated clean log; previous stale EXIT_CODE=1 replaced)",
       "log": "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.1.log",
       "status": "PASS"
     },
@@ -111,7 +122,7 @@
       "command": "python -W error::ResourceWarning -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q",
       "environment": "local dimos venv",
       "exit_code": 0,
-      "result": "106 passed; one warning traced to the repository pytest lifecycle watchdog (dimos.core.coordination.watchdog_main), not this adapter; adapter unclosed-file warning fixed",
+      "result": "109 passed; one warning traced to the repository pytest lifecycle watchdog (dimos.core.coordination.watchdog_main), not this adapter; adapter unclosed-file warning fixed",
       "status": "PASS"
     }
   ],
@@ -185,16 +196,20 @@
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1.log",
     "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/ruff_v0.3.1.log",
-    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1.txt"
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1.txt",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/offline_suite_v0.3.1_final.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/regression_suite_v0.3.1_final.log",
+    "artifacts/vln_m3/m3_01b_isaac_go2_connection/logs/file_hashes_v0.3.1_final.txt"
   ],
   "known_issues": [
-    "Actual Isaac Sim/Kit launch, real stepping, policy loading/inference and physical settling are NOT_RUN by design (M3-01C).",
-    "The operator selected the NVIDIA Isaac Lab 2.3.2 Flat Go2 checkpoint; M3-01A2 (PR #20) provisioned and offline-verified it. It is NVIDIA-published, not Unitree official; live compatibility remains an M3-01C check.",
+    "Actual Isaac Sim/Kit launch, real stepping, policy loading/inference and physical settling are NOT_RUN by design in this adapter task (M3-01C; C01 native smoke has separate accepted evidence).",
+    "The operator selected the NVIDIA Isaac Lab 2.3.2 Flat Go2 checkpoint; M3-01A2 (PR #20, merged) provisioned it. It is NVIDIA-published, not Unitree official; live compatibility remains an M3-01C check.",
     "The fake backend is a deterministic contract fixture (kind=fake, simulated=true), not a locomotion model, benchmark result or physical claim.",
     "Depth and IMU capabilities are declared false by the fake; the real backend must declare them truthfully.",
-    "Predeclared live thresholds (stop-to-zero <= one tick, observed speed <= 0.02 m/s within 0.5 s, observation age <= 0.2 s) are unmeasured until M3-01C.",
-    "No check-runs were reported for the reviewed heads; the repository contains .github/workflows/agent-check.yml (infrastructure-only). This report does not claim the repository has no CI configuration.",
-    "M3-01A / PR #18 S1 recovery was stopped per operator direction and closed as superseded; its historical BLOCKED evidence is preserved."
+    "Predeclared live thresholds remain unmeasured until M3-01C.",
+    "No check-runs were reported for the reviewed heads beyond the infrastructure check; this report does not claim CI exercises the runtime.",
+    "M3-01A / PR #18 was closed as superseded; historical BLOCKED evidence preserved.",
+    "The branch was updated to main c7e90d3 (A2 + C01 merged) by a merge commit; implementation_sha precedes that merge."
   ],
   "blocked_items": [
     "M3-01C live Isaac integration \u2014 requires a selected/provisioned pretrained policy passing the new gate and separate live authorization; not executed"

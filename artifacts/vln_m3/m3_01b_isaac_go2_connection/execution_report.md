@@ -3,8 +3,8 @@
 - **Task ID**: M3-01B-ISAAC-GO2-CONNECTION (Issue #16)
 - **Branch**: `task/m3-01b-isaac-go2-connection` (PR #17)
 - **Base**: `main` @ `3ef7de046cf973b99950942e85254af368943d9f`
-- **Implementation SHA**: `82d232b042bef2274a4693e0ff9a3fcd3811c2b4`
-- **Head SHA (report convention)**: `82d232b042bef2274a4693e0ff9a3fcd3811c2b4`
+- **Implementation SHA**: `16df7e2c25d93d35f50321086f7e446ff32156fd`
+- **Head SHA (report convention)**: `9ed4d4473fbaefb76acbc4bf02fadcaca45303bc`
 - **Execution Status**: **REVIEW_READY**
 - **Merge Authorization**: NOT AUTHORIZED
 
@@ -50,6 +50,16 @@ has been stopped without rewriting its historical evidence.
 | Authorization/execution atomicity | Admission identity is captured once and revalidated immediately before dispatch; the watchdog enforces the in-flight deadline; late apply is discarded without committing; shutdown uses a bounded lock acquire and reports `stop_unconfirmed`; worker exceptions fault + close and keep the worker alive | `test_expired_inflight_deadline_is_enforced`, `test_late_apply_after_cancel_is_discarded`, `test_queued_receipt_lease_expiry` |
 | ACK correlation | Client tracks outstanding command/stop ids with monotonic send time; unsolicited/stale ACKs cannot change latch/readiness; delayed `armed` after cancel is ignored | `test_stale_ack_is_ignored`, `test_delayed_arm_after_cancel_does_not_rearm`; CLI TTL-expiry → fresh-command → cancel flow |
 
+## Final effect-level closure (protocol 0.3.1, backend contract)
+
+| Item | Change | Tests |
+|---|---|---|
+| Mutation-boundary cancellation | Exact admission identity; revalidation before dispatch; backend `should_abort` checked at the actual write; cooperative abort raises before any nonzero effect; fixture records `nonzero_effect_times` | `test_late_apply_after_cancel_is_discarded`, `test_expired_inflight_deadline_is_enforced` assert zero new nonzero dispatches/effect timestamps, not just final velocity |
+| Noncooperative backend | If the backend still writes after invalidation, the server faults with `stop_unconfirmed` and emits a watchdog instead of claiming a confirmed stop | `test_noncooperative_backend_reports_stop_unconfirmed` |
+| Revoked authorization | A denied `renew` invalidates and zeroes the active run immediately | `test_denied_renew_revokes_and_zeroes` |
+| Shutdown exit status | `shutdown()` reports `stop_unconfirmed`; the CLI returns a nonzero exit code when shutdown errors exist | `test_shutdown_reports_unconfirmed_stop`; CLI main exit mapping |
+| Evidence | Regenerated clean `ruff_v0.3.1.log` (previous stale EXIT_CODE=1 replaced); fresh 109/102 logs/hashes | `logs/*_final.log`, `logs/ruff_v0.3.1.log` |
+
 ## Pretrained-policy source findings (operator request)
 
 | Channel | Finding |
@@ -74,7 +84,7 @@ model is labelled Unitree official.
 | `dimos/dimos/simulation/isaac_go2/transport.py` | loopback-only transport, bounded length-prefixed receive |
 | `dimos/dimos/simulation/isaac_go2/connection.py` | authority arm with server_id, request/ACK correlation, local stop latch, strict inbound validation, wall/sim clocks and camera TF chain |
 | `dimos/dimos/simulation/isaac_go2/__init__.py` | exports |
-| `dimos/dimos/simulation/isaac_go2/test_isaac_go2.py` | 106 offline tests |
+| `dimos/dimos/simulation/isaac_go2/test_isaac_go2.py` | 109 offline tests |
 | `docs/engineering/M3_01B_ISAAC_GO2_CONNECTION.md` | v0.3 contract, R1–R5 + REWORK-01 disposition, model-source findings, M3-01C handoff |
 | `artifacts/.../review_R1_R5.md`, `operator_direction_20261202.md`, `red_evidence.md` | archived review/direction and RED history |
 | `artifacts/.../logs/offline_suite_v0.3.log`, `regression_suite_v0.3.log`, `ruff_v0.3.log`, `file_hashes_v0.3.txt`, v0.2/v0.1 archives | real execution evidence |
@@ -83,8 +93,8 @@ model is labelled Unitree official.
 
 | Suite | Command | Result | Log |
 |---|---|---|---|
-| Reworked offline suite | `python -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q` (dimos venv, cwd `dimos/`) | **106 passed**, exit 0 | `logs/offline_suite_v0.3.1.log` |
-| Regressions | `pytest test_execution_adapter.py test_recovery_supervisor.py test_connection.py test_vln_task.py test_auth_gate_matrix.py -q` | **102 passed**, exit 0 | `logs/regression_suite_v0.3.1.log` |
+| Reworked offline suite | `python -m pytest dimos/simulation/isaac_go2/test_isaac_go2.py -q` (dimos venv, cwd `dimos/`) | **109 passed**, exit 0 | `logs/offline_suite_v0.3.1_final.log` |
+| Regressions | `pytest test_execution_adapter.py test_recovery_supervisor.py test_connection.py test_vln_task.py test_auth_gate_matrix.py -q` | **102 passed**, exit 0 | `logs/regression_suite_v0.3.1_final.log` |
 | Lint | `ruff check dimos/simulation/isaac_go2/` | clean, exit 0 | `logs/ruff_v0.3.1.log` |
 
 The historical v0.1 65/102 and v0.2 91/102 logs are preserved. Import
