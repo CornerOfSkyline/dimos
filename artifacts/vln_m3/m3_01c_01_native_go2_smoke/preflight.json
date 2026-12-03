@@ -1,0 +1,29 @@
+{
+  "task_id": "M3-01C-01-NATIVE-ISAAC-GO2-SMOKE",
+  "operator_authorization": "2026-12-03 native Isaac smoke authorized; EULA acceptance env used for headless launch",
+  "model": {
+    "checkpoint": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/checkpoint.pt",
+    "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+    "checkpoint_expected_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+    "policy": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt",
+    "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+    "policy_expected_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+    "provenance": "NVIDIA Isaac Lab 2.3.2 RSL-RL Flat Go2 pretrained checkpoint; NVIDIA-published, not Unitree official",
+    "license": "Isaac Lab framework BSD-3-Clause; checkpoint/asset under NVIDIA Isaac Sim Additional Software and Materials License; no redistribution"
+  },
+  "environment": {
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "torch": "2.7.0+cu128",
+    "python": "3.11.16",
+    "gpu": [
+      "0, NVIDIA GeForce RTX 4090, 49140 MiB",
+      "1, NVIDIA GeForce RTX 4090, 49140 MiB"
+    ]
+  },
+  "checks": {
+    "checkpoint_sha_match": true,
+    "policy_sha_match": true,
+    "env_versions_match": true
+  }
+}
