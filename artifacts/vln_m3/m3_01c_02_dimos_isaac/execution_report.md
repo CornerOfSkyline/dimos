@@ -1,171 +1,151 @@
-# M3-01C-02-REWORK-02 execution report — Dimos–Isaac closed-loop closure
+# M3-01C-02-REWORK-03 execution report — bounded manual closure
 
-- **Task ID**: M3-01C-02-DIMOS-ISAAC-INTEGRATION / REWORK-02 (Issue #23)
-- **PR**: #24 (same branch; starting reviewed head `f104322`)
+- **Task ID**: M3-01C-02-DIMOS-ISAAC-INTEGRATION / REWORK-03 (Issue #23)
+- **PR**: #24 (same branch; reviewed starting head `ce35d6d`)
 - **Branch**: `task/m3-01c-02-dimos-isaac-integration`
 - **Base**: `main` @ `efaa2214a803e94b3033554ac2a8902b95d26251`
-- **Implementation SHA**: `823c1838cbdd856bb90cdeb1e6ccf8ca8cba130a`
-- **Head SHA (report convention)**: `60a27d804b6e75c5f33ab0929ea94bbc5170fe04`
+- **Implementation SHA**: `a8bdfb8f933ce47ab75dfc679643d24996bad5c9`
+- **Head SHA (report convention)**: `5f06e1f47cc3a00281b30a184e308e30cd9ea139`
 - **Execution Status**: **REVIEW_READY**
+- **Authorization**: `OPERATOR_AUTHORIZED_MANUAL_REWORK` — this revision was
+  authorized directly by the operator. The automatic trusted-review reader
+  remains **BLOCKED** by the operator's decision and was **not** used as a
+  pass; this report does not claim the automatic gate passed.
 - **Merge Authorization**: NOT AUTHORIZED
 
 ## Outcome
 
-All four bounded REWORK-02 corrections were implemented, tested, and
-exercised in one focused live campaign of four fresh Isaac sessions
-(`r2c-*`). The acceptance summary passes every predeclared criterion.
+The two remaining REWORK-02 review findings were corrected without changing
+runtime logic:
 
-- **Offline**: 133 `isaac_go2` tests (24 native-executor tests), 7
-  summarizer rule tests, 102 navigation/auth regressions; adapter and tools
-  ruff clean.
-- **Live**: `campaign_a` (TTL and lease expiry), `cancel_motion`, `cancel_turn`,
-  `disconnect`; all client/server exits 0, sockets removed, no shutdown
-  errors, no faults, no capture failures.
-- **Stop semantics**: zero-commit latency 0.02–0.04 s sim; measured settle
-  0.12–0.48 s sim (0.50–2.14 s wall); one already-in-flight physics step in
-  the TTL scenario was reported separately and **zero new nonzero commits**
-  occurred in any invalidation window.
-- **Camera**: three fiducials, 66 eligible samples each, detection coverage
-  1.0; median projection error 0.652–1.112 px and p95 0.790–1.285 px against
-  predeclared 10/20 px limits; every linked RGB SHA matches the server.
+- **R3-A**: the summarizer now reports three distinct post-invalidation
+  categories: (a) a target committed before invalidation whose physics step
+  completed after it, (b) a held target carried into a later step
+  (`new_commit=false`), and (c) a genuinely new nonzero commit. (a) and (b)
+  are disclosed as in-flight physics effects; (c) remains 0.
+- **R2-B**: the lock-order regression test now uses a genuine pending stop
+  (`stop_requests > zero_commit_stop_request`), a `zero_snapshot()` Event
+  barrier, and asserts the zero remains unconfirmed until the real
+  physics-owner commit. No timing sleep is used as synchronization.
 
-No Dimos Agent, VLN model, VLNVerse dataset, training, real robot, V2 or
-RLinf was involved.
+The existing `r2c` raw Isaac JSONL was re-summarized; **no Isaac campaign was
+rerun** because no runtime code changed. All offline gates pass.
 
-## REWORK-02 corrections
+## REWORK-03 corrections
 
-### R2-A — accepted-command lifecycle on stop-before-commit
+### R3-A — every in-flight physics step is reported
 
-`NativeIsaacBackend.stop()` preserves the staged command identity and emits
-exactly one `rejected/stopped_before_commit` event with commit telemetry. The
-core clears the matching `_inflight` when that event is applied and sends one
-terminal ACK; the zero target is still committed by the physics owner. If the
-command already committed, the stop does not duplicate its terminal ACK.
-Tests cover accepted→rejected with zero physical effect, no orphaned
-inflight, stop-before-commit, and stop-after-commit.
+`_settle` now scans from the invalidation event and classifies:
 
-### R2-B — lock-order inversion removed
+1. `held_target` — `new_commit=false`, nonzero applied target.
+2. `pre_invalidation_commit_completed_after_invalidation` — `new_commit=true`,
+   `commit_monotonic_s < invalidation.monotonic_s`, `step.sim_time_s >
+   invalidation.sim_time_s`, nonzero applied target.
+3. `new_nonzero_commit_after_invalidation` — `new_commit=true`, commit time
+   at/after invalidation, nonzero applied target. Acceptance requires zero.
 
-The server now documents and follows **backend lock → state_lock, never the
-reverse**. Zero confirmation calls `zero_snapshot()` before taking
-`state_lock`; observation snapshots pose, rest, calibration and camera TF
-before `state_lock`. A barrier-controlled test races zero confirmation against
-a staged command's final abort check and verifies bounded termination, a
-truthful stop/fault result, and no deadlock.
+Recomputed from the unchanged raw records:
 
-### R3 — invalidation vs in-flight physics vs commit
+| Session / event | held-target | pre-invalidation commit completed after | new nonzero | settle sim |
+|---|---|---|---|---|
+| campaign_a — TTL | 1 (`cmd-1-403`, step sim 9.15) | 0 | 0 | 0.12 s |
+| campaign_a — lease | 0 | 0 | 0 | 0.48 s |
+| cancel_motion | 0 | 1 (`cmd-1-73`, step sim 1.89) | 0 | 0.40 s |
+| cancel_turn | 0 | 1 (`cmd-1-47`, step sim 1.39) | 0 | 0.28 s |
+| disconnect | 0 | 0 | 0 | 0.36 s |
 
-Every physical commit records command ID, seq, generation, session epoch,
-commit sim/wall/monotonic time, and `new_commit`. The summarizer anchors at the
-invalidation event, reports held-target (in-flight) steps separately, reports
-zero-commit latency separately from settle latency, and fails on any new
-nonzero commit within the declared window. In the TTL run, step sim 9.15 held
-`cmd-1-403`'s previously committed `[0.3,0,0]`; it is reported as one
-in-flight step, not a new commit. All other scenarios had zero in-flight
-steps.
+The `cancel_motion` and `cancel_turn` rows are exactly the two cases the
+review identified. They are **not** new command commits.
 
-### R1 — statistically meaningful camera geometry
+A regression test covers `new_commit=true` + applied nonzero +
+`commit_monotonic_s < invalidation.monotonic_s` + `step.sim_time_s >
+invalidation.sim_time_s`; the existing tests cover held targets and genuine
+new commits.
 
-Three static fiducial spheres (red, blue, magenta) at known world points are
-detected by stable colour blobs. The predeclared rule uses `stand`+`forward`
-frames only, a 5 px safety margin, ≥20 eligible samples per marker, coverage
-≥0.85, median error ≤10 px and p95 ≤20 px. Excluded frames are counted by
-reason (265 phase-out-of-scope; zero missing projection, behind camera or
-outside the margin).
+### R2-B — deterministic lock-order regression test
 
-## Offline gate
+`test_zero_confirmation_lock_order_barrier` now:
+
+- sets up a genuine pending stop: `stop_requests=1`,
+  `zero_commit_stop_request=0`;
+- wraps `zero_snapshot()` with an Event that fires before the backend lock is
+  taken, proving the check thread reached the snapshot attempt;
+- holds the commit thread in `should_abort` until that event, so there is no
+  timing-based synchronization;
+- asserts the zero remains unconfirmed while the commit counter is behind;
+- performs the real physics-owner zero commit and asserts confirmation only
+  then;
+- asserts both threads terminate, no deadlock, no fault, and no false
+  confirmation.
+
+## Offline gate (REWORK-03 re-run)
 
 | Gate | Result | Log |
 |---|---|---|
-| `pytest dimos/simulation/isaac_go2/ -q` | **133 passed** | `logs_rework02/offline_gate.log` |
-| summarizer rules (`tools/test_summarize_run.py`) | **7 passed** | `logs_rework02/summarizer_tests.log` |
-| navigation/auth regressions | **102 passed** | `logs_rework02/regression_gate.log` |
-| adapter ruff | clean | `logs_rework02/ruff_gate.log` |
-| tools ruff | clean | `logs_rework02/tools_ruff_gate.log` |
+| `pytest dimos/simulation/isaac_go2/ -q` | **133 passed** (24 native) | `logs_rework03/offline_gate.log` |
+| summarizer tests | **8 passed** | `logs_rework03/summarizer_tests.log` |
+| navigation/auth regressions | **102 passed** | `logs_rework03/regression_gate.log` |
+| adapter ruff | clean | `logs_rework03/ruff_gate.log` |
+| tools ruff | clean | `logs_rework03/tools_ruff_gate.log` |
 
-## Live campaign (run `r2c`, four fresh sessions, 427.5 s wall)
+## Summary recomputation (existing raw data)
 
-All sessions: client exit 0, server exit 0, socket removed, no shutdown
-errors, `faulted=false`, `capture_failures=0`.
+```
+python tools/summarize_run.py \
+  --out run_rework02 \
+  --acceptance acceptance_config.json \
+  --summary run_rework02/summary.json
+```
 
-| Session | duration | sim | samples/steps | front video | third-person |
-|---|---|---|---|---|---|
-| campaign_a | 89.6 s | 12.97 s | 331 / 646 | 506,952 B / 331 f | 270,192 B / 129 f |
-| cancel_motion | 118.5 s | 3.17 s | 80 / 156 | 128,692 B / 80 f | 67,336 B / 31 f |
-| cancel_turn | 173.9 s | 2.69 s | 65 / 132 | 125,317 B / 65 f | 58,537 B / 26 f |
-| disconnect | 45.6 s | 3.65 s | 42 / 180 | 78,474 B / 42 f | 72,928 B / 36 f |
+Exit 0; `acceptance_passed=true`; log `logs_rework03/summary_recompute.log`.
+The committed `r2c` campaign (2026-12-03T10:18–10:25Z) is unchanged. Its
+per-session stop/settle latencies and camera metrics remain as reported in
+REWORK-02; only the in-flight classification fields were recomputed.
 
-### Motion phases (campaign_a)
-
-| Phase | command | Δx | Δy | Δyaw |
-|---|---|---|---|---|
-| stand | 0,0,0 | −0.006 | −0.018 | 0.022 |
-| forward | 0.3,0,0 | +0.379 | 0.016 | 0.028 |
-| backward | −0.2,0,0 | −0.121 | 0.001 | 0.014 |
-| lateral left | 0,0.2,0 | 0.028 | +0.069 | −0.041 |
-| lateral right | 0,−0.2,0 | 0.014 | −0.178 | 0.022 |
-| turn left | 0,0,0.3 | −0.011 | −0.022 | +0.329 |
-| turn right | 0,0,−0.3 | −0.015 | 0.017 | −0.281 |
-
-### Invalidation → zero commit → settle
-
-| Session / event | pre-invalidation | zero-commit latency | settle sim | settle wall | in-flight | new nonzero |
-|---|---|---|---|---|---|---|
-| TTL expiry | 0.253 m/s | 0.04 s | 0.12 s | 0.504 s | 1 (held) | 0 |
-| lease expiry | 0.158 m/s | 0.02 s | 0.48 s | 2.14 s | 0 | 0 |
-| cancel while moving | 0.297 m/s | 0.04 s | 0.40 s | 1.818 s | 0 | 0 |
-| cancel while turning | 0.159 rad/s | 0.04 s | 0.28 s | 1.194 s | 0 | 0 |
-| disconnect while moving | 0.305 m/s | 0.02 s | 0.36 s | 1.686 s | 0 | 0 |
-
-### Camera geometry
-
-| Fiducial | eligible | coverage | median px | p95 px | max px |
-|---|---|---|---|---|---|
-| red | 66 | 1.0 | 0.822 | 0.995 | 1.070 |
-| blue | 66 | 1.0 | 0.652 | 0.790 | 0.829 |
-| magenta | 66 | 1.0 | 1.112 | 1.285 | 1.364 |
-
-Motion/turn image-change MAD 21.39 / 56.59 (threshold 3.0). The orange-box
-min-error metric (best 45.4 px) is informational only.
+- TTL: 0.253 m/s pre, zero commit 0.04 s, settle 0.12 s sim / 0.504 s wall.
+- lease: 0.158 m/s, 0.02 s, 0.48 s / 2.14 s.
+- cancel_motion: 0.297 m/s, 0.04 s, 0.40 s / 1.818 s.
+- cancel_turn: 0.159 rad/s, 0.04 s, 0.28 s / 1.194 s.
+- disconnect: 0.305 m/s, 0.02 s, 0.36 s / 1.686 s.
+- Fiducials: 66 samples each, coverage 1.0, median 0.652–1.112 px, p95
+  0.790–1.285 px (limits 10/20 px).
 
 ## Acceptance matrix
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| E1 | PR #17 merged; C01 accepted; pinned model/license; verified asset | PASS | model SHA; `asset_verification` |
-| E2 | arm/command/telemetry at 50 Hz with one physics owner | PASS | 1114 steps; owner/lifecycle tests; no faults |
-| E3 | motion signs, continuous data, corrected yaw | PASS | phase table; `continuous.jsonl` |
-| E4 | front camera intrinsics/extrinsics/TF; statistical fiducial projection; capture identity | PASS | actual K; frozen mount; 66 samples/marker, coverage 1.0, median <1.2 px, p95 <1.3 px; RGB SHAs match |
-| E5 | stop lifecycle + actual linear/angular settle; no new nonzero commit after invalidation; honest unconfirmed | PASS | lifecycle/lock tests; §stop table; in-flight separated; zero events confirmed |
-| E6 | cleanup verified | PASS | exits 0, sockets removed, no shutdown errors |
-| E7 | reproducible launch/config; scope restrictions | PASS | command; `acceptance_config.json` SHA `89933eea…` |
+| E1 | PR #17 merged; C01 accepted; pinned model/license; verified asset | PASS | unchanged campaign records |
+| E2 | arm/command/telemetry at 50 Hz with one physics owner | PASS | unchanged r2c; owner/lifecycle tests |
+| E3 | motion signs, continuous data, corrected yaw | PASS | unchanged phase/continuous records |
+| E4 | front camera intrinsics/extrinsics/TF; statistical fiducial projection; identity | PASS | unchanged r2c geometry and RGB hashes |
+| E5 | stop lifecycle + actual settle; no new nonzero commit after invalidation; honest unconfirmed | PASS | R3-A categories; new nonzero 0; R2-B deterministic test |
+| E6 | cleanup verified | PASS | unchanged r2c exits/sockets |
+| E7 | reproducible launch/config; scope restrictions | PASS | acceptance config unchanged; commands above |
 | E8 | report/evidence complete; no Agent/VLN/training/real robot/V2/RLinf | PASS | this report; evidence tree |
 
 ## Evidence
 
-- `run_rework02/summary.json`, `campaign.json`, `summary_stdout.log`
-- per session: `client/{client_record.json,continuous.jsonl,images.jsonl,tf.jsonl,front_camera.mp4}`,
-  `server/{server_record.json,server_steps.jsonl,server_observations.jsonl,server_zero_events.json,demo_third_person.mp4}`, logs
-- `run_rework02/keyframes/` selected front/third-person frames
-- `logs_rework02/{offline_gate,summarizer_tests,regression_gate,ruff_gate,tools_ruff_gate,campaign}.log`,
+- `run_rework02/summary.json` (recomputed), `campaign.json` (unchanged),
+  `summary_stdout.log` (original)
+- `logs_rework03/{offline_gate,summarizer_tests,regression_gate,ruff_gate,tools_ruff_gate,summary_recompute}.log`,
   `file_hashes_gate.txt`
+- unchanged r2c session records/videos/keyframes under `run_rework02/`
 - `docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md`
-
-Raw per-frame captures and the local verified asset copy are retained on
-disk but gitignored; selected keyframes and both videos are committed.
 
 ## Known issues / notes
 
-- Headless RTF ≈ 0.21; settle is judged in sim time, wall latency reported
-  separately. Two sessions ran long in wall time under machine load; their
-  sim-time records and acceptance are unaffected.
+- The automatic trusted-review reader remains BLOCKED; this revision is a
+  manual operator-authorized rework, not an automatic gate pass.
+- No Isaac campaign rerun; summary was recomputed from committed raw JSONL
+  because the corrections are summarizer/test/report only.
+- Headless RTF ≈ 0.21; settle uses sim time with wall latency reported
+  separately.
 - Simple static room/fiducials, not a benchmark environment.
-- The orange box metric is informational; acceptance uses the fiducial rule.
 - No Dimos Agent or VLN policy is part of this task.
 
 ## Required user actions
 
-- Independent review of the new head (PR #24); merge is NOT AUTHORIZED.
+- Independent review of the new head (PR #24); merge remains NOT AUTHORIZED.
 - No branch deletion, no PR #11/#12 changes, no V2/RLinf/real robot.
 
 ## Scope compliance
@@ -173,4 +153,5 @@ disk but gitignored; selected keyframes and both videos are committed.
 No training/fine-tuning, no model identity change, no vln_benchmark
 self-trained model/runtime, no Dimos Agent/VLN model, no VLNVerse dataset,
 no real robot, no V2, no RLinf, no PR #11/#12 changes, no branch deletion,
-no merge.
+no merge. No collaboration script, skill, trusted-reviewer configuration or
+acceptance criterion was modified.
