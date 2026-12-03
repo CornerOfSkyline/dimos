@@ -1,0 +1,20 @@
+{
+  "task_id": "M3-01C-01-NATIVE-ISAAC-GO2-SMOKE",
+  "checked_at_utc": "2026-12-03T01:25:15Z",
+  "exit_code": 0,
+  "smoke_processes_after": [],
+  "gpu_after": [
+    "0, 1760 MiB",
+    "1, 41502 MiB"
+  ],
+  "gpu_baseline_before_run": [
+    "0, 1759 MiB",
+    "1, 41502 MiB"
+  ],
+  "run_record_cleanup": "pending",
+  "note": "The script persists run_record.json before simulation_app.close(); Kit close terminated the process before the post-close rewrite, so the record still says 'pending'. Cleanup was verified externally: precise process checks match no smoke/Isaac process and GPU 0 memory returned to its pre-run baseline.",
+  "video": "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/demo.mp4",
+  "video_bytes": 104386,
+  "frames": 16,
+  "isaac_processes_after": []
+}

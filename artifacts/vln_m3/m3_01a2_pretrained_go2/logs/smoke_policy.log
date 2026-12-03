@@ -1,0 +1,65 @@
+{
+  "policy": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt",
+  "sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "cases": [
+    {
+      "name": "zeros",
+      "input_shape": [
+        1,
+        48
+      ],
+      "output_shape": [
+        1,
+        12
+      ],
+      "finite": true,
+      "min": -0.7257883548736572,
+      "max": 0.24663066864013672
+    },
+    {
+      "name": "ones",
+      "input_shape": [
+        1,
+        48
+      ],
+      "output_shape": [
+        1,
+        12
+      ],
+      "finite": true,
+      "min": -3.006422996520996,
+      "max": 3.6311304569244385
+    },
+    {
+      "name": "random",
+      "input_shape": [
+        64,
+        48
+      ],
+      "output_shape": [
+        64,
+        12
+      ],
+      "finite": true,
+      "min": -6.710504055023193,
+      "max": 6.525290489196777
+    },
+    {
+      "name": "uniform",
+      "input_shape": [
+        512,
+        48
+      ],
+      "output_shape": [
+        512,
+        12
+      ],
+      "finite": true,
+      "min": -5.359107971191406,
+      "max": 4.79349422454834
+    }
+  ],
+  "deterministic": true,
+  "ok": true
+}
+EXIT_CODE=0

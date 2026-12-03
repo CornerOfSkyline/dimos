@@ -1,0 +1,203 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01A2-PRETRAINED-GO2-PROVISIONING",
+  "selected_by": "operator",
+  "operator_decision_date": "2026-12-03",
+  "model": {
+    "task_id": "Isaac-Velocity-Flat-Unitree-Go2-v0",
+    "workflow": "rsl_rl",
+    "publisher": "NVIDIA Isaac Lab",
+    "unitree_official": false,
+    "source_url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/Isaac-Velocity-Flat-Unitree-Go2-v0/checkpoint.pt",
+    "http_status": 200,
+    "last_modified": "Tue, 14 Oct 2025 19:50:00 GMT",
+    "content_length": 983322,
+    "etag_md5": "50f9fe1f7ae965ab3e7dc975156f3adb",
+    "downloaded_at_utc": "2026-12-02T23:00:27Z",
+    "local_checkpoint_path": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/checkpoint.pt",
+    "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+    "checkpoint_bytes": 983322,
+    "checkpoint_format": "rsl_rl training checkpoint dict (model_state_dict, optimizer_state_dict, iter, infos)",
+    "checkpoint_iter": 299,
+    "license_note": "Isaac Lab LICENSE is SPDX BSD-3-Clause and additionally says 'Please see README.md for additional licensing information'; the checkpoint is hosted on NVIDIA's public Isaac asset storage. Operator approved its use. It is NVIDIA-published, not Unitree official.",
+    "license": {
+      "framework": "Isaac Lab is BSD-3-Clause (README v2.3.2 license section; isaaclab_mimic is Apache-2.0 but is not used here)",
+      "checkpoint_asset_terms": "NVIDIA Isaac Sim Additional Software and Materials License (proprietary; limited, non-exclusive, revocable, non-transferable, non-sublicensable license for use with NVIDIA GPUs)",
+      "checkpoint_asset_terms_url": "https://docs.isaacsim.omniverse.nvidia.com/5.1.0/common/license-isaac-sim-additional.html",
+      "archived_readme": "config/isaaclab_v2.3.2_README.md",
+      "archived_asset_terms": "config/isaacsim_5.1_additional_materials_license.txt",
+      "redistribution_allowed": false,
+      "intended_use": "internal Dimos-VLN simulation on NVIDIA GPUs; no redistribution or sublicensing",
+      "blocker": false,
+      "caveat": "If the project later needs to redistribute or sublicense the checkpoint outside the NVIDIA license grant, that is a blocker requiring separate rights-holder approval."
+    }
+  },
+  "export": {
+    "needed": true,
+    "reason": "published checkpoint is a training checkpoint, not a TorchScript policy",
+    "official_exporter": "isaaclab_rl.rsl_rl.exporter.export_policy_as_jit (loaded by file path, no Kit import)",
+    "exporter_path": "/home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages/isaaclab/source/isaaclab_rl/isaaclab_rl/rsl_rl/exporter.py",
+    "exported_policy_path": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt",
+    "exported_policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+    "exported_policy_bytes": 174356,
+    "export_script": "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/export_policy.py",
+    "smoke_log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/smoke_policy.log"
+  },
+  "policy": {
+    "obs_dim": 48,
+    "action_dim": 12,
+    "actor_hidden_dims": [
+      128,
+      128,
+      128
+    ],
+    "activation": "elu",
+    "observation_normalization": false,
+    "inference_output": "deterministic actor mean (TorchScript policy.pt)"
+  },
+  "observations": {
+    "note": "order preserved; flat task removes height_scan",
+    "terms": [
+      [
+        "base_lin_vel",
+        3
+      ],
+      [
+        "base_ang_vel",
+        3
+      ],
+      [
+        "projected_gravity",
+        3
+      ],
+      [
+        "velocity_commands",
+        3
+      ],
+      [
+        "joint_pos",
+        12
+      ],
+      [
+        "joint_vel",
+        12
+      ],
+      [
+        "actions",
+        12
+      ]
+    ],
+    "total": 48
+  },
+  "actions": {
+    "term": "JointPositionAction",
+    "joint_names": [
+      ".*"
+    ],
+    "scale": 0.25,
+    "use_default_offset": true,
+    "default_joint_pos": {
+      ".*L_hip_joint": 0.1,
+      ".*R_hip_joint": -0.1,
+      "F[L,R]_thigh_joint": 0.8,
+      "R[L,R]_thigh_joint": 1.0,
+      ".*_calf_joint": -1.5
+    },
+    "actuator": {
+      "stiffness": 25.0,
+      "damping": 0.5,
+      "effort_limit": 23.5,
+      "velocity_limit": 30.0
+    }
+  },
+  "control": {
+    "sim_dt_s": 0.005,
+    "decimation": 4,
+    "policy_dt_s": 0.02,
+    "policy_rate_hz": 50.0
+  },
+  "commands": {
+    "training_ranges": {
+      "lin_vel_x": [
+        -1.0,
+        1.0
+      ],
+      "lin_vel_y": [
+        -1.0,
+        1.0
+      ],
+      "ang_vel_z": [
+        -1.0,
+        1.0
+      ]
+    },
+    "dimos_software_cap": {
+      "abs_max": 0.5,
+      "axes": [
+        "vx",
+        "vy",
+        "yaw_rate"
+      ],
+      "note": "initial software cap; not a policy qualification"
+    }
+  },
+  "environment": {
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "torch": "2.7.0+cu128",
+    "rsl_rl": "3.0.1",
+    "numpy": "1.26.0",
+    "python": "3.11.16"
+  },
+  "config_files": {
+    "SHA256SUMS.txt": "56d8c0b5ca5b83b76a67cd1f5ca66d5a5eb5ff9c28af466df1545e83b598b00f",
+    "go2__init__.py": "2a36bc82637c3c98f50857ec3f158e0649b564f0bcef23a3aefca55c6f8f3627",
+    "go2_flat_env_cfg.py": "eaa8824a097d0f127cb80d72024cd69d847b19e64a7397095830c2259dd6d73a",
+    "go2_rough_env_cfg.py": "6adc46503db2594000889e532064268921c54562576e780c01f0b82f5337bba2",
+    "go2_rsl_rl_ppo_cfg.py": "23d6c7a7a3f53f4d4ad50f7bed2a3a63073dcb1026e1011577d60ab990c3a3c8",
+    "isaaclab_LICENSE.txt": "932e8d7120d38062d68754314b8be64380bc8236eb012626f9c6c1353d6dc9df",
+    "isaaclab_assets_unitree.py": "6cb64bee3e04c9c4d46d78ad8e1d6f231115a646d35ef15f7335c15d3694ce26",
+    "isaaclab_rl_exporter.py": "9f58909058b969923921d1ea052f912eb1ae3f7ecbe3d947164c06b584737e16",
+    "isaaclab_rl_pretrained_checkpoint.py": "fa84dababc46d62616b75050c75e75cc998e6c63c1de95ac23c83cee0487e8d9",
+    "velocity_env_cfg.py": "8bc788ece76116f238e4469542a9320710090d8dc2801f4380134158aa64cc6a"
+  },
+  "m3_01c_handoff": {
+    "backend": "IsaacRuntimeBackend (model-independent) loads the exported TorchScript policy inside the Isaac process",
+    "observation_construction": "concatenate the 48 values in the documented order; no normalization module is used",
+    "action_application": "joint position targets = default_joint_pos + 0.25 * policy_output, applied at 50 Hz (4 x 0.005 s sim steps)",
+    "reset_play": "native Isaac Lab Go2 Flat Play config disables observation corruption and pushing; exact reset/joint defaults from UNITREE_GO2_CFG",
+    "live_gate": "M3-01C only; separate operator authorization; no Kit launch or policy execution in M3-01A2",
+    "not_used": "no vln_benchmark controller/runtime dependency; no training or fine-tuning; no simulation rollout in A2 (offline inference only)",
+    "config_identity": "artifacts/vln_m3/m3_01a2_pretrained_go2/config/effective_config.json",
+    "deferred_to_c01": [
+      "resolved joint names/articulation order from the Go2 USD",
+      "command-term override disabling automatic command generation",
+      "base/odometry frame convention",
+      "reset/termination/randomization settings",
+      "camera mount/extrinsics mapping"
+    ]
+  },
+  "no_training": true,
+  "no_kit_launch": true,
+  "no_vln_benchmark_dependency": true,
+  "verification": {
+    "script": "artifacts/vln_m3/m3_01a2_pretrained_go2/tools/verify_policy.py",
+    "log": "artifacts/vln_m3/m3_01a2_pretrained_go2/logs/verify_policy.log",
+    "checkpoint_sha256_checked_before_load": true,
+    "policy_sha256_checked_before_jit_load": true,
+    "exporter_sha256_checked": true,
+    "weights_only_load": true,
+    "fixed_seed_cases": [
+      "zeros_1",
+      "ones_1",
+      "randn_1",
+      "randn_64",
+      "uniform_256"
+    ],
+    "all_finite": true,
+    "max_abs_diff_vs_actor": 0.0,
+    "reexported": false,
+    "artifact_pin_unchanged": true
+  },
+  "no_simulation_rollout": true
+}
