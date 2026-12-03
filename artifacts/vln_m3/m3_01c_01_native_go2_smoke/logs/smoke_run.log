@@ -1,0 +1,245 @@
+[09:23:15] preflight {"checkpoint": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/checkpoint.pt", "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439", "policy": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt", "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda", "isaacsim": "5.1.0.0", "isaaclab": "2.3.2", "torch": "2.7.0+cu128", "gpu": "0"}
+Loading user config located at: '/home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/5.1/user.config.json'
+[Info] [carb] Logging to file: /home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages/isaacsim/kit/logs/Kit/Isaac-Sim/5.1/kit_20261203_092315.log
+2026-12-03T01:23:16Z [265ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:16Z [265ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:16Z [368ms] [Warning] [omni.platforminfo.plugin] failed to open the default display.  Can't verify X Server version.
+2026-12-03T01:23:16Z [396ms] [Warning] [carb.cudainterop.plugin] CUDA_VISIBLE_DEVICES environment variable is set.
+2026-12-03T01:23:16Z [396ms] [Warning] [carb.cudainterop.plugin] Note CUDA device enumeration and Omniverse device enumeration are different.
+2026-12-03T01:23:16Z [396ms] [Warning] [carb.cudainterop.plugin] Setting CUDA_VISIBLE_DEVICES can lead to undesired behavior or crashes.
+2026-12-03T01:23:16Z [702ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:16Z [702ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:16Z [884ms] [Warning] [gpu.foundation.plugin] Skipping NVIDIA GPU due CUDA being in bad state: NVIDIA GeForce RTX 4090
+2026-12-03T01:23:16Z [884ms] [Warning] [gpu.foundation.plugin] Please restart your system if CUDA is known to work in your system.
+2026-12-03T01:23:16Z [884ms] [Warning] [gpu.foundation.plugin] Skipping NVIDIA GPU due CUDA being in bad state: NVIDIA GeForce RTX 4090
+2026-12-03T01:23:16Z [884ms] [Warning] [gpu.foundation.plugin] Please restart your system if CUDA is known to work in your system.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.178.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 4090          | Yes: 0 |     | 49386   MB | 10de      | 0          |
+|     |                                  |        |     |            | 2684      | 385e423e.. |
+|     |                                  |        |     |            | 31        |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | NVIDIA GeForce RTX 4090          |        |     | 49386   MB | 10de      | 0          |
+|     |                                  |        |     |            | 2684      | 90119126.. |
+|     |                                  |        |     |            | b1        |            |
+|=============================================================================================|
+| OS: 22.04.5 LTS (Jammy Jellyfish) ubuntu, Version: 22.04.5, Kernel: 6.8.0-90-generic
+| Processor: Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz
+| Cores: 56 | Logical Cores: 112
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 128522 | Free Memory: 68508
+| Total Page/Swap (MB): 2047 | Free Page/Swap: 939
+|---------------------------------------------------------------------------------------------|
+2026-12-03T01:23:17Z [1,440ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-12-03T01:23:17Z [1,452ms] [Warning] [gpu.foundation.plugin] IOMMU is enabled.
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/zjf/miniforge3/envs/vln_isaac51/lib/python3.11/site-packages/isaaclab/apps/isaaclab.python.headless.rendering.kit
+[09:23:29] AppLauncher started
+[09:23:30] creating native Go2 Flat Play environment
+
+[36m======================================================================================[0m
+[36m[1m[INFO][IsaacLab]: Logging to file: /tmp/isaaclab/logs/isaaclab_2026-12-03_09-23-30.log[0m
+[36m======================================================================================[0m
+
+[33m09:23:30 [simulation_context.py] WARNING: The `enable_external_forces_every_iteration` parameter in the PhysxCfg is set to False. If you are experiencing noisy velocities, consider enabling this flag. You may need to slightly increase the number of velocity iterations (setting it to 1 or 2 rather than 0), together with this flag, to improve the accuracy of velocity updates.[0m
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 42
+	Physics step-size     : 0.005
+	Rendering step-size   : 0.02
+	Environment step-size : 0.02
+[33m09:23:31 [terrain_importer.py] WARNING: Visual material specified for ground plane but no diffuse color found. Using default color: (0.0, 0.0, 0.0)[0m
+2026-12-03T01:23:17Z [1,452ms] [Warning] [gpu.foundation.plugin] Detected IOMMU is enabled. Running CUDA peer-to-peer bandwidth and latency validation.
+Unidirectional P2P=Enabled Bandwidth (P2P Writes) Matrix (GB/s)
+   D\D     0 
+     0 939.57 
+P2P=Enabled Latency (P2P Writes) Matrix (us)
+   GPU     0 
+     0   1.54 
+
+   CPU     0 
+     0   5.45 
+2026-12-03T01:23:18Z [2,703ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:18Z [2,703ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:18Z [2,729ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:18Z [2,729ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:18Z [2,744ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:18Z [2,745ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:18Z [2,761ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:18Z [2,761ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:18Z [2,764ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:18Z [2,764ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:18Z [2,766ms] [Warning] [carb.windowing-glfw.plugin] GLFW initialization failed.
+2026-12-03T01:23:18Z [2,766ms] [Warning] [carb] Failed to startup plugin carb.windowing-glfw.plugin (interfaces: [carb::windowing::IGLContext v1.0],[carb::windowing::IWindowing v1.5]) (impl: carb.windowing-glfw.plugin)
+2026-12-03T01:23:19Z [3,166ms] [Warning] [omni.log] Source: omni.hydra was already registered.
+2026-12-03T01:23:19Z [3,854ms] [Warning] [carb] Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks v1.0] (plugin: <default plugin>), by client: omni.physics.physx.plugin. Add it to CARB_PLUGIN_IMPL_DEPS() macro of a client.
+2026-12-03T01:23:19Z [3,888ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+2026-12-03T01:23:21Z [5,424ms] [Warning] [pxr.Semantics] pxr.Semantics is deprecated - please use Semantics instead
+2026-12-03T01:23:21Z [5,624ms] [Warning] [omni.graph.core.plugin] Found duplicate of category 'Replicator' - was 'Annotators', adding 'Fabric Reader'
+2026-12-03T01:23:21Z [5,624ms] [Warning] [omni.graph.core.plugin] Category 'Replicator' not accepted on node type 'omni.replicator.core.FabricReader' in extension 'omni.replicator.core'
+2026-12-03T01:23:21Z [5,625ms] [Warning] [omni.replicator.core.scripts.extension] No material configuration file, adding configuration to material settings directly.
+2026-12-03T01:23:29Z [13,308ms] [Warning] [omni.fabric.plugin] Warning: attribute viewportHandle not found for bucket id 7
+
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_4988299400318642876/mesh_0' has corrupted data in primvar 'st_1': buffer size 19536 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_422667710062656741/mesh_0' has corrupted data in primvar 'st_1': buffer size 19536 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_4988299400318642876/mesh_0' has corrupted data in primvar 'st': buffer size 6270 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_422667710062656741/mesh_0' has corrupted data in primvar 'st': buffer size 6270 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_11920163974880798964/mesh_0' has corrupted data in primvar 'st_1': buffer size 19536 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_9249459249493537703/mesh_0' has corrupted data in primvar 'st_1': buffer size 19536 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_11920163974880798964/mesh_0' has corrupted data in primvar 'st': buffer size 6270 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_13322334623641367634/mesh_0' has corrupted data in primvar 'st_1': buffer size 55278 doesn't match expected size 90402 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_9361768168784622320/mesh_0' has corrupted data in primvar 'st_1': buffer size 55254 doesn't match expected size 90378 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_5020945076074816532/mesh_0' has corrupted data in primvar 'st_1': buffer size 55278 doesn't match expected size 90402 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_7677181754714936218/mesh_0' has corrupted data in primvar 'st_1': buffer size 54198 doesn't match expected size 111120 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_17365619108587152245/mesh_0' has corrupted data in primvar 'st_1': buffer size 55254 doesn't match expected size 90378 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_9249459249493537703/mesh_0' has corrupted data in primvar 'st': buffer size 6270 doesn't match expected size 25806 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_3472759832488839835/mesh_0' has corrupted data in primvar 'st_1': buffer size 54198 doesn't match expected size 111120 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_13322334623641367634/mesh_0' has corrupted data in primvar 'st': buffer size 35124 doesn't match expected size 90402 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_17658574861032171226/mesh_0' has corrupted data in primvar 'st_1': buffer size 54198 doesn't match expected size 111120 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_17657579462717289149/mesh_0' has corrupted data in primvar 'st_1': buffer size 54198 doesn't match expected size 111120 in faceVarying primvars
+2026-12-03T01:23:35Z [19,618ms] [Warning] [omni.hydra] Mesh '/__Prototype_3472759832488839835/mesh_0' has corrupted data in primvar 'st': buffer size 56922 doesn't match expected size 111120 in faceVarying primvars
+2026-12-03T01:23:35Z [19,619ms] [Warning] [omni.hydra] Mesh '/__Prototype_17658574861032171226/mesh_0' has corrupted data in primvar 'st': buffer size 56922 doesn't match expected size 111120 in faceVarying primvars
+2026-12-03T01:23:35Z [19,619ms] [Warning] [omni.hydra] Mesh '/__Prototype_9361768168784622320/mesh_0' has corrupted data in primvar 'st': buffer size 35124 doesn't match expected size 90378 in faceVarying primvars
+2026-12-03T01:23:35Z [19,619ms] [Warning] [omni.hydra] Mesh '/__Prototype_5020945076074816532/mesh_0' has corrupted data in primvar 'st': buffer size 35124 doesn't match expected size 90402 in faceVarying primvars
+2026-12-03T01:23:35Z [19,619ms] [Warning] [omni.hydra] Mesh '/__Prototype_7677181754714936218/mesh_0' has corrupted data in primvar 'st': buffer size 56922 doesn't match expected size 111120 in faceVarying primvars
+[INFO]: Time taken for scene creation : 1.895290 seconds
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 1
+	Environment spacing   : 2.5
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : ['/World/ground']
+	Replicate physics     : True
+[INFO]: Starting the simulation. This may take a few seconds. Please wait...
+[INFO]: Time taken for simulation start : 4.320342 seconds
+[33m09:23:36 [velocity_command.py] WARNING: The velocity command has the 'ranges.heading' attribute set to '(-3.141592653589793, 3.141592653589793)' but the heading command is not active. Consider setting the flag for the heading command to True.[0m
+[INFO] Command Manager:  <CommandManager> contains 1 active terms.
++------------------------------------------------+
+|              Active Command Terms              |
++-------+---------------+------------------------+
+| Index | Name          |          Type          |
++-------+---------------+------------------------+
+|   0   | base_velocity | UniformVelocityCommand |
++-------+---------------+------------------------+
+
+[INFO] Event Manager:  <EventManager> contains 2 active terms.
++--------------------------------------+
+| Active Event Terms in Mode: 'startup' |
++----------+---------------------------+
+|  Index   | Name                      |
++----------+---------------------------+
+|    0     | physics_material          |
+|    1     | add_base_mass             |
++----------+---------------------------+
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++---------+---------------------------+
+|  Index  | Name                      |
++---------+---------------------------+
+|    0    | reset_base                |
+|    1    | reset_robot_joints        |
++---------+---------------------------+
+
+[INFO] Recorder Manager:  <RecorderManager> contains 0 active terms.
++---------------------+
+| Active Recorder Terms |
++-----------+---------+
+|   Index   | Name    |
++-----------+---------+
++-----------+---------+
+
+[INFO] Action Manager:  <ActionManager> contains 1 active terms.
++------------------------------------+
+|  Active Action Terms (shape: 12)   |
++--------+-------------+-------------+
+| Index  | Name        |   Dimension |
++--------+-------------+-------------+
+|   0    | joint_pos   |          12 |
++--------+-------------+-------------+
+
+[INFO] Observation Manager: <ObservationManager> contains 1 groups.
++---------------------------------------------------------+
+| Active Observation Terms in Group: 'policy' (shape: (48,)) |
++-----------+---------------------------------+-----------+
+|   Index   | Name                            |   Shape   |
++-----------+---------------------------------+-----------+
+|     0     | base_lin_vel                    |    (3,)   |
+|     1     | base_ang_vel                    |    (3,)   |
+|     2     | projected_gravity               |    (3,)   |
+|     3     | velocity_commands               |    (3,)   |
+|     4     | joint_pos                       |   (12,)   |
+|     5     | joint_vel                       |   (12,)   |
+|     6     | actions                         |   (12,)   |
++-----------+---------------------------------+-----------+
+
+[INFO] Termination Manager:  <TerminationManager> contains 0 active terms.
++----------------------------+
+|  Active Termination Terms  |
++--------+-------+-----------+
+| Index  | Name  |  Time Out |
++--------+-------+-----------+
++--------+-------+-----------+
+
+[INFO] Reward Manager:  <RewardManager> contains 10 active terms.
++-----------------------------------------+
+|           Active Reward Terms           |
++-------+----------------------+----------+
+| Index | Name                 |   Weight |
++-------+----------------------+----------+
+|   0   | track_lin_vel_xy_exp |      1.5 |
+|   1   | track_ang_vel_z_exp  |     0.75 |
+|   2   | lin_vel_z_l2         |     -2.0 |
+|   3   | ang_vel_xy_l2        |    -0.05 |
+|   4   | dof_torques_l2       |  -0.0002 |
+|   5   | dof_acc_l2           | -2.5e-07 |
+|   6   | action_rate_l2       |    -0.01 |
+|   7   | feet_air_time        |     0.25 |
+|   8   | flat_orientation_l2  |     -2.5 |
+|   9   | dof_pos_limits       |      0.0 |
++-------+----------------------+----------+
+
+[INFO] Curriculum Manager:  <CurriculumManager> contains 0 active terms.
++----------------------+
+| Active Curriculum Terms |
++-----------+----------+
+|   Index   | Name     |
++-----------+----------+
++-----------+----------+
+
+[INFO]: Completed setting up the environment...
+[09:23:36] environment created
+[09:23:36] policy loaded
+[09:23:38] env reset; obs policy shape (1, 48)
+[09:23:38] joint_names ['FL_hip_joint', 'FR_hip_joint', 'RL_hip_joint', 'RR_hip_joint', 'FL_thigh_joint', 'FR_thigh_joint', 'RL_thigh_joint', 'RR_thigh_joint', 'FL_calf_joint', 'FR_calf_joint', 'RL_calf_joint', 'RR_calf_joint']
+[09:23:38] action_joint_names ['FL_hip_joint', 'FR_hip_joint', 'RL_hip_joint', 'RR_hip_joint', 'FL_thigh_joint', 'FR_thigh_joint', 'RL_thigh_joint', 'RR_thigh_joint', 'FL_calf_joint', 'FR_calf_joint', 'RL_calf_joint', 'RR_calf_joint']
+[09:23:38] obs_terms ['base_lin_vel', 'base_ang_vel', 'projected_gravity', 'velocity_commands', 'joint_pos', 'joint_vel', 'actions'] dims [48]
+[09:23:38] action_scale 0.25
+[09:23:42] phase stand {"phase": "stand", "command": [0.0, 0.0, 0.0], "steps": 100, "start": {"pos": [0.0, 0.0, 0.4000000059604645], "quat_wxyz": [1.0, 0.0, 0.0, 0.0], "lin_vel_b": [0.0, 0.0, 0.0], "ang_vel_b": [0.0, 0.0, 0.0], "sim_time_s": 0.029999999329447746}, "end": {"pos": [-0.0025419387966394424, -0.025801729410886765, 0.24179194867610931], "quat_wxyz": [0.9996657967567444, 0.022233985364437103, 0.012052644975483418, 0.005360604729503393], "lin_vel_b": [0.007724108174443245, -0.007725268602371216, 0.003299904754385352], "ang_vel_b": [0.00655005918815732, 0.012718291021883488, -0.005852123722434044], "sim_time_s": 2.029999954625964}, "mean_lin_vel_b": [-0.001057717038784176, -0.013884460534027311, -0.07607210418869727], "mean_ang_vel_b": [0.016472078781225717, 0.023316526307025923, 0.004585558014805429], "delta_pos": [-0.0025419387966394424, -0.025801729410886765, -0.15820805728435516], "delta_yaw": 0.01125702541321516}
+[09:23:47] phase forward {"phase": "forward", "command": [0.3, 0.0, 0.0], "steps": 100, "start": {"pos": [-0.0025419387966394424, -0.025801729410886765, 0.24179194867610931], "quat_wxyz": [0.9996657967567444, 0.022233985364437103, 0.012052644975483418, 0.005360604729503393], "lin_vel_b": [0.007724108174443245, -0.007725268602371216, 0.003299904754385352], "ang_vel_b": [0.00655005918815732, 0.012718291021883488, -0.005852123722434044], "sim_time_s": 2.029999954625964}, "end": {"pos": [0.48713716864585876, 0.0169827863574028, 0.17744775116443634], "quat_wxyz": [0.9996351599693298, 0.01178542710840702, 0.015387849882245064, 0.018814604729413986], "lin_vel_b": [0.2385668158531189, 0.047720421105623245, -0.0018977680010721087], "ang_vel_b": [-0.10776549577713013, -0.09420862793922424, 0.05912977457046509], "sim_time_s": 4.029999909922481}, "mean_lin_vel_b": [0.2464672058587894, 0.017201444932725282, -0.024777842139774294], "mean_ang_vel_b": [-0.015456336145289242, 0.0001745191146619618, 0.013373439670540393], "delta_pos": [0.4896791074424982, 0.042784515768289566, -0.06434419751167297], "delta_yaw": 0.0380048044025898}
+[09:23:51] phase backward {"phase": "backward", "command": [-0.2, 0.0, 0.0], "steps": 100, "start": {"pos": [0.48713716864585876, 0.0169827863574028, 0.17744775116443634], "quat_wxyz": [0.9996351599693298, 0.01178542710840702, 0.015387849882245064, 0.018814604729413986], "lin_vel_b": [0.2385668158531189, 0.047720421105623245, -0.0018977680010721087], "ang_vel_b": [-0.10776549577713013, -0.09420862793922424, 0.05912977457046509], "sim_time_s": 4.029999909922481}, "end": {"pos": [0.36247536540031433, 0.024998739361763, 0.22493810951709747], "quat_wxyz": [0.9995169639587402, -0.011547205038368702, 0.020914725959300995, 0.019874386489391327], "lin_vel_b": [-0.0012621337082237005, 0.006125227548182011, -0.0021356225479394197], "ang_vel_b": [0.003187361638993025, 0.0026400971692055464, -0.042675457894802094], "sim_time_s": 6.029999865218997}, "mean_lin_vel_b": [-0.06416977759683505, 0.007539383640614687, 0.019071205476648173], "mean_ang_vel_b": [-0.022074194419838024, 0.007749811549329025, -0.0012504341345629655], "delta_pos": [-0.12466180324554443, 0.008015953004360199, 0.04749035835266113], "delta_yaw": 0.03929177299141884}
+[09:23:56] phase lateral_left {"phase": "lateral_left", "command": [0.0, 0.2, 0.0], "steps": 100, "start": {"pos": [0.36247536540031433, 0.024998739361763, 0.22493810951709747], "quat_wxyz": [0.9995169639587402, -0.011547205038368702, 0.020914725959300995, 0.019874386489391327], "lin_vel_b": [-0.0012621337082237005, 0.006125227548182011, -0.0021356225479394197], "ang_vel_b": [0.003187361638993025, 0.0026400971692055464, -0.042675457894802094], "sim_time_s": 6.029999865218997}, "end": {"pos": [0.4094238877296448, 0.09582652896642685, 0.20652888715267181], "quat_wxyz": [0.9997310638427734, 0.0005167637136764824, 0.012942368164658546, 0.01923522725701332], "lin_vel_b": [0.005993744358420372, 0.001469419919885695, -0.0013890669215470552], "ang_vel_b": [-0.006914904806762934, -0.002067493973299861, 0.0043946001678705215], "sim_time_s": 8.029999820515513}, "mean_lin_vel_b": [0.024406200632220133, 0.034672682349337264, -0.007787019753159256], "mean_ang_vel_b": [-0.002740347919461783, -0.009163199255199287, 0.0005963971826713532], "delta_pos": [0.046948522329330444, 0.07082778960466385, -0.01840922236442566], "delta_yaw": 0.03849586099386215}
+[09:24:01] phase lateral_right {"phase": "lateral_right", "command": [0.0, -0.2, 0.0], "steps": 100, "start": {"pos": [0.4094238877296448, 0.09582652896642685, 0.20652888715267181], "quat_wxyz": [0.9997310638427734, 0.0005167637136764824, 0.012942368164658546, 0.01923522725701332], "lin_vel_b": [0.005993744358420372, 0.001469419919885695, -0.0013890669215470552], "ang_vel_b": [-0.006914904806762934, -0.002067493973299861, 0.0043946001678705215], "sim_time_s": 8.029999820515513}, "end": {"pos": [0.45869410037994385, -0.24062952399253845, 0.23043367266654968], "quat_wxyz": [0.9981234669685364, 0.007820871658623219, 0.017546534538269043, 0.058141693472862244], "lin_vel_b": [0.01993226446211338, -0.1629754602909088, 0.053648442029953], "ang_vel_b": [0.04073465242981911, 0.3075445294380188, 0.07341796159744263], "sim_time_s": 10.02999977581203}, "mean_lin_vel_b": [0.012609884822741151, -0.16932461655815131, 0.013177594321314245], "mean_ang_vel_b": [0.012905773135425989, 0.006944886054843664, 0.03789954168649274], "delta_pos": [0.04927021265029907, -0.3364560529589653, 0.02390478551387787], "delta_yaw": 0.11667191982269287}
+[09:24:05] phase turn_left {"phase": "turn_left", "command": [0.0, 0.0, 0.3], "steps": 100, "start": {"pos": [0.45869410037994385, -0.24062952399253845, 0.23043367266654968], "quat_wxyz": [0.9981234669685364, 0.007820871658623219, 0.017546534538269043, 0.058141693472862244], "lin_vel_b": [0.01993226446211338, -0.1629754602909088, 0.053648442029953], "ang_vel_b": [0.04073465242981911, 0.3075445294380188, 0.07341796159744263], "sim_time_s": 10.02999977581203}, "end": {"pos": [0.43461552262306213, -0.25893527269363403, 0.2536621391773224], "quat_wxyz": [0.97348952293396, 0.028858700767159462, 0.046581629663705826, 0.22207117080688477], "lin_vel_b": [0.004188580438494682, 0.0021461062133312225, 0.0017235549166798592], "ang_vel_b": [-0.0016468089306727052, 0.010985800065100193, 0.0014880425296723843], "sim_time_s": 12.029999731108546}, "mean_lin_vel_b": [-0.013631866506184451, -0.0005143263837089762, 0.010585544131463393], "mean_ang_vel_b": [0.007905475729203318, 0.03640206748619676, 0.16503802491526584], "delta_pos": [-0.024078577756881714, -0.01830574870109558, 0.023228466510772705], "delta_yaw": 0.45157337188720703}
+[09:24:09] phase turn_right {"phase": "turn_right", "command": [0.0, 0.0, -0.3], "steps": 100, "start": {"pos": [0.43461552262306213, -0.25893527269363403, 0.2536621391773224], "quat_wxyz": [0.97348952293396, 0.028858700767159462, 0.046581629663705826, 0.22207117080688477], "lin_vel_b": [0.004188580438494682, 0.0021461062133312225, 0.0017235549166798592], "ang_vel_b": [-0.0016468089306727052, 0.010985800065100193, 0.0014880425296723843], "sim_time_s": 12.029999731108546}, "end": {"pos": [0.4223312735557556, -0.2197587788105011, 0.2558448314666748], "quat_wxyz": [0.9976373910903931, 0.013042776845395565, 0.02865525521337986, -0.06106076389551163], "lin_vel_b": [-0.007042671088129282, -0.010257205925881863, 0.016075899824500084], "ang_vel_b": [0.012281287461519241, 0.004413323476910591, -0.09984730184078217], "sim_time_s": 14.029999686405063}, "mean_lin_vel_b": [-0.003737926710455213, 0.014721678750356659, 0.0018136698214220814], "mean_ang_vel_b": [-0.01382657116279006, -0.0063844270259141925, -0.2827458686474711], "delta_pos": [-0.012284249067306519, 0.039176493883132935, 0.002182692289352417], "delta_yaw": -0.12159456312656403}
+[09:24:14] phase stop {"phase": "stop", "command": [0.0, 0.0, 0.0], "steps": 100, "start": {"pos": [0.4223312735557556, -0.2197587788105011, 0.2558448314666748], "quat_wxyz": [0.9976373910903931, 0.013042776845395565, 0.02865525521337986, -0.06106076389551163], "lin_vel_b": [-0.007042671088129282, -0.010257205925881863, 0.016075899824500084], "ang_vel_b": [0.012281287461519241, 0.004413323476910591, -0.09984730184078217], "sim_time_s": 14.029999686405063}, "end": {"pos": [0.4149514138698578, -0.2223382443189621, 0.24768441915512085], "quat_wxyz": [0.9994155764579773, 0.012813149020075798, 0.03062310628592968, -0.008161677978932858], "lin_vel_b": [0.0014447435969486833, 0.000954019429627806, -0.0010645834263414145], "ang_vel_b": [-0.013333786278963089, 0.007423673756420612, 0.023480739444494247], "sim_time_s": 16.02999964170158}, "mean_lin_vel_b": [-0.0031990358626353553, -0.00032122728136528165, -0.0031185192725024535], "mean_ang_vel_b": [-0.0049168364162324, 0.009546395610668697, 0.05278662005439401], "delta_pos": [-0.007379859685897827, -0.0025794655084609985, -0.008160412311553955], "delta_yaw": -0.015559060499072075}
+[09:24:14] run record written to artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/run_record.json (pre-close)
+[09:24:14] closing environment and simulation app
+2026-12-03T01:23:35Z [19,619ms] [Warning] [omni.hydra] Mesh '/__Prototype_17365619108587152245/mesh_0' has corrupted data in primvar 'st': buffer size 35124 doesn't match expected size 90378 in faceVarying primvars
+2026-12-03T01:23:35Z [19,619ms] [Warning] [omni.hydra] Mesh '/__Prototype_17657579462717289149/mesh_0' has corrupted data in primvar 'st': buffer size 56922 doesn't match expected size 111120 in faceVarying primvars
+2026-12-03T01:23:35Z [19,620ms] [Warning] [omni.hydra] Mesh '/__Prototype_13474969840495255918/mesh_0' has corrupted data in primvar 'st_3': buffer size 11886 doesn't match expected size 233784 in faceVarying primvars
+2026-12-03T01:23:35Z [19,620ms] [Warning] [omni.hydra] Mesh '/__Prototype_13474969840495255918/mesh_0' has corrupted data in primvar 'st_2': buffer size 6015 doesn't match expected size 233784 in faceVarying primvars
+2026-12-03T01:23:35Z [19,620ms] [Warning] [omni.hydra] Mesh '/__Prototype_13474969840495255918/mesh_0' has corrupted data in primvar 'st_1': buffer size 6960 doesn't match expected size 233784 in faceVarying primvars
+2026-12-03T01:23:35Z [19,620ms] [Warning] [omni.hydra] Mesh '/__Prototype_13474969840495255918/mesh_0' has corrupted data in primvar 'st_4': buffer size 30390 doesn't match expected size 233784 in faceVarying primvars
+2026-12-03T01:23:35Z [19,620ms] [Warning] [omni.hydra] Mesh '/__Prototype_13474969840495255918/mesh_0' has corrupted data in primvar 'st': buffer size 178533 doesn't match expected size 233784 in faceVarying primvars
+2026-12-03T01:23:36Z [20,146ms] [Warning] [rtx.postprocessing.plugin] DLSS increasing input dimensions: Render resolution of (186, 139) is below minimal input resolution of 300.
+2026-12-03T01:23:37Z [21,274ms] [Warning] [omni.physx.fabric.plugin] FabricManager::initializePointInstancer mismatched prototypes on point instancer: /Visuals/Command/velocity_current.
+2026-12-03T01:23:37Z [21,274ms] [Warning] [omni.physx.fabric.plugin] FabricManager::initializePointInstancer mismatched prototypes on point instancer: /Visuals/Command/velocity_goal.
+2026-12-03T01:23:38Z [22,057ms] [Warning] [omni.physx.fabric.plugin] FabricManager::initializePointInstancer mismatched prototypes on point instancer: /Visuals/Command/velocity_current.
+2026-12-03T01:23:38Z [22,057ms] [Warning] [omni.physx.fabric.plugin] FabricManager::initializePointInstancer mismatched prototypes on point instancer: /Visuals/Command/velocity_goal.
+2026-12-03T01:23:42Z [26,271ms] [Warning] [carb] Client gpu.foundation.plugin has acquired [gpu::unstable::IMemoryBudgetManagerFactory v0.1] 100 times. Consider accessing this interface with carb::getCachedInterface() (Performance warning)
+EXIT=0
