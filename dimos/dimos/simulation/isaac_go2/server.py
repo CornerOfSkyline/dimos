@@ -75,6 +75,10 @@ class BackendError(RuntimeError):
     """The runtime backend failed; the server must zero and latch."""
 
 
+class BackendAbortedError(RuntimeError):
+    """Cooperative backend refused to apply a stale/revoked command."""
+
+
 class ServerAuthority(Protocol):
     """Server-side authorization for a simulation run (default: deny all)."""
 
@@ -113,23 +117,30 @@ class FakeRuntimeBackend:
     kind = "fake"
     simulated = True
 
-    def __init__(self, apply_delay_s: float = 0.0) -> None:
+    def __init__(self, apply_delay_s: float = 0.0, *,
+                 cooperative: bool = True) -> None:
         self.pose = (0.0, 0.0, 0.0)  # x, y, yaw
         self.velocity = (0.0, 0.0, 0.0)  # vx, vy, yaw_rate
         self.sim_time_s = 0.0
         self.zero_dispatches = 0
         self.nonzero_dispatches = 0
+        self.nonzero_effect_times: list[float] = []
         self.fail_next = False
         self.apply_delay_s = apply_delay_s
         self.apply_gate: threading.Event | None = None
         self.apply_started = threading.Event()
+        self.cooperative = cooperative
 
-    def apply(self, vx: float, vy: float, yaw_rate: float) -> None:
+    def apply(self, vx: float, vy: float, yaw_rate: float,
+              should_abort: Callable[[], bool] | None = None) -> None:
         self.apply_started.set()
         if self.apply_gate is not None:
             self.apply_gate.wait(timeout=5.0)
         if self.apply_delay_s:
             time.sleep(self.apply_delay_s)
+        # Cooperative cancellation: check at the actual mutation boundary.
+        if should_abort is not None and self.cooperative and should_abort():
+            raise BackendAbortedError("command was revoked before mutation")
         if self.fail_next:
             self.fail_next = False
             raise BackendError("injected backend failure")
@@ -138,6 +149,7 @@ class FakeRuntimeBackend:
             self.zero_dispatches += 1
         else:
             self.nonzero_dispatches += 1
+            self.nonzero_effect_times.append(time.monotonic())
 
     def stop(self) -> None:
         self.velocity = (0.0, 0.0, 0.0)
@@ -171,7 +183,8 @@ class IsaacRuntimeBackend:
     simulated = True
     status = "NOT_RUN"
 
-    def apply(self, vx: float, vy: float, yaw_rate: float) -> None:
+    def apply(self, vx: float, vy: float, yaw_rate: float,
+              should_abort: Callable[[], bool] | None = None) -> None:
         raise NotImplementedError(
             "the real Isaac backend is M3-01C scope; M3-01B is offline only")
 
@@ -393,6 +406,14 @@ class IsaacGo2ServerCore:
             return [protocol.error(code="stale_run",
                                    detail="renew was issued for a different server process")]
         if not self.authority.authorize(renew["run_id"], self.server_id):
+            revoked = False
+            with self.state_lock:
+                if self.armed and self.run_id == renew["run_id"]:
+                    self._expire_lease_locked()
+                    revoked = True
+            if revoked:
+                # Authorization revocation must zero the held command now.
+                self._zero("authorization_revoked")
             return [protocol.error(code="not_armed",
                                    detail=f"run {renew['run_id']!r} is no longer authorized")]
         with self._arm_lock:
@@ -433,7 +454,12 @@ class IsaacGo2ServerCore:
                 or cmd["run_id"] != self.run_id
                 or cmd["generation"] != self.run_generation):
                 return [self._reject(cmd, "stale_run")]
-            if self.lease_deadline is None or self._clock() > self.lease_deadline:
+            # Bind the exact identity ONCE at admission; every later check uses
+            # these values, never a fresh read of current state.
+            captured_generation = self.run_generation
+            captured_run = self.run_id
+            captured_lease = self.lease_deadline
+            if captured_lease is None or self._clock() > captured_lease:
                 self._expire_lease_locked()
                 expired = True
             else:
@@ -453,10 +479,6 @@ class IsaacGo2ServerCore:
         deadline = now + cmd["ttl_s"]
         if self._clock() > deadline:
             return [self._reject(cmd, "expired_before_apply")]
-        with self.state_lock:
-            captured_generation = self.run_generation
-            captured_run = self.run_id
-            captured_lease = self.lease_deadline
         with self.state_lock:
             # Atomic revalidation of the exact identity captured at admission,
             # immediately before dispatch. A stop/expiry in between refuses
@@ -481,10 +503,47 @@ class IsaacGo2ServerCore:
         out: list[dict[str, Any]] = [protocol.ack(
             session_epoch=self.session_epoch, command_id=cmd["command_id"],
             seq=cmd["seq"], status="accepted")]
+
+        def should_abort() -> bool:
+            """Checked by the backend at the actual mutation boundary."""
+            with self.state_lock:
+                if self.terminal_latched or self.faulted or not self.armed:
+                    return True
+                if (self.run_generation != captured_generation
+                        or self.run_id != captured_run):
+                    return True
+                if self.lease_deadline is None or self._clock() > self.lease_deadline:
+                    return True
+                return self._clock() > deadline
+
         started = self._clock()
         try:
             with self._backend_lock:
-                self.backend.apply(cmd["vx"], cmd["vy"], cmd["yaw_rate"])
+                self.backend.apply(cmd["vx"], cmd["vy"], cmd["yaw_rate"],
+                                   should_abort=should_abort)
+        except BackendAbortedError:
+            with self.state_lock:
+                self._inflight = None
+                if self.terminal_latched:
+                    aborted_reason = "terminal_latched"
+                elif self.faulted:
+                    aborted_reason = "faulted"
+                elif (self.run_generation != captured_generation
+                      or self.run_id != captured_run or not self.armed):
+                    aborted_reason = "stale_run"
+                elif (self.lease_deadline is None
+                      or self._clock() > self.lease_deadline):
+                    aborted_reason = "lease_expired"
+                else:
+                    aborted_reason = "apply_exceeded_ttl"
+            self._zero(aborted_reason)
+            out.append(self._reject(cmd, "aborted_before_commit"))
+            if aborted_reason == "apply_exceeded_ttl":
+                self.fault("apply_exceeded_ttl")
+                out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                             reason="apply_exceeded_ttl",
+                                             ts=self._clock()))
+            return out
         except BackendError as exc:
             with self.state_lock:
                 self._inflight = None
@@ -526,6 +585,18 @@ class IsaacGo2ServerCore:
                 else:
                     self.nonzero_dispatches += 1
         if invalid_reason is not None:
+            if (not getattr(self.backend, "cooperative", True)
+                    and invalid_reason in ("terminal_latched", "lease_expired",
+                                           "stale_run")):
+                # A noncooperative backend may have written before we could
+                # stop it; never claim a confirmed stop.
+                with self.state_lock:
+                    self.faulted = True
+                    self.fault_reason = "stop_unconfirmed"
+                invalid_reason = "stop_unconfirmed"
+                out.append(protocol.watchdog(session_epoch=self.session_epoch,
+                                             reason="stop_unconfirmed",
+                                             ts=self._clock()))
             self._zero(invalid_reason)
             if invalid_reason in ("apply_exceeded_ttl", "backend_timeout"):
                 self.fault(invalid_reason)
@@ -1099,12 +1170,16 @@ def main(argv: list[str] | None = None) -> int:
     authority = FixtureRunAuthority(tuple(args.allow_run))
     core = IsaacGo2ServerCore(FakeRuntimeBackend(), authority=authority)
     server = IsaacGo2Server(args.endpoint, core)
+    errors: list[str] = []
     try:
         server.run()
     except KeyboardInterrupt:
         pass
     finally:
-        server.shutdown()
+        errors = server.shutdown()
+    if errors:
+        print(f"[server] shutdown errors: {errors}", flush=True)
+        return 1
     return 0
 
 

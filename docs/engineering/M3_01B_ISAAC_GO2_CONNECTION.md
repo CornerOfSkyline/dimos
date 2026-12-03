@@ -155,6 +155,15 @@ Module: `dimos/dimos/simulation/isaac_go2/server.py`.
   idempotent. No nonzero dispatch can follow a terminal latch, TTL expiry,
   lease expiry, stale telemetry, disconnect or backend fault without a fresh
   authorized command.
+- **Cooperative commit (final follow-up)**: the exact command identity is
+  captured once at admission, revalidated before dispatch, and the backend is
+  given a `should_abort` predicate checked at the **actual mutation
+  boundary** (before any nonzero velocity/joint write). A cooperative backend
+  aborts when the run generation/lease/terminal/deadline changed; the fixture
+  records `nonzero_effect_times` so tests assert the absence of a
+  post-invalidation write. A noncooperative/blocked backend is reported as
+  `stop_unconfirmed` and faulted, never as a confirmed stop. Renewal by a
+  revoked authority immediately invalidates and zeroes the active run.
 - **Generation invalidation (REWORK-01)**: state transitions use a
   `state_lock`; backend effects use a separate `backend_lock`. A stop, lease
   expiry, stale telemetry, disconnect, reset or fault increments the run
@@ -238,11 +247,12 @@ Artifact: `artifacts/vln_m3/m3_01b_isaac_go2_connection/`.
 
 Results (real exit codes in `logs/`):
 
-- reworked offline suite: **106 passed**, exit 0;
+- reworked offline suite: **109 passed**, exit 0;
 - regression suite — `test_execution_adapter.py`, `test_recovery_supervisor.py`,
   `test_connection.py` (Go2), `test_vln_task.py`, `test_auth_gate_matrix.py`:
   **102 passed**, exit 0;
-- `ruff check`: clean, exit 0.
+- `ruff check`: clean, exit 0 (`logs/ruff_v0.3.1.log` was regenerated after
+  the final import-order fix; the previous stale EXIT_CODE=1 log is replaced).
 
 CI note: no check-runs were reported for the reviewed heads. The repository
 does contain `.github/workflows/agent-check.yml`; it is infrastructure-only

@@ -48,10 +48,10 @@ from dimos.simulation.isaac_go2.server import (
     FAKE_CAPABILITIES,
     MAX_TRACKED_COMMAND_IDS,
     FakeRuntimeBackend,
+    FixtureRunAuthority,
     IsaacGo2Server,
     IsaacGo2ServerCore,
     IsaacRuntimeBackend,
-    FixtureRunAuthority,
     main as server_main,
 )
 from dimos.simulation.isaac_go2.transport import (
@@ -613,8 +613,9 @@ class TestServerCore:
         # Advance the injected clock past the TTL while apply() completes.
         original_apply = backend.apply
 
-        def slow_apply(vx: float, vy: float, yaw_rate: float) -> None:
-            original_apply(vx, vy, yaw_rate)
+        def slow_apply(vx: float, vy: float, yaw_rate: float,
+                       should_abort=None) -> None:
+            original_apply(vx, vy, yaw_rate, should_abort=should_abort)
             clock.advance(0.05)
 
         backend.apply = slow_apply  # type: ignore[method-assign]
@@ -774,12 +775,17 @@ class TestServerCore:
         assert not command_thread.is_alive() and not stop_thread.is_alive()
         frames = command_result["frames"]
         assert not any(frame.get("status") == "applied" for frame in frames)
-        assert any(frame.get("reason") in ("terminal_latched", "stale_run")
+        assert any(frame.get("reason") in ("terminal_latched", "stale_run",
+                                           "aborted_before_commit")
                    for frame in frames)
         assert stop_result["frames"][0]["status"] == "accepted"
         assert core.terminal_latched is True
         assert core.current is None
         assert backend.velocity == (0.0, 0.0, 0.0)
+        # Effect-level assertion: the cooperative backend must NOT have
+        # written a nonzero command after the cancel.
+        assert backend.nonzero_dispatches == 0
+        assert backend.nonzero_effect_times == []
 
     def test_queued_receipt_lease_expiry(self) -> None:
         clock = _FakeClock(0.0)
@@ -873,6 +879,93 @@ class TestServerCore:
                        for frame in result["frames"])
         assert backend.velocity == (0.0, 0.0, 0.0)
         assert core.current is None
+        assert backend.nonzero_dispatches == 0
+        assert backend.nonzero_effect_times == []
+
+    def test_noncooperative_backend_reports_stop_unconfirmed(self) -> None:
+        backend = FakeRuntimeBackend(cooperative=False)
+        backend.apply_gate = threading.Event()
+        core = _core(backend)
+        base = time.monotonic()
+        _welcome(core)
+        _arm(core, now=base)
+        core.observation(wall_time=time.time())
+        result: dict[str, Any] = {}
+
+        def run_command() -> None:
+            result["frames"] = core.handle(_command(ttl_s=0.5), now=time.monotonic())
+
+        command_thread = threading.Thread(target=run_command)
+        command_thread.start()
+        assert backend.apply_started.wait(timeout=2.0)
+        stop_result: dict[str, Any] = {}
+
+        def run_stop() -> None:
+            stop_result["frames"] = core.handle(
+                protocol.stop_command(session_epoch=1, command_id="s1", seq=1),
+                now=time.monotonic())
+
+        stop_thread = threading.Thread(target=run_stop)
+        stop_thread.start()
+        time.sleep(0.05)
+        backend.apply_gate.set()
+        command_thread.join(timeout=2.0)
+        stop_thread.join(timeout=2.0)
+        assert not command_thread.is_alive() and not stop_thread.is_alive()
+        stop = stop_result["frames"]
+        assert stop[0]["status"] == "accepted"
+        # The noncooperative fixture did write; the server must not claim a
+        # confirmed stop and must report the unconfirmed state.
+        assert backend.nonzero_dispatches == 1
+        assert core.faulted is True
+        assert core.fault_reason == "stop_unconfirmed"
+        assert any(frame.get("reason") == "stop_unconfirmed"
+                   for frame in result["frames"] if frame.get("type") == "watchdog")
+
+    def test_denied_renew_revokes_and_zeroes(self) -> None:
+        class RevokingAuthority:
+            allow = True
+
+            def authorize(self, run_id: str, server_id: str) -> bool:
+                return self.allow
+
+        authority = RevokingAuthority()
+        backend = FakeRuntimeBackend()
+        core = IsaacGo2ServerCore(backend, authority=authority, server_id="s1")
+        base = time.monotonic()
+        _welcome(core)
+        _arm(core, now=base)
+        core.observation(wall_time=time.time())
+        assert core.handle(_command(ttl_s=1.0), now=base)[-1]["status"] == "applied"
+        assert backend.velocity == (0.2, 0.0, 0.0)
+        authority.allow = False
+        out = core.handle(protocol.renew(session_epoch=1, run_id="run-1",
+                                         generation=1, server_id="s1"), now=base + 0.1)
+        assert out[0]["code"] == "not_armed"
+        assert backend.velocity == (0.0, 0.0, 0.0)
+        assert core.armed is False
+        assert core.current is None
+
+    def test_shutdown_reports_unconfirmed_stop(self, tmp_path: Any) -> None:
+        core = _core()
+        server = IsaacGo2Server(f"unix://{tmp_path}/shutdown.sock", core)
+        acquired = threading.Event()
+        release = threading.Event()
+
+        def hold_lock() -> None:
+            with core._backend_lock:
+                acquired.set()
+                release.wait(timeout=3.0)
+
+        holder = threading.Thread(target=hold_lock)
+        holder.start()
+        try:
+            assert acquired.wait(timeout=2.0)
+            errors = server.shutdown()
+            assert any(error.startswith("stop_unconfirmed") for error in errors)
+        finally:
+            release.set()
+            holder.join(timeout=2.0)
 
     def test_observation_labels_truth_and_has_no_gt(self) -> None:
         core = _core(FakeRuntimeBackend())
