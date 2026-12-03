@@ -129,6 +129,13 @@ def _save_png(raw: bytes, width: int, height: int, path: Path) -> None:
     image.save(path, format="PNG")
 
 
+def _swap_rb(raw: bytes, width: int, height: int) -> bytes:
+    import numpy as np
+
+    array = np.frombuffer(raw, dtype=np.uint8).reshape(height, width, 3)
+    return array[:, :, ::-1].copy().tobytes()
+
+
 def capture(endpoint: str, out: Path, *, max_observations: int,
             timeout_s: float, save_frames: int) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
@@ -140,6 +147,14 @@ def capture(endpoint: str, out: Path, *, max_observations: int,
     color_results: list[dict[str, Any]] = []
 
     client = UnixSocketClient(endpoint, 10.0)
+    sent_frames: list[str] = []
+    original_send = client.send
+
+    def audited_send(message: dict[str, Any]) -> None:
+        sent_frames.append(str(message.get("type")))
+        original_send(message)
+
+    client.send = audited_send  # type: ignore[method-assign]
     core = IsaacGo2ClientCore(client.send, freshness_s=2.0)
     gate = obs.ObservationGate(obs.ObservationGateConfig(
         max_receipt_age_s=1.0, max_capture_stale_s=0.25,
@@ -149,6 +164,8 @@ def capture(endpoint: str, out: Path, *, max_observations: int,
         "endpoint": endpoint,
         "started_at": time.time(),
         "started_iso": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "requested_observations": max_observations,
+        "frame_types_sent": sent_frames,
         "commands_sent": 0,
         "nonzero_commands_sent": 0,
         "armed": False,
@@ -166,7 +183,6 @@ def capture(endpoint: str, out: Path, *, max_observations: int,
         "color_checks": color_results,
         "failures": [],
     }
-    raw_by_envelope: dict[str, bytes] = {}
 
     try:
         core.hello()
@@ -181,6 +197,7 @@ def capture(endpoint: str, out: Path, *, max_observations: int,
         summary["capabilities"] = dict(core.capabilities)
         summary["rgb_mode"] = dict(core.rgb_mode)
         summary["welcome_terminal"] = bool(core.terminal)
+        gate.bind_session(core.server_id, core.session_epoch)
         deadline = time.monotonic() + timeout_s
         with envelopes_path.open("w", encoding="utf-8") as env_fh, \
                 rejections_path.open("w", encoding="utf-8") as rej_fh:
@@ -221,17 +238,41 @@ def capture(endpoint: str, out: Path, *, max_observations: int,
                     raw_paths.append(raw_path)
                     _save_png(raw, envelope.image_width, envelope.image_height,
                               frames_dir / f"frame_{envelope.observation_seq:06d}.png")
+                    negative = _swap_rb(raw, envelope.image_width,
+                                        envelope.image_height)
                     color_results.append({
                         "observation_seq": envelope.observation_seq,
                         "envelope_id": envelope.envelope_id,
                         "checks": color_check(envelope, raw),
+                        "negative_swapped": color_check(envelope, negative),
                     })
-                raw_by_envelope[envelope.envelope_id] = raw
         summary["ended_at"] = time.time()
         summary["duration_s"] = summary["ended_at"] - summary["started_at"]
+        summary["sent_non_hello"] = [t for t in sent_frames if t != "hello"]
+        color_ok = bool(color_results)
+        for item in color_results:
+            for check in item["checks"].values():
+                if check.get("visible") and not check.get("dominant"):
+                    color_ok = False
+            for name in ("red", "blue"):
+                check = item["negative_swapped"].get(name, {})
+                if check.get("visible") and check.get("dominant"):
+                    color_ok = False
+        summary["color_positive_and_negative_ok"] = color_ok
+        if summary["envelopes_accepted"] != max_observations:
+            summary["failures"].append(
+                f"requested {max_observations} observations, got "
+                f"{summary['envelopes_accepted']}")
+        if summary["rejections"] != 0:
+            summary["failures"].append(
+                f"unexpected rejections: {summary['rejections_by_reason']}")
+        if not color_ok:
+            summary["failures"].append("color positive/negative check failed")
+        if summary["sent_non_hello"]:
+            summary["failures"].append(
+                f"non-hello frames sent: {summary['sent_non_hello']}")
         summary["status"] = (
-            "PASS" if summary["envelopes_accepted"] > 0
-            and not summary["failures"] else "FAIL")
+            "PASS" if not summary["failures"] else "FAIL")
         summary["envelope_sha256"] = [
             {"observation_seq": json.loads(line)["observation_seq"],
              "sha256": json.loads(line)["image_sha256"],

@@ -177,6 +177,11 @@ def main() -> int:
                 failures.append("client_sent_commands")
             if summary["armed"] or summary["renewed"] or summary["stopped"]:
                 failures.append("client_used_command_lifecycle")
+            if summary["frame_types_sent"] != ["hello"]:
+                failures.append(
+                    f"unexpected_frames_sent:{summary['frame_types_sent']}")
+            if summary["envelopes_accepted"] != args.max_observations:
+                failures.append("requested_observation_count_not_met")
     finally:
         if server is not None and server.poll() is None:
             server.send_signal(signal.SIGINT)
@@ -234,8 +239,20 @@ def main() -> int:
                 if not check.get("dominant"):
                     failures.append(
                         f"color_order_mismatch:{item['observation_seq']}:{name}")
+            negative = item.get("negative_swapped", {})
+            for name in ("red", "blue"):
+                check = negative.get(name, {})
+                if check.get("visible") and check.get("dominant"):
+                    failures.append(
+                        f"negative_swap_not_detected:"
+                        f"{item['observation_seq']}:{name}")
         if not capture.get("color_checks"):
             failures.append("no_color_checks")
+        capture_ids = [
+            env.get("capture_id") for env in envelopes
+            if env.get("capture_id") is not None]
+        if capture_ids and len(set(capture_ids)) != len(capture_ids):
+            failures.append("duplicate_capture_identity_in_static_run")
         bad_wall = [
             env for env in envelopes
             if env["capture_wall_time_s"] > env["receipt_wall_time_s"] + 0.5]

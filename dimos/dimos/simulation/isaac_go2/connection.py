@@ -54,7 +54,8 @@ from dimos.msgs.tf2_msgs.TFMessage import TFMessage
 from dimos.simulation.isaac_go2 import protocol
 from dimos.simulation.isaac_go2.observation import (
     ObservationEnvelope,
-    build_envelope,
+    ObservationGate,
+    ObservationGateConfig,
 )
 from dimos.simulation.isaac_go2.transport import TransportError, UnixSocketClient
 
@@ -330,6 +331,23 @@ class IsaacGo2ClientCore:
                 "backend_simulated": True,
                 "observed_rest": obs["observed_rest"]}
 
+    def receipt_context(self) -> dict[str, Any]:
+        """Snapshot run/generation at receipt under the core lock.
+
+        This is client receipt-time context, not capture-time authorization.
+        """
+        with self._lock:
+            return {"run_id": self.run_id,
+                    "generation": self.run_generation,
+                    "armed": self.armed}
+
+    def note_observation_rejected(self, reason: str) -> None:
+        """A rejected observation must not leave motion readiness latched."""
+        with self._lock:
+            self.ready_for_motion = False
+            self.errors.append({"code": "observation_rejected",
+                                "detail": reason})
+
     # -- outbound ------------------------------------------------------
 
     def _remember_outstanding(self, command_id: str) -> None:
@@ -472,6 +490,9 @@ class IsaacGo2Connection(Module):
         self._core: IsaacGo2ClientCore | None = None
         self._thread: threading.Thread | None = None
         self._running = threading.Event()
+        self._observation_gate: ObservationGate | None = None
+        self._observation_rejections = 0
+        self._last_observation_rejection: dict[str, Any] | None = None
 
     @rpc
     def start(self) -> None:
@@ -487,10 +508,23 @@ class IsaacGo2Connection(Module):
             if welcome is None:
                 raise IsaacGo2ConnectionError("no welcome within connect timeout")
             self._core.on_frame(welcome)
+            rgb_mode = self._core.rgb_mode or {}
+            expected_width = (int(rgb_mode["width"])
+                              if self._core.capabilities.get("rgb") else None)
+            expected_height = (int(rgb_mode["height"])
+                               if self._core.capabilities.get("rgb") else None)
+            self._observation_gate = ObservationGate(ObservationGateConfig(
+                expected_width=expected_width,
+                expected_height=expected_height))
+            if self._core.session_epoch is None:
+                raise IsaacGo2ConnectionError("welcome carried no session epoch")
+            self._observation_gate.bind_session(self._core.server_id,
+                                                self._core.session_epoch)
         except Exception:
             self._client.close()
             self._client = None
             self._core = None
+            self._observation_gate = None
             raise
         super().start()
         try:
@@ -534,6 +568,27 @@ class IsaacGo2Connection(Module):
     def _publish_observation(self, event: dict) -> None:
         if event.get("stale"):
             return
+        assert self._core is not None
+        assert self._observation_gate is not None
+        context = self._core.receipt_context()
+        # R1: validate BEFORE any observation-derived stream is published.
+        # A rejected event never reaches the model-facing observation stream
+        # and never leaves motion readiness latched.
+        envelope, rejection = self._observation_gate.accept(
+            event,
+            server_id=self._core.server_id,
+            armed_run_id=context["run_id"],
+            armed_run_generation=(context["generation"]
+                                  if context["run_id"] is not None else None),
+            client_publish_wall_time_s=time.time(),
+            require_calibration=bool(
+                self._core.capabilities.get("calibration", False)),
+            require_camera_tf=(event.get("backend_kind") == "isaac"))
+        if rejection is not None:
+            self._observation_rejections += 1
+            self._last_observation_rejection = rejection.to_dict()
+            self._core.note_observation_rejected(rejection.reason)
+            return
         pose = event["pose"]
         wall = event["wall_time_s"]
         odom = PoseStamped(
@@ -563,20 +618,6 @@ class IsaacGo2Connection(Module):
             self.color_image.publish(Image.from_numpy(
                 array, format=ImageFormat.RGB, ts=wall,
                 frame_id=camera_frame))
-            # The envelope is built from THIS event, after the image is on
-            # the stream. It carries the exact image hash, so a consumer can
-            # bind the Image it received by content instead of by ordering.
-            assert self._core is not None
-            envelope = build_envelope(
-                event,
-                server_id=self._core.server_id,
-                armed_run_id=self._core.run_id,
-                armed_run_generation=self._core.run_generation,
-                client_publish_wall_time_s=time.time(),
-                require_calibration=bool(
-                    self._core.capabilities.get("calibration", False)),
-                require_camera_tf=(event.get("backend_kind") == "isaac"))
-            self.observation.publish(envelope)
         calibration = event.get("calibration")
         if calibration is not None:
             self.camera_info.publish(CameraInfo(
@@ -585,6 +626,8 @@ class IsaacGo2Connection(Module):
                 D=list(calibration["D"]), K=list(calibration["K"]),
                 R=list(calibration["R"]), P=list(calibration["P"]),
                 frame_id=camera_frame, ts=wall))
+        assert envelope is not None
+        self.observation.publish(envelope)
 
     def _on_cmd_vel(self, twist: Twist) -> None:
         if self._core is None:
@@ -697,4 +740,11 @@ class IsaacGo2Connection(Module):
 
     @rpc
     def status(self) -> dict[str, Any]:
-        return self._core.status() if self._core is not None else {"connected": False}
+        if self._core is None:
+            return {"connected": False}
+        status = self._core.status()
+        gate = self._observation_gate
+        status["observation_gate"] = None if gate is None else gate.stats()
+        status["observation_rejections"] = self._observation_rejections
+        status["last_observation_rejection"] = self._last_observation_rejection
+        return status

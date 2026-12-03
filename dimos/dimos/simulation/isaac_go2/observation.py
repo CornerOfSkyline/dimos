@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""M3-02B: atomic Isaac observation envelope and binding gate.
+"""M3-02B: atomic Isaac observation envelope, production gate and binder.
 
 One accepted Isaac observation event produces one :class:`ObservationEnvelope`.
 The envelope is built from that single event (the same event that carries the
@@ -24,17 +24,25 @@ What the v0.3.1 wire actually carries (verified against protocol.py/server.py):
 * ``server_id``: the welcome frame (stable per server process);
 * ``session_epoch`` and the observation ``seq``: the observation frame;
 * ``wall_time_s``/``sim_time_s``: for the native backend these are the
-  *camera capture* wall/sim times (``server.observation()`` takes them from
-  ``NativeIsaacBackend.rgb_snapshot()``), not the publish time;
+  *camera capture* wall/sim times, not the publish time;
 * ``pose``/``tf``/``calibration``/``rgb``/``health``: the observation frame.
 
 The wire does **not** carry a camera-capture sequence number or a server
 publish timestamp.  The envelope records those as ``None`` with an explicit
 source string; it never relabels the observation wall time as a publish time
-and never invents a capture sequence.  The client-side receipt wall/monotonic
-clocks and the client publish wall clock are recorded separately.
+and never invents a capture sequence.
 
 This module changes no wire contract.  It is a Dimos-side contract layer.
+
+REWORK-01 additions:
+
+* capture identity (server/epoch/capture wall+sim) is distinct from image
+  content identity (SHA-256);
+* the production connection installs one gate, validates before publishing,
+  and binds it to the verified welcome;
+* :class:`ObservationBinder` atomically binds the exact RGB bytes to the
+  envelope (either arrival order), enforces monotonic receipt freshness and
+  rejects duplicate consumption, wrong session/server and fixture input.
 """
 
 from __future__ import annotations
@@ -43,12 +51,13 @@ from dataclasses import asdict, dataclass
 import hashlib
 import json
 import math
+import threading
 import time
 from typing import Any
 
 from dimos.simulation.isaac_go2 import protocol
 
-SCHEMA_VERSION = "m3_02b.observation/1"
+SCHEMA_VERSION = "m3_02b.observation/2"
 
 #: The native backend supplies capture wall/sim as observation wall/sim.
 CAPTURE_TIME_SOURCE = "server_observation_wall_time_s(native_camera_capture)"
@@ -72,6 +81,10 @@ FUTURE_CAPTURE = "future_capture"
 DUPLICATE_SEQ = "duplicate_seq"
 OUT_OF_ORDER = "out_of_order"
 CROSS_SESSION_OLD = "cross_session_old"
+CROSS_SERVER = "cross_server"
+SESSION_MISMATCH = "session_mismatch"
+CAPTURE_TIME_REGRESSION = "capture_time_regression"
+CAPTURE_IDENTITY_MISMATCH = "capture_identity_mismatch"
 IMAGE_SIZE_MISMATCH = "image_size_mismatch"
 CALIBRATION_MISMATCH = "calibration_mismatch"
 POSE_TIME_MISMATCH = "pose_time_mismatch"
@@ -80,18 +93,32 @@ TF_CHAIN_MISSING = "tf_chain_missing"
 RESOLUTION_MISMATCH = "resolution_mismatch"
 REPEATED_CAPTURE = "repeated_capture"
 STALE_INPUT = "stale_input"
+MONOTONIC_CLOCK_REGRESSION = "monotonic_clock_regression"
 REPEATED_CAPTURE_INPUT = "repeated_capture_input"
+DUPLICATE_CONSUMPTION = "duplicate_consumption"
 SESSION_CHANGED_INPUT = "session_changed_input"
 IMAGE_NOT_BOUND = "image_not_bound"
+IMAGE_MISMATCH = "image_mismatch"
+IMAGE_FORMAT_MISMATCH = "image_format_mismatch"
+IMAGE_FRAME_MISMATCH = "image_frame_mismatch"
+IMAGE_TIME_MISMATCH = "image_time_mismatch"
+UNKNOWN_ENVELOPE = "unknown_envelope"
+FIXTURE_BACKEND = "fixture_backend"
+RUN_CONTEXT_MISMATCH = "run_context_mismatch"
 
 REJECTION_REASONS = (
     MISSING_RGB, MISSING_POSE, MISSING_TF, MISSING_CALIBRATION,
     MISSING_HEALTH, INVALID_NUMBER, STALE_CAPTURE, STALE_RECEIPT,
     FUTURE_CAPTURE, DUPLICATE_SEQ, OUT_OF_ORDER, CROSS_SESSION_OLD,
-    IMAGE_SIZE_MISMATCH, CALIBRATION_MISMATCH, POSE_TIME_MISMATCH,
-    TF_TIME_MISMATCH, TF_CHAIN_MISSING, RESOLUTION_MISMATCH,
-    REPEATED_CAPTURE, STALE_INPUT, REPEATED_CAPTURE_INPUT,
-    SESSION_CHANGED_INPUT, IMAGE_NOT_BOUND,
+    CROSS_SERVER, SESSION_MISMATCH, CAPTURE_TIME_REGRESSION,
+    CAPTURE_IDENTITY_MISMATCH, IMAGE_SIZE_MISMATCH, CALIBRATION_MISMATCH,
+    POSE_TIME_MISMATCH, TF_TIME_MISMATCH, TF_CHAIN_MISSING,
+    RESOLUTION_MISMATCH, REPEATED_CAPTURE, STALE_INPUT,
+    MONOTONIC_CLOCK_REGRESSION, REPEATED_CAPTURE_INPUT,
+    DUPLICATE_CONSUMPTION, SESSION_CHANGED_INPUT, IMAGE_NOT_BOUND,
+    IMAGE_MISMATCH, IMAGE_FORMAT_MISMATCH, IMAGE_FRAME_MISMATCH,
+    IMAGE_TIME_MISMATCH, UNKNOWN_ENVELOPE, FIXTURE_BACKEND,
+    RUN_CONTEXT_MISMATCH,
 )
 
 
@@ -109,15 +136,18 @@ class ObservationEnvelope:
     """One atomic observation: identity, clocks, image hash, pose/TF/calibration.
 
     ``capture_wall_time_s``/``capture_sim_time_s`` are the native camera
-    capture clocks carried by the observation event.  ``receipt_wall_time_s``
-    and ``receipt_monotonic_ns`` are the client's clocks when that event was
-    parsed.  ``client_publish_wall_time_s`` is when the Dimos connection
-    published the envelope.  ``server_publish_wall_time_s`` and
-    ``capture_seq`` are unavailable on the v0.3.1 wire and stay ``None``.
+    capture clocks carried by the observation event.  ``capture_id`` is the
+    capture identity (server/epoch/wall/sim), distinct from the image content
+    hash.  ``receipt_wall_time_s`` and ``receipt_monotonic_ns`` are the
+    client's clocks when that event was parsed.  ``client_publish_wall_time_s``
+    is when the Dimos connection published the envelope.
+    ``server_publish_wall_time_s`` and ``capture_seq`` are unavailable on the
+    v0.3.1 wire and stay ``None``.
     """
 
     schema_version: str
     envelope_id: str
+    capture_id: str
     server_id: str | None
     session_epoch: int
     observation_seq: int
@@ -148,7 +178,8 @@ class ObservationEnvelope:
     observed_rest: bool | None
     backend_kind: str
     backend_simulated: bool
-    capture_repeat: bool = False
+    content_repeat: bool = False
+    capture_duplicate: bool = False
     sequence_gap: int = 0
 
     def to_dict(self) -> dict[str, Any]:
@@ -177,9 +208,34 @@ class ObservationRejection:
     receipt_wall_time_s: float
     receipt_monotonic_ns: int
     image_sha256: str | None
+    envelope_id: str | None = None
+    capture_id: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class BoundObservation:
+    """The exact RGB bytes atomically bound to one accepted envelope."""
+
+    envelope: ObservationEnvelope
+    image_bytes: bytes
+    image_width: int
+    image_height: int
+    image_format: str
+    frame_id: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "envelope": self.envelope.to_dict(),
+            "image_bytes": len(self.image_bytes),
+            "image_sha256": self.envelope.image_sha256,
+            "image_width": self.image_width,
+            "image_height": self.image_height,
+            "image_format": self.image_format,
+            "frame_id": self.frame_id,
+        }
 
 
 @dataclass(frozen=True)
@@ -192,13 +248,18 @@ class ObservationGateConfig:
     max_clock_skew_s: float = protocol.MAX_CLOCK_SKEW_S
     #: Pose/TF timestamps must match the capture sim time within this.
     time_tolerance_s: float = 1e-6
-    #: Repeated capture (same image hash, new seq) is flagged; when True the
-    #: transport gate rejects it, when False the envelope carries the flag.
+    #: Wall-clock tolerance when deciding two captures are the same.
+    capture_identity_wall_tolerance_s: float = 1e-3
+    #: Sim-clock tolerance when deciding two captures are the same.
+    capture_identity_sim_tolerance_s: float = 1e-6
+    #: A capture clock that moves backwards by more than this is rejected.
+    max_capture_clock_regression_s: float = 0.05
+    #: Hard-reject content repeats at the transport gate when True.
     reject_repeated_capture: bool = False
-    #: Input gate: maximum age from receipt to model input (wall seconds).
+    #: Input binder: maximum receipt age (monotonic and wall seconds).
     max_input_age_s: float = 1.0
-    #: Input gate: whether a repeated capture may feed the model.
-    allow_repeated_capture_input: bool = False
+    #: Input binder: whether identical content from a new capture is allowed.
+    allow_content_repeat_input: bool = True
     #: Expected image dimensions (negotiated rgb mode); None disables.
     expected_width: int | None = None
     expected_height: int | None = None
@@ -234,6 +295,13 @@ def _envelope_id(server_id: str | None, session_epoch: int, seq: int,
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def capture_id_for(server_id: str | None, session_epoch: int,
+                   capture_wall_s: float, capture_sim_s: float) -> str:
+    """The capture identity: no image content, no fabricated sequence."""
+    return (f"{server_id or 'unknown'}:{session_epoch}:"
+            f"{capture_wall_s:.6f}:{capture_sim_s:.9f}")
+
+
 def build_envelope(
     event: dict[str, Any],
     *,
@@ -245,7 +313,8 @@ def build_envelope(
     require_camera_tf: bool = False,
     expected_width: int | None = None,
     expected_height: int | None = None,
-    capture_repeat: bool = False,
+    content_repeat: bool = False,
+    capture_duplicate: bool = False,
     sequence_gap: int = 0,
     time_tolerance_s: float = 1e-6,
 ) -> ObservationEnvelope:
@@ -277,6 +346,9 @@ def build_envelope(
     if isinstance(receipt_mono_ns, bool) or not isinstance(receipt_mono_ns, int):
         raise ObservationContractError(
             INVALID_NUMBER, "receipt_monotonic_ns is not an int")
+    if receipt_wall_s + protocol.MAX_CLOCK_SKEW_S < capture_wall_s:
+        raise ObservationContractError(
+            FUTURE_CAPTURE, "capture wall is ahead of receipt wall")
 
     rgb = event.get("rgb")
     if not isinstance(rgb, dict) or not isinstance(rgb.get("raw"), (bytes, bytearray)):
@@ -360,7 +432,6 @@ def build_envelope(
 
     health = event.get("health")
     if not isinstance(health, dict):
-        # The client core flattens fresh/stale_s into the event; accept both.
         if "fresh" not in event or "stale_s" not in event:
             raise ObservationContractError(MISSING_HEALTH, "health is missing")
         fresh = event.get("fresh")
@@ -390,6 +461,8 @@ def build_envelope(
         schema_version=SCHEMA_VERSION,
         envelope_id=_envelope_id(server_id, session_epoch, seq,
                                  capture_wall_s, capture_sim_s, image_sha),
+        capture_id=capture_id_for(server_id, session_epoch,
+                                  capture_wall_s, capture_sim_s),
         server_id=server_id,
         session_epoch=session_epoch,
         observation_seq=seq,
@@ -420,7 +493,8 @@ def build_envelope(
         observed_rest=observed_rest,
         backend_kind=backend_kind,
         backend_simulated=True,
-        capture_repeat=capture_repeat,
+        content_repeat=content_repeat,
+        capture_duplicate=capture_duplicate,
         sequence_gap=sequence_gap,
     )
 
@@ -428,7 +502,9 @@ def build_envelope(
 def _rejection(reason: str, detail: str, *, server_id: str | None,
                event: dict[str, Any], receipt_wall_s: float | None = None,
                receipt_mono_ns: int | None = None,
-               image_sha256: str | None = None) -> ObservationRejection:
+               image_sha256: str | None = None,
+               envelope_id: str | None = None,
+               capture_id: str | None = None) -> ObservationRejection:
     epoch = event.get("session_epoch")
     seq = event.get("seq")
     if receipt_wall_s is None:
@@ -446,38 +522,92 @@ def _rejection(reason: str, detail: str, *, server_id: str | None,
         receipt_wall_time_s=float(receipt_wall_s),
         receipt_monotonic_ns=int(receipt_mono_ns),
         image_sha256=image_sha256,
+        envelope_id=envelope_id,
+        capture_id=capture_id,
     )
 
 
 class ObservationGate:
-    """Transport-level and input-level acceptance state machine.
+    """Production transport gate: session binding, sequence and capture identity.
 
-    The transport gate is per-connection state (epoch/seq/hash continuity).
-    The input gate is called once per model request with the current time; it
-    rejects stale, repeated or session-changed envelopes and requires the exact
-    image (by hash) to be bound.
+    The gate is bound explicitly to a **verified welcome** (server id and
+    session epoch).  An event can never reset the state by claiming a new
+    epoch; only :meth:`bind_session` does that.  Server identity is tracked
+    separately from the integer epoch because different server processes can
+    both use epoch 1.
     """
 
     def __init__(self, config: ObservationGateConfig | None = None) -> None:
         self.config = config or ObservationGateConfig()
-        self.last_session_epoch: int | None = None
+        self.bound_server_id: str | None = None
+        self.bound_session_epoch: int | None = None
+        self.bound = False
         self.last_observation_seq: int | None = None
         self.last_image_sha256: str | None = None
+        self.last_capture_id: str | None = None
+        self.last_capture_wall_s: float | None = None
+        self.last_capture_sim_s: float | None = None
         self.last_envelope_id: str | None = None
         self.accepted = 0
         self.rejected = 0
         self.rejections_by_reason: dict[str, int] = {}
-        self.session_resets = 0
         self.sequence_gaps = 0
-        self.repeated_captures = 0
+        self.content_repeats = 0
+        self.capture_duplicates = 0
+        self.session_binds = 0
+        self._stats_lock = threading.RLock()
+
+    def stats(self) -> dict[str, Any]:
+        with self._stats_lock:
+            return {
+                "bound": self.bound,
+                "server_id": self.bound_server_id,
+                "session_epoch": self.bound_session_epoch,
+                "accepted": self.accepted,
+                "rejected": self.rejected,
+                "rejections_by_reason": dict(self.rejections_by_reason),
+                "sequence_gaps": self.sequence_gaps,
+                "content_repeats": self.content_repeats,
+                "capture_duplicates": self.capture_duplicates,
+            }
+
+    def bind_session(self, server_id: str | None, session_epoch: int) -> None:
+        """Bind to a verified welcome. Resets per-session sequence state."""
+        self.bound_server_id = server_id
+        self.bound_session_epoch = int(session_epoch)
+        self.bound = True
+        self.last_observation_seq = None
+        self.last_image_sha256 = None
+        self.last_capture_id = None
+        self.last_capture_wall_s = None
+        self.last_capture_sim_s = None
+        self.last_envelope_id = None
+        with self._stats_lock:
+            self.session_binds += 1
 
     def _record_rejection(self, rejection: ObservationRejection) -> None:
-        self.rejected += 1
-        self.rejections_by_reason[rejection.reason] = \
-            self.rejections_by_reason.get(rejection.reason, 0) + 1
+        with self._stats_lock:
+            self.rejected += 1
+            self.rejections_by_reason[rejection.reason] = \
+                self.rejections_by_reason.get(rejection.reason, 0) + 1
 
     def _precheck(self, event: dict[str, Any], server_id: str | None
                   ) -> ObservationRejection | None:
+        if not self.bound:
+            return _rejection(
+                SESSION_MISMATCH, "gate is not bound to a verified welcome",
+                server_id=server_id, event=event)
+        if server_id != self.bound_server_id:
+            return _rejection(
+                CROSS_SERVER,
+                f"server {server_id!r} != bound {self.bound_server_id!r}",
+                server_id=server_id, event=event)
+        epoch = event.get("session_epoch")
+        if epoch != self.bound_session_epoch:
+            return _rejection(
+                SESSION_MISMATCH,
+                f"epoch {epoch!r} != bound {self.bound_session_epoch!r}",
+                server_id=server_id, event=event)
         rgb = event.get("rgb")
         if not isinstance(rgb, dict) or not isinstance(rgb.get("raw"), (bytes, bytearray)):
             return _rejection(MISSING_RGB, "rgb.raw is missing",
@@ -539,33 +669,11 @@ class ObservationGate:
 
         epoch = event.get("session_epoch")
         seq = event.get("seq")
-        if isinstance(epoch, bool) or not isinstance(epoch, int) or epoch < 1:
-            rejection = _rejection(INVALID_NUMBER, "session_epoch invalid",
-                                   server_id=server_id, event=event)
-            self._record_rejection(rejection)
-            return None, rejection
         if isinstance(seq, bool) or not isinstance(seq, int) or seq < 0:
             rejection = _rejection(INVALID_NUMBER, "seq invalid",
                                    server_id=server_id, event=event)
             self._record_rejection(rejection)
             return None, rejection
-
-        if self.last_session_epoch is not None and epoch < self.last_session_epoch:
-            rejection = _rejection(
-                CROSS_SESSION_OLD,
-                f"epoch {epoch} is older than current {self.last_session_epoch}",
-                server_id=server_id, event=event)
-            self._record_rejection(rejection)
-            return None, rejection
-
-        new_session = (self.last_session_epoch is None
-                       or epoch > self.last_session_epoch)
-        if new_session:
-            if self.last_session_epoch is not None:
-                self.session_resets += 1
-            self.last_observation_seq = None
-            self.last_image_sha256 = None
-            self.last_envelope_id = None
 
         gap = 0
         if self.last_observation_seq is not None:
@@ -584,7 +692,8 @@ class ObservationGate:
                 return None, rejection
             gap = seq - self.last_observation_seq - 1
             if gap > 0:
-                self.sequence_gaps += gap
+                with self._stats_lock:
+                    self.sequence_gaps += gap
 
         health = event.get("health")
         if isinstance(health, dict):
@@ -614,16 +723,54 @@ class ObservationGate:
 
         raw = bytes(event["rgb"]["raw"])
         image_sha = sha256_bytes(raw)
-        repeated = self.last_image_sha256 == image_sha
-        if repeated:
-            self.repeated_captures += 1
-            if self.config.reject_repeated_capture:
+        capture_wall = float(event["wall_time_s"])
+        capture_sim = float(event["sim_time_s"])
+        capture_id = capture_id_for(server_id, epoch, capture_wall, capture_sim)
+
+        if self.last_capture_wall_s is not None:
+            wall_delta = capture_wall - self.last_capture_wall_s
+            sim_delta = capture_sim - (self.last_capture_sim_s or 0.0)
+            if wall_delta < -self.config.max_capture_clock_regression_s or \
+                    sim_delta < -self.config.capture_identity_sim_tolerance_s:
                 rejection = _rejection(
-                    REPEATED_CAPTURE,
-                    "same image hash as the previous accepted observation",
-                    server_id=server_id, event=event, image_sha256=image_sha)
+                    CAPTURE_TIME_REGRESSION,
+                    f"capture clock regressed (wall {wall_delta:+.6f}s, "
+                    f"sim {sim_delta:+.6f}s)",
+                    server_id=server_id, event=event,
+                    image_sha256=image_sha, capture_id=capture_id)
                 self._record_rejection(rejection)
                 return None, rejection
+
+        same_capture = (
+            self.last_capture_id is not None
+            and abs(capture_wall - (self.last_capture_wall_s or 0.0))
+            <= self.config.capture_identity_wall_tolerance_s
+            and abs(capture_sim - (self.last_capture_sim_s or 0.0))
+            <= self.config.capture_identity_sim_tolerance_s)
+        content_repeat = self.last_image_sha256 == image_sha
+        capture_duplicate = bool(same_capture and content_repeat)
+        if same_capture and not content_repeat:
+            rejection = _rejection(
+                CAPTURE_IDENTITY_MISMATCH,
+                f"capture identity {capture_id} now has different bytes",
+                server_id=server_id, event=event,
+                image_sha256=image_sha, capture_id=capture_id)
+            self._record_rejection(rejection)
+            return None, rejection
+        if content_repeat:
+            with self._stats_lock:
+                self.content_repeats += 1
+            if self.config.reject_repeated_capture and not capture_duplicate:
+                rejection = _rejection(
+                    REPEATED_CAPTURE,
+                    "identical image content from a previous capture",
+                    server_id=server_id, event=event,
+                    image_sha256=image_sha, capture_id=capture_id)
+                self._record_rejection(rejection)
+                return None, rejection
+        if capture_duplicate:
+            with self._stats_lock:
+                self.capture_duplicates += 1
 
         try:
             envelope = build_envelope(
@@ -635,69 +782,279 @@ class ObservationGate:
                 require_camera_tf=require_camera_tf,
                 expected_width=self.config.expected_width,
                 expected_height=self.config.expected_height,
-                capture_repeat=repeated, sequence_gap=gap,
+                content_repeat=content_repeat,
+                capture_duplicate=capture_duplicate,
+                sequence_gap=gap,
                 time_tolerance_s=self.config.time_tolerance_s)
         except ObservationContractError as exc:
             rejection = _rejection(
                 exc.reason, exc.detail, server_id=server_id, event=event,
-                image_sha256=image_sha)
+                image_sha256=image_sha, capture_id=capture_id)
             self._record_rejection(rejection)
             return None, rejection
 
-        self.last_session_epoch = epoch
         self.last_observation_seq = seq
         self.last_image_sha256 = image_sha
+        self.last_capture_id = capture_id
+        self.last_capture_wall_s = capture_wall
+        self.last_capture_sim_s = capture_sim
         self.last_envelope_id = envelope.envelope_id
-        self.accepted += 1
+        with self._stats_lock:
+            self.accepted += 1
         return envelope, None
 
-    def accept_for_model_input(
+
+@dataclass
+class _ImageEntry:
+    raw: bytes
+    width: int
+    height: int
+    format: str
+    frame_id: str
+    ts: float
+    received_monotonic_ns: int
+
+
+class ObservationBinder:
+    """Atomic image+envelope binder for the future model-input path.
+
+    Either arrival order works: the image and envelope are buffered in
+    bounded maps and only bound by exact image hash and metadata.  The binder
+    rejects fixture backends as live input, wrong server/epoch, stale receipt
+    (monotonic clock), wall rollback/future captures, duplicate consumption,
+    and any image whose bytes/geometry/format/frame/timestamp do not match the
+    envelope.
+    """
+
+    def __init__(self, config: ObservationGateConfig | None = None, *,
+                 allow_fixture: bool = False, max_pending: int = 64) -> None:
+        self.config = config or ObservationGateConfig()
+        self.allow_fixture = allow_fixture
+        self.max_pending = max_pending
+        self._images: dict[str, _ImageEntry] = {}
+        self._envelopes: dict[str, ObservationEnvelope] = {}
+        self._consumed_captures: list[tuple[str | None, int, float, float]] = []
+        self._consumed_envelopes: set[str] = set()
+        self.bound = 0
+        self.rejected = 0
+        self.rejections_by_reason: dict[str, int] = {}
+        self.pending_images_dropped = 0
+        self.pending_envelopes_dropped = 0
+
+    def _reject(self, reason: str, detail: str, *,
+                envelope: ObservationEnvelope | None = None,
+                envelope_id: str | None = None,
+                now_wall_s: float, now_monotonic_ns: int,
+                capture_id: str | None = None,
+                image_sha256: str | None = None) -> ObservationRejection:
+        self.rejected += 1
+        self.rejections_by_reason[reason] = \
+            self.rejections_by_reason.get(reason, 0) + 1
+        return ObservationRejection(
+            reason=reason,
+            detail=detail,
+            server_id=envelope.server_id if envelope else None,
+            session_epoch=envelope.session_epoch if envelope else None,
+            observation_seq=envelope.observation_seq if envelope else None,
+            receipt_wall_time_s=now_wall_s,
+            receipt_monotonic_ns=now_monotonic_ns,
+            image_sha256=image_sha256 or (
+                envelope.image_sha256 if envelope else None),
+            envelope_id=envelope_id or (
+                envelope.envelope_id if envelope else None),
+            capture_id=capture_id or (
+                envelope.capture_id if envelope else None),
+        )
+
+    def _evict(self) -> None:
+        while len(self._images) > self.max_pending:
+            self._images.pop(next(iter(self._images)))
+            self.pending_images_dropped += 1
+        while len(self._envelopes) > self.max_pending:
+            self._envelopes.pop(next(iter(self._envelopes)))
+            self.pending_envelopes_dropped += 1
+
+    def submit_image(self, image: Any) -> None:
+        """Buffer an Image-like object (data/format/frame_id/ts)."""
+        import numpy as np
+
+        data = getattr(image, "data", None)
+        if not isinstance(data, np.ndarray) or data.ndim < 2:
+            raise ObservationContractError(MISSING_RGB, "image data is invalid")
+        fmt = getattr(image, "format", None)
+        fmt_name = getattr(fmt, "value", str(fmt))
+        raw = np.ascontiguousarray(data).tobytes()
+        entry = _ImageEntry(
+            raw=raw,
+            width=int(data.shape[1]),
+            height=int(data.shape[0]),
+            format=str(fmt_name),
+            frame_id=str(getattr(image, "frame_id", "")),
+            ts=float(getattr(image, "ts", 0.0)),
+            received_monotonic_ns=time.monotonic_ns(),
+        )
+        self._images[sha256_bytes(raw)] = entry
+        self._evict()
+
+    def submit_envelope(self, envelope: ObservationEnvelope) -> None:
+        self._envelopes[envelope.envelope_id] = envelope
+        self._evict()
+
+    def _camera_frame(self, envelope: ObservationEnvelope) -> str | None:
+        for link in envelope.tf:
+            if link.get("frame_id") == "base_link":
+                return str(link.get("child_frame_id"))
+        return None
+
+    def take(
         self,
-        envelope: ObservationEnvelope,
+        envelope_id: str,
         *,
         now_monotonic_ns: int,
         now_wall_s: float,
-        image_bound: bool,
-        current_session_epoch: int | None = None,
-    ) -> ObservationRejection | None:
-        """Input-level gate; returns a rejection or None to proceed.
-
-        This never fabricates freshness: the caller must pass the exact image
-        binding result and the current clocks.
-        """
-        if current_session_epoch is not None and \
-                envelope.session_epoch != current_session_epoch:
-            return _rejection(
+        current_server_id: str | None,
+        current_session_epoch: int,
+        run_id: str | None = None,
+        require_run_context: bool = False,
+    ) -> tuple[BoundObservation | None, ObservationRejection | None]:
+        envelope = self._envelopes.get(envelope_id)
+        if envelope is None:
+            return None, self._reject(
+                UNKNOWN_ENVELOPE, f"no buffered envelope {envelope_id!r}",
+                envelope_id=envelope_id, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if envelope.server_id != current_server_id:
+            return None, self._reject(
+                CROSS_SERVER,
+                f"envelope server {envelope.server_id!r} != current "
+                f"{current_server_id!r}",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if envelope.session_epoch != current_session_epoch:
+            return None, self._reject(
                 SESSION_CHANGED_INPUT,
                 f"envelope epoch {envelope.session_epoch} != current "
                 f"{current_session_epoch}",
-                server_id=envelope.server_id, event={},
-                receipt_wall_s=now_wall_s, receipt_mono_ns=now_monotonic_ns,
-                image_sha256=envelope.image_sha256)
-        age = now_wall_s - envelope.capture_wall_time_s
-        if not envelope.health_fresh or age > self.config.max_input_age_s:
-            return _rejection(
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if envelope.backend_kind != "isaac" and not self.allow_fixture:
+            return None, self._reject(
+                FIXTURE_BACKEND,
+                f"backend {envelope.backend_kind!r} is not live native input",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if require_run_context and envelope.armed_run_id != run_id:
+            return None, self._reject(
+                RUN_CONTEXT_MISMATCH,
+                f"envelope run {envelope.armed_run_id!r} != {run_id!r}",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+
+        age_mono = (now_monotonic_ns - envelope.receipt_monotonic_ns) / 1e9
+        if age_mono < -self.config.time_tolerance_s:
+            return None, self._reject(
+                MONOTONIC_CLOCK_REGRESSION,
+                f"monotonic receipt age {age_mono:.6f}s is negative",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if age_mono > self.config.max_input_age_s:
+            return None, self._reject(
                 STALE_INPUT,
-                f"fresh={envelope.health_fresh} age={age:.3f}s "
-                f"> {self.config.max_input_age_s}s",
-                server_id=envelope.server_id, event={},
-                receipt_wall_s=now_wall_s, receipt_mono_ns=now_monotonic_ns,
-                image_sha256=envelope.image_sha256)
-        if envelope.capture_repeat and not self.config.allow_repeated_capture_input:
-            return _rejection(
+                f"monotonic receipt age {age_mono:.3f}s > "
+                f"{self.config.max_input_age_s}s",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        age_wall = now_wall_s - envelope.capture_wall_time_s
+        if age_wall < -self.config.max_clock_skew_s:
+            return None, self._reject(
+                FUTURE_CAPTURE,
+                f"capture wall is {-age_wall:.3f}s in the future",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if age_wall > self.config.max_input_age_s:
+            return None, self._reject(
+                STALE_INPUT,
+                f"capture age {age_wall:.3f}s > {self.config.max_input_age_s}s",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        duplicate = envelope.envelope_id in self._consumed_envelopes
+        if not duplicate:
+            for server, epoch, wall, sim in self._consumed_captures:
+                if server == envelope.server_id and \
+                        epoch == envelope.session_epoch and \
+                        abs(wall - envelope.capture_wall_time_s) <= \
+                        self.config.capture_identity_wall_tolerance_s and \
+                        abs(sim - envelope.capture_sim_time_s) <= \
+                        self.config.capture_identity_sim_tolerance_s:
+                    duplicate = True
+                    break
+        if duplicate:
+            return None, self._reject(
+                DUPLICATE_CONSUMPTION,
+                "this capture/envelope was already consumed",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if envelope.content_repeat and not self.config.allow_content_repeat_input:
+            return None, self._reject(
                 REPEATED_CAPTURE_INPUT,
-                "repeated capture at model input",
-                server_id=envelope.server_id, event={},
-                receipt_wall_s=now_wall_s, receipt_mono_ns=now_monotonic_ns,
-                image_sha256=envelope.image_sha256)
-        if not image_bound:
-            return _rejection(
+                "identical image content from a previous capture",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if envelope.capture_duplicate:
+            return None, self._reject(
+                DUPLICATE_CONSUMPTION,
+                "same capture identity was already accepted",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+
+        entry = self._images.get(envelope.image_sha256)
+        if entry is None:
+            return None, self._reject(
                 IMAGE_NOT_BOUND,
-                "the exact image bytes (by sha256) are not bound",
-                server_id=envelope.server_id, event={},
-                receipt_wall_s=now_wall_s, receipt_mono_ns=now_monotonic_ns,
-                image_sha256=envelope.image_sha256)
-        return None
+                "no image with the envelope's exact sha256",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if len(entry.raw) != envelope.image_bytes or \
+                (entry.width, entry.height) != (envelope.image_width,
+                                                envelope.image_height):
+            return None, self._reject(
+                IMAGE_MISMATCH, "image bytes/geometry do not match the envelope",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if entry.format != IMAGE_FORMAT:
+            return None, self._reject(
+                IMAGE_FORMAT_MISMATCH,
+                f"image format {entry.format!r} != {IMAGE_FORMAT!r}",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        camera_frame = self._camera_frame(envelope)
+        if camera_frame is None or entry.frame_id != camera_frame:
+            return None, self._reject(
+                IMAGE_FRAME_MISMATCH,
+                f"image frame {entry.frame_id!r} != {camera_frame!r}",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if abs(entry.ts - envelope.capture_wall_time_s) > \
+                self.config.time_tolerance_s:
+            return None, self._reject(
+                IMAGE_TIME_MISMATCH,
+                f"image ts {entry.ts} != capture wall "
+                f"{envelope.capture_wall_time_s}",
+                envelope=envelope, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+
+        self._consumed_captures.append(
+            (envelope.server_id, envelope.session_epoch,
+             envelope.capture_wall_time_s, envelope.capture_sim_time_s))
+        self._consumed_envelopes.add(envelope.envelope_id)
+        self.bound += 1
+        return BoundObservation(
+            envelope=envelope,
+            image_bytes=entry.raw,
+            image_width=entry.width,
+            image_height=entry.height,
+            image_format=entry.format,
+            frame_id=entry.frame_id), None
 
 
 def envelope_to_dict(envelope: ObservationEnvelope) -> dict[str, Any]:

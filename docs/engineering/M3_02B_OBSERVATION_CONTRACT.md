@@ -1,82 +1,61 @@
-# M3-02B — Embodied observation contract and binding (Isaac)
+# M3-02B — Embodied observation contract and binding (REWORK-01)
 
 - **Task**: M3-02B-OBSERVATION-CONTRACT (Issue #27; parent M3-02 Issue #25)
 - **Base**: `main` @ `a5ab36117abeaecfb72f265b8cef1abdb4950cb0`
 - **Branch**: `task/m3-02b-observation-contract`
 - **Status**: REVIEW_READY; merge NOT AUTHORIZED
-- **Scope**: observation envelope/binding/rejection, C02 offline tests, one
-  static Isaac capture with no arm and no velocity command. No model
-  inference, no motion, no wire-protocol change.
+- **Rework reviewed head**: `1f42a5b3aaa72ff682c8aba15e29398c9c29abf0`
 
-## 1. What was implemented
+## 1. REWORK-01 corrections
 
-`dimos/simulation/isaac_go2/observation.py`:
+| ID | Correction |
+|---|---|
+| R1 | `IsaacGo2Connection` installs one `ObservationGate` after the verified welcome and validates **before** publishing observation-derived streams. Rejected events publish no envelope/streams, clear motion readiness, and expose the reason and counters in `status()`. One socket integration test and one stub-core test exercise invalid events, gaps, repeats and duplicate captures. |
+| R2 | Capture identity `(server, epoch, capture wall+sim)` is now distinct from image content SHA. Same pixels at a new capture are accepted (`content_repeat`); same capture at a new seq is flagged `capture_duplicate`; same capture with different bytes is rejected; clock regression beyond 50 ms wall / 1 µs sim is rejected; server identity is tracked separately from the integer epoch; only explicit `bind_session()` resets state. |
+| R3 | `ObservationBinder` atomically binds exact RGB bytes to the envelope in either arrival order. It verifies hash, dimensions, byte count, RGB format, camera frame, image timestamp, monotonic receipt age, wall capture age/future, server/epoch, run context, fixture backend, duplicate consumption and duplicate captures. A consumed capture cannot be reused. |
+| R4 | The static tool now binds the session, audits actually sent frames (hello only), requires the requested sample count and zero unexpected rejects, and runs positive **and** R/B-swap negative color checks. The existing static data is preserved unmodified; it is re-verified offline, including the negative swap and exact joins. |
 
-- `ObservationEnvelope` — one atomic record per accepted server observation
-  event: server id, session epoch, observation sequence, camera capture
-  wall/sim time, receipt wall/monotonic time, client publish wall time, image
-  geometry/encoding/RGB SHA-256, pose, TF, calibration, health, backend
-  labels, run context, repeated-capture and sequence-gap flags. Deterministic
-  `envelope_id`. No raw image bytes (the image is bound by hash).
-- `ObservationGate` — transport state machine (epoch/seq/hash continuity) and
-  input gate (`accept_for_model_input`) with explicit rejection reasons. It
-  never fabricates a fresh frame or silently falls back to a newer one.
-- Honest source availability: the v0.3.1 wire carries capture wall/sim time
-  (native backend) but **not** a camera capture sequence or a server publish
-  timestamp; those fields are `None` with explicit source strings.
+## 2. Behaviour
 
-`dimos/simulation/isaac_go2/connection.py`:
-
-- publishes `observation: Out[ObservationEnvelope]` from the same event that
-  publishes `color_image`/`odom`/`tf`/`camera_info`, after the image; the
-  envelope's `image_sha256` is the hash of the published image bytes. A
-  consumer binds the image by hash, not by latest-stream ordering.
-- the client core event now carries `session_epoch`, `fresh`, `stale_s`,
-  `backend_kind`, `backend_simulated` and `receipt_wall_s` (Dimos-side only;
-  no wire change).
-
-## 2. Rejection coverage
-
-Transport: missing RGB/pose/TF/calibration/health, invalid numbers, stale
-capture, stale receipt, future capture, duplicate sequence, out-of-order,
-older session epoch, image-size/calibration/pose-time/TF-time/TF-chain/
-resolution mismatches, repeated capture.
-
-Input: stale input, repeated capture at input, session change, unbound image.
-
-A new epoch resets sequence state and is accepted; an older epoch is rejected.
-A repeated camera capture with a new observation sequence is flagged, not
-silently treated as independent, and is rejected only at the model-input
-boundary when configured.
+- One event → one `ObservationEnvelope` (`m3_02b.observation/2`) with server id,
+  epoch, seq, `capture_id`, capture/receipt/client-publish clocks, image
+  geometry/format/SHA-256, pose/TF/calibration, health, run receipt context,
+  `content_repeat`, `capture_duplicate`, `sequence_gap`.
+- The wire has no camera capture sequence or server publish timestamp; both
+  stay `None` with explicit source strings. No fabricated fields.
+- The image is published before the envelope; the envelope hash binds it. The
+  binder never joins "latest" streams.
+- Fixture/replay clocks are distinct from live readiness: the binder rejects
+  non-`isaac` backends unless explicitly allowed for offline replay.
 
 ## 3. Evidence
 
-- Offline: `test_observation.py` (28 tests), including the C02 331-record
-  exact join, the keyframe envelope (seq 4), the projected-fiducial RGB-order
-  check on the exact wire bytes, the full rejection matrix, the connection
-  envelope publication, and the CBOR worker-boundary round-trip.
-- Gates: `pytest dimos/simulation/isaac_go2/ -q` → **161 passed**; observation
-  tests → **28 passed**; package and tools ruff clean.
-- Live: one static Isaac session, no arm/no velocity. 40 observations,
-  **40 envelopes accepted, 0 rejected**, 0 commands, capture age 7.7–16.1 ms,
-  all three fiducials channel-dominant on 3 saved frames, 40/40 camera-seq
-  offline join and 40/40 server-observation join, server exit 0, socket
-  removed.
-- Details: `artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md`
-  and `run/static/session.json`.
+- `pytest dimos/simulation/isaac_go2/ -q` → **171 passed**.
+- Observation tests → **38 passed** (C02 331-record replay, keyframe envelope,
+  projected RGB positive + swap negative, gate identity/session/regression
+  matrix, binder arrival orders and rejections, production stub + real socket,
+  committed static evidence re-verification, CBOR).
+- Navigation/authorization regressions → **102 passed**.
+- Package and tools Ruff clean.
+- Static evidence (pre-rework run, preserved): 40/40 accepted, 0 commands,
+  0 nonzero applied targets, 40/40 camera-seq and server-observation joins,
+  all three fiducials channel-dominant, swap counterexample detects red/blue.
+- Logs: `artifacts/vln_m3/m3_02b_observation_contract/logs_rework01/`.
 
-## 4. Carry-forward constraints (unchanged)
+## 4. Limitations
 
-- No blind alternating combined-Twist decomposition; M3-02D will use an
-  opt-in Isaac-specific micro-action executor with measured odometry feedback.
-- `MovementManager._on_teleop` emits `stop_movement` for every
-  `tele_cmd_vel`; it must not be wired to an unconditional terminal Isaac
-  cancel. Ordinary nonzero/zero PD cycles are not terminal cancels.
-- ActiveVLN only; StreamVLN deferred. No model calls without separate
-  authorization and a recorded rights/license position.
+- No new Isaac live run was performed (not authorized). The old static run used
+  the pre-rework tool (core+gate directly); its data is preserved and
+  re-verified offline. The tightened sent-frame audit applies to future runs;
+  the old run's no-command state is evidenced by client counts and zero
+  nonzero applied server targets.
+- `armed_run_id`/generation were not exercised live (no arm); the binder
+  supports an explicit run-context requirement for M3-02C.
+- The model adapter and any real inference remain M3-02C, separately
+  authorized, with the ActiveVLN rights position recorded.
 
 ## 5. Scope compliance
 
-No wire-protocol or control-policy change, no model inference, no training,
-no RLinf, no real robot, no V2, no PR #11/#12 changes, no branch deletion, no
-merge. The live capture sent no arm/renew/stop/velocity command.
+No wire-protocol/server/native-backend or control-policy change, no model
+inference, no motion, no training, no RLinf, no real robot, no V2, no
+PR #11/#12 changes, no branch deletion, no merge.
