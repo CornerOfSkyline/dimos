@@ -1,0 +1,137 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "issue_number": 23,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/23",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "efaa2214a803e94b3033554ac2a8902b95d26251",
+  "head_sha": "1cb26f7ebb1820446af056906118f421d74a48c3",
+  "implementation_sha": "1cb26f7ebb1820446af056906118f421d74a48c3",
+  "branch": "task/m3-01c-02-dimos-isaac-integration",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04.5 (Linux 6.8)",
+    "python": "3.11.16 (Isaac env); 3.12.10 (Dimos venv)",
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA RTX 4090 (GPU 0)"
+  },
+  "execution_start": "2026-12-03T05:20:00Z",
+  "execution_end": "2026-12-03T06:45:00Z",
+  "modified_files": [
+    "dimos/dimos/simulation/isaac_go2/__init__.py",
+    "dimos/dimos/simulation/isaac_go2/server.py",
+    "dimos/dimos/simulation/isaac_go2/native_backend.py",
+    "dimos/dimos/simulation/isaac_go2/test_native_backend.py",
+    "docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/isaac_server.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/dimos_client.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/run_integration.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/summarize_run.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/offline_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/regression_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/ruff_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/orchestrator.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/summary.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/orchestration.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/continuous.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/demo.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/frames/*.png",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.md",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "1cb26f7ebb1820446af056906118f421d74a48c3",
+      "subject": "feat(vln): M3-01C-02 Dimos-Isaac closed-loop simulation integration"
+    }
+  ],
+  "tests": [
+    {
+      "name": "offline isaac_go2 gate (incl. native backend authority/atomicity/exception)",
+      "command": "cd dimos && PYTHONPATH=$PWD /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q --timeout=30",
+      "environment": "local dimos venv, no Isaac import",
+      "exit_code": 0,
+      "result": "116 passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/offline_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "navigation/authorization regressions",
+      "command": "pytest test_execution_adapter.py test_recovery_supervisor.py test_connection.py test_vln_task.py test_auth_gate_matrix.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "102 passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/regression_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "lint",
+      "command": "ruff check dimos/simulation/isaac_go2/",
+      "environment": "ruff 0.14.3",
+      "exit_code": 0,
+      "result": "All checks passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/ruff_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "live Dimos-Isaac closed-loop integration",
+      "command": "dimos venv python tools/run_integration.py --out artifacts/.../run --run-id r1",
+      "environment": "Isaac Sim 5.1 / Isaac Lab 2.3.2, native Go2 Flat Play room, GPU 0",
+      "exit_code": 0,
+      "result": "server ready; client exit 0; server exit 0; socket removed; 445 samples; forward +0.501 m; backward -0.138 m; lateral -0.336 m; turn +0.256/-0.550 rad; stop vxy 0.00196 m/s, wz 0.00878 rad/s; shutdown errors []",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/orchestrator.log",
+      "status": "PASS"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.json",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "strict schema + git-object/ancestry + evidence + head-consistency valid",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {"id": "E1", "item": "PR #17 accepted/merged; C01 accepted; pinned model/license preflight", "status": "PASS", "evidence": "main efaa221; server record hashes; offline gate"},
+    {"id": "E2", "item": "end-to-end arm/command/telemetry at native 50 Hz with one physics owner", "status": "PASS", "evidence": "orchestrator exit 0; 445 samples; native-backend gate"},
+    {"id": "E3", "item": "motion phases correct signs; continuous per-step data; yaw corrected", "status": "PASS", "evidence": "phase table; continuous.jsonl; wrapped yaw"},
+    {"id": "E4", "item": "camera axis/extrinsics/calibration; sim/wall/monotonic mapping", "status": "PASS", "evidence": "server/client records; ratio 0.222"},
+    {"id": "E5", "item": "stop/cancel linear+angular settling; no nonzero after terminal/expiry", "status": "PASS", "evidence": "stop metrics; PR #17 effect-level tests"},
+    {"id": "E6", "item": "cleanup verified; no leftover process; logs retained", "status": "PASS", "evidence": "socket removed; exits 0; process/GPU checks"},
+    {"id": "E7", "item": "reproducible launch/config", "status": "PASS", "evidence": "doc section 6; logs"},
+    {"id": "E8", "item": "report/evidence; no Agent/VLN/training/real robot/V2/RLinf", "status": "PASS", "evidence": "execution report"}
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.md",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/isaac_server.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/dimos_client.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/run_integration.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/offline_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/regression_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/ruff_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs/orchestrator.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/orchestration.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/continuous.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/demo.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/frames/*.png",
+    "docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md"
+  ],
+  "known_issues": [
+    "The headless renderer runs below real time (sim/wall ratio 0.222); phases were driven by simulation time (2 s each), not wall time.",
+    "The remote USD availability probe was skipped because the Go2 asset is already cached from the validated C01 run; the asset path/identity is unchanged.",
+    "The room is a simple static cuboid scene for smoke purposes, not a benchmark environment.",
+    "M3-01C-02 does not include the Dimos Agent or a VLN policy."
+  ],
+  "blocked_items": [],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
