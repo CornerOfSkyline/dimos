@@ -1,0 +1,200 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-02B-OBSERVATION-CONTRACT",
+  "work_package": "M3-02B",
+  "issue_number": 27,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/27",
+  "pr_number": 28,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/28",
+  "base_branch": "main",
+  "base_sha": "a5ab36117abeaecfb72f265b8cef1abdb4950cb0",
+  "head_sha": "735518e45d279c65af60cd607228da1f522a237a",
+  "implementation_sha": "735518e45d279c65af60cd607228da1f522a237a",
+  "branch": "task/m3-02b-observation-contract",
+  "executor": "claude-code",
+  "authorization": {
+    "mode": "operator_authorized",
+    "note": "Operator instruction 2026-12-03 authorized M3-02B on post-merge main, including one static Isaac observation capture with no nonzero velocity command. Issue #27 was created as a standard task issue and start_task.py prepared the branch.",
+    "real_inference": "NOT_AUTHORIZED for M3-02B; no model was loaded or queried.",
+    "motion": "NOT_AUTHORIZED; no nonzero velocity command was sent."
+  },
+  "execution_environment": {
+    "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
+    "python": "3.12.10 (dimos venv); Isaac Sim env vln_isaac51 for the server",
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "gpu": "NVIDIA RTX 4090 (GPU 0, ~1.7 GB baseline; ActiveVLN on GPU 1 untouched)"
+  },
+  "execution_start": "2026-12-03T15:42:00Z",
+  "execution_end": "2026-12-03T16:02:42Z",
+  "modified_files": [
+    "dimos/dimos/simulation/isaac_go2/observation.py",
+    "dimos/dimos/simulation/isaac_go2/connection.py",
+    "dimos/dimos/simulation/isaac_go2/test_observation.py",
+    "docs/engineering/M3_02B_OBSERVATION_CONTRACT.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/logs/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/run/static/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/tools/*.py",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "735518e45d279c65af60cd607228da1f522a237a",
+      "subject": "feat(vln): M3-02B atomic observation envelope and binding gate"
+    }
+  ],
+  "tests": [
+    {
+      "name": "isaac_go2 offline gate (existing + new observation tests)",
+      "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
+      "environment": "local dimos venv; no Isaac/model/hardware import",
+      "exit_code": 0,
+      "result": "161 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs/offline_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "observation contract tests (C02 join, keyframe, rejection matrix, RGB order, connection, CBOR)",
+      "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/test_observation.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "28 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs/observation_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "package ruff",
+      "command": "cd dimos && .venv/bin/python -m ruff check dimos/simulation/isaac_go2/",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "all checks passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs/ruff.log",
+      "status": "PASS"
+    },
+    {
+      "name": "tools ruff",
+      "command": "cd artifacts/vln_m3/m3_02b_observation_contract/tools && .venv/bin/python -m ruff check .",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "all checks passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs/tools_ruff.log",
+      "status": "PASS"
+    },
+    {
+      "name": "one static Isaac observation capture (no arm, no velocity)",
+      "command": "PYTHONPATH=<worktree>/dimos .venv/bin/python artifacts/.../tools/run_static_capture.py --out artifacts/.../run/static --max-observations 40 --timeout-s 120",
+      "environment": "Isaac Sim 5.1 / Isaac Lab 2.3.2, GPU 0; Dimos client never armed",
+      "exit_code": 0,
+      "result": "PASS: 40/40 envelopes, 0 rejections, 0 commands, 40/40 camera-seq join, 40/40 server-observation join, server exit 0, socket removed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs/static_capture_stdout.log",
+      "status": "PASS"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_02b_observation_contract/execution_report.json",
+      "environment": "local repo at the report commit",
+      "exit_code": 0,
+      "result": "strict schema + git-object/ancestry + evidence + head-consistency valid (run after the report commit)",
+      "log": null,
+      "status": "PASS"
+    },
+    {
+      "name": "real VLN model inference",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: model inference is separately authorized; no model loaded or queried",
+      "log": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "robot motion / nonzero velocity command",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: not authorized; the static capture never armed and sent zero commands",
+      "log": null,
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "B1",
+      "item": "One observation record built from one accepted server event; coherent envelope",
+      "status": "PASS",
+      "evidence": "observation.py; 28 tests; 40/40 live envelopes"
+    },
+    {
+      "id": "B2",
+      "item": "server/session/seq, capture wall+sim, wall, monotonic receipt preserved; capture time not relabelled",
+      "status": "PASS",
+      "evidence": "envelope source strings; live samples; capture_seq/publish null"
+    },
+    {
+      "id": "B3",
+      "item": "RGB bytes/hash, pose, TF, CameraInfo bound from the same event",
+      "status": "PASS",
+      "evidence": "keyframe envelope; live server-observation join 40/40"
+    },
+    {
+      "id": "B4",
+      "item": "RGB channel order verified; wrong order fails closed",
+      "status": "PASS",
+      "evidence": "C02 projected-fiducial test; live color checks on 3 frames; unit test"
+    },
+    {
+      "id": "B5",
+      "item": "missing/stale/duplicate/out-of-order/cross-session/mismatched rejected",
+      "status": "PASS",
+      "evidence": "transport + input rejection matrix tests"
+    },
+    {
+      "id": "B6",
+      "item": "stable traceable observation interface for future model input",
+      "status": "PASS",
+      "evidence": "envelope + observation stream + input gate + CBOR round-trip"
+    },
+    {
+      "id": "B7",
+      "item": "offline tests use C02 data first",
+      "status": "PASS",
+      "evidence": "331/331 campaign_a joins; keyframe seq 4"
+    },
+    {
+      "id": "B8",
+      "item": "at most one static Isaac capture; no nonzero velocity; clean shutdown; validated",
+      "status": "PASS",
+      "evidence": "run/static/session.json; 0 commands; exit 0; socket removed"
+    },
+    {
+      "id": "B9",
+      "item": "no protocol/control change, no model inference, scope guardrails",
+      "status": "PASS",
+      "evidence": "diff list; this report"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/logs/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/run/static/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/tools/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json",
+    "docs/engineering/M3_02B_OBSERVATION_CONTRACT.md"
+  ],
+  "known_issues": [
+    "The v0.3.1 wire has no camera capture sequence or server publish timestamp; the envelope records both as None with explicit source strings. The live camera sequence is an offline join annotation, not a wire field.",
+    "armed_run_id is None for the authorized run (no arm); arm/generation context was not exercised live because arm is motion authorization.",
+    "The live stream was healthy, so stale/duplicate/out-of-order rejection is proven by offline tests, not by inducing wire faults on the live server.",
+    "The fake-backend socket test uses fixture RGB; native RGB order is proven by the C02 keyframe projection and the live static capture.",
+    "No model inference and no motion were performed; the model adapter and motion executor remain M3-02C/D."
+  ],
+  "blocked_items": [
+    "M3-02C real model inference requires separate authorization and a recorded ActiveVLN rights position.",
+    "M3-02D motion execution requires separate authorization; its design must follow the review carry-forward corrections."
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
