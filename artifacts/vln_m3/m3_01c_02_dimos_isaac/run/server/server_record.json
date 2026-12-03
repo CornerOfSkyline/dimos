@@ -1,0 +1,114 @@
+{
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "checkpoint_expected": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_expected": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "started_at": "2026-12-03T06:38:32Z",
+  "environment": {
+    "env_id": "Isaac-Velocity-Flat-Unitree-Go2-Play-v0",
+    "num_envs": 1,
+    "seed": 42,
+    "device": "cuda:0",
+    "camera_pos": [
+      3.0,
+      0.0,
+      2.0
+    ],
+    "camera_target": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "camera_rot_wxyz": [
+      0.2549292197369574,
+      -0.0,
+      0.9669597162882775,
+      0.0
+    ],
+    "camera_focal_length": 18.0,
+    "camera_horizontal_aperture": 20.955,
+    "calibration": {
+      "width": 320,
+      "height": 240,
+      "distortion_model": "plumb_bob",
+      "D": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "K": [
+        274.9,
+        0.0,
+        159.5,
+        0.0,
+        274.9,
+        119.5,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "R": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "P": [
+        274.9,
+        0.0,
+        159.5,
+        0.0,
+        0.0,
+        274.9,
+        119.5,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "joint_names": [
+      "FL_hip_joint",
+      "FR_hip_joint",
+      "RL_hip_joint",
+      "RR_hip_joint",
+      "FL_thigh_joint",
+      "FR_thigh_joint",
+      "RL_thigh_joint",
+      "RR_thigh_joint",
+      "FL_calf_joint",
+      "FR_calf_joint",
+      "RL_calf_joint",
+      "RR_calf_joint"
+    ],
+    "obs_terms": [
+      "base_lin_vel",
+      "base_ang_vel",
+      "projected_gravity",
+      "velocity_commands",
+      "joint_pos",
+      "joint_vel",
+      "actions"
+    ],
+    "control_dt_s": 0.02
+  },
+  "endpoint": "unix:///home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run/go2.sock",
+  "shutdown_errors": [],
+  "backend": {
+    "zero_dispatches": 183,
+    "nonzero_dispatches": 543,
+    "faulted": false,
+    "fault_error": null,
+    "sim_time_s": 17.609999606385827
+  },
+  "ended_at": "2026-12-03T06:40:42Z"
+}

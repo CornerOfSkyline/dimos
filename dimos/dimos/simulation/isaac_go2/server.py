@@ -706,13 +706,17 @@ class IsaacGo2ServerCore:
                              status="rejected", reason="expired_in_queue")]
 
     def advance_simulation(self, dt: float) -> float:
-        """Advance the fake fixture by *dt* (the real backend is M3-01C)."""
-        if not isinstance(self.backend, FakeRuntimeBackend):
-            raise NotImplementedError(
-                "stepping a real Isaac backend is M3-01C scope")
+        """Advance the sole backend (fake fixture or native Isaac runtime).
+
+        Only the server's simulation thread calls this; the backend's own
+        ``advance`` enforces its owner-thread contract. The Dimos side never
+        steps physics.
+        """
+        if not getattr(self.backend, "simulated", False):
+            raise NotImplementedError("backend is not a simulation backend")
         with self._backend_lock:
             self.backend.advance(dt)
-        return self.backend.sim_time_s
+        return float(getattr(self.backend, "sim_time_s", 0.0))
 
     def tick(self, now: float) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
@@ -800,12 +804,25 @@ class IsaacGo2ServerCore:
                 }],
             }
             if self.capabilities.get("calibration"):
-                frame["calibration"] = protocol.make_calibration(
-                    width, height, fx=width, fy=width,
-                    cx=width / 2.0, cy=height / 2.0)
+                calibration_source = getattr(self.backend, "calibration", None)
+                if callable(calibration_source):
+                    calibration = protocol.validate_calibration(
+                        calibration_source())
+                else:
+                    calibration = protocol.make_calibration(
+                        width, height, fx=width, fy=width,
+                        cx=width / 2.0, cy=height / 2.0)
+                frame["calibration"] = calibration
             if self.capabilities.get("rgb"):
-                frame["rgb"] = protocol.make_image(
-                    width, height, self._fixture_rgb(width, height))
+                rgb_source = getattr(self.backend, "rgb_frame", None)
+                rgb = rgb_source() if callable(rgb_source) else None
+                if rgb is None:
+                    rgb = self._fixture_rgb(width, height)
+                if len(rgb) != width * height * 3:
+                    raise RuntimeError(
+                        f"backend rgb frame has {len(rgb)} bytes, expected "
+                        f"{width * height * 3}")
+                frame["rgb"] = protocol.make_image(width, height, rgb)
             self.last_observation_clock = self._clock()
             self.telemetry_stale = False
             self.observation_seq += 1
@@ -859,6 +876,7 @@ class IsaacGo2Server:
         self._errors: list[str] = []
         self._unix_path: str | None = None
         self._bound_inode: tuple[int, int] | None = None
+        self._include_simulation = True
 
     # -- send/close helpers -------------------------------------------
 
@@ -1008,8 +1026,13 @@ class IsaacGo2Server:
             now = time.monotonic()
             dt = max(now - last_sim, 0.0)
             last_sim = now
-            if isinstance(self.core.backend, FakeRuntimeBackend):
-                self.core.advance_simulation(dt)
+            if getattr(self.core.backend, "simulated", False):
+                try:
+                    self.core.advance_simulation(dt)
+                except Exception:
+                    self.core.fault("native_step_failure")
+                    self._close_client()
+                    continue
             if (self._connected.is_set() and self.core.ready
                     and now - last_obs >= self.observation_period_s):
                 last_obs = now
@@ -1067,12 +1090,12 @@ class IsaacGo2Server:
         except FileNotFoundError:
             pass
 
-    def _start_workers(self) -> None:
-        for name, target in (
-            ("watchdog", self._watchdog_loop),
-            ("simulation", self._simulation_loop),
-            ("command", self._command_loop),
-        ):
+    def _start_workers(self, include_simulation: bool = True) -> None:
+        workers = [("watchdog", self._watchdog_loop)]
+        if include_simulation:
+            workers.append(("simulation", self._simulation_loop))
+        workers.append(("command", self._command_loop))
+        for name, target in workers:
             thread = self._threads.get(name)
             if thread is not None and thread.is_alive():
                 continue
@@ -1083,7 +1106,7 @@ class IsaacGo2Server:
 
     def run(self) -> None:
         """Start workers and serve; the production CLI and tests share this."""
-        self._start_workers()
+        self._start_workers(include_simulation=self._include_simulation)
         srv = self._bind()
         try:
             while not self._stop.is_set():
@@ -1101,11 +1124,19 @@ class IsaacGo2Server:
             finally:
                 self._cleanup_endpoint()
 
-    def start_background(self) -> None:
+    def start_background(self, include_simulation: bool = True) -> None:
+        # The native Isaac runner owns the Kit main thread and calls
+        # simulation_loop() itself; all other worker threads still start in
+        # the accept thread.
+        self._include_simulation = include_simulation
         thread = threading.Thread(target=self.run, daemon=True,
                                   name="isaac-go2-accept")
         thread.start()
         self._threads["accept"] = thread
+
+    def simulation_loop(self) -> None:
+        """Run the simulation loop on the calling (Kit main) thread."""
+        self._simulation_loop()
 
     def shutdown(self) -> list[str]:
         """Stop owned workers and close our own socket; report failures."""

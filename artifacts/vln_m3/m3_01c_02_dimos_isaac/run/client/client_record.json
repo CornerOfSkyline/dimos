@@ -1,0 +1,233 @@
+{
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "endpoint": "unix:///home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run/go2.sock",
+  "run_id": "r1",
+  "status": {
+    "connected": false,
+    "session_epoch": 1,
+    "server_id": "6492fbd6c2744745b74c7808123e2e5a",
+    "capabilities": {
+      "rgb": true,
+      "depth": false,
+      "imu": false,
+      "tf": true,
+      "odometry": true,
+      "calibration": true
+    },
+    "rgb_mode": {
+      "width": 320,
+      "height": 240,
+      "encoding": "raw_rgb8"
+    },
+    "armed": false,
+    "run_id": "r1",
+    "run_generation": 1,
+    "pending_run_id": null,
+    "renew_pending": false,
+    "extrinsics_source": "fixture",
+    "terminal": true,
+    "faulted": false,
+    "ready_for_motion": false,
+    "last_ack": {
+      "session_epoch": 1,
+      "command_id": "stop-1-725",
+      "seq": 725,
+      "status": "already_stopped",
+      "reason": "stop"
+    },
+    "last_watchdog": null,
+    "errors": [],
+    "observations": 445,
+    "dropped_observations": 0,
+    "last_fresh_capture": 1796280041.7854407,
+    "last_sim_time_s": 17.449999609962106,
+    "last_observed_rest": false
+  },
+  "phase_records": [
+    {
+      "phase": "stand",
+      "command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta_pos": [
+        -0.05041181668639183,
+        -0.06956715695559978
+      ],
+      "delta_yaw_wrapped": 0.056029182055931326,
+      "samples": 52
+    },
+    {
+      "phase": "forward",
+      "command": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "delta_pos": [
+        0.5007694959640503,
+        0.023632243275642395
+      ],
+      "delta_yaw_wrapped": 0.036260597791624605,
+      "samples": 104
+    },
+    {
+      "phase": "backward",
+      "command": [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      "delta_pos": [
+        -0.1381373107433319,
+        0.03400648757815361
+      ],
+      "delta_yaw_wrapped": -0.012054845696741534,
+      "samples": 155
+    },
+    {
+      "phase": "lateral_left",
+      "command": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "delta_pos": [
+        0.06345424056053162,
+        0.056958844885230064
+      ],
+      "delta_yaw_wrapped": 0.06681103271119682,
+      "samples": 215
+    },
+    {
+      "phase": "lateral_right",
+      "command": [
+        0.0,
+        -0.2,
+        0.0
+      ],
+      "delta_pos": [
+        0.07188984751701355,
+        -0.3359138686209917
+      ],
+      "delta_yaw_wrapped": 0.07548692102972065,
+      "samples": 266
+    },
+    {
+      "phase": "turn_left",
+      "command": [
+        0.0,
+        0.0,
+        0.3
+      ],
+      "delta_pos": [
+        -0.030267775058746338,
+        -0.03271979093551636
+      ],
+      "delta_yaw_wrapped": 0.2562625840120947,
+      "samples": 317
+    },
+    {
+      "phase": "turn_right",
+      "command": [
+        0.0,
+        0.0,
+        -0.3
+      ],
+      "delta_pos": [
+        -0.03267064690589905,
+        0.04177922010421753
+      ],
+      "delta_yaw_wrapped": -0.5502578385031294,
+      "samples": 368
+    },
+    {
+      "phase": "stop_command",
+      "command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta_pos": [
+        -0.013011515140533447,
+        -0.005237758159637451
+      ],
+      "delta_yaw_wrapped": 0.1354975320062124,
+      "samples": 419
+    }
+  ],
+  "cancel": {
+    "request_sent": true,
+    "terminal": true,
+    "last_ack": {
+      "session_epoch": 1,
+      "command_id": "cmd-1-723",
+      "seq": 723,
+      "status": "accepted",
+      "reason": null
+    },
+    "last_observed_rest": false
+  },
+  "stop_metrics": {
+    "samples": 25,
+    "max_vxy_first_0_25s": 0.0012941364193563543,
+    "max_vxy_last_0_5s": 0.001963559862647962,
+    "max_wz_last_0_5s": 0.008776955313959243,
+    "settled_linear_0_02": true,
+    "settled_angular_0_05": true
+  },
+  "camera_info": {
+    "width": 320,
+    "height": 240,
+    "distortion_model": "plumb_bob",
+    "D": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "K": [
+      274.9,
+      0.0,
+      159.5,
+      0.0,
+      274.9,
+      119.5,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "P": [
+      274.9,
+      0.0,
+      159.5,
+      0.0,
+      0.0,
+      274.9,
+      119.5,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "frame_id": "camera_optical"
+  },
+  "tf_frames": 445,
+  "frames": 445,
+  "video": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run/client/demo.mp4",
+  "continuous_samples": 445
+}

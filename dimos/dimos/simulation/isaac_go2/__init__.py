@@ -12,27 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Simulation-only Dimos <-> Isaac Go2 connection (M3-01B, offline gate).
+"""Simulation-only Dimos <-> Isaac Go2 connection (M3-01B/C02).
 
-Nothing here imports Isaac, torch or any hardware SDK; the real simulator
-binding is M3-01C scope. See ``protocol.py`` for the frozen v0.2.0 contract.
+Lazy exports: the Isaac-side process must be able to import
+``dimos.simulation.isaac_go2.server``/``protocol`` without importing the
+Dimos ``Module`` stack (reactivex/pydantic) or torch. The Dimos side imports
+``connection`` explicitly.
 """
 
-from dimos.simulation.isaac_go2.connection import (
-    DenyAllAuthority,
-    IsaacGo2ClientCore,
-    IsaacGo2Connection,
-    IsaacGo2ConnectionConfig,
-    IsaacGo2ConnectionError,
-    SimulationAuthority,
-)
-from dimos.simulation.isaac_go2.protocol import PROTOCOL_VERSION, ProtocolError
-from dimos.simulation.isaac_go2.server import (
-    FakeRuntimeBackend,
-    IsaacGo2Server,
-    IsaacGo2ServerCore,
-    IsaacRuntimeBackend,
-)
+from __future__ import annotations
+
+from typing import Any
 
 __all__ = [
     "PROTOCOL_VERSION",
@@ -48,3 +38,27 @@ __all__ = [
     "ProtocolError",
     "SimulationAuthority",
 ]
+
+_LAZY = {
+    "PROTOCOL_VERSION": ("protocol", "PROTOCOL_VERSION"),
+    "ProtocolError": ("protocol", "ProtocolError"),
+    "FakeRuntimeBackend": ("server", "FakeRuntimeBackend"),
+    "IsaacRuntimeBackend": ("server", "IsaacRuntimeBackend"),
+    "IsaacGo2Server": ("server", "IsaacGo2Server"),
+    "IsaacGo2ServerCore": ("server", "IsaacGo2ServerCore"),
+    "IsaacGo2Connection": ("connection", "IsaacGo2Connection"),
+    "IsaacGo2ConnectionConfig": ("connection", "IsaacGo2ConnectionConfig"),
+    "IsaacGo2ConnectionError": ("connection", "IsaacGo2ConnectionError"),
+    "IsaacGo2ClientCore": ("connection", "IsaacGo2ClientCore"),
+    "SimulationAuthority": ("connection", "SimulationAuthority"),
+    "DenyAllAuthority": ("connection", "DenyAllAuthority"),
+}
+
+
+def __getattr__(name: str) -> Any:
+    target = _LAZY.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module_name, attribute = target
+    module = __import__(f"{__name__}.{module_name}", fromlist=[attribute])
+    return getattr(module, attribute)
