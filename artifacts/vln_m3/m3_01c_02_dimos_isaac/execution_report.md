@@ -1,127 +1,177 @@
-# M3-01C-02 execution report — Dimos–Isaac simulation integration
+# M3-01C-02-REWORK-01 execution report — Dimos–Isaac closed loop
 
-- **Task ID**: M3-01C-02-DIMOS-ISAAC-INTEGRATION (Issue #23)
+- **Task ID**: M3-01C-02-DIMOS-ISAAC-INTEGRATION / REWORK-01 (Issue #23)
+- **PR**: #24 (same branch; rework of head `4f0229c`)
 - **Branch**: `task/m3-01c-02-dimos-isaac-integration`
 - **Base**: `main` @ `efaa2214a803e94b3033554ac2a8902b95d26251`
-- **Implementation SHA**: `1cb26f7ebb1820446af056906118f421d74a48c3`
-- **Head SHA (report convention)**: `1cb26f7ebb1820446af056906118f421d74a48c3`
+- **Implementation SHA**: `cbb23ba7ad5092ef170f2e4de53272412e22a5f8`
+- **Head SHA (report convention)**: `246a9f74c8a9fbaaea023fcb2aa0df2417d6575e`
 - **Execution Status**: **REVIEW_READY**
 - **Merge Authorization**: NOT AUTHORIZED
 
 ## Outcome
 
-The Dimos `IsaacGo2Connection` and the Isaac-side server ran an end-to-end
-closed loop in a simple indoor room with the native Isaac Lab 2.3.2 Go2 Flat
-Play environment and the M3-01A2 NVIDIA policy. The Dimos process armed,
-sent velocity phases, received RGB/Odometry/TF/CameraInfo, cancelled, and
-measured a settled stop in both linear and angular velocity. The Isaac
-process owned the only Kit/physics instance; the server simulation loop was
-the sole physics caller and the command worker the sole command writer.
+All four required REWORK-01 fixes were implemented and exercised in one
+focused live campaign of three fresh authorized Isaac sessions. The
+acceptance summary passes every predeclared criterion:
 
-Offline gates passed before the live launch: **116** `isaac_go2` tests
-(incl. 7 native-backend authority/atomicity/exception tests), **102**
-navigation/authorization regressions, and clean ruff. The live orchestrator
-reported server ready, client exit 0, server exit 0, socket removed, and no
-shutdown errors.
+- 131 `isaac_go2` tests (22 native-executor tests), 102 navigation/auth
+  regressions, ruff clean before the live launch.
+- Three sessions: `campaign_a` (TTL expiry, lease expiry, cancel while
+  moving), `cancel_turn` (cancel while turning), `disconnect` (link loss
+  while moving). Client/server exit 0, sockets removed, no shutdown errors.
+- Actual measured stop settle after removing authority: 0.10–0.52 s sim
+  (0.47–2.46 s wall) for the campaign A scenarios, 0.26 s sim for the
+  turning cancel and 0.40 s sim for the disconnect; zero post-invalidation
+  nonzero targets in every case.
+- Front camera: actual Isaac intrinsics, frozen base→optical mount, optical
+  axis `(1,0,0)`; 422/423 frames with the reference box landmark and best
+  projection error 45.0 px (60 px predeclared tolerance); motion/turn image
+  change 18.96 / 54.95 (threshold 3.0). 423/423 client frames match the
+  server RGB SHA256 by observation seq.
 
 No Dimos Agent, VLN model, VLNVerse dataset, training, real robot, V2 or
 RLinf was involved.
 
-## Architecture / execution authority
+## REWORK-01 changes
 
-- **Isaac process**: Kit + native `UnitreeGo2FlatEnvCfg_PLAY` + room +
-  policy + `IsaacGo2Server`/`NativeIsaacBackend`. Only the server simulation
-  loop (Kit main thread) calls `advance()`; `apply()` only writes the command
-  buffer and never steps physics. The backend rejects `advance()` from any
-  other thread and faults on environment/policy exceptions.
-- **Dimos process**: `IsaacGo2Connection` over the versioned Unix-socket
-  protocol; authority-gated arm, lease renewal, command identity, strict
-  observations, local stop latch, cancel and status.
-- **Command path**: Dimos `cmd_vel` → protocol command → single server
-  command worker → `NativeIsaacBackend.apply(should_abort)` → policy command
-  buffer. **Observation path**: policy/env step → RGB/pose/sim time →
-  protocol observation → Dimos `color_image`/`odom`/`tf`/`camera_info`.
+### R1 — first-person camera
 
-## C01 corrections
+- Added `{ENV_REGEX_NS}/Robot/base/front_camera` (pos `(0.30,0,0.10)`,
+  rot wxyz `(0.5,-0.5,0.5,-0.5)`, ROS convention, optical +Z along base +X).
+  This is the official `color_image`; the external `(3,0,2)` camera is
+  demo-only.
+- Intrinsics are read from Isaac (`camera.data.intrinsic_matrices`):
+  fx=fy=274.8747, cx=160, cy=120; D zeros. Base→optical TF is the first
+  valid Isaac world-pose sample, frozen to the mechanical mount (no
+  per-step drift).
+- Native observation raises on missing/stale capture; there is no fixture
+  RGB fallback and no fabricated camera TF. Capture failures were 0 in all
+  sessions.
 
-| C01 gap | C02 implementation |
-|---|---|
-| yaw statistic | wrapped `end − start` yaw per phase (table below), not absolute heading |
-| camera optical axis/calibration | external camera pose/optical axis recorded; pinhole K/D/R/P served in the observation and published as `CameraInfo`; frames show the robot/room |
-| sim vs wall clock | per-sample observation wall time + server sim time; measured ratio 0.222 |
-| continuous data | `continuous.jsonl`, 445 per-observation samples with phase/command/pose/yaw/wall+sim times |
-| stop check | finite-difference linear **and** angular speeds after cancel; both settle thresholds met |
+### R2 — sole physical execution authority
 
-## Offline gate (before live launch)
+- Socket reader/worker only stage a bounded plain command mailbox. The Kit
+  main thread performs the final generation/lease/TTL/terminal check, the
+  only velocity tensor write, policy inference and exactly one `env.step`.
+- Deferred `applied`/`rejected` ACKs are emitted after the physical commit.
+  A stop that wins the commit lock clears the mailbox; a late nonzero
+  command cannot take effect.
+- Target velocity and measured velocity are separate; observed rest requires
+  a zero target plus a full 0.5 s sim measured window. A blocked zero commit
+  faults with `stop_unconfirmed`. Physics/observation faults stop the run.
+- 22 native tests cover staging-only ingress, owner-only writes, boundary
+  abort/deadline, cancel-during-inference, target/measured separation,
+  observed-rest windows, camera identity and fail-closed faults.
+
+### R3 — actual stop verification
+
+- Predeclared in `acceptance_config.json` (SHA `fb7c847f…`): vxy ≤ 0.05 m/s,
+  |wz| ≤ 0.10 rad/s, 1.0 s sim window, 5 confirm steps, 20 s wall cap.
+- Fresh sessions per scenario; no command-zero phase before cancel. Settle
+  is computed from Isaac measured body twist and sim time; wall latency is
+  reported separately. All zero commits are confirmed by the physics owner.
+
+| Scenario | settle sim | settle wall | max vxy after | max \|wz\| after | post-invalidation nonzero |
+|---|---|---|---|---|---|
+| TTL expiry while moving | 0.12 s | 0.473 s | 0.0447 | 0.0860 | 0 |
+| lease expiry while moving | 0.10 s | 0.479 s | 0.0377 | 0.0675 | 0 |
+| cancel while moving | 0.52 s | 2.460 s | 0.0485 | 0.0141 | 0 |
+| cancel while turning | 0.26 s | 1.176 s | 0.0117 | 0.0998 | 0 |
+| disconnect while moving | 0.40 s | 1.887 s | 0.0494 | 0.0674 | 0 |
+
+### R4 — complete records
+
+- `server_steps.jsonl` 780/153/181 steps: pose/quaternion, measured twist,
+  joint positions/velocities, requested/applied commands, commit status,
+  sim and wall clocks, camera capture identity.
+- `server_observations.jsonl` links observation seq to capture wall time and
+  RGB SHA256; client `continuous.jsonl` records obs seq, capture wall,
+  receipt monotonic ns, TF, commands and `ack_history`; `images.jsonl`
+  records image identity and landmark projection.
+- The Go2 USD is a local copy of the hash-verified cache layers (root
+  `ba171c…`, meshes `290264…`); the unconditional USD-probe bypass is gone.
+- `run_integration.py` returns nonzero unless every session and the summary
+  pass; the report cannot turn an acceptance failure into success.
+
+## Offline gate
 
 | Gate | Result | Log |
 |---|---|---|
-| `pytest dimos/simulation/isaac_go2/ -q` | **116 passed** | `logs/offline_gate.log` |
-| navigation/authorization regressions | **102 passed** | `logs/regression_gate.log` |
-| `ruff check dimos/simulation/isaac_go2/` | clean | `logs/ruff_gate.log` |
+| `pytest dimos/simulation/isaac_go2/ -q` | **131 passed** | `logs_rework01/offline_gate.log` |
+| navigation/auth regressions | **102 passed** | `logs_rework01/regression_gate.log` |
+| `ruff check dimos/simulation/isaac_go2/` | clean | `logs_rework01/ruff_gate.log` |
 
-Native-backend gate: sole physics owner, cooperative `should_abort` before
-mutation, environment/policy exception faulting, termination faulting,
-server RGB/calibration passthrough, single `advance_simulation` step.
+## Live campaign
 
-## Live results
+Campaign total 221.8 s; sim/wall ratio ≈ 0.21 (headless, two cameras).
+All sessions: client exit 0, server exit 0, socket removed, `faulted=false`,
+`capture_failures=0`, no shutdown errors.
 
-- Orchestrator total 133 s; sim time 17.61 s; 445 continuous samples;
-  sim/wall ratio 0.222; server `nonzero_dispatches=543`,
-  `zero_dispatches=183`, `faulted=false`; shutdown errors `[]`.
-- Room: static walls (8×0.2×2.5 m) at ±4 m and two boxes; external camera at
-  (3.0, 0.0, 2.0) looking at (0.0, 0.0, 0.3), 320×240, K
-  `[274.9,0,159.5; 0,274.9,119.5; 0,0,1]`, D zeros.
-- Video: `run/client/demo.mp4`, 445 frames at 10 fps, 484,899 B; 89 keyframe
-  PNGs under `run/client/frames/`.
+| Session | duration | sim | samples/steps | front video | third-person |
+|---|---|---|---|---|---|
+| campaign_a | 106.1 s | 15.65 s | 423 / 780 | 526,710 B / 423 f | 323,044 B / 156 f |
+| cancel_turn | 44.7 s | 3.11 s | 74 / 153 | 121,580 B / 74 f | 62,100 B / 30 f |
+| disconnect | 71.0 s | 3.67 s | 46 / 181 | 71,822 B / 46 f | 73,042 B / 36 f |
 
-| Phase | command (vx, vy, wz) | Δx (m) | Δy (m) | Δyaw wrapped (rad) |
+### Motion phases (campaign_a)
+
+| Phase | command | Δx | Δy | Δyaw |
 |---|---|---|---|---|
-| stand | 0, 0, 0 | −0.050 | −0.070 | 0.056 |
-| forward | 0.3, 0, 0 | +0.501 | 0.024 | 0.036 |
-| backward | −0.2, 0, 0 | −0.138 | 0.034 | −0.012 |
-| lateral left | 0, 0.2, 0 | 0.063 | +0.057 | 0.067 |
-| lateral right | 0, −0.2, 0 | 0.072 | −0.336 | 0.075 |
-| turn left | 0, 0, 0.3 | −0.030 | −0.033 | +0.256 |
-| turn right | 0, 0, −0.3 | −0.033 | 0.042 | −0.550 |
-| stop command | 0, 0, 0 | −0.013 | −0.005 | 0.135 |
-
-Stop after cancel: max XY speed first 0.25 s 0.00129 m/s, last 0.5 s
-0.00196 m/s, max |wz| last 0.5 s 0.00878 rad/s; settled linear and angular =
-true.
-
-## Cleanup
-
-Orchestration: server ready, client exit 0, server exit 0, socket removed,
-shutdown errors `[]`. No smoke/Isaac process remains; the server record and
-logs are retained.
+| stand | 0,0,0 | −0.007 | −0.019 | 0.022 |
+| forward | 0.3,0,0 | +0.383 | 0.018 | 0.026 |
+| backward | −0.2,0,0 | −0.123 | −0.002 | 0.025 |
+| lateral left | 0,0.2,0 | 0.029 | +0.071 | −0.032 |
+| lateral right | 0,−0.2,0 | 0.019 | −0.179 | 0.024 |
+| turn left | 0,0,0.3 | −0.011 | −0.021 | +0.317 |
+| turn right | 0,0,−0.3 | −0.014 | 0.014 | −0.271 |
 
 ## Acceptance matrix
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| E1 | PR #17 accepted/merged; C01 accepted; pinned model/license preflight | PASS | main `efaa221`; server record hashes; offline gate |
-| E2 | end-to-end arm/command/telemetry at native 50 Hz with one physics owner | PASS | orchestrator exit 0; 445 samples; native-backend gate |
-| E3 | motion phases correct signs; continuous data; yaw corrected | PASS | phase table; `continuous.jsonl` |
-| E4 | camera axis/extrinsics/calibration; sim/wall/monotonic mapping | PASS | server/client records; ratio 0.222 |
-| E5 | stop/cancel linear+angular settling; no nonzero after terminal/expiry | PASS | stop metrics; PR #17 effect-level tests |
-| E6 | cleanup verified | PASS | socket removed; exits 0; process checks |
-| E7 | reproducible launch/config | PASS | doc §6; logs |
-| E8 | report/evidence; no Agent/VLN/training/real robot/V2/RLinf | PASS | this report |
+| E1 | PR #17 merged; C01 accepted; pinned model/license; verified asset | PASS | model SHA in `server_record.json`; `asset_verification` |
+| E2 | arm/command/telemetry at 50 Hz with one physics owner | PASS | 1114 server steps; owner-only tests; no faults |
+| E3 | motion signs, continuous data, corrected yaw | PASS | phase table; `continuous.jsonl` |
+| E4 | front camera intrinsics/extrinsics/TF; sim/wall/monotonic; capture identity | PASS | actual K; frozen mount; 423/423 SHA match; landmark/motion/turn |
+| E5 | actual linear+angular settle for cancel/TTL/lease/disconnect; no nonzero after invalidation; honest unconfirmed | PASS | stop table; `server_zero_events.json`; `stop_unconfirmed` test |
+| E6 | cleanup verified | PASS | orchestrator exits/sockets; no shutdown errors |
+| E7 | reproducible launch/config; scope restrictions | PASS | §commands; `acceptance_config.json`; scope statement |
+| E8 | report/evidence complete; no Agent/VLN/training/real robot/V2/RLinf | PASS | this report; evidence tree |
+
+## Evidence
+
+- `run_rework01/summary.json`, `campaign.json`, `summary_stdout.log`
+- per session: `client/{client_record.json,continuous.jsonl,images.jsonl,tf.jsonl,front_camera.mp4}`,
+  `server/{server_record.json,server_steps.jsonl,server_observations.jsonl,server_zero_events.json,demo_third_person.mp4}`, logs
+- `run_rework01/keyframes/` selected first/motion/turn/last front frames and
+  one third-person frame per session
+- `logs_rework01/{offline_gate,regression_gate,ruff_gate,campaign}.log`,
+  `file_hashes_gate.txt`
+- `docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md`
+
+Raw per-frame captures (`front_frames/`, `demo_frames/`) and the local
+verified asset copy are retained under `run_rework01/` on disk but are
+gitignored; selected keyframes and both videos are committed.
 
 ## Known issues / notes
 
-- The headless renderer runs below real time (sim/wall 0.222); phases were
-  driven by simulation time (2 s each), not wall time.
-- The remote USD availability probe was skipped because the Go2 asset is
-  already cached from the validated C01 run; the asset path/identity is
-  unchanged.
-- The room is a simple static cuboid scene for smoke purposes, not a
+- Headless RTF ≈ 0.21 with two cameras; settle is judged in sim time and
+  wall latency is reported separately.
+- The room is a simple static cuboid scene for integration smoke, not a
   benchmark environment.
-- M3-01C-02 does not include the Dimos Agent or a VLN policy.
+- The reference box is large/clipped in the close front view; the landmark
+  check uses the predeclared 60 px tolerance, best observed error 45.0 px.
+- No Dimos Agent or VLN policy is part of this task.
+
+## Required user actions
+
+- Independent review of this new head (PR #24); merge is NOT AUTHORIZED.
+- No branch deletion, no PR #11/#12 changes, no V2/RLinf/real robot.
 
 ## Scope compliance
 
-No training/fine-tuning, no vln_benchmark self-trained model/runtime, no
-Dimos Agent/VLN model, no VLNVerse dataset, no real robot, no V2, no RLinf,
-no PR #11/#12 changes, no branch deletion, no merge.
+No training/fine-tuning, no model identity change, no vln_benchmark
+self-trained model/runtime, no Dimos Agent/VLN model, no VLNVerse dataset,
+no real robot, no V2, no RLinf, no PR #11/#12 changes, no branch deletion,
+no merge.
