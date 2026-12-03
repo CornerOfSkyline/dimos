@@ -7,24 +7,27 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/24",
   "base_branch": "main",
   "base_sha": "efaa2214a803e94b3033554ac2a8902b95d26251",
-  "head_sha": "d03d00ea240145d8fb6e92b882df84c6f6c29b7e",
-  "implementation_sha": "cbb23ba7ad5092ef170f2e4de53272412e22a5f8",
+  "head_sha": "60a27d804b6e75c5f33ab0929ea94bbc5170fe04",
+  "implementation_sha": "823c1838cbdd856bb90cdeb1e6ccf8ca8cba130a",
   "branch": "task/m3-01c-02-dimos-isaac-integration",
   "executor": "claude-code",
   "revision": {
-    "rework": "M3-01C-02-REWORK-01",
-    "reviewed_head_sha": "4f0229c17a35988ff0151b7f4fa9be467b15bfc8",
-    "review_comment": "https://github.com/CornerOfSkyline/dimos/pull/24#issuecomment-7370345477",
-    "review_verdict": "REWORK_REQUIRED",
-    "new_implementation_sha": "cbb23ba7ad5092ef170f2e4de53272412e22a5f8",
-    "harness_revision_sha": "360826d8c4e7476fd43fe803c9b165ec9d98b062",
-    "new_head_sha": "d03d00ea240145d8fb6e92b882df84c6f6c29b7e",
-    "acceptance_config_sha256": "d0f74f30db3e4c78057a5fd5a0db74482c82250afbd68abf251917b5f7f376d3",
+    "rework": "M3-01C-02-REWORK-02",
+    "reviewed_head_sha": "f104322881ce0928754893859f2e298607ad0b11",
+    "review_comment": "https://github.com/CornerOfSkyline/dimos/pull/24#issuecomment-7374605621",
+    "review_urls": [
+      "https://github.com/CornerOfSkyline/dimos/pull/24#pullrequestreview-6167131482",
+      "https://github.com/CornerOfSkyline/dimos/pull/24#issuecomment-7374605621"
+    ],
+    "review_verdict": "CHANGES_REQUIRED",
+    "new_implementation_sha": "823c1838cbdd856bb90cdeb1e6ccf8ca8cba130a",
+    "new_head_sha": "60a27d804b6e75c5f33ab0929ea94bbc5170fe04",
+    "acceptance_config_sha256": "89933eea0419cfb7d1588ee7f7e7e74a7af6470b7f65ebcb79e3e420fdb57d6e",
     "items": {
-      "R1": "PASS - robot-mounted front camera is the official color_image; actual intrinsics/frozen TF; external demo-only; no fake RGB/TF",
-      "R2": "PASS - ingress stages plain state; main-thread commit boundary; deferred ACKs; stop_unconfirmed; fail closed",
-      "R3": "PASS - four fresh sessions (TTL, lease, moving cancel, turning cancel, disconnect); measured twist + sim time; pre-invalidation motion precondition",
-      "R4": "PASS - per-step telemetry, capture identity, verified cached asset, fail-closed exit codes"
+      "R2-A": "PASS - stop preserves the accepted command identity, emits exactly one rejected/stopped_before_commit ACK, clears inflight once, no applied effect or duplicate terminal ACK",
+      "R2-B": "PASS - documented backend-lock -> state-lock order; zero/observation snapshots before state_lock; barrier race test terminates deterministically",
+      "R3": "PASS - per-command commit identity/timestamps; invalidation-anchored summary separates in-flight steps from new commits and zero-commit from settle latency; zero new nonzero commits",
+      "R1": "PASS - fiducial-based sample/coverage/median/p95 rule; 66 samples per marker, coverage 1.0, median 0.65-1.11 px, p95 0.79-1.29 px"
     }
   },
   "execution_environment": {
@@ -35,45 +38,50 @@
     "torch": "2.7.0+cu128",
     "gpu": "NVIDIA RTX 4090 (GPU 0)"
   },
-  "execution_start": "2026-12-03T08:32:13Z",
-  "execution_end": "2026-12-03T08:35:51Z",
+  "execution_start": "2026-12-03T10:18:14Z",
+  "execution_end": "2026-12-03T10:25:22Z",
   "modified_files": [
     "dimos/dimos/simulation/isaac_go2/native_backend.py",
     "dimos/dimos/simulation/isaac_go2/server.py",
-    "dimos/dimos/simulation/isaac_go2/connection.py",
-    "dimos/dimos/simulation/isaac_go2/test_isaac_go2.py",
     "dimos/dimos/simulation/isaac_go2/test_native_backend.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/fiducials.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/isaac_server.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/dimos_client.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/run_integration.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/summarize_run.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/test_summarize_run.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/acceptance_config.json",
     "docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/*",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/*"
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/*",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/*"
   ],
   "commits": [
     {
-      "sha": "cbb23ba7ad5092ef170f2e4de53272412e22a5f8",
-      "subject": "fix(vln): M3-01C-02-REWORK-01 first-person camera and sole executor"
+      "sha": "823c1838cbdd856bb90cdeb1e6ccf8ca8cba130a",
+      "subject": "fix(vln): M3-01C-02-REWORK-02 lifecycle, lock order and camera statistics"
     },
     {
-      "sha": "360826d8c4e7476fd43fe803c9b165ec9d98b062",
-      "subject": "fix(vln): explicit moving-cancel precondition and fresh session"
-    },
-    {
-      "sha": "d03d00ea240145d8fb6e92b882df84c6f6c29b7e",
-      "subject": "test(vln): M3-01C-02-REWORK-01 four-session live evidence"
+      "sha": "60a27d804b6e75c5f33ab0929ea94bbc5170fe04",
+      "subject": "test(vln): M3-01C-02-REWORK-02 four-session evidence"
     }
   ],
   "tests": [
     {
-      "name": "offline isaac_go2 gate (incl. 22 native-executor tests)",
+      "name": "offline isaac_go2 gate (incl. 24 native-executor tests)",
       "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
       "environment": "local dimos venv, no Isaac import",
       "exit_code": 0,
-      "result": "131 passed",
-      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/offline_gate.log",
+      "result": "133 passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/offline_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "summarizer invalidation/fiducial rule tests",
+      "command": "cd artifacts/vln_m3/m3_01c_02_dimos_isaac/tools && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest test_summarize_run.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "7 passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/summarizer_tests.log",
       "status": "PASS"
     },
     {
@@ -82,34 +90,34 @@
       "environment": "local dimos venv",
       "exit_code": 0,
       "result": "102 passed",
-      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/regression_gate.log",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/regression_gate.log",
       "status": "PASS"
     },
     {
-      "name": "ruff adapter package",
+      "name": "adapter ruff",
       "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m ruff check dimos/simulation/isaac_go2/",
       "environment": "local dimos venv",
       "exit_code": 0,
       "result": "all checks passed",
-      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/ruff_gate.log",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/ruff_gate.log",
       "status": "PASS"
     },
     {
-      "name": "live REWORK-01 campaign (four fresh sessions)",
-      "command": "cd /home/zjf/workspace/dimos_ws-m3-01c02 && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/run_integration.py --out artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01 --run-id r1",
+      "name": "tools ruff",
+      "command": "cd artifacts/vln_m3/m3_01c_02_dimos_isaac/tools && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m ruff check .",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "all checks passed",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/tools_ruff_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "live REWORK-02 campaign (four fresh sessions, r2c)",
+      "command": "cd /home/zjf/workspace/dimos_ws-m3-01c02 && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/run_integration.py --out artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02 --run-id r2c",
       "environment": "Isaac Sim 5.1 headless + Dimos venv over a Unix socket",
       "exit_code": 0,
       "result": "campaign_a + cancel_motion + cancel_turn + disconnect clean; acceptance_passed=true; sim/wall ratio 0.21",
-      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/campaign.log",
-      "status": "PASS"
-    },
-    {
-      "name": "acceptance summary recomputation",
-      "command": "/home/zjf/workspace/dimos_ws/dimos/.venv/bin/python artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/summarize_run.py --out artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01 --acceptance artifacts/vln_m3/m3_01c_02_dimos_isaac/acceptance_config.json --summary artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/summary.json",
-      "environment": "local dimos venv over committed session records",
-      "exit_code": 0,
-      "result": "acceptance_passed=true (stop + pre-invalidation motion, camera identity, landmark, motion/turn, global checks)",
-      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/summary_stdout.log",
+      "log": "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/campaign.log",
       "status": "PASS"
     }
   ],
@@ -124,25 +132,25 @@
       "id": "E2",
       "item": "arm/command/telemetry at native 50 Hz with one physics owner",
       "status": "PASS",
-      "evidence": "four sessions, 1111 server steps, no faults; 22 native owner/commit tests"
+      "evidence": "four sessions, 1114 server steps, no faults; lifecycle/owner/lock tests"
     },
     {
       "id": "E3",
       "item": "motion phases with correct signs; continuous per-step data; corrected yaw",
       "status": "PASS",
-      "evidence": "phase table; continuous.jsonl 330/72/60/41 rows; server_steps.jsonl"
+      "evidence": "phase table; continuous.jsonl 331/80/65/42 rows; server_steps.jsonl"
     },
     {
       "id": "E4",
-      "item": "front camera intrinsics/extrinsics/TF; sim/wall/monotonic mapping; capture identity",
+      "item": "front camera intrinsics/extrinsics/TF; statistical fiducial projection; capture identity",
       "status": "PASS",
-      "evidence": "actual K; frozen mount axis (1,0,0); all linked RGB SHA matches; landmark 45.1 px < 60 px; motion/turn MAD 18.94/59.36"
+      "evidence": "actual K; frozen mount; 66 samples/marker, coverage 1.0, median 0.652-1.112 px, p95 0.790-1.285 px; all linked RGB SHAs match"
     },
     {
       "id": "E5",
-      "item": "actual linear+angular stop after cancel/TTL/lease/disconnect; no nonzero after invalidation; honest stop_unconfirmed",
+      "item": "stop lifecycle + actual linear/angular settle after cancel/TTL/lease/disconnect; no new nonzero commit after invalidation; honest unconfirmed",
       "status": "PASS",
-      "evidence": "settle table (0.08-0.38 s sim) with pre-invalidation 0.186-0.299; post-invalidation nonzero 0; stop_unconfirmed test"
+      "evidence": "settle 0.12-0.48 s sim; zero-commit 0.02-0.04 s; one in-flight TTL step reported separately; new nonzero commits 0; lifecycle and barrier tests"
     },
     {
       "id": "E6",
@@ -154,7 +162,7 @@
       "id": "E7",
       "item": "reproducible launch/config; scope restrictions",
       "status": "PASS",
-      "evidence": "run_integration command; acceptance_config.json SHA d0f74f30; scope statement"
+      "evidence": "run_integration command; acceptance_config.json SHA 89933eea; scope statement"
     },
     {
       "id": "E8",
@@ -167,54 +175,58 @@
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.md",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/execution_report.json",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/acceptance_config.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/fiducials.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/isaac_server.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/dimos_client.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/run_integration.py",
     "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/summarize_run.py",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/offline_gate.log",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/regression_gate.log",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/ruff_gate.log",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/campaign.log",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework01/file_hashes_gate.txt",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/summary.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/summary_stdout.log",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/client/client_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/client/continuous.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/client/images.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/client/tf.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/client/front_camera.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/server_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/server_steps.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/server_observations.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/server_zero_events.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/demo_third_person.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/client_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/continuous.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/images.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/client/front_camera.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/server_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/server_steps.jsonl",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/server_zero_events.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_motion/server/demo_third_person.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/client/client_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/client/front_camera.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/server/server_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/server/demo_third_person.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/client/client_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/client/front_camera.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/server/server_record.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/server/demo_third_person.mp4",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/keyframes/index.json",
-    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/keyframes/*/*",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/test_summarize_run.py",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/offline_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/summarizer_tests.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/regression_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/ruff_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/tools_ruff_gate.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/campaign.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/logs_rework02/file_hashes_gate.txt",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/summary.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/summary_stdout.log",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/client/continuous.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/client/images.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/client/tf.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/client/front_camera.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/server_steps.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/server_observations.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/server_zero_events.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_third_person.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/client/continuous.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/client/images.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/client/front_camera.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/server/server_steps.jsonl",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/server/server_zero_events.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_motion/server/demo_third_person.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/client/front_camera.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/cancel_turn/server/demo_third_person.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/client/client_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/client/front_camera.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/server/server_record.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/disconnect/server/demo_third_person.mp4",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/keyframes/index.json",
+    "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/keyframes/*/*",
     "docs/engineering/M3_01C_02_DIMOS_ISAAC_INTEGRATION.md"
   ],
   "known_issues": [
-    "Headless RTF approx 0.21 with two cameras; settle judged in sim time, wall latency reported separately",
-    "Simple static room, not a benchmark environment",
-    "Reference box is large/clipped in the close front view; best landmark error 45.1 px against a predeclared 60 px tolerance",
-    "An earlier three-session campaign's cancel approach was blocked by the box and is retained only as a local debug attempt; the final campaign uses a fresh cancel_motion session and a pre-invalidation speed precondition",
-    "Raw front/demo frame captures and the verified local asset copy are retained on disk but gitignored; selected keyframes and videos are committed"
+    "Headless RTF approx 0.21; settle judged in sim time and wall latency reported separately",
+    "Two sessions ran long in wall time under machine load; sim-time records and acceptance are unaffected",
+    "Simple static room/fiducials, not a benchmark environment",
+    "The orange-box min-error metric is informational; acceptance uses the three-fiducial sample/coverage/median/p95 rule",
+    "Raw front/demo captures and the verified local asset copy are retained on disk but gitignored; selected keyframes and videos are committed"
   ],
   "blocked_items": [],
   "execution_status": "REVIEW_READY",
