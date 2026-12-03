@@ -52,6 +52,10 @@ from dimos.msgs.sensor_msgs.CameraInfo import CameraInfo
 from dimos.msgs.sensor_msgs.Image import Image, ImageFormat
 from dimos.msgs.tf2_msgs.TFMessage import TFMessage
 from dimos.simulation.isaac_go2 import protocol
+from dimos.simulation.isaac_go2.observation import (
+    ObservationEnvelope,
+    build_envelope,
+)
 from dimos.simulation.isaac_go2.transport import TransportError, UnixSocketClient
 
 MAX_ERRORS = 64
@@ -313,11 +317,17 @@ class IsaacGo2ClientCore:
         self.last_observed_rest = obs["observed_rest"]
         self.last_tf = list(obs["tf"])
         return {"type": "observation", "stale": False, "age": age,
+                "server_id": self.server_id,
+                "session_epoch": obs["session_epoch"],
                 "seq": obs["seq"], "pose": obs["pose"], "tf": obs["tf"],
                 "rgb": obs["rgb"], "calibration": obs["calibration"],
                 "sim_time_s": obs["sim_time_s"], "wall_time_s": wall,
+                "receipt_wall_s": now,
                 "receipt_monotonic": receipt_monotonic,
                 "receipt_monotonic_ns": time.monotonic_ns(),
+                "fresh": obs["fresh"], "stale_s": obs["stale_s"],
+                "backend_kind": obs["backend_kind"],
+                "backend_simulated": True,
                 "observed_rest": obs["observed_rest"]}
 
     # -- outbound ------------------------------------------------------
@@ -446,6 +456,11 @@ class IsaacGo2Connection(Module):
     odom: Out[PoseStamped]
     tf: Out[TFMessage]
     camera_info: Out[CameraInfo]
+    # M3-02B: the atomic observation envelope built from the same server event
+    # as color_image/odom/tf/camera_info. Consumers that need exact binding
+    # (the future VLN model input) subscribe here and bind the image by hash;
+    # they never reconstruct an observation from the latest stream values.
+    observation: Out[ObservationEnvelope]
     cmd_vel: In[Twist]
 
     authority: SimulationAuthority
@@ -548,6 +563,20 @@ class IsaacGo2Connection(Module):
             self.color_image.publish(Image.from_numpy(
                 array, format=ImageFormat.RGB, ts=wall,
                 frame_id=camera_frame))
+            # The envelope is built from THIS event, after the image is on
+            # the stream. It carries the exact image hash, so a consumer can
+            # bind the Image it received by content instead of by ordering.
+            assert self._core is not None
+            envelope = build_envelope(
+                event,
+                server_id=self._core.server_id,
+                armed_run_id=self._core.run_id,
+                armed_run_generation=self._core.run_generation,
+                client_publish_wall_time_s=time.time(),
+                require_calibration=bool(
+                    self._core.capabilities.get("calibration", False)),
+                require_camera_tf=(event.get("backend_kind") == "isaac"))
+            self.observation.publish(envelope)
         calibration = event.get("calibration")
         if calibration is not None:
             self.camera_info.publish(CameraInfo(

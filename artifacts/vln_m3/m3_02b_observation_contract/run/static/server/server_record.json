@@ -1,0 +1,443 @@
+{
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "rework": "M3-01C-02-REWORK-02",
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "checkpoint_expected": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_expected": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "started_at": "2026-12-03T15:52:03Z",
+  "acceptance_predeclared": {
+    "stop_linear_mps": 0.05,
+    "stop_angular_radps": 0.1,
+    "settle_window_sim_s": 1.0,
+    "settle_window_wall_s": 20.0,
+    "confirm_steps": 5
+  },
+  "asset_verification": {
+    "ok": true,
+    "source": "verified_local_cache",
+    "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd",
+    "cache": {
+      "root_path": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "root_size": 8142,
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd",
+      "meshes_size": 18802187,
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5"
+    },
+    "local_copy": {
+      "source": "verified_cached_asset_local_copy",
+      "usd_path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/assets/go2/go2.usd",
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/assets/go2/Props/instanceable_meshes.usd",
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5",
+      "cached_root_source": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "cached_meshes_source": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd"
+    }
+  },
+  "environment": {
+    "env_id": "Isaac-Velocity-Flat-Unitree-Go2-Play-v0",
+    "num_envs": 1,
+    "seed": 42,
+    "device": "cuda:0",
+    "protocol_version": "dimos.isaac_go2/0.3.1",
+    "front_camera": {
+      "prim_path": "{ENV_REGEX_NS}/Robot/base/front_camera",
+      "mount_pos_ros": [
+        0.3,
+        0.0,
+        0.1
+      ],
+      "mount_rot_wxyz_ros": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "width": 320,
+      "height": 240,
+      "calibration": {
+        "width": 320,
+        "height": 240,
+        "distortion_model": "plumb_bob",
+        "D": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "K": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "R": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "P": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "calibration_source": "isaac_camera_data",
+      "camera_mount": {
+        "translation_base": [
+          0.30000001192092896,
+          0.0,
+          0.09999999403953552
+        ],
+        "rotation_wxyz_base": [
+          0.5,
+          -0.5,
+          0.5,
+          -0.5
+        ],
+        "optical_axis_base": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "source": "isaac_camera_world_pose_frozen",
+        "sim_time_s": 0.04999999888241291
+      }
+    },
+    "demo_camera": {
+      "prim_path": "/World/envs/env_.*/DemoCamera",
+      "pos": [
+        3.0,
+        0.0,
+        2.0
+      ],
+      "target": [
+        0.8,
+        0.0,
+        0.35
+      ],
+      "rot_wxyz": [
+        0.31622776601683794,
+        -0.0,
+        0.9486832980505138,
+        0.0
+      ],
+      "width": 320,
+      "height": 240
+    },
+    "joint_names": [
+      "FL_hip_joint",
+      "FR_hip_joint",
+      "RL_hip_joint",
+      "RR_hip_joint",
+      "FL_thigh_joint",
+      "FR_thigh_joint",
+      "RL_thigh_joint",
+      "RR_thigh_joint",
+      "FL_calf_joint",
+      "FR_calf_joint",
+      "RL_calf_joint",
+      "RR_calf_joint"
+    ],
+    "fiducials": [
+      {
+        "name": "red",
+        "pos": [
+          3.8,
+          -0.9,
+          0.5
+        ],
+        "radius": 0.08,
+        "rgb": [
+          0.9,
+          0.05,
+          0.05
+        ]
+      },
+      {
+        "name": "blue",
+        "pos": [
+          3.8,
+          0.0,
+          1.1
+        ],
+        "radius": 0.08,
+        "rgb": [
+          0.05,
+          0.2,
+          0.95
+        ]
+      },
+      {
+        "name": "magenta",
+        "pos": [
+          3.8,
+          -0.5,
+          1.3
+        ],
+        "radius": 0.08,
+        "rgb": [
+          0.9,
+          0.05,
+          0.9
+        ]
+      }
+    ],
+    "obs_terms": [
+      "base_lin_vel",
+      "base_ang_vel",
+      "projected_gravity",
+      "velocity_commands",
+      "joint_pos",
+      "joint_vel",
+      "actions"
+    ],
+    "control_dt_s": 0.02
+  },
+  "endpoint": "unix:///tmp/dimos_m3_02b_3830231.sock",
+  "shutdown_errors": [],
+  "fatal_error": null,
+  "backend": {
+    "zero_dispatches": 2,
+    "nonzero_dispatches": 0,
+    "faulted": false,
+    "fault_error": null,
+    "sim_time_s": 1.4499999675899744,
+    "capture_failures": 0,
+    "demo_frames": 14,
+    "demo_failures": 0,
+    "calibration": {
+      "width": 320,
+      "height": 240,
+      "distortion_model": "plumb_bob",
+      "D": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "K": [
+        274.8747253417969,
+        0.0,
+        160.0,
+        0.0,
+        274.8747253417969,
+        120.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "R": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "P": [
+        274.8747253417969,
+        0.0,
+        160.0,
+        0.0,
+        0.0,
+        274.8747253417969,
+        120.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "calibration_source": "isaac_camera_data",
+    "camera_mount": {
+      "translation_base": [
+        0.30000001192092896,
+        0.0,
+        0.09999999403953552
+      ],
+      "rotation_wxyz_base": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "optical_axis_base": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "source": "isaac_camera_world_pose_frozen",
+      "sim_time_s": 0.04999999888241291
+    },
+    "camera_tf": [
+      {
+        "frame_id": "base_link",
+        "child_frame_id": "front_camera_optical",
+        "translation": [
+          0.30000001192092896,
+          0.0,
+          0.09999999403953552
+        ],
+        "rotation": [
+          -0.5,
+          0.5,
+          -0.5,
+          0.5
+        ],
+        "ts": 0.04999999888241291
+      }
+    ]
+  },
+  "zero_events": [
+    {
+      "reason": "disconnect",
+      "clock": 224655.529115787,
+      "monotonic_s": 224655.529115787,
+      "wall_time_s": 1796313154.1020167,
+      "sim_time_s": 1.409999968484044,
+      "stop_requests": 1,
+      "confirmed": true
+    },
+    {
+      "reason": "shutdown",
+      "clock": 224655.610700489,
+      "monotonic_s": 224655.610700489,
+      "wall_time_s": 1796313154.1835978,
+      "sim_time_s": 1.4299999680370092,
+      "stop_requests": 2,
+      "confirmed": true
+    },
+    {
+      "reason": "disconnect",
+      "clock": 224655.677314545,
+      "monotonic_s": 224655.677314545,
+      "wall_time_s": 1796313154.2502127,
+      "sim_time_s": 1.4499999675899744,
+      "stop_requests": 3,
+      "confirmed": true
+    }
+  ],
+  "link_failures": [],
+  "step_records": 70,
+  "demo_video": {
+    "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_third_person.mp4",
+    "frames": 14,
+    "bytes": 34718
+  },
+  "demo_video_meta": [
+    {
+      "index": 1,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0001.jpg",
+      "sim_time_s": 0.12999999709427357,
+      "wall_time_s": 1796313147.9408004
+    },
+    {
+      "index": 2,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0002.jpg",
+      "sim_time_s": 0.2299999948590994,
+      "wall_time_s": 1796313148.376251
+    },
+    {
+      "index": 3,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0003.jpg",
+      "sim_time_s": 0.3299999926239252,
+      "wall_time_s": 1796313148.9184127
+    },
+    {
+      "index": 4,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0004.jpg",
+      "sim_time_s": 0.42999999038875103,
+      "wall_time_s": 1796313149.3707595
+    },
+    {
+      "index": 5,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0005.jpg",
+      "sim_time_s": 0.5299999881535769,
+      "wall_time_s": 1796313149.8406653
+    },
+    {
+      "index": 6,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0006.jpg",
+      "sim_time_s": 0.6299999859184027,
+      "wall_time_s": 1796313150.367487
+    },
+    {
+      "index": 7,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0007.jpg",
+      "sim_time_s": 0.7299999836832285,
+      "wall_time_s": 1796313150.8430657
+    },
+    {
+      "index": 8,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0008.jpg",
+      "sim_time_s": 0.8299999814480543,
+      "wall_time_s": 1796313151.288716
+    },
+    {
+      "index": 9,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0009.jpg",
+      "sim_time_s": 0.9299999792128801,
+      "wall_time_s": 1796313151.7650993
+    },
+    {
+      "index": 10,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0010.jpg",
+      "sim_time_s": 1.029999976977706,
+      "wall_time_s": 1796313152.2484596
+    },
+    {
+      "index": 11,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0011.jpg",
+      "sim_time_s": 1.1299999747425318,
+      "wall_time_s": 1796313152.7201443
+    },
+    {
+      "index": 12,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0012.jpg",
+      "sim_time_s": 1.2299999725073576,
+      "wall_time_s": 1796313153.1826088
+    },
+    {
+      "index": 13,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0013.jpg",
+      "sim_time_s": 1.3299999702721834,
+      "wall_time_s": 1796313153.7044904
+    },
+    {
+      "index": 14,
+      "path": "/home/zjf/workspace/dimos_ws-m3-02b/artifacts/vln_m3/m3_02b_observation_contract/run/static/server/demo_frames/frame_0014.jpg",
+      "sim_time_s": 1.4299999680370092,
+      "wall_time_s": 1796313154.182329
+    }
+  ],
+  "ended_at": "2026-12-03T15:52:34Z",
+  "exit_ok": true
+}
