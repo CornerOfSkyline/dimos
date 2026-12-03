@@ -133,6 +133,7 @@
           "max_angular_after_settle_radps": 0.07962831854820251,
           "in_flight_physics_steps": [
             {
+              "category": "held_target",
               "sim_time_s": 9.149999795481563,
               "applied_command": [
                 0.3,
@@ -144,6 +145,22 @@
             }
           ],
           "in_flight_physics_step_count": 1,
+          "held_target_steps": [
+            {
+              "category": "held_target",
+              "sim_time_s": 9.149999795481563,
+              "applied_command": [
+                0.3,
+                0.0,
+                0.0
+              ],
+              "held_from_command_id": "cmd-1-403",
+              "held_from_commit_monotonic_s": 204664.201292492
+            }
+          ],
+          "held_target_step_count": 1,
+          "pre_invalidation_commit_steps": [],
+          "pre_invalidation_commit_step_count": 0,
           "new_nonzero_commits": [],
           "post_invalidation_nonzero_targets": 0,
           "commit_telemetry_complete": true,
@@ -177,6 +194,10 @@
           "max_angular_after_settle_radps": 0.01225487980991602,
           "in_flight_physics_steps": [],
           "in_flight_physics_step_count": 0,
+          "held_target_steps": [],
+          "held_target_step_count": 0,
+          "pre_invalidation_commit_steps": [],
+          "pre_invalidation_commit_step_count": 0,
           "new_nonzero_commits": [],
           "post_invalidation_nonzero_targets": 0,
           "commit_telemetry_complete": true,
@@ -521,8 +542,36 @@
           "settle_latency_wall_s": 1.818058967590332,
           "max_linear_after_settle_mps": 0.049817405687368775,
           "max_angular_after_settle_radps": 0.07121755182743073,
-          "in_flight_physics_steps": [],
-          "in_flight_physics_step_count": 0,
+          "in_flight_physics_steps": [
+            {
+              "category": "pre_invalidation_commit_completed_after_invalidation",
+              "sim_time_s": 1.889999957755208,
+              "applied_command": [
+                0.3,
+                0.0,
+                0.0
+              ],
+              "command_id": "cmd-1-73",
+              "commit_monotonic_s": 204794.615498419
+            }
+          ],
+          "in_flight_physics_step_count": 1,
+          "held_target_steps": [],
+          "held_target_step_count": 0,
+          "pre_invalidation_commit_steps": [
+            {
+              "category": "pre_invalidation_commit_completed_after_invalidation",
+              "sim_time_s": 1.889999957755208,
+              "applied_command": [
+                0.3,
+                0.0,
+                0.0
+              ],
+              "command_id": "cmd-1-73",
+              "commit_monotonic_s": 204794.615498419
+            }
+          ],
+          "pre_invalidation_commit_step_count": 1,
           "new_nonzero_commits": [],
           "post_invalidation_nonzero_targets": 0,
           "commit_telemetry_complete": true,
@@ -821,8 +870,36 @@
           "settle_latency_wall_s": 1.1935019493103027,
           "max_linear_after_settle_mps": 0.015158980438071781,
           "max_angular_after_settle_radps": 0.07850769907236099,
-          "in_flight_physics_steps": [],
-          "in_flight_physics_step_count": 0,
+          "in_flight_physics_steps": [
+            {
+              "category": "pre_invalidation_commit_completed_after_invalidation",
+              "sim_time_s": 1.389999968931079,
+              "applied_command": [
+                0.0,
+                0.0,
+                0.5
+              ],
+              "command_id": "cmd-1-47",
+              "commit_monotonic_s": 204968.501256255
+            }
+          ],
+          "in_flight_physics_step_count": 1,
+          "held_target_steps": [],
+          "held_target_step_count": 0,
+          "pre_invalidation_commit_steps": [
+            {
+              "category": "pre_invalidation_commit_completed_after_invalidation",
+              "sim_time_s": 1.389999968931079,
+              "applied_command": [
+                0.0,
+                0.0,
+                0.5
+              ],
+              "command_id": "cmd-1-47",
+              "commit_monotonic_s": 204968.501256255
+            }
+          ],
+          "pre_invalidation_commit_step_count": 1,
           "new_nonzero_commits": [],
           "post_invalidation_nonzero_targets": 0,
           "commit_telemetry_complete": true,
@@ -1114,6 +1191,10 @@
           "max_angular_after_settle_radps": 0.08391306549310684,
           "in_flight_physics_steps": [],
           "in_flight_physics_step_count": 0,
+          "held_target_steps": [],
+          "held_target_step_count": 0,
+          "pre_invalidation_commit_steps": [],
+          "pre_invalidation_commit_step_count": 0,
           "new_nonzero_commits": [],
           "post_invalidation_nonzero_targets": 0,
           "commit_telemetry_complete": true,
