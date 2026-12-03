@@ -3,10 +3,12 @@
   "declared_before_run": true,
   "stop": {
     "linear_mps": 0.05,
-    "angular_radps": 0.10,
+    "angular_radps": 0.1,
     "settle_window_sim_s": 1.0,
     "settle_window_wall_s": 20.0,
-    "confirm_steps": 5
+    "confirm_steps": 5,
+    "pre_cancel_linear_mps": 0.1,
+    "pre_cancel_angular_radps": 0.1
   },
   "camera": {
     "landmark_tolerance_px": 60.0,
@@ -14,8 +16,18 @@
     "turn_mad_min": 3.0
   },
   "scenarios": {
-    "campaign_a": ["command_ttl_expired", "lease_expired", "stop"],
-    "cancel_turn": ["stop"],
-    "disconnect": ["disconnect"]
+    "campaign_a": [
+      "command_ttl_expired",
+      "lease_expired"
+    ],
+    "cancel_motion": [
+      "stop"
+    ],
+    "cancel_turn": [
+      "stop"
+    ],
+    "disconnect": [
+      "disconnect"
+    ]
   }
 }

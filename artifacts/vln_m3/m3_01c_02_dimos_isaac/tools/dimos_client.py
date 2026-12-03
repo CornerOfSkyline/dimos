@@ -88,7 +88,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out", required=True)
     parser.add_argument("--run-id", default="r1")
     parser.add_argument("--mode", default="campaign_a",
-                        choices=["campaign_a", "cancel_turn", "disconnect"])
+                        choices=["campaign_a", "cancel_motion", "cancel_turn", "disconnect"])
     parser.add_argument("--phase-sim-s", type=float, default=1.5)
     parser.add_argument("--stop-window-sim-s", type=float, default=1.2)
     parser.add_argument("--video-fps", type=int, default=10)
@@ -450,10 +450,7 @@ def main() -> int:
                             "lease_disarm"):
                 failures.append("lease_did_not_disarm")
 
-            # Cancel while moving in a fresh arm.
-            if not arm_and_wait():
-                failures.append("rearm_failed")
-            current["phase"] = "cancel_motion_pre"
+        elif args.mode == "cancel_motion":
             run_phase("cancel_motion_pre", (0.3, 0.0, 0.0), 1.5)
             record_event("cancel_motion", "cancel")
             cancel = module.cancel()
@@ -464,7 +461,7 @@ def main() -> int:
             wait_sim_window(status().get("last_sim_time_s"),
                             args.stop_window_sim_s)
         elif args.mode == "cancel_turn":
-            run_phase("turn_pre", (0.0, 0.0, 0.3), 1.5)
+            run_phase("turn_pre", (0.0, 0.0, 0.5), 1.0)
             record_event("cancel_turn", "cancel")
             cancel = module.cancel()
             record_event("cancel_ack", "cancel",
@@ -512,6 +509,10 @@ def main() -> int:
                        phase_frames.get("forward", {}).get("last"))
         turn_pair = (phase_frames.get("turn_left", {}).get("first"),
                      phase_frames.get("turn_left", {}).get("last"))
+    elif args.mode == "cancel_motion":
+        motion_pair = (phase_frames.get("cancel_motion_pre", {}).get("first"),
+                       phase_frames.get("cancel_motion_pre", {}).get("last"))
+        turn_pair = (None, None)
     elif args.mode == "cancel_turn":
         motion_pair = (None, None)
         turn_pair = (phase_frames.get("turn_pre", {}).get("first"),

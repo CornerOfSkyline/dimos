@@ -39,7 +39,8 @@ def _load_jsonl(path: pathlib.Path) -> list[dict[str, Any]]:
 
 
 def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
-            cfg: dict[str, Any]) -> dict[str, Any]:
+            cfg: dict[str, Any], *, min_pre_linear: float = 0.0,
+            min_pre_angular: float = 0.0) -> dict[str, Any]:
     """Find the first stable below-threshold window after a zero request."""
     linear = cfg["linear_mps"]
     angular = cfg["angular_radps"]
@@ -60,6 +61,15 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
         return {"passed": False, "reason": "no_zero_commit_after_request",
                 "request_sim_time_s": req_sim}
     zero_sim = float(steps[zero_index]["sim_time_s"])
+    previous = steps[zero_index - 1] if zero_index > 0 else None
+    previous_twist = ((previous or {}).get("measured_velocity_planar")
+                      or [0.0, 0.0, 0.0])
+    pre_linear = math.hypot(float(previous_twist[0]),
+                            float(previous_twist[1]))
+    pre_angular = abs(float(previous_twist[2]))
+    precondition_passed = (
+        pre_linear >= min_pre_linear - 1e-9
+        and pre_angular >= min_pre_angular - 1e-9)
     settle_index = None
     for index in range(zero_index, len(steps)):
         window_rows = steps[index:index + confirm]
@@ -103,7 +113,8 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
                        for row in after), default=0.0)
     linear_latency = settle_sim - req_sim
     wall_latency = settle_wall - req_wall
-    passed = (linear_latency <= window + 1e-9
+    passed = (precondition_passed
+              and linear_latency <= window + 1e-9
               and wall_latency <= wall_window + 1e-9
               and not nonzero_after)
     return {
@@ -116,6 +127,13 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
         "max_linear_after_settle_mps": max_linear,
         "max_angular_after_settle_radps": max_angular,
         "post_invalidation_nonzero_targets": len(nonzero_after),
+        "pre_invalidation_linear_mps": pre_linear,
+        "pre_invalidation_angular_radps": pre_angular,
+        "precondition": {
+            "min_linear_mps": min_pre_linear,
+            "min_angular_radps": min_pre_angular,
+            "passed": bool(precondition_passed),
+        },
         "rule": {
             "linear_mps": linear, "angular_radps": angular,
             "settle_window_sim_s": window,
@@ -163,7 +181,8 @@ def main() -> int:
     all_passed = True
 
     required_reasons = {
-        "campaign_a": ["command_ttl_expired", "lease_expired", "stop"],
+        "campaign_a": ["command_ttl_expired", "lease_expired"],
+        "cancel_motion": ["stop"],
         "cancel_turn": ["stop"],
         "disconnect": ["disconnect"],
     }
@@ -197,7 +216,16 @@ def main() -> int:
                                   in matched_pairs if client_sha != server_sha)
         events = _scenario_events(zero_events,
                                   required_reasons.get(mode, []))
-        stop_results = [_settle(steps, event, stop_cfg) for event in events]
+        stop_results = []
+        for event in events:
+            if mode == "cancel_turn" and event.get("reason") == "stop":
+                stop_results.append(_settle(
+                    steps, event, stop_cfg,
+                    min_pre_angular=stop_cfg["pre_cancel_angular_radps"]))
+            else:
+                stop_results.append(_settle(
+                    steps, event, stop_cfg,
+                    min_pre_linear=stop_cfg["pre_cancel_linear_mps"]))
         session_result = {
             "orchestration": session,
             "client_exit": session.get("client_exit"),
@@ -253,7 +281,7 @@ def main() -> int:
         if mode == "cancel_turn":
             checks["front_turn_change"] = bool(
                 (client.get("camera_checks") or {}).get("turn_passed"))
-        if mode == "disconnect":
+        if mode in ("cancel_motion", "disconnect"):
             checks["front_motion_change"] = bool(
                 (client.get("camera_checks") or {}).get("motion_passed"))
         session_result["checks"] = checks
@@ -268,7 +296,7 @@ def main() -> int:
     axis = camera_mount.get("optical_axis_base")
     global_checks = {
         "all_sessions_present": set(campaign.get("modes", [])) == {
-            "campaign_a", "cancel_turn", "disconnect"},
+            "campaign_a", "cancel_motion", "cancel_turn", "disconnect"},
         "asset_verified": bool(server_a.get("ok")),
         "calibration_from_isaac": (
             (campaign_a.get("server_backend") or {}).get(
@@ -277,7 +305,8 @@ def main() -> int:
         "all_required_stop_scenarios": all(
             report["sessions"].get(mode, {}).get("checks", {}).get(
                 "stop_settled", False)
-            for mode in ("campaign_a", "cancel_turn", "disconnect")),
+            for mode in ("campaign_a", "cancel_motion", "cancel_turn",
+                         "disconnect")),
     }
     report["global_checks"] = global_checks
     all_passed = all_passed and all(global_checks.values())

@@ -118,7 +118,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     parser.add_argument("--run-id", default="r1")
-    parser.add_argument("--modes", default="campaign_a,cancel_turn,disconnect")
+    parser.add_argument("--modes", default="campaign_a,cancel_motion,cancel_turn,disconnect")
     args = parser.parse_args()
     out = pathlib.Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
