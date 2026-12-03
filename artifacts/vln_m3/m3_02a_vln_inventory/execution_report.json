@@ -1,0 +1,245 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-02-VLN-ISAAC-CLOSED-LOOP",
+  "work_package": "M3-02A",
+  "issue_number": 25,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/25",
+  "pr_number": 26,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/26",
+  "base_branch": "main",
+  "base_sha": "461540377dbf28d8351a91a35f5b9413c49cb3ea",
+  "head_sha": "faa8f4f194ab73bf60e986e62101540e32defdcd",
+  "implementation_sha": "faa8f4f194ab73bf60e986e62101540e32defdcd",
+  "branch": "task/m3-02a-vln-capability-inventory",
+  "executor": "claude-code",
+  "authorization": {
+    "mode": "operator_authorized_manual",
+    "note": "start_task.py 25 refuses a prepared program issue without Task goals/Base SHA; the operator explicitly authorized M3-02A on Issue #25 and the branch was created manually from the post-merge main. No collaboration script, skill, trusted-reviewer configuration or acceptance criterion was modified.",
+    "real_inference": "NOT_AUTHORIZED for M3-02A; model inference and the VLN motion closed loop require separate authorization."
+  },
+  "execution_environment": {
+    "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
+    "python": "3.12.10 (dimos venv and both serving venvs)",
+    "git": "2.34.1",
+    "gh": "2.4.0",
+    "gpu": "2x NVIDIA RTX 4090 49,140 MiB; GPU1 holds the ActiveVLN vLLM service"
+  },
+  "execution_start": "2026-12-03T13:30:00Z",
+  "execution_end": "2026-12-03T14:48:29Z",
+  "modified_files": [
+    "docs/engineering/M3_02A_VLN_CAPABILITY_INVENTORY.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/capability_inventory.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/model_resource_verification.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/interface_gap_analysis.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/integration_plan.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/branch_inventory.txt",
+    "artifacts/vln_m3/m3_02a_vln_inventory/logs/service_state.log",
+    "artifacts/vln_m3/m3_02a_vln_inventory/logs/serve_env_versions.log",
+    "artifacts/vln_m3/m3_02a_vln_inventory/logs/license_provenance_queries.log",
+    "artifacts/vln_m3/m3_02a_vln_inventory/logs/source_inventory.log",
+    "artifacts/vln_m3/m3_02a_vln_inventory/model_hashes/model_weights.sha256",
+    "artifacts/vln_m3/m3_02a_vln_inventory/model_hashes/model_nonweight_files.sha256",
+    "artifacts/vln_m3/m3_02a_vln_inventory/model_hashes/hf_activevln_api.json",
+    "artifacts/vln_m3/m3_02a_vln_inventory/model_hashes/hf_streamvln_api.json",
+    "artifacts/vln_m3/m3_02a_vln_inventory/execution_report.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "faa8f4f194ab73bf60e986e62101540e32defdcd",
+      "subject": "docs(vln): M3-02A existing VLN capability inventory and Isaac interface analysis"
+    }
+  ],
+  "tests": [
+    {
+      "name": "model weight SHA-256 (both checkpoints, 8 shards)",
+      "command": "sha256sum <activevln-model|streamvln-model>/model-0000*-of-00004.safetensors",
+      "environment": "local filesystem, read-only",
+      "exit_code": 0,
+      "result": "8 hashes recorded; no read errors",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/model_hashes/model_weights.sha256",
+      "status": "PASS"
+    },
+    {
+      "name": "model non-weight file SHA-256 (config/tokenizer/processor)",
+      "command": "sha256sum over non-weight files in both model directories",
+      "environment": "local filesystem, read-only",
+      "exit_code": 0,
+      "result": "manifests recorded",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/model_hashes/model_nonweight_files.sha256",
+      "status": "PASS"
+    },
+    {
+      "name": "StreamVLN tokenizer provenance vs Qwen1.5-1.8B",
+      "command": "sha256sum comparison of tokenizer.json/vocab.json/merges.txt/tokenizer_config.json",
+      "environment": "local filesystem, read-only",
+      "exit_code": 0,
+      "result": "4/4 IDENTICAL to Qwen/Qwen1.5-1.8B snapshot 7846de7",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/logs/license_provenance_queries.log",
+      "status": "PASS"
+    },
+    {
+      "name": "HF metadata and license queries",
+      "command": "hf-mirror.com API for 5 repos + upstream README license lines + GitHub API license",
+      "environment": "network read-only; direct huggingface.co unreachable (curl rc=7), mirror used",
+      "exit_code": 0,
+      "result": "revisions and license fields recorded; ActiveVLN code Apache-2.0, base qwen-research; StreamVLN CC BY-NC-SA 4.0, base tongyi-qianwen-research; neither checkpoint repo declares a license",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/logs/license_provenance_queries.log",
+      "status": "PASS"
+    },
+    {
+      "name": "service state and GPU memory",
+      "command": "nvidia-smi; ss -tln; curl http://localhost:8003/v1/models",
+      "environment": "read-only; no service start/stop",
+      "exit_code": 0,
+      "result": "ActiveVLN :8003 up, model activevln, max_model_len 32768, GPU1 41,502 MiB; StreamVLN :5801 not listening; GPU0 1,760 MiB",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/logs/service_state.log",
+      "status": "PASS"
+    },
+    {
+      "name": "serving environment version inventory",
+      "command": "importlib.metadata inventory in activevln-serve and streamvln-serve",
+      "environment": "read-only import metadata; no model load",
+      "exit_code": 0,
+      "result": "exact torch/transformers/vLLM/flask/flash-attn/etc. versions recorded",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/logs/serve_env_versions.log",
+      "status": "PASS"
+    },
+    {
+      "name": "static source inventory",
+      "command": "grep over skills, vln_task, execution adapter, connection, movement manager, spec, blueprints",
+      "environment": "git checkout at 461540377",
+      "exit_code": 0,
+      "result": "streams, lifecycle, stop paths, axis rule, arm/lease, blueprint composition recorded with line numbers",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/logs/source_inventory.log",
+      "status": "PASS"
+    },
+    {
+      "name": "branch inventory and main three-way check",
+      "command": "git for-each-ref + git rev-list --left-right --count main...<branch>; git ls-remote/gh api main",
+      "environment": "local repo; origin fetched without prune",
+      "exit_code": 0,
+      "result": "local main == origin/main == GitHub main 461540377; 30 task branches inventoried; 5 non-ancestors (historical/evidence/superseded)",
+      "log": "artifacts/vln_m3/m3_02a_vln_inventory/branch_inventory.txt",
+      "status": "PASS"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_02a_vln_inventory/execution_report.json",
+      "environment": "local repo at the report commit",
+      "exit_code": 0,
+      "result": "strict schema + git-object/ancestry + evidence + head-consistency valid (re-run after the report commit; output in the completion reply)",
+      "log": null,
+      "status": "PASS"
+    },
+    {
+      "name": "real model inference",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: operator restricted M3-02A to source inventory, resource verification and offline interface checks",
+      "log": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "Isaac Sim / MuJoCo closed loop",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: out of M3-02A scope",
+      "log": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "model or dataset download",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: not authorized; existing local snapshots only",
+      "log": null,
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A1",
+      "item": "Inventory existing Dimos VLN modules, inference services and pretrained checkpoints; inspect actual source/config",
+      "status": "PASS",
+      "evidence": "capability_inventory.md; logs/source_inventory.log"
+    },
+    {
+      "id": "A2",
+      "item": "Select a suitable already-trained model; verify provenance, license, identity and real inference contract",
+      "status": "PASS",
+      "evidence": "model_resource_verification.md; ActiveVLN selected, StreamVLN second; license caveat documented"
+    },
+    {
+      "id": "A3",
+      "item": "Pin checkpoint files, config, tokenizer, processor, license, dependencies and inference entrypoint",
+      "status": "PARTIAL",
+      "evidence": "files/config/tokenizer/env/entrypoint pinned; publisher declares no weight license (base qwen-research) — documented, not waived"
+    },
+    {
+      "id": "A4",
+      "item": "Inference-only runtime isolated from Isaac Sim and existing host training datasets",
+      "status": "PASS",
+      "evidence": "pre-existing venvs verified and version-pinned; no host training data imported; no environment created or modified"
+    },
+    {
+      "id": "A5",
+      "item": "Deterministic model loading and one real inference against a recorded observation fixture (after verification and authorization)",
+      "status": "NOT_RUN",
+      "evidence": "real inference is separately authorized; no model was loaded or queried for inference"
+    },
+    {
+      "id": "A6",
+      "item": "Record GPU memory, inference latency, exact input/output schema and limitations",
+      "status": "PARTIAL",
+      "evidence": "GPU/service state and schema recorded; no new latency measured; M0 numbers quoted as historical only"
+    },
+    {
+      "id": "G0",
+      "item": "Selected pretrained VLN checkpoint exists with verified provenance and file hashes before real model loading",
+      "status": "PASS",
+      "evidence": "HF revision 1609873...; 4 weight SHA-256; lineage RL<-SFT<-Qwen2.5-VL-3B-Instruct"
+    },
+    {
+      "id": "G1",
+      "item": "Model source, license, checkpoint hash, config and inference environment pinned and reproducible",
+      "status": "PARTIAL",
+      "evidence": "all pinned except the license position; operator/reviewer decision required before real inference"
+    },
+    {
+      "id": "G8",
+      "item": "Scope guardrails respected (no real robot, V2, training, RLinf, unrelated PR changes)",
+      "status": "PASS",
+      "evidence": "this report; no code/runtime changes"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_02a_vln_inventory/capability_inventory.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/model_resource_verification.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/interface_gap_analysis.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/integration_plan.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/branch_inventory.txt",
+    "artifacts/vln_m3/m3_02a_vln_inventory/model_hashes/*",
+    "artifacts/vln_m3/m3_02a_vln_inventory/logs/*",
+    "artifacts/vln_m3/m3_02a_vln_inventory/execution_report.md",
+    "artifacts/vln_m3/m3_02a_vln_inventory/execution_report.json",
+    "docs/engineering/M3_02A_VLN_CAPABILITY_INVENTORY.md"
+  ],
+  "known_issues": [
+    "License position open (G1): ActiveVLN weights inherit a qwen-research base and the checkpoint repo declares no license; StreamVLN is CC BY-NC-SA 4.0 with a tongyi-qianwen-research tokenizer/base. Research use only after operator/reviewer acceptance.",
+    "StreamVLN is not deployable today: /tmp/StreamVLN is missing and no upstream commit is pinned; restoring it is a separate authorized setup step.",
+    "No new inference latency was measured; M0 numbers (StreamVLN 8 turns / 17-21 s; ActiveVLN 33-50 turns / 320-392 s) are historical MuJoCo evidence, not Isaac measurements.",
+    "Direct huggingface.co was unreachable from this host (curl rc=7); metadata was read through hf-mirror.com, the same endpoint used for the original downloads.",
+    "One run per Isaac connection: the client terminal latch and socket-less server reset() require a fresh Isaac process per instruction or a separately reviewed reset path.",
+    "start_task.py cannot process Issue #25 (prepared program issue); the operator authorized the manual branch, recorded here."
+  ],
+  "blocked_items": [
+    "Real model inference and the VLN motion closed loop are NOT AUTHORIZED for M3-02A; M3-02B/C/D/E boundaries need explicit operator authorization.",
+    "StreamVLN deployment is blocked on the missing code root (not restored: download/setup not authorized in M3-02A)."
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
