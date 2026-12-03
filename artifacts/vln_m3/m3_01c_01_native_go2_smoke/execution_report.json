@@ -1,0 +1,120 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-01C-01-NATIVE-ISAAC-GO2-SMOKE",
+  "issue_number": 21,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/21",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "3ef7de046cf973b99950942e85254af368943d9f",
+  "head_sha": "17ff403685002c9f9133ff548c41ee06dbc2afb3",
+  "implementation_sha": "17ff403685002c9f9133ff548c41ee06dbc2afb3",
+  "branch": "task/m3-01c-01-native-isaac-go2-smoke",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu 22.04.5 (Linux 6.8)",
+    "python": "3.11.16 (vln_isaac51)",
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "2.3.2",
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA RTX 4090 (GPU 0)"
+  },
+  "execution_start": "2026-12-03T01:20:00Z",
+  "execution_end": "2026-12-03T01:30:00Z",
+  "modified_files": [
+    "docs/engineering/M3_01C_01_NATIVE_GO2_SMOKE.md",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/tools/native_go2_smoke.py",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/preflight.json",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/cleanup_verification.json",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/run_record.json",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/run.log",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/demo.mp4",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/logs/smoke_run.log",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/execution_report.md",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "17ff403685002c9f9133ff548c41ee06dbc2afb3",
+      "subject": "feat(vln): M3-01C-01 native Isaac Go2 Flat smoke"
+    }
+  ],
+  "tests": [
+    {
+      "name": "model/license and environment preflight",
+      "command": "preflight.json builder (SHA-256 + importlib.metadata + nvidia-smi)",
+      "environment": "vln_isaac51, no Kit",
+      "exit_code": 0,
+      "result": "checkpoint/policy hashes match pins; isaacsim 5.1.0.0 / isaaclab 2.3.2 match",
+      "status": "PASS"
+    },
+    {
+      "name": "native Isaac Go2 Flat smoke",
+      "command": "OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y CUDA_VISIBLE_DEVICES=0 vln_isaac51/bin/python native_go2_smoke.py --headless --enable_cameras --device cuda:0",
+      "environment": "headless Isaac Sim 5.1 / Isaac Lab 2.3.2, GPU 0",
+      "exit_code": 0,
+      "result": "800 steps (16.03 s sim, 36.2 s wall); stand/forward/backward/lateral/turn/stop; all axes correct sign; stop settled below 0.02 m/s",
+      "log": "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/run.log",
+      "status": "PASS"
+    },
+    {
+      "name": "RGB frames and demo video",
+      "command": "native CameraCfg capture + cv2 VideoWriter",
+      "environment": "same run",
+      "exit_code": 0,
+      "result": "160 frames 320x240; demo.mp4 104386 bytes, 160 frames at 10 fps",
+      "log": "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/run_record.json",
+      "status": "PASS"
+    },
+    {
+      "name": "resource cleanup verification",
+      "command": "precise pgrep for smoke/Isaac + nvidia-smi",
+      "environment": "post-run host",
+      "exit_code": 0,
+      "result": "no smoke/Isaac process; GPU 0 returned to 1760 MiB (baseline 1759 MiB)",
+      "log": "artifacts/vln_m3/m3_01c_01_native_go2_smoke/cleanup_verification.json",
+      "status": "PASS"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_01c_01_native_go2_smoke/execution_report.json",
+      "environment": "local workspace",
+      "exit_code": 0,
+      "result": "strict schema + git-object/ancestry + evidence + head-consistency valid",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {"id": "D1", "item": "pinned model/license preflight; no identity change", "status": "PASS", "evidence": "preflight.json"},
+    {"id": "D2", "item": "headless Isaac launch with native Go2 Flat Play env; no benchmark dependency", "status": "PASS", "evidence": "run log; run_record.json"},
+    {"id": "D3", "item": "policy at 50 Hz; obs/action order recorded; auto commands/recovery disabled", "status": "PASS", "evidence": "run_record.json contract"},
+    {"id": "D4", "item": "stand/forward/backward/lateral/turn/stop measured", "status": "PASS", "evidence": "run_record.json phases"},
+    {"id": "D5", "item": "RGB frames, odometry, demo video", "status": "PASS", "evidence": "run/frames/, run/demo.mp4, run_record.json"},
+    {"id": "D6", "item": "resource cleanup verified", "status": "PASS", "evidence": "cleanup_verification.json"},
+    {"id": "D7", "item": "reproducible command and configuration record", "status": "PASS", "evidence": "doc section 5; run_record.json"},
+    {"id": "D8", "item": "report/evidence complete; M3-01C-02 not started", "status": "PASS", "evidence": "execution report"}
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/execution_report.md",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/execution_report.json",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/preflight.json",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/cleanup_verification.json",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/run_record.json",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/run.log",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/run/demo.mp4",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/logs/smoke_run.log",
+    "artifacts/vln_m3/m3_01c_01_native_go2_smoke/tools/native_go2_smoke.py",
+    "docs/engineering/M3_01C_01_NATIVE_GO2_SMOKE.md"
+  ],
+  "known_issues": [
+    "Tracking magnitudes differ by axis/direction; these are measured smoke values, not a benchmark or tuning result.",
+    "The onboard camera sees mostly sky/ground because the smoke scene is an empty flat plane; camera extrinsics/mapping should be refined for M3-01C-02.",
+    "run_record.json retains cleanup='pending' because it is persisted before simulation_app.close(); external cleanup_verification.json confirms no process and GPU baseline.",
+    "M3-01C-02 (Dimos-Isaac integration) is not started and requires separate acceptance/authorization."
+  ],
+  "blocked_items": [
+    "M3-01C-02 Dimos-Isaac integration — separate acceptance and authorization required; not started"
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}
