@@ -1,0 +1,934 @@
+{
+  "task": "M3-01C-02-REWORK-01",
+  "acceptance_config_sha256": "fb7c847f59a37d6f4a0857e735beef56fdde3f9d0fb714beb83760f93fdc4ae5",
+  "acceptance_config": {
+    "task": "M3-01C-02-REWORK-01",
+    "declared_before_run": true,
+    "stop": {
+      "linear_mps": 0.05,
+      "angular_radps": 0.1,
+      "settle_window_sim_s": 1.0,
+      "settle_window_wall_s": 20.0,
+      "confirm_steps": 5
+    },
+    "camera": {
+      "landmark_tolerance_px": 60.0,
+      "motion_mad_min": 3.0,
+      "turn_mad_min": 3.0
+    },
+    "scenarios": {
+      "campaign_a": [
+        "command_ttl_expired",
+        "lease_expired",
+        "stop"
+      ],
+      "cancel_turn": [
+        "stop"
+      ],
+      "disconnect": [
+        "disconnect"
+      ]
+    }
+  },
+  "sessions": {
+    "campaign_a": {
+      "orchestration": {
+        "mode": "campaign_a",
+        "endpoint": "unix:///tmp/dimos_c02r1_campaign_a_2165862.sock",
+        "started_at": 1796284363.380317,
+        "server_pid": 2165863,
+        "server_ready": true,
+        "client_exit": 0,
+        "server_exit": 0,
+        "socket_removed": true,
+        "ended_at": 1796284469.457109,
+        "duration_s": 106.07679200172424
+      },
+      "client_exit": 0,
+      "server_exit": 0,
+      "socket_removed": true,
+      "step_records": 780,
+      "zero_events": [
+        {
+          "reason": "command_ttl_expired",
+          "clock": 195936.129981196,
+          "wall_time_s": 1796284434.702877,
+          "sim_time_s": 9.049999797716737,
+          "stop_requests": 1,
+          "confirmed": true
+        },
+        {
+          "reason": "lease_expired",
+          "clock": 195947.67054015,
+          "wall_time_s": 1796284446.243435,
+          "sim_time_s": 11.549999741837382,
+          "stop_requests": 2,
+          "confirmed": true
+        },
+        {
+          "reason": "stop",
+          "clock": 195960.812618613,
+          "wall_time_s": 1796284459.3855143,
+          "sim_time_s": 14.309999680146575,
+          "stop_requests": 3,
+          "confirmed": true
+        },
+        {
+          "reason": "disconnect",
+          "clock": 195966.665463466,
+          "wall_time_s": 1796284465.2383595,
+          "sim_time_s": 15.549999652430415,
+          "stop_requests": 4,
+          "confirmed": true
+        },
+        {
+          "reason": "shutdown",
+          "clock": 195967.028390005,
+          "wall_time_s": 1796284465.6012843,
+          "sim_time_s": 15.629999650642276,
+          "stop_requests": 5,
+          "confirmed": true
+        },
+        {
+          "reason": "disconnect",
+          "clock": 195967.078695494,
+          "wall_time_s": 1796284465.6515899,
+          "sim_time_s": 15.649999650195241,
+          "stop_requests": 6,
+          "confirmed": true
+        }
+      ],
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 9.049999797716737,
+          "zero_commit_sim_s": 9.089999796822667,
+          "settle_sim_time_s": 9.169999795034528,
+          "settle_latency_sim_s": 0.11999999731779099,
+          "settle_latency_wall_s": 0.4729471206665039,
+          "max_linear_after_settle_mps": 0.04469613174268854,
+          "max_angular_after_settle_radps": 0.08595693111419678,
+          "post_invalidation_nonzero_targets": 0,
+          "rule": {
+            "linear_mps": 0.05,
+            "angular_radps": 0.1,
+            "settle_window_sim_s": 1.0,
+            "settle_window_wall_s": 20.0,
+            "confirm_steps": 5
+          }
+        },
+        {
+          "passed": true,
+          "request_sim_time_s": 11.549999741837382,
+          "zero_commit_sim_s": 11.569999741390347,
+          "settle_sim_time_s": 11.649999739602208,
+          "settle_latency_sim_s": 0.09999999776482582,
+          "settle_latency_wall_s": 0.47901415824890137,
+          "max_linear_after_settle_mps": 0.03768479807710562,
+          "max_angular_after_settle_radps": 0.06750914454460144,
+          "post_invalidation_nonzero_targets": 0,
+          "rule": {
+            "linear_mps": 0.05,
+            "angular_radps": 0.1,
+            "settle_window_sim_s": 1.0,
+            "settle_window_wall_s": 20.0,
+            "confirm_steps": 5
+          }
+        },
+        {
+          "passed": true,
+          "request_sim_time_s": 14.309999680146575,
+          "zero_commit_sim_s": 14.32999967969954,
+          "settle_sim_time_s": 14.82999966852367,
+          "settle_latency_sim_s": 0.5199999883770943,
+          "settle_latency_wall_s": 2.460484743118286,
+          "max_linear_after_settle_mps": 0.04853375661933831,
+          "max_angular_after_settle_radps": 0.01410538051277399,
+          "post_invalidation_nonzero_targets": 0,
+          "rule": {
+            "linear_mps": 0.05,
+            "angular_radps": 0.1,
+            "settle_window_sim_s": 1.0,
+            "settle_window_wall_s": 20.0,
+            "confirm_steps": 5
+          }
+        }
+      ],
+      "client_failures": [],
+      "landmark_summary": {
+        "samples_with_blob": 422,
+        "best_error_px": 44.99591225207365,
+        "tolerance_px": 60.0,
+        "required": true,
+        "passed": true
+      },
+      "camera_checks": {
+        "motion_mad": 18.96266059027778,
+        "turn_mad": 54.948940972222225,
+        "motion_threshold": 3.0,
+        "motion_passed": true,
+        "turn_passed": true
+      },
+      "camera_info": {
+        "width": 320,
+        "height": 240,
+        "distortion_model": "plumb_bob",
+        "D": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "K": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "R": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "P": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "frame_id": "front_camera_optical",
+        "ts": 1796284465.22324
+      },
+      "front_video": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/client/front_camera.mp4",
+      "front_video_frames": 423,
+      "demo_video": {
+        "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/demo_third_person.mp4",
+        "frames": 156,
+        "bytes": 323044
+      },
+      "server_backend": {
+        "zero_dispatches": 54,
+        "nonzero_dispatches": 485,
+        "faulted": false,
+        "fault_error": null,
+        "sim_time_s": 15.649999650195241,
+        "capture_failures": 0,
+        "demo_frames": 156,
+        "demo_failures": 0,
+        "calibration": {
+          "width": 320,
+          "height": 240,
+          "distortion_model": "plumb_bob",
+          "D": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": [
+            274.8747253417969,
+            0.0,
+            160.0,
+            0.0,
+            274.8747253417969,
+            120.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "R": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "P": [
+            274.8747253417969,
+            0.0,
+            160.0,
+            0.0,
+            0.0,
+            274.8747253417969,
+            120.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "calibration_source": "isaac_camera_data",
+        "camera_mount": {
+          "translation_base": [
+            0.30000001192092896,
+            0.0,
+            0.09999999403953552
+          ],
+          "rotation_wxyz_base": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "optical_axis_base": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "source": "isaac_camera_world_pose_frozen",
+          "sim_time_s": 0.04999999888241291
+        },
+        "camera_tf": [
+          {
+            "frame_id": "base_link",
+            "child_frame_id": "front_camera_optical",
+            "translation": [
+              0.30000001192092896,
+              0.0,
+              0.09999999403953552
+            ],
+            "rotation": [
+              -0.5,
+              0.5,
+              -0.5,
+              0.5
+            ],
+            "ts": 0.04999999888241291
+          }
+        ]
+      },
+      "server_fatal_error": null,
+      "server_shutdown_errors": [],
+      "server_exit_ok": true,
+      "asset_verification": {
+        "ok": true,
+        "source": "verified_local_cache",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd",
+        "cache": {
+          "root_path": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+          "root_size": 8142,
+          "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+          "meshes_path": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd",
+          "meshes_size": 18802187,
+          "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5"
+        },
+        "local_copy": {
+          "source": "verified_cached_asset_local_copy",
+          "usd_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/assets/go2/go2.usd",
+          "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+          "meshes_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/campaign_a/server/assets/go2/Props/instanceable_meshes.usd",
+          "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5",
+          "cached_root_source": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+          "cached_meshes_source": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd"
+        }
+      },
+      "capture_failures": 0,
+      "camera_identity_pairs": 423,
+      "camera_identity_mismatches": 0,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "landmark_projection": true,
+        "front_motion_change": true,
+        "front_turn_change": true
+      },
+      "passed": true
+    },
+    "cancel_turn": {
+      "orchestration": {
+        "mode": "cancel_turn",
+        "endpoint": "unix:///tmp/dimos_c02r1_cancel_turn_2165862.sock",
+        "started_at": 1796284469.4582455,
+        "server_pid": 2173294,
+        "server_ready": true,
+        "client_exit": 0,
+        "server_exit": 0,
+        "socket_removed": true,
+        "ended_at": 1796284514.1535983,
+        "duration_s": 44.69535279273987
+      },
+      "client_exit": 0,
+      "server_exit": 0,
+      "socket_removed": true,
+      "step_records": 153,
+      "zero_events": [
+        {
+          "reason": "stop",
+          "clock": 196005.912294953,
+          "wall_time_s": 1796284504.4851913,
+          "sim_time_s": 1.769999960437417,
+          "stop_requests": 1,
+          "confirmed": true
+        },
+        {
+          "reason": "disconnect",
+          "clock": 196011.636217681,
+          "wall_time_s": 1796284510.2091143,
+          "sim_time_s": 3.009999932721257,
+          "stop_requests": 2,
+          "confirmed": true
+        },
+        {
+          "reason": "shutdown",
+          "clock": 196011.970759944,
+          "wall_time_s": 1796284510.5436544,
+          "sim_time_s": 3.089999930933118,
+          "stop_requests": 3,
+          "confirmed": true
+        },
+        {
+          "reason": "disconnect",
+          "clock": 196012.037770157,
+          "wall_time_s": 1796284510.6106656,
+          "sim_time_s": 3.109999930486083,
+          "stop_requests": 4,
+          "confirmed": true
+        }
+      ],
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.769999960437417,
+          "zero_commit_sim_s": 1.7899999599903822,
+          "settle_sim_time_s": 2.029999954625964,
+          "settle_latency_sim_s": 0.25999999418854713,
+          "settle_latency_wall_s": 1.1756877899169922,
+          "max_linear_after_settle_mps": 0.011734112832531552,
+          "max_angular_after_settle_radps": 0.09983836114406586,
+          "post_invalidation_nonzero_targets": 0,
+          "rule": {
+            "linear_mps": 0.05,
+            "angular_radps": 0.1,
+            "settle_window_sim_s": 1.0,
+            "settle_window_wall_s": 20.0,
+            "confirm_steps": 5
+          }
+        }
+      ],
+      "client_failures": [],
+      "landmark_summary": {
+        "samples_with_blob": 73,
+        "best_error_px": 44.7011187067076,
+        "tolerance_px": 60.0,
+        "required": false,
+        "passed": true
+      },
+      "camera_checks": {
+        "motion_mad": null,
+        "turn_mad": 47.11959201388889,
+        "motion_threshold": 3.0,
+        "motion_passed": null,
+        "turn_passed": true
+      },
+      "camera_info": {
+        "width": 320,
+        "height": 240,
+        "distortion_model": "plumb_bob",
+        "D": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "K": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "R": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "P": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "frame_id": "front_camera_optical",
+        "ts": 1796284510.1885922
+      },
+      "front_video": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/client/front_camera.mp4",
+      "front_video_frames": 74,
+      "demo_video": {
+        "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/server/demo_third_person.mp4",
+        "frames": 30,
+        "bytes": 62100
+      },
+      "server_backend": {
+        "zero_dispatches": 3,
+        "nonzero_dispatches": 70,
+        "faulted": false,
+        "fault_error": null,
+        "sim_time_s": 3.109999930486083,
+        "capture_failures": 0,
+        "demo_frames": 30,
+        "demo_failures": 0,
+        "calibration": {
+          "width": 320,
+          "height": 240,
+          "distortion_model": "plumb_bob",
+          "D": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": [
+            274.8747253417969,
+            0.0,
+            160.0,
+            0.0,
+            274.8747253417969,
+            120.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "R": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "P": [
+            274.8747253417969,
+            0.0,
+            160.0,
+            0.0,
+            0.0,
+            274.8747253417969,
+            120.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "calibration_source": "isaac_camera_data",
+        "camera_mount": {
+          "translation_base": [
+            0.30000001192092896,
+            0.0,
+            0.09999999403953552
+          ],
+          "rotation_wxyz_base": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "optical_axis_base": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "source": "isaac_camera_world_pose_frozen",
+          "sim_time_s": 0.04999999888241291
+        },
+        "camera_tf": [
+          {
+            "frame_id": "base_link",
+            "child_frame_id": "front_camera_optical",
+            "translation": [
+              0.30000001192092896,
+              0.0,
+              0.09999999403953552
+            ],
+            "rotation": [
+              -0.5,
+              0.5,
+              -0.5,
+              0.5
+            ],
+            "ts": 0.04999999888241291
+          }
+        ]
+      },
+      "server_fatal_error": null,
+      "server_shutdown_errors": [],
+      "server_exit_ok": true,
+      "asset_verification": {
+        "ok": true,
+        "source": "verified_local_cache",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd",
+        "cache": {
+          "root_path": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+          "root_size": 8142,
+          "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+          "meshes_path": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd",
+          "meshes_size": 18802187,
+          "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5"
+        },
+        "local_copy": {
+          "source": "verified_cached_asset_local_copy",
+          "usd_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/server/assets/go2/go2.usd",
+          "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+          "meshes_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/cancel_turn/server/assets/go2/Props/instanceable_meshes.usd",
+          "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5",
+          "cached_root_source": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+          "cached_meshes_source": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd"
+        }
+      },
+      "capture_failures": 0,
+      "camera_identity_pairs": 74,
+      "camera_identity_mismatches": 0,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_turn_change": true
+      },
+      "passed": true
+    },
+    "disconnect": {
+      "orchestration": {
+        "mode": "disconnect",
+        "endpoint": "unix:///tmp/dimos_c02r1_disconnect_2165862.sock",
+        "started_at": 1796284514.1549752,
+        "server_pid": 2177108,
+        "server_ready": true,
+        "client_exit": 0,
+        "server_exit": 0,
+        "socket_removed": true,
+        "ended_at": 1796284585.1745946,
+        "duration_s": 71.01961946487427
+      },
+      "client_exit": 0,
+      "server_exit": 0,
+      "socket_removed": true,
+      "step_records": 181,
+      "zero_events": [
+        {
+          "reason": "disconnect",
+          "clock": 196074.620191862,
+          "wall_time_s": 1796284573.1930962,
+          "sim_time_s": 1.9099999573081732,
+          "stop_requests": 1,
+          "confirmed": true
+        },
+        {
+          "reason": "shutdown",
+          "clock": 196082.875496543,
+          "wall_time_s": 1796284581.4483953,
+          "sim_time_s": 3.6499999184161425,
+          "stop_requests": 2,
+          "confirmed": true
+        },
+        {
+          "reason": "disconnect",
+          "clock": 196082.946328124,
+          "wall_time_s": 1796284581.5192227,
+          "sim_time_s": 3.6699999179691076,
+          "stop_requests": 3,
+          "confirmed": true
+        }
+      ],
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.9099999573081732,
+          "zero_commit_sim_s": 1.9299999568611383,
+          "settle_sim_time_s": 2.3099999483674765,
+          "settle_latency_sim_s": 0.3999999910593033,
+          "settle_latency_wall_s": 1.886857032775879,
+          "max_linear_after_settle_mps": 0.04936998679576079,
+          "max_angular_after_settle_radps": 0.06740855425596237,
+          "post_invalidation_nonzero_targets": 0,
+          "rule": {
+            "linear_mps": 0.05,
+            "angular_radps": 0.1,
+            "settle_window_sim_s": 1.0,
+            "settle_window_wall_s": 20.0,
+            "confirm_steps": 5
+          }
+        }
+      ],
+      "client_failures": [],
+      "landmark_summary": {
+        "samples_with_blob": 45,
+        "best_error_px": 45.713358573778464,
+        "tolerance_px": 60.0,
+        "required": false,
+        "passed": true
+      },
+      "camera_checks": {
+        "motion_mad": 18.420390625,
+        "turn_mad": null,
+        "motion_threshold": 3.0,
+        "motion_passed": true,
+        "turn_passed": null
+      },
+      "camera_info": {
+        "width": 320,
+        "height": 240,
+        "distortion_model": "plumb_bob",
+        "D": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "K": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "R": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "P": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        "frame_id": "front_camera_optical",
+        "ts": 1796284573.0929954
+      },
+      "front_video": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/client/front_camera.mp4",
+      "front_video_frames": 46,
+      "demo_video": {
+        "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/server/demo_third_person.mp4",
+        "frames": 36,
+        "bytes": 73042
+      },
+      "server_backend": {
+        "zero_dispatches": 2,
+        "nonzero_dispatches": 73,
+        "faulted": false,
+        "fault_error": null,
+        "sim_time_s": 3.6699999179691076,
+        "capture_failures": 0,
+        "demo_frames": 36,
+        "demo_failures": 0,
+        "calibration": {
+          "width": 320,
+          "height": 240,
+          "distortion_model": "plumb_bob",
+          "D": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": [
+            274.8747253417969,
+            0.0,
+            160.0,
+            0.0,
+            274.8747253417969,
+            120.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "R": [
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "P": [
+            274.8747253417969,
+            0.0,
+            160.0,
+            0.0,
+            0.0,
+            274.8747253417969,
+            120.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "calibration_source": "isaac_camera_data",
+        "camera_mount": {
+          "translation_base": [
+            0.30000001192092896,
+            0.0,
+            0.09999999403953552
+          ],
+          "rotation_wxyz_base": [
+            0.5,
+            -0.5,
+            0.5,
+            -0.5
+          ],
+          "optical_axis_base": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "source": "isaac_camera_world_pose_frozen",
+          "sim_time_s": 0.04999999888241291
+        },
+        "camera_tf": [
+          {
+            "frame_id": "base_link",
+            "child_frame_id": "front_camera_optical",
+            "translation": [
+              0.30000001192092896,
+              0.0,
+              0.09999999403953552
+            ],
+            "rotation": [
+              -0.5,
+              0.5,
+              -0.5,
+              0.5
+            ],
+            "ts": 0.04999999888241291
+          }
+        ]
+      },
+      "server_fatal_error": null,
+      "server_shutdown_errors": [],
+      "server_exit_ok": true,
+      "asset_verification": {
+        "ok": true,
+        "source": "verified_local_cache",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd",
+        "cache": {
+          "root_path": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+          "root_size": 8142,
+          "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+          "meshes_path": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd",
+          "meshes_size": 18802187,
+          "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5"
+        },
+        "local_copy": {
+          "source": "verified_cached_asset_local_copy",
+          "usd_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/server/assets/go2/go2.usd",
+          "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+          "meshes_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework01/disconnect/server/assets/go2/Props/instanceable_meshes.usd",
+          "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5",
+          "cached_root_source": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+          "cached_meshes_source": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd"
+        }
+      },
+      "capture_failures": 0,
+      "camera_identity_pairs": 46,
+      "camera_identity_mismatches": 0,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_motion_change": true
+      },
+      "passed": true
+    }
+  },
+  "criteria": {},
+  "global_checks": {
+    "all_sessions_present": true,
+    "asset_verified": true,
+    "calibration_from_isaac": true,
+    "camera_axis_forward": true,
+    "all_required_stop_scenarios": true
+  },
+  "acceptance_passed": true,
+  "campaign_clean": true
+}

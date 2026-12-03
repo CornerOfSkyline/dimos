@@ -1,0 +1,117 @@
+{
+  "acceptance_passed": true,
+  "sessions": {
+    "campaign_a": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "landmark_projection": true,
+        "front_motion_change": true,
+        "front_turn_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 9.049999797716737,
+          "zero_commit_sim_s": 9.089999796822667,
+          "settle_sim_time_s": 9.169999795034528,
+          "settle_latency_sim_s": 0.11999999731779099,
+          "settle_latency_wall_s": 0.4729471206665039,
+          "max_linear_after_settle_mps": 0.04469613174268854,
+          "max_angular_after_settle_radps": 0.08595693111419678,
+          "post_invalidation_nonzero_targets": 0
+        },
+        {
+          "passed": true,
+          "request_sim_time_s": 11.549999741837382,
+          "zero_commit_sim_s": 11.569999741390347,
+          "settle_sim_time_s": 11.649999739602208,
+          "settle_latency_sim_s": 0.09999999776482582,
+          "settle_latency_wall_s": 0.47901415824890137,
+          "max_linear_after_settle_mps": 0.03768479807710562,
+          "max_angular_after_settle_radps": 0.06750914454460144,
+          "post_invalidation_nonzero_targets": 0
+        },
+        {
+          "passed": true,
+          "request_sim_time_s": 14.309999680146575,
+          "zero_commit_sim_s": 14.32999967969954,
+          "settle_sim_time_s": 14.82999966852367,
+          "settle_latency_sim_s": 0.5199999883770943,
+          "settle_latency_wall_s": 2.460484743118286,
+          "max_linear_after_settle_mps": 0.04853375661933831,
+          "max_angular_after_settle_radps": 0.01410538051277399,
+          "post_invalidation_nonzero_targets": 0
+        }
+      ]
+    },
+    "cancel_turn": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_turn_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.769999960437417,
+          "zero_commit_sim_s": 1.7899999599903822,
+          "settle_sim_time_s": 2.029999954625964,
+          "settle_latency_sim_s": 0.25999999418854713,
+          "settle_latency_wall_s": 1.1756877899169922,
+          "max_linear_after_settle_mps": 0.011734112832531552,
+          "max_angular_after_settle_radps": 0.09983836114406586,
+          "post_invalidation_nonzero_targets": 0
+        }
+      ]
+    },
+    "disconnect": {
+      "passed": true,
+      "checks": {
+        "orchestration_clean": true,
+        "client_no_failures": true,
+        "required_events_present": true,
+        "stop_settled": true,
+        "server_exit_ok": true,
+        "no_capture_failures": true,
+        "front_video_present": true,
+        "camera_capture_identity": true,
+        "front_motion_change": true
+      },
+      "stop_results": [
+        {
+          "passed": true,
+          "request_sim_time_s": 1.9099999573081732,
+          "zero_commit_sim_s": 1.9299999568611383,
+          "settle_sim_time_s": 2.3099999483674765,
+          "settle_latency_sim_s": 0.3999999910593033,
+          "settle_latency_wall_s": 1.886857032775879,
+          "max_linear_after_settle_mps": 0.04936998679576079,
+          "max_angular_after_settle_radps": 0.06740855425596237,
+          "post_invalidation_nonzero_targets": 0
+        }
+      ]
+    }
+  },
+  "global_checks": {
+    "all_sessions_present": true,
+    "asset_verified": true,
+    "calibration_from_isaac": true,
+    "camera_axis_forward": true,
+    "all_required_stop_scenarios": true
+  }
+}
