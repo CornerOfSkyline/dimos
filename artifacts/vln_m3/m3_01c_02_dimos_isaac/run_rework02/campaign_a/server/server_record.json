@@ -1,0 +1,1160 @@
+{
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "rework": "M3-01C-02-REWORK-02",
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "checkpoint_expected": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_expected": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "started_at": "2026-12-03T10:18:14Z",
+  "acceptance_predeclared": {
+    "stop_linear_mps": 0.05,
+    "stop_angular_radps": 0.1,
+    "settle_window_sim_s": 1.0,
+    "settle_window_wall_s": 20.0,
+    "confirm_steps": 5
+  },
+  "asset_verification": {
+    "ok": true,
+    "source": "verified_local_cache",
+    "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd",
+    "cache": {
+      "root_path": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "root_size": 8142,
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd",
+      "meshes_size": 18802187,
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5"
+    },
+    "local_copy": {
+      "source": "verified_cached_asset_local_copy",
+      "usd_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/assets/go2/go2.usd",
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/assets/go2/Props/instanceable_meshes.usd",
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5",
+      "cached_root_source": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "cached_meshes_source": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd"
+    }
+  },
+  "environment": {
+    "env_id": "Isaac-Velocity-Flat-Unitree-Go2-Play-v0",
+    "num_envs": 1,
+    "seed": 42,
+    "device": "cuda:0",
+    "protocol_version": "dimos.isaac_go2/0.3.1",
+    "front_camera": {
+      "prim_path": "{ENV_REGEX_NS}/Robot/base/front_camera",
+      "mount_pos_ros": [
+        0.3,
+        0.0,
+        0.1
+      ],
+      "mount_rot_wxyz_ros": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "width": 320,
+      "height": 240,
+      "calibration": {
+        "width": 320,
+        "height": 240,
+        "distortion_model": "plumb_bob",
+        "D": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "K": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "R": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "P": [
+          274.8747253417969,
+          0.0,
+          160.0,
+          0.0,
+          0.0,
+          274.8747253417969,
+          120.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "calibration_source": "isaac_camera_data",
+      "camera_mount": {
+        "translation_base": [
+          0.30000001192092896,
+          0.0,
+          0.09999999403953552
+        ],
+        "rotation_wxyz_base": [
+          0.5,
+          -0.5,
+          0.5,
+          -0.5
+        ],
+        "optical_axis_base": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "source": "isaac_camera_world_pose_frozen",
+        "sim_time_s": 0.04999999888241291
+      }
+    },
+    "demo_camera": {
+      "prim_path": "/World/envs/env_.*/DemoCamera",
+      "pos": [
+        3.0,
+        0.0,
+        2.0
+      ],
+      "target": [
+        0.8,
+        0.0,
+        0.35
+      ],
+      "rot_wxyz": [
+        0.31622776601683794,
+        -0.0,
+        0.9486832980505138,
+        0.0
+      ],
+      "width": 320,
+      "height": 240
+    },
+    "joint_names": [
+      "FL_hip_joint",
+      "FR_hip_joint",
+      "RL_hip_joint",
+      "RR_hip_joint",
+      "FL_thigh_joint",
+      "FR_thigh_joint",
+      "RL_thigh_joint",
+      "RR_thigh_joint",
+      "FL_calf_joint",
+      "FR_calf_joint",
+      "RL_calf_joint",
+      "RR_calf_joint"
+    ],
+    "fiducials": [
+      {
+        "name": "red",
+        "pos": [
+          3.8,
+          -0.9,
+          0.5
+        ],
+        "radius": 0.08,
+        "rgb": [
+          0.9,
+          0.05,
+          0.05
+        ]
+      },
+      {
+        "name": "blue",
+        "pos": [
+          3.8,
+          0.0,
+          1.1
+        ],
+        "radius": 0.08,
+        "rgb": [
+          0.05,
+          0.2,
+          0.95
+        ]
+      },
+      {
+        "name": "magenta",
+        "pos": [
+          3.8,
+          -0.5,
+          1.3
+        ],
+        "radius": 0.08,
+        "rgb": [
+          0.9,
+          0.05,
+          0.9
+        ]
+      }
+    ],
+    "obs_terms": [
+      "base_lin_vel",
+      "base_ang_vel",
+      "projected_gravity",
+      "velocity_commands",
+      "joint_pos",
+      "joint_vel",
+      "actions"
+    ],
+    "control_dt_s": 0.02
+  },
+  "endpoint": "unix:///tmp/dimos_c02r1_campaign_a_2742692.sock",
+  "shutdown_errors": [],
+  "fatal_error": null,
+  "backend": {
+    "zero_dispatches": 51,
+    "nonzero_dispatches": 403,
+    "faulted": false,
+    "fault_error": null,
+    "sim_time_s": 12.969999710097909,
+    "capture_failures": 0,
+    "demo_frames": 129,
+    "demo_failures": 0,
+    "calibration": {
+      "width": 320,
+      "height": 240,
+      "distortion_model": "plumb_bob",
+      "D": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "K": [
+        274.8747253417969,
+        0.0,
+        160.0,
+        0.0,
+        274.8747253417969,
+        120.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "R": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "P": [
+        274.8747253417969,
+        0.0,
+        160.0,
+        0.0,
+        0.0,
+        274.8747253417969,
+        120.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    "calibration_source": "isaac_camera_data",
+    "camera_mount": {
+      "translation_base": [
+        0.30000001192092896,
+        0.0,
+        0.09999999403953552
+      ],
+      "rotation_wxyz_base": [
+        0.5,
+        -0.5,
+        0.5,
+        -0.5
+      ],
+      "optical_axis_base": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "source": "isaac_camera_world_pose_frozen",
+      "sim_time_s": 0.04999999888241291
+    },
+    "camera_tf": [
+      {
+        "frame_id": "base_link",
+        "child_frame_id": "front_camera_optical",
+        "translation": [
+          0.30000001192092896,
+          0.0,
+          0.09999999403953552
+        ],
+        "rotation": [
+          -0.5,
+          0.5,
+          -0.5,
+          0.5
+        ],
+        "ts": 0.04999999888241291
+      }
+    ]
+  },
+  "zero_events": [
+    {
+      "reason": "command_ttl_expired",
+      "clock": 204664.502219292,
+      "monotonic_s": 204664.502219292,
+      "wall_time_s": 1796293163.075121,
+      "sim_time_s": 9.129999795928597,
+      "stop_requests": 1,
+      "confirmed": true
+    },
+    {
+      "reason": "lease_expired",
+      "clock": 204675.814764332,
+      "monotonic_s": 204675.814764332,
+      "wall_time_s": 1796293174.3876662,
+      "sim_time_s": 11.629999740049243,
+      "stop_requests": 2,
+      "confirmed": true
+    },
+    {
+      "reason": "stop",
+      "clock": 204681.457275935,
+      "monotonic_s": 204681.457275935,
+      "wall_time_s": 1796293180.030178,
+      "sim_time_s": 12.869999712333083,
+      "stop_requests": 3,
+      "confirmed": true
+    },
+    {
+      "reason": "disconnect",
+      "clock": 204681.458554859,
+      "monotonic_s": 204681.458554859,
+      "wall_time_s": 1796293180.031456,
+      "sim_time_s": 12.869999712333083,
+      "stop_requests": 4,
+      "confirmed": true
+    },
+    {
+      "reason": "shutdown",
+      "clock": 204681.797832839,
+      "monotonic_s": 204681.797832839,
+      "wall_time_s": 1796293180.3707314,
+      "sim_time_s": 12.949999710544944,
+      "stop_requests": 5,
+      "confirmed": true
+    },
+    {
+      "reason": "disconnect",
+      "clock": 204681.85178599,
+      "monotonic_s": 204681.85178599,
+      "wall_time_s": 1796293180.4246833,
+      "sim_time_s": 12.969999710097909,
+      "stop_requests": 6,
+      "confirmed": true
+    }
+  ],
+  "link_failures": [],
+  "step_records": 646,
+  "demo_video": {
+    "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_third_person.mp4",
+    "frames": 129,
+    "bytes": 270192
+  },
+  "demo_video_meta": [
+    {
+      "index": 1,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0001.jpg",
+      "sim_time_s": 0.12999999709427357,
+      "wall_time_s": 1796293121.374695
+    },
+    {
+      "index": 2,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0002.jpg",
+      "sim_time_s": 0.2299999948590994,
+      "wall_time_s": 1796293121.8108804
+    },
+    {
+      "index": 3,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0003.jpg",
+      "sim_time_s": 0.3299999926239252,
+      "wall_time_s": 1796293122.2984502
+    },
+    {
+      "index": 4,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0004.jpg",
+      "sim_time_s": 0.42999999038875103,
+      "wall_time_s": 1796293122.7605515
+    },
+    {
+      "index": 5,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0005.jpg",
+      "sim_time_s": 0.5299999881535769,
+      "wall_time_s": 1796293123.22476
+    },
+    {
+      "index": 6,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0006.jpg",
+      "sim_time_s": 0.6299999859184027,
+      "wall_time_s": 1796293123.6822503
+    },
+    {
+      "index": 7,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0007.jpg",
+      "sim_time_s": 0.7299999836832285,
+      "wall_time_s": 1796293124.1430566
+    },
+    {
+      "index": 8,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0008.jpg",
+      "sim_time_s": 0.8299999814480543,
+      "wall_time_s": 1796293124.6095712
+    },
+    {
+      "index": 9,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0009.jpg",
+      "sim_time_s": 0.9299999792128801,
+      "wall_time_s": 1796293125.0306485
+    },
+    {
+      "index": 10,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0010.jpg",
+      "sim_time_s": 1.029999976977706,
+      "wall_time_s": 1796293125.487352
+    },
+    {
+      "index": 11,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0011.jpg",
+      "sim_time_s": 1.1299999747425318,
+      "wall_time_s": 1796293125.965196
+    },
+    {
+      "index": 12,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0012.jpg",
+      "sim_time_s": 1.2299999725073576,
+      "wall_time_s": 1796293126.4435663
+    },
+    {
+      "index": 13,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0013.jpg",
+      "sim_time_s": 1.3299999702721834,
+      "wall_time_s": 1796293126.90722
+    },
+    {
+      "index": 14,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0014.jpg",
+      "sim_time_s": 1.4299999680370092,
+      "wall_time_s": 1796293127.3762305
+    },
+    {
+      "index": 15,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0015.jpg",
+      "sim_time_s": 1.529999965801835,
+      "wall_time_s": 1796293127.8311837
+    },
+    {
+      "index": 16,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0016.jpg",
+      "sim_time_s": 1.6299999635666609,
+      "wall_time_s": 1796293128.2950537
+    },
+    {
+      "index": 17,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0017.jpg",
+      "sim_time_s": 1.7299999613314867,
+      "wall_time_s": 1796293128.7579772
+    },
+    {
+      "index": 18,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0018.jpg",
+      "sim_time_s": 1.8299999590963125,
+      "wall_time_s": 1796293129.2056112
+    },
+    {
+      "index": 19,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0019.jpg",
+      "sim_time_s": 1.9299999568611383,
+      "wall_time_s": 1796293129.6798813
+    },
+    {
+      "index": 20,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0020.jpg",
+      "sim_time_s": 2.029999954625964,
+      "wall_time_s": 1796293130.133874
+    },
+    {
+      "index": 21,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0021.jpg",
+      "sim_time_s": 2.12999995239079,
+      "wall_time_s": 1796293130.5935159
+    },
+    {
+      "index": 22,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0022.jpg",
+      "sim_time_s": 2.229999950155616,
+      "wall_time_s": 1796293131.0497572
+    },
+    {
+      "index": 23,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0023.jpg",
+      "sim_time_s": 2.3299999479204416,
+      "wall_time_s": 1796293131.5156
+    },
+    {
+      "index": 24,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0024.jpg",
+      "sim_time_s": 2.4299999456852674,
+      "wall_time_s": 1796293131.9856858
+    },
+    {
+      "index": 25,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0025.jpg",
+      "sim_time_s": 2.5299999434500933,
+      "wall_time_s": 1796293132.4508758
+    },
+    {
+      "index": 26,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0026.jpg",
+      "sim_time_s": 2.629999941214919,
+      "wall_time_s": 1796293132.8980086
+    },
+    {
+      "index": 27,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0027.jpg",
+      "sim_time_s": 2.729999938979745,
+      "wall_time_s": 1796293133.3169272
+    },
+    {
+      "index": 28,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0028.jpg",
+      "sim_time_s": 2.8299999367445707,
+      "wall_time_s": 1796293133.7625682
+    },
+    {
+      "index": 29,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0029.jpg",
+      "sim_time_s": 2.9299999345093966,
+      "wall_time_s": 1796293134.2261152
+    },
+    {
+      "index": 30,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0030.jpg",
+      "sim_time_s": 3.0299999322742224,
+      "wall_time_s": 1796293134.6821687
+    },
+    {
+      "index": 31,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0031.jpg",
+      "sim_time_s": 3.129999930039048,
+      "wall_time_s": 1796293135.1459575
+    },
+    {
+      "index": 32,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0032.jpg",
+      "sim_time_s": 3.229999927803874,
+      "wall_time_s": 1796293135.6172
+    },
+    {
+      "index": 33,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0033.jpg",
+      "sim_time_s": 3.3299999255687,
+      "wall_time_s": 1796293136.0850062
+    },
+    {
+      "index": 34,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0034.jpg",
+      "sim_time_s": 3.4299999233335257,
+      "wall_time_s": 1796293136.5461154
+    },
+    {
+      "index": 35,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0035.jpg",
+      "sim_time_s": 3.5299999210983515,
+      "wall_time_s": 1796293136.9939497
+    },
+    {
+      "index": 36,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0036.jpg",
+      "sim_time_s": 3.6299999188631773,
+      "wall_time_s": 1796293137.440215
+    },
+    {
+      "index": 37,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0037.jpg",
+      "sim_time_s": 3.729999916628003,
+      "wall_time_s": 1796293137.9126658
+    },
+    {
+      "index": 38,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0038.jpg",
+      "sim_time_s": 3.829999914392829,
+      "wall_time_s": 1796293138.3604574
+    },
+    {
+      "index": 39,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0039.jpg",
+      "sim_time_s": 3.9299999121576548,
+      "wall_time_s": 1796293138.8147666
+    },
+    {
+      "index": 40,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0040.jpg",
+      "sim_time_s": 4.029999909922481,
+      "wall_time_s": 1796293139.2673802
+    },
+    {
+      "index": 41,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0041.jpg",
+      "sim_time_s": 4.129999907687306,
+      "wall_time_s": 1796293139.726984
+    },
+    {
+      "index": 42,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0042.jpg",
+      "sim_time_s": 4.229999905452132,
+      "wall_time_s": 1796293140.203956
+    },
+    {
+      "index": 43,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0043.jpg",
+      "sim_time_s": 4.329999903216958,
+      "wall_time_s": 1796293140.6699347
+    },
+    {
+      "index": 44,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0044.jpg",
+      "sim_time_s": 4.429999900981784,
+      "wall_time_s": 1796293141.1283169
+    },
+    {
+      "index": 45,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0045.jpg",
+      "sim_time_s": 4.52999989874661,
+      "wall_time_s": 1796293141.6029851
+    },
+    {
+      "index": 46,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0046.jpg",
+      "sim_time_s": 4.6299998965114355,
+      "wall_time_s": 1796293142.064643
+    },
+    {
+      "index": 47,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0047.jpg",
+      "sim_time_s": 4.729999894276261,
+      "wall_time_s": 1796293142.537909
+    },
+    {
+      "index": 48,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0048.jpg",
+      "sim_time_s": 4.829999892041087,
+      "wall_time_s": 1796293142.9937136
+    },
+    {
+      "index": 49,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0049.jpg",
+      "sim_time_s": 4.929999889805913,
+      "wall_time_s": 1796293143.4587915
+    },
+    {
+      "index": 50,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0050.jpg",
+      "sim_time_s": 5.029999887570739,
+      "wall_time_s": 1796293143.943964
+    },
+    {
+      "index": 51,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0051.jpg",
+      "sim_time_s": 5.129999885335565,
+      "wall_time_s": 1796293144.4040196
+    },
+    {
+      "index": 52,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0052.jpg",
+      "sim_time_s": 5.22999988310039,
+      "wall_time_s": 1796293144.857487
+    },
+    {
+      "index": 53,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0053.jpg",
+      "sim_time_s": 5.329999880865216,
+      "wall_time_s": 1796293145.3171675
+    },
+    {
+      "index": 54,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0054.jpg",
+      "sim_time_s": 5.429999878630042,
+      "wall_time_s": 1796293145.7903452
+    },
+    {
+      "index": 55,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0055.jpg",
+      "sim_time_s": 5.529999876394868,
+      "wall_time_s": 1796293146.2562833
+    },
+    {
+      "index": 56,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0056.jpg",
+      "sim_time_s": 5.629999874159694,
+      "wall_time_s": 1796293146.7163088
+    },
+    {
+      "index": 57,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0057.jpg",
+      "sim_time_s": 5.7299998719245195,
+      "wall_time_s": 1796293147.1700392
+    },
+    {
+      "index": 58,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0058.jpg",
+      "sim_time_s": 5.829999869689345,
+      "wall_time_s": 1796293147.6285985
+    },
+    {
+      "index": 59,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0059.jpg",
+      "sim_time_s": 5.929999867454171,
+      "wall_time_s": 1796293148.0847917
+    },
+    {
+      "index": 60,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0060.jpg",
+      "sim_time_s": 6.029999865218997,
+      "wall_time_s": 1796293148.5533643
+    },
+    {
+      "index": 61,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0061.jpg",
+      "sim_time_s": 6.129999862983823,
+      "wall_time_s": 1796293149.0179696
+    },
+    {
+      "index": 62,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0062.jpg",
+      "sim_time_s": 6.229999860748649,
+      "wall_time_s": 1796293149.5389426
+    },
+    {
+      "index": 63,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0063.jpg",
+      "sim_time_s": 6.3299998585134745,
+      "wall_time_s": 1796293149.9727829
+    },
+    {
+      "index": 64,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0064.jpg",
+      "sim_time_s": 6.4299998562783,
+      "wall_time_s": 1796293150.4228094
+    },
+    {
+      "index": 65,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0065.jpg",
+      "sim_time_s": 6.529999854043126,
+      "wall_time_s": 1796293150.9078777
+    },
+    {
+      "index": 66,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0066.jpg",
+      "sim_time_s": 6.629999851807952,
+      "wall_time_s": 1796293151.363493
+    },
+    {
+      "index": 67,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0067.jpg",
+      "sim_time_s": 6.729999849572778,
+      "wall_time_s": 1796293151.8282657
+    },
+    {
+      "index": 68,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0068.jpg",
+      "sim_time_s": 6.829999847337604,
+      "wall_time_s": 1796293152.2892838
+    },
+    {
+      "index": 69,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0069.jpg",
+      "sim_time_s": 6.929999845102429,
+      "wall_time_s": 1796293152.749909
+    },
+    {
+      "index": 70,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0070.jpg",
+      "sim_time_s": 7.029999842867255,
+      "wall_time_s": 1796293153.2228172
+    },
+    {
+      "index": 71,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0071.jpg",
+      "sim_time_s": 7.129999840632081,
+      "wall_time_s": 1796293153.6850345
+    },
+    {
+      "index": 72,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0072.jpg",
+      "sim_time_s": 7.229999838396907,
+      "wall_time_s": 1796293154.1360936
+    },
+    {
+      "index": 73,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0073.jpg",
+      "sim_time_s": 7.329999836161733,
+      "wall_time_s": 1796293154.586675
+    },
+    {
+      "index": 74,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0074.jpg",
+      "sim_time_s": 7.4299998339265585,
+      "wall_time_s": 1796293155.0428045
+    },
+    {
+      "index": 75,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0075.jpg",
+      "sim_time_s": 7.529999831691384,
+      "wall_time_s": 1796293155.516322
+    },
+    {
+      "index": 76,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0076.jpg",
+      "sim_time_s": 7.62999982945621,
+      "wall_time_s": 1796293155.997429
+    },
+    {
+      "index": 77,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0077.jpg",
+      "sim_time_s": 7.729999827221036,
+      "wall_time_s": 1796293156.4935935
+    },
+    {
+      "index": 78,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0078.jpg",
+      "sim_time_s": 7.829999824985862,
+      "wall_time_s": 1796293156.9485729
+    },
+    {
+      "index": 79,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0079.jpg",
+      "sim_time_s": 7.929999822750688,
+      "wall_time_s": 1796293157.4052386
+    },
+    {
+      "index": 80,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0080.jpg",
+      "sim_time_s": 8.029999820515513,
+      "wall_time_s": 1796293157.8692021
+    },
+    {
+      "index": 81,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0081.jpg",
+      "sim_time_s": 8.12999981828034,
+      "wall_time_s": 1796293158.3248463
+    },
+    {
+      "index": 82,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0082.jpg",
+      "sim_time_s": 8.229999816045165,
+      "wall_time_s": 1796293158.7976067
+    },
+    {
+      "index": 83,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0083.jpg",
+      "sim_time_s": 8.32999981380999,
+      "wall_time_s": 1796293159.2955844
+    },
+    {
+      "index": 84,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0084.jpg",
+      "sim_time_s": 8.429999811574817,
+      "wall_time_s": 1796293159.7728233
+    },
+    {
+      "index": 85,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0085.jpg",
+      "sim_time_s": 8.529999809339643,
+      "wall_time_s": 1796293160.2333798
+    },
+    {
+      "index": 86,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0086.jpg",
+      "sim_time_s": 8.629999807104468,
+      "wall_time_s": 1796293160.717237
+    },
+    {
+      "index": 87,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0087.jpg",
+      "sim_time_s": 8.729999804869294,
+      "wall_time_s": 1796293161.1810687
+    },
+    {
+      "index": 88,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0088.jpg",
+      "sim_time_s": 8.82999980263412,
+      "wall_time_s": 1796293161.6595438
+    },
+    {
+      "index": 89,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0089.jpg",
+      "sim_time_s": 8.929999800398946,
+      "wall_time_s": 1796293162.1194777
+    },
+    {
+      "index": 90,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0090.jpg",
+      "sim_time_s": 9.029999798163772,
+      "wall_time_s": 1796293162.5716329
+    },
+    {
+      "index": 91,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0091.jpg",
+      "sim_time_s": 9.129999795928597,
+      "wall_time_s": 1796293163.0263247
+    },
+    {
+      "index": 92,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0092.jpg",
+      "sim_time_s": 9.229999793693423,
+      "wall_time_s": 1796293163.4912848
+    },
+    {
+      "index": 93,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0093.jpg",
+      "sim_time_s": 9.329999791458249,
+      "wall_time_s": 1796293163.9441705
+    },
+    {
+      "index": 94,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0094.jpg",
+      "sim_time_s": 9.429999789223075,
+      "wall_time_s": 1796293164.3902726
+    },
+    {
+      "index": 95,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0095.jpg",
+      "sim_time_s": 9.5299997869879,
+      "wall_time_s": 1796293164.854239
+    },
+    {
+      "index": 96,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0096.jpg",
+      "sim_time_s": 9.629999784752727,
+      "wall_time_s": 1796293165.307764
+    },
+    {
+      "index": 97,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0097.jpg",
+      "sim_time_s": 9.729999782517552,
+      "wall_time_s": 1796293165.7638574
+    },
+    {
+      "index": 98,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0098.jpg",
+      "sim_time_s": 9.829999780282378,
+      "wall_time_s": 1796293166.2301073
+    },
+    {
+      "index": 99,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0099.jpg",
+      "sim_time_s": 9.929999778047204,
+      "wall_time_s": 1796293166.7028503
+    },
+    {
+      "index": 100,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0100.jpg",
+      "sim_time_s": 10.02999977581203,
+      "wall_time_s": 1796293167.163973
+    },
+    {
+      "index": 101,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0101.jpg",
+      "sim_time_s": 10.129999773576856,
+      "wall_time_s": 1796293167.638478
+    },
+    {
+      "index": 102,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0102.jpg",
+      "sim_time_s": 10.229999771341681,
+      "wall_time_s": 1796293168.0903666
+    },
+    {
+      "index": 103,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0103.jpg",
+      "sim_time_s": 10.329999769106507,
+      "wall_time_s": 1796293168.5445957
+    },
+    {
+      "index": 104,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0104.jpg",
+      "sim_time_s": 10.429999766871333,
+      "wall_time_s": 1796293169.010784
+    },
+    {
+      "index": 105,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0105.jpg",
+      "sim_time_s": 10.529999764636159,
+      "wall_time_s": 1796293169.4760509
+    },
+    {
+      "index": 106,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0106.jpg",
+      "sim_time_s": 10.629999762400985,
+      "wall_time_s": 1796293169.9614015
+    },
+    {
+      "index": 107,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0107.jpg",
+      "sim_time_s": 10.72999976016581,
+      "wall_time_s": 1796293170.4274948
+    },
+    {
+      "index": 108,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0108.jpg",
+      "sim_time_s": 10.829999757930636,
+      "wall_time_s": 1796293170.8946166
+    },
+    {
+      "index": 109,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0109.jpg",
+      "sim_time_s": 10.929999755695462,
+      "wall_time_s": 1796293171.330667
+    },
+    {
+      "index": 110,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0110.jpg",
+      "sim_time_s": 11.029999753460288,
+      "wall_time_s": 1796293171.706752
+    },
+    {
+      "index": 111,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0111.jpg",
+      "sim_time_s": 11.129999751225114,
+      "wall_time_s": 1796293172.131621
+    },
+    {
+      "index": 112,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0112.jpg",
+      "sim_time_s": 11.22999974898994,
+      "wall_time_s": 1796293172.5659566
+    },
+    {
+      "index": 113,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0113.jpg",
+      "sim_time_s": 11.329999746754766,
+      "wall_time_s": 1796293173.0196488
+    },
+    {
+      "index": 114,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0114.jpg",
+      "sim_time_s": 11.429999744519591,
+      "wall_time_s": 1796293173.4719214
+    },
+    {
+      "index": 115,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0115.jpg",
+      "sim_time_s": 11.529999742284417,
+      "wall_time_s": 1796293173.9303713
+    },
+    {
+      "index": 116,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0116.jpg",
+      "sim_time_s": 11.629999740049243,
+      "wall_time_s": 1796293174.3696756
+    },
+    {
+      "index": 117,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0117.jpg",
+      "sim_time_s": 11.729999737814069,
+      "wall_time_s": 1796293174.8275783
+    },
+    {
+      "index": 118,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0118.jpg",
+      "sim_time_s": 11.829999735578895,
+      "wall_time_s": 1796293175.2549417
+    },
+    {
+      "index": 119,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0119.jpg",
+      "sim_time_s": 11.92999973334372,
+      "wall_time_s": 1796293175.6968749
+    },
+    {
+      "index": 120,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0120.jpg",
+      "sim_time_s": 12.029999731108546,
+      "wall_time_s": 1796293176.1515565
+    },
+    {
+      "index": 121,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0121.jpg",
+      "sim_time_s": 12.129999728873372,
+      "wall_time_s": 1796293176.6235797
+    },
+    {
+      "index": 122,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0122.jpg",
+      "sim_time_s": 12.229999726638198,
+      "wall_time_s": 1796293177.0814397
+    },
+    {
+      "index": 123,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0123.jpg",
+      "sim_time_s": 12.329999724403024,
+      "wall_time_s": 1796293177.531623
+    },
+    {
+      "index": 124,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0124.jpg",
+      "sim_time_s": 12.42999972216785,
+      "wall_time_s": 1796293177.9862437
+    },
+    {
+      "index": 125,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0125.jpg",
+      "sim_time_s": 12.529999719932675,
+      "wall_time_s": 1796293178.4544117
+    },
+    {
+      "index": 126,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0126.jpg",
+      "sim_time_s": 12.629999717697501,
+      "wall_time_s": 1796293178.9031188
+    },
+    {
+      "index": 127,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0127.jpg",
+      "sim_time_s": 12.729999715462327,
+      "wall_time_s": 1796293179.3799663
+    },
+    {
+      "index": 128,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0128.jpg",
+      "sim_time_s": 12.829999713227153,
+      "wall_time_s": 1796293179.8347301
+    },
+    {
+      "index": 129,
+      "path": "/home/zjf/workspace/dimos_ws-m3-01c02/artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02/campaign_a/server/demo_frames/frame_0129.jpg",
+      "sim_time_s": 12.929999710991979,
+      "wall_time_s": 1796293180.2804303
+    }
+  ],
+  "ended_at": "2026-12-03T10:19:40Z",
+  "exit_ok": true
+}

@@ -1,0 +1,87 @@
+{
+  "mode": "cancel_turn",
+  "phase_records": [
+    {
+      "phase": "turn_pre",
+      "command": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "delta_pos": [
+        -0.01840868778526783,
+        -0.040112684335326776
+      ],
+      "delta_yaw_wrapped": 0.48818641679498676,
+      "start_sim_time_s": 0.3499999921768904,
+      "end_sim_time_s": 1.3699999693781137,
+      "samples": 28
+    }
+  ],
+  "events": [
+    {
+      "name": "cancel_turn",
+      "kind": "cancel",
+      "wall_s": 1796293467.1194127,
+      "monotonic_s": 204968.546521594,
+      "sim_time_s": 1.3699999693781137,
+      "obs_seq": 29,
+      "armed": true,
+      "terminal": false,
+      "last_ack": {
+        "session_epoch": 1,
+        "command_id": "cmd-1-47",
+        "seq": 47,
+        "status": "accepted",
+        "reason": null
+      },
+      "last_watchdog": null
+    },
+    {
+      "name": "cancel_ack",
+      "kind": "cancel",
+      "wall_s": 1796293467.1196194,
+      "monotonic_s": 204968.546726383,
+      "sim_time_s": 1.3699999693781137,
+      "obs_seq": 29,
+      "armed": false,
+      "terminal": true,
+      "last_ack": {
+        "session_epoch": 1,
+        "command_id": "cmd-1-47",
+        "seq": 47,
+        "status": "accepted",
+        "reason": null
+      },
+      "last_watchdog": null,
+      "cancel": {
+        "request_sent": true,
+        "command_id": "stop-1-48",
+        "terminal": true,
+        "last_ack": {
+          "session_epoch": 1,
+          "command_id": "cmd-1-47",
+          "seq": 47,
+          "status": "accepted",
+          "reason": null
+        },
+        "last_observed_rest": false
+      }
+    }
+  ],
+  "camera_checks": {
+    "motion_mad": null,
+    "turn_mad": 69.10002604166667,
+    "motion_threshold": 3.0,
+    "motion_passed": null,
+    "turn_passed": true
+  },
+  "landmark_summary": {
+    "samples_with_blob": 64,
+    "best_error_px": 45.472685052939575,
+    "tolerance_px": 60.0,
+    "required": false,
+    "passed": true
+  },
+  "failures": []
+}
