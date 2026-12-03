@@ -74,6 +74,34 @@ def test_settle_reports_in_flight_without_misclassifying_it() -> None:
     assert result["zero_commit_latency_sim_s"] == pytest.approx(0.04)
     # The in-flight step is visible in the raw report.
     assert result["in_flight_physics_steps"][0]["sim_time_s"] == 1.02
+    assert result["held_target_step_count"] == 1
+    assert result["pre_invalidation_commit_step_count"] == 0
+
+
+def test_settle_reports_pre_invalidation_commit_after_invalidation() -> None:
+    """A target committed before invalidation can complete a step later."""
+    event = {"sim_time_s": 1.00, "wall_time_s": 1001.0,
+             "monotonic_s": 100.0}
+    steps = _steps()
+    precommitted = steps[2]
+    assert precommitted["sim_time_s"] == 1.02
+    precommitted["new_commit"] = True
+    precommitted["commit_monotonic_s"] = 99.995
+    precommitted["commit_command_id"] = "c-pre"
+    precommitted["commit_reason"] = "applied"
+    result = summarize_run._settle(
+        steps, event, STOP_CFG,
+        min_pre_linear=STOP_CFG["pre_cancel_linear_mps"])
+    assert result["passed"] is True
+    assert result["pre_invalidation_commit_step_count"] == 1
+    assert result["held_target_step_count"] == 0
+    assert result["in_flight_physics_step_count"] == 1
+    row = result["pre_invalidation_commit_steps"][0]
+    assert row["category"] == (
+        "pre_invalidation_commit_completed_after_invalidation")
+    assert row["sim_time_s"] == 1.02
+    assert row["applied_command"] == [0.3, 0.0, 0.0]
+    assert result["post_invalidation_nonzero_targets"] == 0
 
 
 def test_settle_rejects_new_nonzero_commit_after_invalidation() -> None:

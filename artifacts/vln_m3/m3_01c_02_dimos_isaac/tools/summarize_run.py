@@ -81,6 +81,8 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
 
     telemetry_complete = True
     in_flight: list[dict[str, Any]] = []
+    held_target_steps: list[dict[str, Any]] = []
+    pre_invalidation_commit_steps: list[dict[str, Any]] = []
     new_nonzero_commits: list[dict[str, Any]] = []
     zero_step = None
     zero_index = None
@@ -99,13 +101,16 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
         if not step.get("new_commit"):
             if nonzero and sim > req_sim + 1e-9:
                 last = step.get("last_commit_event") or {}
-                in_flight.append({
+                row = {
+                    "category": "held_target",
                     "sim_time_s": sim,
                     "applied_command": list(applied),
                     "held_from_command_id": last.get("command_id"),
                     "held_from_commit_monotonic_s": last.get(
                         "commit_monotonic_s"),
-                })
+                }
+                held_target_steps.append(row)
+                in_flight.append(row)
             continue
         commit_mono = step.get("commit_monotonic_s")
         if commit_mono is None:
@@ -113,10 +118,24 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
             continue
         commit_mono = float(commit_mono)
         if req_mono is not None and commit_mono < req_mono - 1e-9:
-            # A commit that was already in flight before the invalidation.
+            # The target was committed before invalidation; if its physics
+            # step is recorded after the invalidation it is still an
+            # already-in-flight physical effect and must be disclosed.
+            if nonzero and sim > req_sim + 1e-9:
+                row = {
+                    "category": ("pre_invalidation_commit_completed_after_"
+                                 "invalidation"),
+                    "sim_time_s": sim,
+                    "applied_command": list(applied),
+                    "command_id": step.get("commit_command_id"),
+                    "commit_monotonic_s": commit_mono,
+                }
+                pre_invalidation_commit_steps.append(row)
+                in_flight.append(row)
             continue
         if nonzero:
             new_nonzero_commits.append({
+                "category": "new_nonzero_commit_after_invalidation",
                 "sim_time_s": sim,
                 "applied_command": list(applied),
                 "command_id": step.get("commit_command_id"),
@@ -132,6 +151,12 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
                        else "no_zero_commit_after_invalidation"),
             "request_sim_time_s": req_sim,
             "in_flight_physics_steps": in_flight,
+            "in_flight_physics_step_count": len(in_flight),
+            "held_target_steps": held_target_steps,
+            "held_target_step_count": len(held_target_steps),
+            "pre_invalidation_commit_steps": pre_invalidation_commit_steps,
+            "pre_invalidation_commit_step_count": len(
+                pre_invalidation_commit_steps),
             "new_nonzero_commits": new_nonzero_commits,
             "pre_invalidation_linear_mps": pre_linear,
             "pre_invalidation_angular_radps": pre_angular,
@@ -166,6 +191,12 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
             "request_sim_time_s": req_sim,
             "zero_commit_sim_s": zero_sim,
             "in_flight_physics_steps": in_flight,
+            "in_flight_physics_step_count": len(in_flight),
+            "held_target_steps": held_target_steps,
+            "held_target_step_count": len(held_target_steps),
+            "pre_invalidation_commit_steps": pre_invalidation_commit_steps,
+            "pre_invalidation_commit_step_count": len(
+                pre_invalidation_commit_steps),
             "new_nonzero_commits": new_nonzero_commits,
             "pre_invalidation_linear_mps": pre_linear,
             "pre_invalidation_angular_radps": pre_angular,
@@ -206,6 +237,11 @@ def _settle(steps: list[dict[str, Any]], event: dict[str, Any],
         "max_angular_after_settle_radps": max_angular,
         "in_flight_physics_steps": in_flight,
         "in_flight_physics_step_count": len(in_flight),
+        "held_target_steps": held_target_steps,
+        "held_target_step_count": len(held_target_steps),
+        "pre_invalidation_commit_steps": pre_invalidation_commit_steps,
+        "pre_invalidation_commit_step_count": len(
+            pre_invalidation_commit_steps),
         "new_nonzero_commits": new_nonzero_commits,
         "post_invalidation_nonzero_targets": len(new_nonzero_commits),
         "commit_telemetry_complete": telemetry_complete,

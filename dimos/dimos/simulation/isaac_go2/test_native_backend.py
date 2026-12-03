@@ -463,16 +463,31 @@ class TestServerDeferredFlow:
 
     def test_zero_confirmation_lock_order_barrier(self) -> None:
         core, backend, _env, _command_term, _fake_now = _native_core()
+        # A genuine stop request whose zero has not been committed yet.
+        with backend._lock:
+            backend.stop_requests = 1
+            backend.zero_commit_stop_request = 0
         entered = threading.Event()
         release = threading.Event()
+        snapshot_entered = threading.Event()
         state = {"abort": False}
+
+        original_snapshot = backend.zero_snapshot
+
+        def observed_snapshot() -> dict:
+            # Set the event before acquiring the backend lock; the check path
+            # has therefore reached the snapshot attempt, not merely started.
+            snapshot_entered.set()
+            return original_snapshot()
+
+        backend.zero_snapshot = observed_snapshot  # type: ignore[method-assign]
 
         def should_abort() -> bool:
             entered.set()
             assert release.wait(timeout=2.0)
             # The real core closure takes state_lock while the backend lock is
             # held.  A zero-confirmation path that takes state_lock first and
-            # then the backend lock would deadlock here.
+            # then waits for the backend lock would deadlock here.
             with core.state_lock:
                 return state["abort"]
 
@@ -497,12 +512,16 @@ class TestServerDeferredFlow:
         with core.state_lock:
             core._zero_pending = {
                 "requested": core._clock(),
-                "stop_requests": backend.stop_requests,
+                "stop_requests": 1,
                 "reason": "test",
             }
         check_thread = threading.Thread(target=run_check, daemon=True)
         check_thread.start()
-        time.sleep(0.05)  # let the check path try its backend snapshot
+        # Deterministic barrier: the check thread has reached zero_snapshot()
+        # and is blocked on the backend lock held by the commit thread.
+        assert snapshot_entered.wait(timeout=2.0)
+        assert check_thread.is_alive()
+        assert "check" not in results
         release.set()
         advance_thread.join(timeout=2.0)
         check_thread.join(timeout=2.0)
@@ -511,6 +530,18 @@ class TestServerDeferredFlow:
         assert "error" not in results
         assert core.faulted is False
         assert backend.command_target == (0.2, 0.0, 0.0)
+        # The zero is still unconfirmed: stop_requests=1 but the committed
+        # zero counter is still 0.
+        with core.state_lock:
+            assert core._zero_pending is not None
+        # Only a real physics-owner zero commit may confirm it.
+        backend.bind_owner_thread()
+        backend.stop()
+        backend.advance(0.02)
+        assert backend.command_target == (0.0, 0.0, 0.0)
+        core._check_zero_confirmation(core._clock())
+        with core.state_lock:
+            assert core._zero_pending is None
 
     def test_blocked_zero_commit_reports_stop_unconfirmed(self) -> None:
         core, backend, _env, _term, fake_now = _native_core()
