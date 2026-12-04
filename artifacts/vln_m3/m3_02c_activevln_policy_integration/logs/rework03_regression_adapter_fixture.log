@@ -1,4 +1,4 @@
-/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 216832 is still running
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 246536 is still running
   _warn("subprocess %s is still running" % self.pid,
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 [1m============================= test session starts ==============================[0m
@@ -18,17 +18,17 @@ dimos/navigation/experimental/active_vln/test_fixture_inference.py [32m.[0m[3
 [0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                     [100%][0m
 
 ============================= slowest 10 durations =============================
-0.29s call     dimos/navigation/experimental/active_vln/test_policy_adapter.py::test_real_sdk_boundary_offline_success
+0.33s call     dimos/navigation/experimental/active_vln/test_policy_adapter.py::test_real_sdk_boundary_offline_success
+0.03s call     dimos/navigation/experimental/active_vln/test_policy_adapter.py::test_adapter_valid_turns_and_history
 0.02s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_policy_result_matches_committed_schema
-0.02s call     dimos/navigation/experimental/active_vln/test_policy_adapter.py::test_adapter_valid_turns_and_history
-0.02s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_loader_preserves_original_identity_and_maps_derivation
 0.02s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_three_cases_offline_loader_binder_adapter[1]
-0.01s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_three_cases_offline_loader_binder_adapter[0]
 0.01s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_runner_plan_is_offline_and_unauthorized_execute_is_gated
 0.01s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_three_cases_offline_loader_binder_adapter[2]
 0.01s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_rejection_result_retains_attempted_observation_and_reason
+0.01s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_loader_preserves_original_identity_and_maps_derivation
+0.01s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_three_cases_offline_loader_binder_adapter[0]
 0.01s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_runner_cli_plan_and_execute_gate
-[32m============================== [32m[1m58 passed[0m[32m in 1.38s[0m[32m ==============================[0m
+[32m============================== [32m[1m58 passed[0m[32m in 1.58s[0m[32m ==============================[0m
 
 [rework03] command: pytest adapter+fixture
 [rework03] exit_code=0

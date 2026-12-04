@@ -5,8 +5,8 @@
 - **Stacked base branch**: `task/m3-02c-activevln-policy-integration`
 - **Base SHA**: `84163c6739bb8ae4e9135f7adba94a695d2801bf`
 - **Branch**: `task/m3-02c-rework-02-c03-runner-gate`
-- **Implementation SHA**: `f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8`
-- **Evidence SHA**: `f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8`
+- **Implementation SHA**: `afeb3a87aad7c0ed208ad330cd1873c93751d0eb`
+- **Evidence SHA**: `afeb3a87aad7c0ed208ad330cd1873c93751d0eb`
 - **Final PR head**: the report-only commit on top of the evidence head (stated in the completion reply)
 - **Execution Status**: **REVIEW_READY**
 - **R7**: **PASS**

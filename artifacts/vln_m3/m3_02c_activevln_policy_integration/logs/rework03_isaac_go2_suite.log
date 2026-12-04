@@ -1,4 +1,4 @@
-/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 219706 is still running
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 249251 is still running
   _warn("subprocess %s is still running" % self.pid,
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 [1m============================= test session starts ==============================[0m
@@ -21,17 +21,17 @@ dimos/simulation/isaac_go2/test_observation.py [32m.[0m[32m.[0m[32m.[0m[3
 [0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                              [100%][0m
 
 ============================= slowest 10 durations =============================
-1.00s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_end_to_end_authorized_motion_and_streams
-0.83s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestImportIsolation::test_no_isaac_or_hardware_imports
-0.53s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_cli_process_fake_lifecycle
+0.96s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_end_to_end_authorized_motion_and_streams
+0.85s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestImportIsolation::test_no_isaac_or_hardware_imports
+0.54s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_cli_process_fake_lifecycle
 0.50s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_shutdown_reports_unconfirmed_stop
+0.24s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_socket_flood_does_not_starve_watchdog
 0.16s call     dimos/simulation/isaac_go2/test_observation.py::test_socket_anomaly_replay_through_core_gate_and_out
-0.15s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_socket_flood_does_not_starve_watchdog
+0.12s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestSocketLoopback::test_backend_failure_over_socket
 0.10s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_expired_inflight_deadline_is_enforced
-0.08s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_bounded_command_id_memory
+0.07s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_bounded_command_id_memory
 0.05s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_noncooperative_backend_reports_stop_unconfirmed
-0.05s call     dimos/simulation/isaac_go2/test_isaac_go2.py::TestServerCore::test_late_apply_after_cancel_is_discarded
-[32m============================= [32m[1m185 passed[0m[32m in 6.95s[0m[32m ==============================[0m
+[32m============================= [32m[1m185 passed[0m[32m in 7.34s[0m[32m ==============================[0m
 
-[rework03] command: pytest isaac_go2
+[rework03] command: pytest isaac
 [rework03] exit_code=0
