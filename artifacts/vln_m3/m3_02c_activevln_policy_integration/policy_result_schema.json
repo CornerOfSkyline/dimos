@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "M3-02C ActiveVLN PolicyResult",
   "type": "object",
-  "required": ["run_id", "turn_id", "model", "observation", "raw_response", "actions", "terminal", "terminal_intent", "status", "reason", "inference_latency_ms", "request", "image", "usage", "error_detail"],
+  "required": ["run_id", "turn_id", "model", "observation", "raw_response", "actions", "terminal", "terminal_intent", "status", "reason", "inference_latency_ms", "request", "image", "usage", "error_detail", "response_id", "finish_reason", "attempted_observation_id"],
   "properties": {
     "run_id": {"type": ["string", "null"]},
     "turn_id": {"type": "integer", "minimum": 0},
@@ -37,6 +37,7 @@
     },
     "raw_response": {"type": ["string", "null"]},
     "actions": {
+      "description": "Move/turn actions only; a terminal STOP counts toward the same 3-action budget, so len(actions) + (1 if terminal else 0) <= 3.",
       "type": "array",
       "maxItems": 3,
       "items": {
@@ -77,6 +78,9 @@
         "total_tokens": {"type": ["integer", "null"]}
       }
     },
-    "error_detail": {"type": ["string", "null"]}
+    "error_detail": {"type": ["string", "null"]},
+    "response_id": {"type": ["string", "null"], "description": "OpenAI response id when a response existed."},
+    "finish_reason": {"type": ["string", "null"], "description": "Actual finish_reason; only 'stop' is accepted."},
+    "attempted_observation_id": {"type": ["string", "null"], "description": "Observation envelope id whose binding was attempted; always set for INVALID_OBSERVATION rejections."}
   }
 }

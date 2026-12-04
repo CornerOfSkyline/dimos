@@ -1,196 +1,294 @@
 {
-  "schema_version": "1",
-  "task_id": "M3-02C-ACTIVEVLN-POLICY-INTEGRATION",
-  "work_package": "M3-02C",
-  "issue_number": 29,
-  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/29",
-  "pr_number": 30,
-  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/30",
-  "base_branch": "main",
-  "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
-  "head_sha": "a2d4e83d5b066e58d7ad146b1acaf0e14be1a16c",
-  "implementation_sha": "943657bc0f65225ec7b8475751a643af1dedcb1a",
-  "branch": "task/m3-02c-activevln-policy-integration",
-  "executor": "claude-code",
-  "task_status": "FIXTURE_INFERENCE_NOT_AUTHORIZED",
-  "authorization": {
-    "c01_c02": "authorized by the operator task",
-    "c03": "NOT AUTHORIZED; no model request was made",
-    "note": "M3-02B merge authorization is not model-run authorization. C-03 needs separate explicit authorization plus the recorded rights position and confirmed GPU/service."
+ "schema_version": "1",
+ "task_id": "M3-02C-ACTIVEVLN-POLICY-INTEGRATION",
+ "work_package": "M3-02C",
+ "issue_number": 29,
+ "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/29",
+ "pr_number": 30,
+ "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/30",
+ "base_branch": "main",
+ "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
+ "head_sha": "__IMPL__",
+ "implementation_sha": "__IMPL__",
+ "branch": "task/m3-02c-activevln-policy-integration",
+ "executor": "claude-code",
+ "task_status": "FIXTURE_INFERENCE_NOT_AUTHORIZED",
+ "authorization": {
+  "c01_c02": "authorized by the operator task; REWORK-01 limited to the four reviewed defects",
+  "c03": "NOT AUTHORIZED; no model request was made and the runner execute gate was not invoked",
+  "note": "The rights position is recorded but does not make derivative-weight rights clear. C-03 needs separate explicit authorization."
+ },
+ "execution_environment": {
+  "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
+  "python": "3.12.10 (dimos venv and activevln-serve)",
+  "gpu": "2x RTX 4090; ActiveVLN on GPU 1 UUID GPU-90119126-a468-d681-b47b-0c74d08a8228"
+ },
+ "execution_start": "2026-12-04T19:40:00+08:00",
+ "execution_end": "2026-12-04T20:47:00+08:00",
+ "modified_files": [
+  "dimos/dimos/navigation/experimental/active_vln/policy_adapter.py",
+  "dimos/dimos/navigation/experimental/active_vln/test_policy_adapter.py",
+  "dimos/dimos/navigation/experimental/active_vln/fixture_loader.py",
+  "dimos/dimos/navigation/experimental/active_vln/c03_fixture_inference.py",
+  "dimos/dimos/navigation/experimental/active_vln/test_fixture_inference.py",
+  "docs/engineering/M3_02C_ACTIVEVLN_POLICY_INTEGRATION.md",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_identity.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.md",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/inference_environment.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_contract.md",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/policy_result_schema.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/fixture_manifest.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model/nonweight.sha256",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/*",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.md",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json"
+ ],
+ "commits": [
+  {
+   "sha": "943657bc0f65225ec7b8475751a643af1dedcb1a",
+   "subject": "feat(vln): M3-02C ActiveVLN policy adapter and C-01 preflight"
   },
-  "execution_environment": {
-    "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
-    "python": "3.12.10 (dimos venv and activevln-serve)",
-    "gpu": "2x RTX 4090; ActiveVLN on GPU 1 UUID GPU-90119126-a468-d681-b47b-0c74d08a8228"
+  {
+   "sha": "__IMPL__",
+   "subject": "fix(vln): M3-02C-REWORK-01 run isolation, SDK boundary, STOP budget and fixture replay"
+  }
+ ],
+ "tests": [
+  {
+   "name": "REWORK-01 policy adapter + fixture tests",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_policy_adapter.py dimos/navigation/experimental/active_vln/test_fixture_inference.py -q",
+   "environment": "local dimos venv; fake client and actual OpenAI SDK over httpx.MockTransport; no network/model/robot",
+   "exit_code": 0,
+   "result": "58 passed (49 adapter + 9 fixture)",
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_adapter_fixture_tests.log",
+   "status": "PASS"
   },
-  "execution_start": "2026-12-04T19:15:00+08:00",
-  "execution_end": "2026-12-04T19:35:00+08:00",
-  "modified_files": [
-    "dimos/dimos/navigation/experimental/active_vln/policy_adapter.py",
-    "dimos/dimos/navigation/experimental/active_vln/test_policy_adapter.py",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_identity.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.md",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/inference_environment.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_contract.md",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/policy_result_schema.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/fixture_manifest.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model/*",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/*",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.md",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json"
+  {
+   "name": "existing ActiveVLN + StreamVLN tests",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py -q",
+   "environment": "local dimos venv",
+   "exit_code": 0,
+   "result": "45 passed",
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c08_existing_vln_tests.log",
+   "status": "PASS"
+  },
+  {
+   "name": "Isaac Go2 full offline suite",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
+   "environment": "local dimos venv",
+   "exit_code": 0,
+   "result": "185 passed",
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/isaac_go2_suite.log",
+   "status": "PASS"
+  },
+  {
+   "name": "navigation/authorization regressions",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_auth_gate_matrix.py dimos/navigation/experimental/test_execution_adapter.py dimos/navigation/experimental/test_recovery_supervisor.py dimos/navigation/experimental/test_vln_task.py dimos/robot/unitree/go2/test_connection.py -q",
+   "environment": "local dimos venv",
+   "exit_code": 0,
+   "result": "102 passed",
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/navigation_regressions.log",
+   "status": "PASS"
+  },
+  {
+   "name": "Ruff (active_vln + isaac_go2)",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/navigation/experimental/active_vln/ dimos/simulation/isaac_go2/",
+   "environment": "local dimos venv",
+   "exit_code": 0,
+   "result": "all checks passed",
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/ruff_gate.log",
+   "status": "PASS"
+  },
+  {
+   "name": "C-03 runner offline plan",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m dimos.navigation.experimental.active_vln.c03_fixture_inference --plan",
+   "environment": "local dimos venv; offline loader and identity verification; no client constructed",
+   "exit_code": 0,
+   "result": "PLAN_READY; three cases; no request/response",
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_c03_runner_plan.log",
+   "status": "PASS"
+  },
+  {
+   "name": "C-01 .gitattributes non-weight correction",
+   "command": "sha256sum /home/zjf/workspace/dimos_ws/activevln-model/.gitattributes",
+   "environment": "local frozen snapshot (symlinked blob); no full model hash rerun",
+   "exit_code": 0,
+   "result": "34448b82... matches M3-02A; non-weight count 12",
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c01_hash_comparison.log",
+   "status": "PASS"
+  },
+  {
+   "name": "real ActiveVLN fixture inference (C-03)",
+   "command": null,
+   "environment": null,
+   "exit_code": null,
+   "result": "NOT_RUN: C-03 not authorized; no request/response record created; runner --execute not invoked",
+   "log": null,
+   "status": "NOT_RUN"
+  },
+  {
+   "name": "execution report schema validation",
+   "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json",
+   "environment": "local repo at the report commit",
+   "exit_code": 0,
+   "result": "strict schema + git-object/ancestry + evidence + head-consistency valid (run after the report-only commit)",
+   "log": null,
+   "status": "PASS"
+  }
+ ],
+ "acceptance_checks": [
+  {
+   "id": "C1",
+   "item": "Frozen model identity matches M3-02A",
+   "status": "PASS",
+   "evidence": "model_identity.json: four weight SHA-256 and 12 non-weight files incl. .gitattributes; digest 5d0a42ca... identical; full hash job not rerun"
+  },
+  {
+   "id": "C2",
+   "item": "Rights/weights-use position recorded; no use beyond it",
+   "status": "PASS",
+   "evidence": "model_rights_position.md/json: Apache-2.0 project code, no checkpoint license, qwen-research base, internal non-commercial research only, no redistribution; C-03 remains separate"
+  },
+  {
+   "id": "C3",
+   "item": "Model input from an accepted, traceable ModelObservation",
+   "status": "PASS",
+   "evidence": "fixture_loader.py three frozen schema/1 cases with original identity and schema/2 mapping; real retained RGB; no real inference"
+  },
+  {
+   "id": "C4",
+   "item": "Preprocessing/prompt/history match the ActiveVLN contract",
+   "status": "PASS",
+   "evidence": "existing SYSTEM_PROMPT/PROMPT_TEMPLATE/_image_to_data_url; per-run isolated history; 320x240 RGB"
+  },
+  {
+   "id": "C5",
+   "item": "Real ActiveVLN fixture inference",
+   "status": "NOT_RUN",
+   "evidence": "C-03 not authorized; fixture_manifest requests/responses empty; runner --execute gated and not invoked"
+  },
+  {
+   "id": "C6",
+   "item": "Strict structured Policy Result; STOP vs invalid distinct",
+   "status": "PASS",
+   "evidence": "strict parser incl. STOP budget tests; policy_result_schema.json with response_id/finish_reason/attempted_observation_id"
+  },
+  {
+   "id": "C7",
+   "item": "Timeout/cancel/late/invalid/run-isolation tests",
+   "status": "PASS",
+   "evidence": "paused-A/cancel/attempt-B/late-A success and exception; concurrent step; cancel-vs-commit; actual SDK timeout/no-retry; binder exception release"
+  },
+  {
+   "id": "C8",
+   "item": "Existing ActiveVLN/StreamVLN, navigation auth and observation regressions",
+   "status": "PASS",
+   "evidence": "45 existing VLN, 185 isaac_go2, 102 navigation/auth, Ruff clean"
+  },
+  {
+   "id": "C9",
+   "item": "No motion, no new sim run, no training/RLinf/real robot/V2; frozen resources unchanged",
+   "status": "PASS",
+   "evidence": "no motion/stream/arm calls; no sim started; model and M3-02B evidence unchanged; run/static unchanged"
+  }
+ ],
+ "revision": {
+  "round": "M3-02C-REWORK-01",
+  "review_comment": "https://github.com/CornerOfSkyline/dimos/pull/30#issuecomment-7411591248",
+  "reviewed_head_sha": "c7d7feae015475a2d30c26bc296fbd808cb360ed",
+  "previous_implementation_sha": "943657bc0f65225ec7b8475751a643af1dedcb1a",
+  "new_implementation_sha": "__IMPL__",
+  "items": [
+   {
+    "id": "R1",
+    "status": "FIXED",
+    "summary": "per-run generation and immutable request context; single in-flight with refusal until retirement; atomic reserve/cancel/commit/history/release; ordered unique turn ids; late results cannot touch newer state",
+    "tests": [
+     "test_new_run_refused_while_in_flight_late_success_discarded",
+     "test_new_run_refused_while_in_flight_late_exception_discarded",
+     "test_concurrent_step_on_one_run_is_refused",
+     "test_cancel_after_commit_does_not_rewrite_history",
+     "test_adapter_cancel_discards_late_response",
+     "test_turn_id_must_be_the_next_ordered_turn",
+     "test_binder_exception_releases_in_flight_request"
+    ]
+   },
+   {
+    "id": "R2",
+    "status": "FIXED",
+    "summary": "explicit 15s/120s timeouts; max_retries=0; actual openai.APITimeoutError classified TIMEOUT; response.model/finish_reason/tool_calls validated; response id/finish reason/usage/latency recorded; verified digest and matching endpoint/model required by the C-03 entry",
+    "tests": [
+     "test_real_sdk_boundary_offline_success",
+     "test_real_sdk_boundary_offline_timeout_no_retry",
+     "test_adapter_uses_explicit_timeouts_and_no_retries",
+     "test_adapter_classifies_actual_sdk_timeout",
+     "test_adapter_rejects_response_model_mismatch",
+     "test_adapter_rejects_non_stop_finish_and_tool_calls",
+     "test_adapter_records_response_identity_and_usage"
+    ]
+   },
+   {
+    "id": "R3",
+    "status": "FIXED",
+    "summary": "STOP counted in the 3-action total; 2 moves+STOP and 3 moves pass; 3 moves+STOP fails; action after STOP fails; no partial actions; legacy parser untouched",
+    "tests": [
+     "test_parse_strict_valid",
+     "test_parse_strict_invalid"
+    ]
+   },
+   {
+    "id": "R4",
+    "status": "FIXED",
+    "summary": "fixture loader preserves schema/1 original identity, receipt clocks and evidence Git SHA/paths; derives schema/2 with explicit source->derived mapping and replay clock; no invented server id/current time; three cases offline; gated runner reuses loader/adapter; rejection retains attempted id/reason",
+    "tests": [
+     "test_loader_preserves_original_identity_and_maps_derivation",
+     "test_three_cases_offline_loader_binder_adapter",
+     "test_rejection_result_retains_attempted_observation_and_reason",
+     "test_runner_plan_is_offline_and_unauthorized_execute_is_gated"
+    ]
+   },
+   {
+    "id": "C-01-wording",
+    "status": "FIXED",
+    "summary": "12 non-weight files including .gitattributes (34448b82...); full model hash job not rerun",
+    "tests": [
+     "C-01 .gitattributes non-weight correction"
+    ]
+   }
   ],
-  "commits": [
-    {
-      "sha": "943657bc0f65225ec7b8475751a643af1dedcb1a",
-      "subject": "feat(vln): M3-02C ActiveVLN policy adapter and C-01 preflight"
-    }
-  ],
-  "tests": [
-    {
-      "name": "policy adapter offline tests",
-      "command": "cd dimos && .venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_policy_adapter.py -q",
-      "environment": "local dimos venv; fake OpenAI client; no network/model/robot",
-      "exit_code": 0,
-      "result": "30 passed",
-      "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c02_adapter_tests.log",
-      "status": "PASS"
-    },
-    {
-      "name": "existing ActiveVLN + StreamVLN tests",
-      "command": "cd dimos && .venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py -q",
-      "environment": "local dimos venv",
-      "exit_code": 0,
-      "result": "45 passed",
-      "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c08_existing_vln_tests.log",
-      "status": "PASS"
-    },
-    {
-      "name": "Isaac Go2 full offline suite",
-      "command": "cd dimos && .venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
-      "environment": "local dimos venv",
-      "exit_code": 0,
-      "result": "185 passed",
-      "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/isaac_go2_suite.log",
-      "status": "PASS"
-    },
-    {
-      "name": "navigation/authorization regressions",
-      "command": "cd dimos && .venv/bin/python -m pytest dimos/navigation/experimental/test_auth_gate_matrix.py dimos/navigation/experimental/test_execution_adapter.py dimos/navigation/experimental/test_recovery_supervisor.py dimos/navigation/experimental/test_vln_task.py dimos/robot/unitree/go2/test_connection.py -q",
-      "environment": "local dimos venv",
-      "exit_code": 0,
-      "result": "102 passed",
-      "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/navigation_regressions.log",
-      "status": "PASS"
-    },
-    {
-      "name": "Ruff (active_vln + isaac_go2)",
-      "command": "cd dimos && .venv/bin/python -m ruff check dimos/navigation/experimental/active_vln/ dimos/simulation/isaac_go2/",
-      "environment": "local dimos venv",
-      "exit_code": 0,
-      "result": "all checks passed",
-      "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/ruff_gate.log",
-      "status": "PASS"
-    },
-    {
-      "name": "real ActiveVLN fixture inference (C-03)",
-      "command": null,
-      "environment": null,
-      "exit_code": null,
-      "result": "NOT_RUN: C-03 not authorized; no request/response record created",
-      "log": null,
-      "status": "NOT_RUN"
-    },
-    {
-      "name": "execution report schema validation",
-      "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json",
-      "environment": "local repo at the report commit",
-      "exit_code": 0,
-      "result": "strict schema + git-object/ancestry + evidence + head-consistency valid (run after the report commit)",
-      "log": null,
-      "status": "PASS"
-    }
-  ],
-  "acceptance_checks": [
-    {
-      "id": "C1",
-      "item": "Frozen model identity matches M3-02A",
-      "status": "PASS",
-      "evidence": "model_identity.json; weight and non-weight hashes; manifest digest 5d0a42ca..."
-    },
-    {
-      "id": "C2",
-      "item": "Rights/weights-use position recorded; no use beyond it",
-      "status": "PASS",
-      "evidence": "model_rights_position.md/json; C-03 not authorized"
-    },
-    {
-      "id": "C3",
-      "item": "Model input from an accepted, traceable ModelObservation",
-      "status": "PASS",
-      "evidence": "binder-accepted synthetic and preserved static fixture tests; no real inference"
-    },
-    {
-      "id": "C4",
-      "item": "Preprocessing/prompt/history match the frozen contract",
-      "status": "PASS",
-      "evidence": "reused SYSTEM_PROMPT/PROMPT_TEMPLATE/_image_to_data_url; per-run history tests"
-    },
-    {
-      "id": "C5",
-      "item": "Real ActiveVLN fixture inference",
-      "status": "NOT_RUN",
-      "evidence": "C-03 not authorized; no fabricated records; fixture_manifest NOT_RUN"
-    },
-    {
-      "id": "C6",
-      "item": "Strict structured Policy Result; STOP vs invalid distinct",
-      "status": "PASS",
-      "evidence": "strict parser tests; policy_result_schema.json"
-    },
-    {
-      "id": "C7",
-      "item": "Timeout/cancel/late/invalid/run isolation",
-      "status": "PASS",
-      "evidence": "adapter tests"
-    },
-    {
-      "id": "C8",
-      "item": "Existing VLN/navigation/observation regressions",
-      "status": "PASS",
-      "evidence": "45 + 185 + 102 tests; Ruff"
-    },
-    {
-      "id": "C9",
-      "item": "No motion/new sim/training/RLinf/real robot/V2; frozen resources unchanged",
-      "status": "PASS",
-      "evidence": "no motion or sim started by this task; model and M3-02B evidence unchanged"
-    }
-  ],
-  "artifacts": [
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_identity.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.md",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/inference_environment.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_contract.md",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/policy_result_schema.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/fixture_manifest.json",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/model/*",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/*",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.md",
-    "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json",
-    "dimos/dimos/navigation/experimental/active_vln/policy_adapter.py",
-    "dimos/dimos/navigation/experimental/active_vln/test_policy_adapter.py"
-  ],
-  "known_issues": [
-    "C-03 real fixture inference was not authorized; C5 is NOT_RUN and the whole M3-02C is not declared accepted.",
-    "Checkpoint weights have no declared license; the base model is qwen-research licensed. The operator's internal non-commercial research position is recorded, not a rights-holder permission.",
-    "Service identity is verified from launch args, load log, resolved model root and frozen hashes; loaded weights were not rehashed from GPU memory.",
-    "A pre-existing read-only Isaac cockpit smoke stack from the previous operator test was left running; this task did not start or use any simulation."
-  ],
-  "blocked_items": [
-    "C-03 real ActiveVLN fixture inference requires separate operator authorization, acceptance of the recorded rights position, and confirmed GPU/service availability."
-  ],
-  "execution_status": "PARTIAL",
-  "merge_authorized": false
+  "c03_status": "NOT_RUN_NOT_AUTHORIZED"
+ },
+ "artifacts": [
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_identity.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.md",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/inference_environment.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_contract.md",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/policy_result_schema.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/fixture_manifest.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model/nonweight.sha256",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_adapter_fixture_tests.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_c03_runner_plan.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c08_existing_vln_tests.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/isaac_go2_suite.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/navigation_regressions.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/ruff_gate.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c01_hash_comparison.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.md",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_fixture_offline_results.json"
+ ],
+ "known_issues": [
+  "REWORK-01 addresses the four reviewed defects; PR #30 still requires independent re-review at the new head and is not accepted or merged.",
+  "C-03 real fixture inference is not authorized; C5 is NOT_RUN and M3-02C is not declared accepted.",
+  "Checkpoint weights have no declared license; the base model is qwen-research licensed. The recorded position is an operator engineering position, not rights-holder permission or derivative-weight clearance.",
+  "Service identity is verified from launch args, load log, resolved model root and frozen hashes; loaded weights were not rehashed from GPU memory, and /v1/models is not byte-level weight proof.",
+  "A pre-existing read-only Isaac cockpit smoke stack from the previous operator test was left running; this task did not use or modify it."
+ ],
+ "blocked_items": [
+  "C-03 real ActiveVLN fixture inference requires separate operator authorization, acceptance of the recorded rights position, and confirmed GPU/service availability."
+ ],
+ "execution_status": "PARTIAL",
+ "merge_authorized": false
 }

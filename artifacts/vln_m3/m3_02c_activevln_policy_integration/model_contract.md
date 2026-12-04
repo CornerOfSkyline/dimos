@@ -52,6 +52,8 @@ count, input dimensions, processed dimensions and the max-pixels setting.
 | top_p | 0.8 |
 | max_completion_tokens | 512 |
 | request timeout | 120 s (configurable; explicit finite) |
+| metadata (`/v1/models`) timeout | 15 s (explicit finite) |
+| SDK retries | 0 (`with_options(max_retries=0)`) |
 | image budget | 80,000 pixels |
 
 The checkpoint's own `generation_config.json` has `temperature=1e-06`; that is
@@ -68,9 +70,11 @@ turn right 15/30/45 degrees; at most 3 sub-actions per answer.
 - accepts comma/semicolon-separated, case-insensitive actions with the frozen
   magnitudes and units (`cm`/`centimeters`; `degrees`/`deg`/`°`);
 - allows `stop` as the final element (actions before it are ordered actions);
+- counts the terminal STOP inside the same 3-action budget: 2 moves + STOP
+  and 3 moves are legal, 3 moves + STOP is rejected;
 - rejects: empty/unparseable text, unknown verbs, missing units, negative or
   non-integer magnitudes, magnitudes outside the frozen set, more than 3
-  sub-actions, empty segments, any action after STOP;
+  total actions (STOP counted), empty segments, any action after STOP;
 - returns no partial action list on error and never clamps, defaults or
   silently drops/truncates;
 - distinguishes a legal STOP (`status=STOP`, `terminal=true`) from an invalid
@@ -84,13 +88,34 @@ No action is executed in M3-02C.
   `ModelObservation` through `ObservationBinder` before building a request.
   A rejection (duplicate, stale, cross-session, etc.) yields
   `INVALID_OBSERVATION` with the binder reason and makes no model call.
-- Endpoint/model identity: `begin_run` lists `/v1/models` and requires the
-  explicit `activevln` id; wrong/missing identity → `MODEL_IDENTITY_ERROR`.
-- Timeout → `TIMEOUT`; other request failures → `ENDPOINT_ERROR`.
+- Endpoint/model identity: `begin_run` lists `/v1/models` with an explicit
+  finite 15 s timeout and requires the explicit `activevln` id; wrong/missing
+  identity → `MODEL_IDENTITY_ERROR`. This listing is a serving-name check,
+  not byte-level weight proof; the checkpoint identity is the verified
+  manifest digest in `model_identity.json`.
+- Every inference response is validated: `response.model` must equal
+  `activevln`, `finish_reason` must be `stop`, and `tool_calls` must be empty;
+  truncated/incomplete/tool-call answers are `INVALID_RESPONSE` with no
+  partial actions. `response.id`, `finish_reason`, raw content, actual
+  elapsed latency and usage (when returned) are recorded.
+- The actual OpenAI `APITimeoutError` is classified as `TIMEOUT` (built-in
+  `TimeoutError` is also accepted); other request failures are
+  `ENDPOINT_ERROR`. SDK automatic retries are disabled, so one Policy Result
+  corresponds to one transport attempt.
+- Run lifecycle: each run has a monotonic generation; every inference has an
+  immutable context (run id, generation, instruction, conversation snapshot,
+  ordered turn id, cancel event). At most one request is in flight. A new run
+  is refused (`RUN_STATE_ERROR/request_in_flight`) until the old request
+  retires, so a late success or exception cannot mutate a newer run, its
+  history, turn counter or actions. Reservation, cancellation, valid-response
+  commit, history append and in-flight release are atomic under one lock; the
+  lock is never held across the network call.
 - `cancel()` marks the local run cancelled. A late response is discarded with
   `CANCELLED/late_response_discarded`; it never appends history or produces
   actions. The adapter does not claim the remote GPU computation was stopped.
-- Non-OK/STOP results end the run; a new `begin_run` is required.
+- Non-OK/STOP results end the run; a new `begin_run` is required. A second
+  concurrent `step_from_binder` on one run is refused with
+  `RUN_STATE_ERROR/concurrent_step`; turn ids are unique and ordered.
 - No `tele_cmd_vel`, `cmd_vel`, arm/renew/stop/cancel robot call, or motion
   stream exists in the adapter.
 
@@ -100,5 +125,27 @@ No action is executed in M3-02C.
 identity (envelope/capture/server/epoch/seq/times/image hash/pose/TF/
 calibration/run context), raw answer, ordered actions, terminal intent,
 status/reason, inference latency, request config, image hashes/sizes, token
-usage when actually returned, and error detail. The JSON schema is
+usage when actually returned, response id, finish reason, attempted
+observation id (for rejected bindings) and error detail. The JSON schema is
 `policy_result_schema.json`.
+
+## 7. Historical fixture loader and C-03 entry
+
+`fixture_loader.py` loads only the three predeclared cases from the frozen
+`m3_02b.observation/1` static run. It verifies the retained raw RGB SHA-256,
+the original envelope ID, server ID, session epoch, observation seq, capture
+wall/sim, receipt wall/monotonic, client publish clock and the evidence Git
+SHA/paths (`a6fc6fe…`, M3-02B static run). It derives a schema `/2`
+`ObservationEnvelope`/`ModelObservation` and records both the source and
+derived envelope/capture IDs plus an explicit replay clock. It never invents
+a server id (`static-c03` is not used) and never substitutes current time for
+a receipt clock.
+
+`c03_fixture_inference.py` is the real inference entry. `--plan` is offline
+and verifies the identity digest and endpoint/model; it constructs no client.
+`--execute` requires an authorization file naming the verified digest,
+endpoint/model and rights acknowledgement, then reuses the same loader and
+adapter for one request per case in a fresh conversation and records the raw
+response, Policy Result, latency and hashes. It was not executed in
+REWORK-01 and `fixture_manifest.json` remains
+`NOT_RUN_NOT_AUTHORIZED`.

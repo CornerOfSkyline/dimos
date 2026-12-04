@@ -1,4 +1,4 @@
-/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3458138 is still running
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3675461 is still running
   _warn("subprocess %s is still running" % self.pid,
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 [1m============================= test session starts ==============================[0m
@@ -21,11 +21,14 @@ dimos/navigation/experimental/stream_vln/test_stream_vln.py [32m.[0m[32m.[0m
 1.63s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_converges_on_a_plant_tracking_faster_than_commanded
 0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_turns_in_place_and_rests
 0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_homes_a_forward_goal_and_rests
-0.44s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_relative_goal_forward_moves_along_the_heading
+0.35s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_relative_goal_forward_moves_along_the_heading
 0.31s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_stops_on_urgent_stop_and_rests
-0.31s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_survives_odom_loss_and_rests
-0.21s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_abandons_when_blocked_and_rests
-0.03s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_bgr_jpeg_keeps_the_official_wire_order
-0.02s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_instruction_reaches_the_prompt_and_stop_ends_the_run
-0.01s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_stop_skill_releases_the_run_and_rests
-[32m============================== [32m[1m45 passed[0m[32m in 4.94s[0m[32m ==============================[0m
+0.30s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_survives_odom_loss_and_rests
+0.20s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_abandons_when_blocked_and_rests
+0.10s call     dimos/navigation/experimental/stream_vln/test_stream_vln.py::test_empty_answer_reposts_without_moving
+0.02s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_bgr_jpeg_keeps_the_official_wire_order
+0.01s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_instruction_reaches_the_prompt_and_stop_ends_the_run
+[32m============================== [32m[1m45 passed[0m[32m in 4.87s[0m[32m ==============================[0m
+
+[rework01] command: cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py -q
+[rework01] exit_code=0

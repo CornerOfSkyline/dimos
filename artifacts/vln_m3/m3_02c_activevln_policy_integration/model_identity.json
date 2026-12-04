@@ -2,6 +2,7 @@
   "task": "M3-02C",
   "status": "VERIFIED_MATCHES_M3_02A",
   "verified_at": "2026-12-04T19:30:04+08:00",
+  "nonweight_verified_at": "2026-12-04T20:47:03+08:00",
   "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
   "revision": "160987313e3e869705f42400d1b8f28177044518",
   "upstream": {
@@ -15,6 +16,9 @@
   "index_total_size": 16263151616,
   "weights_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
   "weights_manifest_matches_m3_02a": true,
+  "nonweight_files_count": 12,
+  "nonweight_manifest_matches_m3_02a": true,
+  "gitattributes": {"file": ".gitattributes", "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930", "bytes": 1570},
   "weights": [
     {"file": "model-00001-of-00004.safetensors", "bytes": 4972304384, "sha256": "5ab533033c989449952de1166dbf6704dace27c5984f4382a7ca6d9eb45f916d"},
     {"file": "model-00002-of-00004.safetensors", "bytes": 4932949248, "sha256": "2e41a61e0afd7736d8f8048a3e6c7952253208179d1cacc465423b776ab251d5"},
@@ -49,7 +53,7 @@
   "index_file": {"file": "model.safetensors.index.json", "sha256": "d67c58bd06525c299aa310b66b9fc0f0dce8165fa62259f510abea3402eea448"},
   "notes": [
     "The 16,279,196,668-byte sum of shard files differs from the index total_size 16,263,151,616 by safetensors headers/alignment.",
-    "All ActiveVLN weight and non-weight hashes match the M3-02A manifest; the ActiveVLN subset manifest digest is identical.",
+    "All four ActiveVLN weight files and all 12 non-weight files (including .gitattributes) match the M3-02A manifest; the ActiveVLN subset manifest digest is identical. The full model hash job was not rerun in REWORK-01.",
     "No weight was downloaded, replaced or modified in M3-02C."
   ]
 }
