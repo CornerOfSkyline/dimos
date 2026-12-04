@@ -8,7 +8,7 @@
  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/31",
  "base_branch": "task/m3-02c-activevln-policy-integration",
  "base_sha": "84163c6739bb8ae4e9135f7adba94a695d2801bf",
- "head_sha": "f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8",
+ "head_sha": "86987e9fe468e8c914f9bf14f1439e6fbf4e3d06",
  "implementation_sha": "f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8",
  "evidence_sha": "f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8",
  "branch": "task/m3-02c-rework-02-c03-runner-gate",
@@ -42,6 +42,10 @@
   {
    "sha": "f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8",
    "subject": "feat(vln): M3-02C-REWORK-03 one-time authorization, model integrity and loopback gate"
+  },
+  {
+   "sha": "86987e9fe468e8c914f9bf14f1439e6fbf4e3d06",
+   "subject": "docs(vln): M3-02C-REWORK-03 execution report and final gate logs"
   }
  ],
  "ledger": {
@@ -103,9 +107,13 @@
  ],
  "current_ci": {
   "implementation_head": "f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8",
-  "ci_run_id": 47368458618,
-  "conclusion": "failure",
-  "note": "Failed only the report-head consistency step because the R02 report still pointed at the old head; the final R03 report-only CI is authoritative and is stated in the completion reply."
+  "implementation_ci_run_id": 47368458618,
+  "implementation_conclusion": "failure",
+  "implementation_note": "Only the stale report-head consistency step failed; code/tests were not the cause.",
+  "report_head": "86987e9fe468e8c914f9bf14f1439e6fbf4e3d06",
+  "report_head_ci_run_id": 47369094545,
+  "report_head_conclusion": "success",
+  "final_note": "The final report-only head's CI is stated in the completion reply."
  },
  "tests": [
   {
