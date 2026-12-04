@@ -117,8 +117,9 @@ Evidence: `artifacts/vln_m3/m3_02c_activevln_policy_integration/`.
 
 ## 6. Required next actions
 
-- Independent re-review of PR #30 at the new REWORK-01 head; merge NOT
-  AUTHORIZED.
+- Independent review of the stacked REWORK-02 PR #31 at its final head;
+  merge of PR #30/#31 is NOT AUTHORIZED.
 - To satisfy C5, separately authorize real fixture inference after explicitly
-  accepting the recorded rights position and confirming GPU/service.
+  accepting the recorded rights position and confirming GPU/service. The
+  authorization template is not usable as-is.
 - M3-02D remains separately authorized.
