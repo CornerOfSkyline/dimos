@@ -1,80 +1,77 @@
-# M3-02B-REWORK-02 execution report — final bounded observation closure
+# M3-02B-REWORK-03 execution report — Binder conflict and ledger closure
 
-- **Task**: M3-02B-OBSERVATION-CONTRACT / REWORK-02 (Issue #27, PR #28)
+- **Task**: M3-02B-OBSERVATION-CONTRACT / REWORK-03 (Issue #27, PR #28)
 - **Branch**: `task/m3-02b-observation-contract`
 - **Base**: `main` @ `a5ab36117abeaecfb72f265b8cef1abdb4950cb0`
-- **Reviewed Head**: `b322fe80d46b133093b1c1ced21537a2d598c17e`
-- **New Implementation SHA**: `a5c2173ccc48108a570fb5c461762fac8639565a`
-- **New Head SHA (report convention)**: `a5c2173ccc48108a570fb5c461762fac8639565a`
+- **Reviewed Head**: `11ad6e23458164b9b95647767ec6150137e48a5a`
+- **New Implementation SHA**: `a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65`
+- **New Head SHA (report convention)**: `a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65`
 - **Execution Status**: **REVIEW_READY**
 - **Merge Authorization**: NOT AUTHORIZED
 - **Authorization**: `OPERATOR_AUTHORIZED_MANUAL_REWORK`; the automatic
   trusted-reviewer identity gate remains unchanged and was not used as a pass.
-- **Review**: https://github.com/CornerOfSkyline/dimos/pull/28#issuecomment-7407614992
+- **Review**: https://github.com/CornerOfSkyline/dimos/pull/28#issuecomment-7409065852
 
-## REWORK-02 closure matrix
+## REWORK-03 closure matrix
 
 | ID | Finding | Correction | Status |
 |---|---|---|---|
-| R1-CLOSURE | Readiness was committed before the gate accepted the observation (TOCTOU) | The client core stages a **candidate** under its lock without setting `ready_for_motion` or refreshing freshness. `commit_observation(seq, receipt_monotonic_ns)` commits only that exact candidate; `reject_observation` clears it and readiness without refreshing freshness; a superseded candidate commits `False`. The connection uses the deferred path. Core-only `commit_ready=True` remains compatible. Core stale/out-of-order/future events keep real seq/epoch/server/clock identity and reason. A paused-gate test with a recording fake transport proves an unaccepted candidate cannot authorize a nonzero command; a valid observation still commits and authorizes through the existing path. | **PASS** |
-| R3-CLOSURE | Binder bound by hash alone; image lacked observation identity; run generation unchecked; non-finite clocks; consumption not atomic | The connection publishes an atomic `ModelObservation` (accepted envelope + exact RGB bytes/geometry/format/frame/timestamp) from the same event. `ObservationBinder` consumes it (or an explicit-id explicit-image path), never hash-only. Under one lock it validates finite clocks/timestamps, live server/epoch, fixture vs replay, explicit run id **and** generation (no `None/None` authorization), monotonic/wall age, duplicate consumption/capture, conflicts, image hash/geometry/format/frame/timestamp, then consumes. Pending/consumed state is bounded; consumed markers prune only after retention, so a still-valid capture cannot be re-allowed. | **PASS** |
-| R4-CLOSURE | Static tool could pass with invisible colors; no send audit; socket test used direct injection | `acceptance_failures()` requires the requested count, zero rejects, a real hello-only send audit, visible red/blue/magenta positives and visible red/blue negative swaps on every saved frame. Tool tests prove invisible/missing-audit cases fail. The preserved static data is unchanged and re-verified with exact joins and required `applied_command` fields. A true socket anomaly test replays a protocol-valid, gate-rejected (same capture identity, different bytes) event through Socket → Core → Gate → Module Out, with no Out publication and correct rejection identity. | **PASS** |
+| FIX-01 | `submit` set `existing.conflict=True` then unconditionally replaced the payload, losing the conflict; explicit paths used last-write-wins; atomic vs explicit compared only hashes. | Conflicts are sticky per observation id. Identical submissions are idempotent; a competing atomic payload with different bytes **or metadata** marks the id ambiguous, preserves the first cached payload, and cannot be cleared by later submissions. The metadata signature covers envelope fields affecting model input plus image timestamp/frame/geometry (publish wall excluded). The explicit-id path is strict (image keyed by observation id, no hash-only/last-write-wins); atomic vs explicit entries are compared on metadata. `take` rejects conflicts with `ambiguous_binding`. Live mode requires a finite image timestamp and native backend; replay is an explicit clock domain and cannot enter live-run mode; live-run requires explicit run id and generation; `None/None` is never authorization. | **PASS** |
+| FIX-02 | `max_consumed` was not a hard bound; pruning used caller wall time and could free fresh records. | `max_consumed` is a hard cap. Consumption is refused with `consumed_ledger_full` when the ledger is full and no entry can safely expire. Pruning requires **both** local monotonic consumption age and observation wall age beyond retention; clock rollback or a manipulated monotonic value cannot free a still-valid capture. Duplicate detection precedes capacity; check/consume remains atomic under one lock; concurrent takes have one winner. | **PASS** |
+
+## Targeted regression tests (requested A–H)
+
+| Case | Test | Result |
+|---|---|---|
+| A identical submission idempotent | `test_binder_identical_submission_is_idempotent` | PASS |
+| B same id / same RGB / different metadata sticky | `test_binder_same_id_conflicting_metadata_is_sticky` | PASS |
+| C explicit-path competing/conflicting submissions | `test_binder_explicit_path_conflicts` | PASS |
+| D missing live image timestamp; replay/fixture in live-run | `test_binder_live_and_replay_clock_boundaries` | PASS |
+| E `max_consumed=2`, three distinct valid consumptions | `test_binder_consumed_ledger_is_hard_capped` | PASS |
+| F duplicate after capacity pressure | `test_binder_ledger_pressure_does_not_resurrect_consumed` | PASS |
+| G concurrent take single winner | `test_binder_concurrent_take_has_one_winner` | PASS |
+| H ModelObservation CBOR preserves envelope + RGB | `test_model_observation_cbor_roundtrip_keeps_rgb_bytes` | PASS |
 
 ## Tests and gates (real executions)
 
 | # | Check | Result | Log |
 |---|---|---|---|
-| 1 | `pytest dimos/simulation/isaac_go2/ -q` | **177 passed** | `logs_rework02/offline_gate.log` |
-| 2 | observation contract tests | **44 passed** | `logs_rework02/observation_tests.log` |
-| 3 | navigation/authorization regressions | **102 passed** | `logs_rework02/regression_gate.log` |
-| 4 | static tool acceptance tests | **5 passed** | `logs_rework02/tools_acceptance_tests.log` |
-| 5 | package ruff | all checks passed | `logs_rework02/ruff_gate.log` |
-| 6 | tools ruff | all checks passed | `logs_rework02/tools_ruff_gate.log` |
-| 7 | preserved static evidence offline verification | 1 passed | `logs_rework02/static_evidence_verification.log` |
-| 8 | true socket anomaly replay | 1 passed | `logs_rework02/socket_anomaly_replay.log` |
-| 9 | readiness concurrency (paused gate + core commit) | 2 passed | `logs_rework02/readiness_concurrency.log` |
-| 10 | report schema validation | PASS (after report commit) | completion reply |
-| 11 | real VLN model inference | **NOT_RUN** (not authorized) | — |
-| 12 | new Isaac live simulation run | **NOT_RUN** (not authorized) | — |
-| 13 | robot motion / nonzero velocity | **NOT_RUN** (never sent) | — |
+| 1 | `pytest dimos/simulation/isaac_go2/ -q` | **185 passed** | `logs_rework03/offline_gate.log` |
+| 2 | observation contract tests | **52 passed** | `logs_rework03/observation_tests.log` |
+| 3 | targeted binder tests | **11 passed** | `logs_rework03/binder_targeted.log` |
+| 4 | navigation/authorization regressions | **102 passed** | `logs_rework03/regression_gate.log` |
+| 5 | static tool acceptance tests | **5 passed** | `logs_rework03/tools_acceptance_tests.log` |
+| 6 | package ruff | all checks passed | `logs_rework03/ruff_gate.log` |
+| 7 | tools ruff | all checks passed | `logs_rework03/tools_ruff_gate.log` |
+| 8 | preserved static evidence offline verification | 1 passed | `logs_rework03/static_evidence_verification.log` |
+| 9 | socket anomaly replay | 1 passed | `logs_rework03/socket_anomaly_replay.log` |
+| 10 | readiness concurrency | 2 passed | `logs_rework03/readiness_concurrency.log` |
+| 11 | report schema validation | PASS (after report commit) | completion reply |
+| 12 | real VLN model inference | **NOT_RUN** (not authorized) | — |
+| 13 | new Isaac live simulation run | **NOT_RUN** (not authorized) | — |
+| 14 | robot motion / nonzero velocity | **NOT_RUN** (never sent) | — |
 
-## REWORK-02 test highlights
+## Frozen scope preserved
 
-- **R1**: candidate staging/commit/reject, superseded candidate, core stale
-  identity, and a paused-gate interpretation test where the command thread
-  attempts a nonzero send while the gate is blocked; the fake send recorder
-  stays empty until the gate accepts and `commit_observation` runs.
-- **R3**: two equal-pixel observations from different captures pending
-  simultaneously both bind; either explicit-path arrival order; cross-server
-  same pixels/timestamp cannot bind; ambiguous/conflicting payload; run
-  id+generation and `None/None`; NaN/Inf clocks and timestamps; duplicate and
-  consecutive consumption; capacity/retention; image frame/format/timestamp;
-  fixture vs replay; atomic payload + explicit-id paths.
-- **R4**: acceptance false-pass tests (all invisible, missing audit, missing
-  negative, wrong count); preserved static exact joins with required
-  `applied_command`; true socket anomaly replay.
-
-## Preserved static evidence
-
-`run/static/` is byte-identical to the REWORK-01 evidence. It predates the
-sent-frame audit; the test records that limitation and does not invent the
-field. Counts, exact joins, zero nonzero applied targets and the positive +
-recomputed negative color checks are re-verified offline.
+R1 candidate/commit readiness, R2 capture/content identity, the atomic
+ModelObservation architecture, the static evidence and the accepted socket
+anomaly path were not redesigned. `protocol.py`/`server.py`/`native_backend.py`
+and the control policy are untouched. `run/static/` is unchanged.
 
 ## Evidence
 
 - `artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md`
-- `artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/`
+- `artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/`
 - `artifacts/vln_m3/m3_02b_observation_contract/run/static/` (unchanged)
 - `docs/engineering/M3_02B_OBSERVATION_CONTRACT.md`
-- code: `dimos/dimos/simulation/isaac_go2/{observation.py,connection.py,test_observation.py}`
-- tools: `artifacts/vln_m3/m3_02b_observation_contract/tools/{static_capture.py,test_static_capture.py}`
+- code: `dimos/dimos/simulation/isaac_go2/{observation.py,test_observation.py}`
 
 ## Known issues / notes
 
-- The v0.3.1 wire has no camera capture sequence or server publish timestamp;
-  both remain `None` with explicit sources.
-- No new live Isaac run or arm context; fake/recorded transports only.
+- No new Isaac live run or arm context; fake/recorded clocks and payloads only.
+- Preserved static data unchanged; its pre-rework send audit remains a
+  documented legacy limitation.
+- Wire capture sequence/server publish time remain unavailable.
 - No model inference, motion, training, RLinf, real robot, V2, PR #11/#12
   changes, branch deletion or merge.
 
@@ -83,7 +80,6 @@ recomputed negative color checks are re-verified offline.
 - Independent review of the new head; merge remains NOT AUTHORIZED.
 - M3-02C remains separately authorized (ActiveVLN fixture inference and the
   recorded rights position).
-- M3-02D must follow the review carry-forward corrections.
 
 ## Scope compliance
 

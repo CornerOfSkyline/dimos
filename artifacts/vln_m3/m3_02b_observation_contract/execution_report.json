@@ -2,24 +2,24 @@
   "schema_version": "1",
   "task_id": "M3-02B-OBSERVATION-CONTRACT",
   "work_package": "M3-02B",
-  "revision": "M3-02B-REWORK-02",
+  "revision": "M3-02B-REWORK-03",
   "issue_number": 27,
   "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/27",
   "pr_number": 28,
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/28",
   "base_branch": "main",
   "base_sha": "a5ab36117abeaecfb72f265b8cef1abdb4950cb0",
-  "head_sha": "a5c2173ccc48108a570fb5c461762fac8639565a",
-  "implementation_sha": "a5c2173ccc48108a570fb5c461762fac8639565a",
+  "head_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+  "implementation_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
   "branch": "task/m3-02b-observation-contract",
   "executor": "claude-code",
   "authorization": {
     "mode": "OPERATOR_AUTHORIZED_MANUAL_REWORK",
-    "reviewed_head_sha": "b322fe80d46b133093b1c1ced21537a2d598c17e",
-    "review_url": "https://github.com/CornerOfSkyline/dimos/pull/28#issuecomment-7407614992",
-    "note": "Bounded R1/R3/R4 closure authorized by the operator; no protocol/server/native-backend/control-policy change and no new live Isaac run.",
+    "reviewed_head_sha": "11ad6e23458164b9b95647767ec6150137e48a5a",
+    "review_url": "https://github.com/CornerOfSkyline/dimos/pull/28#issuecomment-7409065852",
+    "note": "Bounded Binder conflict/ledger closure authorized by the operator; R1/R2/R4 frozen; no protocol/server/native-backend/control-policy change and no new live Isaac run.",
     "auto_trusted_gate": "unchanged; manual technical review, not an automatic gate pass",
-    "real_inference": "NOT_AUTHORIZED for M3-02B-REWORK-02.",
+    "real_inference": "NOT_AUTHORIZED for M3-02B-REWORK-03.",
     "motion": "NOT_AUTHORIZED; no nonzero velocity command was sent."
   },
   "execution_environment": {
@@ -28,17 +28,14 @@
     "git": "2.34.1",
     "gh": "2.4.0"
   },
-  "execution_start": "2026-12-04T00:10:00Z",
-  "execution_end": "2026-12-04T10:03:18Z",
+  "execution_start": "2026-12-04T10:10:00Z",
+  "execution_end": "2026-12-04T10:48:26Z",
   "modified_files": [
     "dimos/dimos/simulation/isaac_go2/observation.py",
-    "dimos/dimos/simulation/isaac_go2/connection.py",
     "dimos/dimos/simulation/isaac_go2/test_observation.py",
     "docs/engineering/M3_02B_OBSERVATION_CONTRACT.md",
     "artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md",
-    "artifacts/vln_m3/m3_02b_observation_contract/tools/static_capture.py",
-    "artifacts/vln_m3/m3_02b_observation_contract/tools/test_static_capture.py",
-    "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/*",
     "artifacts/vln_m3/m3_02b_observation_contract/execution_report.md",
     "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json"
   ],
@@ -54,6 +51,10 @@
     {
       "sha": "a5c2173ccc48108a570fb5c461762fac8639565a",
       "subject": "fix(vln): M3-02B-REWORK-02 readiness commit, atomic binder and tool closure"
+    },
+    {
+      "sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+      "subject": "fix(vln): M3-02B-REWORK-03 sticky binder conflicts and bounded ledger"
     }
   ],
   "tests": [
@@ -62,8 +63,8 @@
       "command": "cd dimos && .venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
       "environment": "local dimos venv; no Isaac/model/hardware import",
       "exit_code": 0,
-      "result": "177 passed",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/offline_gate.log",
+      "result": "185 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/offline_gate.log",
       "status": "PASS"
     },
     {
@@ -71,8 +72,17 @@
       "command": "cd dimos && .venv/bin/python -m pytest dimos/simulation/isaac_go2/test_observation.py -q",
       "environment": "local dimos venv",
       "exit_code": 0,
-      "result": "44 passed",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/observation_tests.log",
+      "result": "52 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/observation_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "targeted binder closure tests (A-H)",
+      "command": "cd dimos && .venv/bin/python -m pytest dimos/simulation/isaac_go2/test_observation.py -q -k 'identical or conflicting or ambiguous or explicit_path or ledger or concurrent_take or cbor_roundtrip or live_and_replay' -v",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "11 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/binder_targeted.log",
       "status": "PASS"
     },
     {
@@ -81,7 +91,7 @@
       "environment": "local dimos venv",
       "exit_code": 0,
       "result": "102 passed",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/regression_gate.log",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/regression_gate.log",
       "status": "PASS"
     },
     {
@@ -90,7 +100,7 @@
       "environment": "local dimos venv; synthetic summaries only",
       "exit_code": 0,
       "result": "5 passed",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/tools_acceptance_tests.log",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/tools_acceptance_tests.log",
       "status": "PASS"
     },
     {
@@ -99,7 +109,7 @@
       "environment": "local dimos venv",
       "exit_code": 0,
       "result": "all checks passed",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/ruff_gate.log",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/ruff_gate.log",
       "status": "PASS"
     },
     {
@@ -108,7 +118,7 @@
       "environment": "local dimos venv",
       "exit_code": 0,
       "result": "all checks passed",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/tools_ruff_gate.log",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/tools_ruff_gate.log",
       "status": "PASS"
     },
     {
@@ -116,26 +126,26 @@
       "command": "pytest .../test_observation.py -q -k static_capture_evidence -v",
       "environment": "local dimos venv over the unchanged static run",
       "exit_code": 0,
-      "result": "1 passed (exact joins, required applied_command, positive + recomputed negative colors)",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/static_evidence_verification.log",
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/static_evidence_verification.log",
       "status": "PASS"
     },
     {
-      "name": "true socket anomaly replay (Socket -> Core -> Gate -> Out)",
+      "name": "socket anomaly replay",
       "command": "pytest .../test_observation.py -q -k socket_anomaly -v",
       "environment": "local dimos venv + fake server over Unix socket",
       "exit_code": 0,
-      "result": "1 passed (protocol-valid same-capture different-bytes rejected; no Out publication)",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/socket_anomaly_replay.log",
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/socket_anomaly_replay.log",
       "status": "PASS"
     },
     {
-      "name": "readiness concurrency (paused gate + recording transport)",
+      "name": "readiness concurrency",
       "command": "pytest .../test_observation.py -q -k 'paused_gate or readiness' -v",
       "environment": "local dimos venv; no real motion",
       "exit_code": 0,
       "result": "2 passed",
-      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/readiness_concurrency.log",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/readiness_concurrency.log",
       "status": "PASS"
     },
     {
@@ -177,63 +187,33 @@
   ],
   "acceptance_checks": [
     {
-      "id": "B1",
-      "item": "Atomic record and production-path gate; readiness committed only after acceptance",
+      "id": "FIX-01",
+      "item": "Sticky per-id conflict semantics; metadata signatures; no last-write-wins; live/replay boundaries",
       "status": "PASS",
-      "evidence": "candidate/commit/reject; paused-gate command interleaving; socket anomaly replay"
+      "evidence": "tests A-D; observation.py signatures/conflict sets; explicit path strict"
     },
     {
-      "id": "B2",
-      "item": "Identity/clocks preserved; no fabricated fields",
+      "id": "FIX-02",
+      "item": "Hard consumed-ledger cap; dual-clock safe prune; capacity rejection; atomic concurrent take",
       "status": "PASS",
-      "evidence": "capture_id/source strings; core stale identity; static re-check"
+      "evidence": "tests E-G; observation.py capacity/prune; concurrent take"
     },
     {
-      "id": "B3",
-      "item": "RGB/hash/pose/TF/calibration bound atomically",
+      "id": "H",
+      "item": "ModelObservation CBOR round-trip preserves envelope and RGB bytes",
       "status": "PASS",
-      "evidence": "ModelObservation payload; binder; C02 and static joins"
+      "evidence": "test H"
     },
     {
-      "id": "B4",
-      "item": "RGB order verified; wrong order fails closed",
+      "id": "FROZEN",
+      "item": "R1/R2/R4, static evidence, protocol/server/native backend/control policy untouched",
       "status": "PASS",
-      "evidence": "positive projections; visible swap negatives; tool acceptance tests"
-    },
-    {
-      "id": "B5",
-      "item": "missing/stale/duplicate/out-of-order/cross-session/mismatched rejected",
-      "status": "PASS",
-      "evidence": "transport matrix + capture identity/regression + socket anomaly"
-    },
-    {
-      "id": "B6",
-      "item": "traceable atomic model-input interface",
-      "status": "PASS",
-      "evidence": "ModelObservation + binder identity/run-generation/consumption checks"
-    },
-    {
-      "id": "B7",
-      "item": "offline tests use C02 data first",
-      "status": "PASS",
-      "evidence": "331/331 joins; keyframe seq 4"
-    },
-    {
-      "id": "B8",
-      "item": "static evidence preserved; no nonzero velocity; validated",
-      "status": "PASS",
-      "evidence": "unchanged run/static; exact joins; required applied_command; color checks"
-    },
-    {
-      "id": "B9",
-      "item": "no protocol/control change, no model inference, scope guardrails",
-      "status": "PASS",
-      "evidence": "diff list; this report"
+      "evidence": "diff list; unchanged run/static; no wire/server/backend changes"
     }
   ],
   "artifacts": [
     "artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md",
-    "artifacts/vln_m3/m3_02b_observation_contract/logs_rework02/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/*",
     "artifacts/vln_m3/m3_02b_observation_contract/run/static/*",
     "artifacts/vln_m3/m3_02b_observation_contract/tools/*",
     "artifacts/vln_m3/m3_02b_observation_contract/execution_report.md",
@@ -241,9 +221,10 @@
     "docs/engineering/M3_02B_OBSERVATION_CONTRACT.md"
   ],
   "known_issues": [
-    "The v0.3.1 wire has no camera capture sequence or server publish timestamp; both are None with explicit sources.",
-    "No new live Isaac run or arm context was exercised; fake/recorded transports only. The preserved static run predates the sent-frame audit and is re-verified offline.",
-    "No model inference and no motion were performed; M3-02C/D remain separately authorized."
+    "No new Isaac live run or arm context; fake/recorded clocks and payloads only.",
+    "Preserved static data unchanged; its pre-rework send audit remains a documented legacy limitation.",
+    "Wire capture sequence/server publish time remain unavailable.",
+    "No model inference and no motion; M3-02C/D remain separately authorized."
   ],
   "blocked_items": [
     "M3-02C real model inference requires separate authorization and a recorded ActiveVLN rights position.",
