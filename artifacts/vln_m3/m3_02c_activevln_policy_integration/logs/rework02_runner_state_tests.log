@@ -1,4 +1,4 @@
-/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3864023 is still running
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3877274 is still running
   _warn("subprocess %s is still running" % self.pid,
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 [1m============================= test session starts ==============================[0m
@@ -17,16 +17,16 @@ dimos/navigation/experimental/active_vln/test_c03_runner_gate.py [32m.[0m[32m
 
 ============================= slowest 10 durations =============================
 0.04s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_first_ok_second_timeout_stops_third
-0.03s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_three_completed_responses_are_completed
-0.03s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_policy_parse_failure_is_policy_error
-0.02s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_request_exception_records_request_attempted
 0.02s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_three_requests_only_two_responses_is_partial
-0.02s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_preflight_failure_constructs_no_client
-0.02s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_failure_constructs_no_client
+0.02s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_policy_parse_failure_is_policy_error
+0.02s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_three_completed_responses_are_completed
 0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_all_begin_run_failures_are_not_completed
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_request_exception_records_request_attempted
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_preflight_failure_constructs_no_client
 0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-manifest]
-0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-cases3]
-[32m============================== [32m[1m49 passed[0m[32m in 1.28s[0m[32m ==============================[0m
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_template_is_not_an_authorization_and_fails_schema
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-rights]
+[32m============================== [32m[1m49 passed[0m[32m in 1.05s[0m[32m ==============================[0m
 
-[rework02] command: cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_c03_runner_gate.py -q
+[rework02] command: pytest test_c03_runner_gate.py -q
 [rework02] exit_code=0
