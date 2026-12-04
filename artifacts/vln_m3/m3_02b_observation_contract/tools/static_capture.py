@@ -136,6 +136,46 @@ def _swap_rb(raw: bytes, width: int, height: int) -> bytes:
     return array[:, :, ::-1].copy().tobytes()
 
 
+def acceptance_failures(summary: dict[str, Any], requested: int,
+                         save_frames: int) -> list[str]:
+    """The single acceptance rule for a static capture summary.
+
+    A pass requires the requested count, zero unexpected rejects, an actual
+    hello-only send audit, and for EVERY saved frame: visible red/blue/magenta
+    positives and visible red/blue negative-swap failures.
+    """
+    failures: list[str] = []
+    if summary.get("envelopes_accepted") != requested:
+        failures.append(
+            f"requested {requested} observations, got "
+            f"{summary.get('envelopes_accepted')}")
+    if summary.get("rejections") != 0:
+        failures.append(
+            f"unexpected rejections: {summary.get('rejections_by_reason')}")
+    if summary.get("frame_types_sent") != ["hello"]:
+        failures.append(
+            f"send audit is not hello-only: {summary.get('frame_types_sent')!r}")
+    checks = summary.get("color_checks") or []
+    if len(checks) < save_frames:
+        failures.append(
+            f"only {len(checks)} color-checked frames, expected {save_frames}")
+    for item in checks:
+        seq = item.get("observation_seq")
+        for name in ("red", "blue", "magenta"):
+            check = (item.get("checks") or {}).get(name, {})
+            if not check.get("visible"):
+                failures.append(f"color_not_visible:{seq}:{name}")
+            elif not check.get("dominant"):
+                failures.append(f"color_order_mismatch:{seq}:{name}")
+        for name in ("red", "blue"):
+            check = (item.get("negative_swapped") or {}).get(name, {})
+            if not check.get("visible"):
+                failures.append(f"negative_not_visible:{seq}:{name}")
+            elif check.get("dominant"):
+                failures.append(f"negative_swap_not_detected:{seq}:{name}")
+    return failures
+
+
 def capture(endpoint: str, out: Path, *, max_observations: int,
             timeout_s: float, save_frames: int) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
@@ -249,30 +289,9 @@ def capture(endpoint: str, out: Path, *, max_observations: int,
         summary["ended_at"] = time.time()
         summary["duration_s"] = summary["ended_at"] - summary["started_at"]
         summary["sent_non_hello"] = [t for t in sent_frames if t != "hello"]
-        color_ok = bool(color_results)
-        for item in color_results:
-            for check in item["checks"].values():
-                if check.get("visible") and not check.get("dominant"):
-                    color_ok = False
-            for name in ("red", "blue"):
-                check = item["negative_swapped"].get(name, {})
-                if check.get("visible") and check.get("dominant"):
-                    color_ok = False
-        summary["color_positive_and_negative_ok"] = color_ok
-        if summary["envelopes_accepted"] != max_observations:
-            summary["failures"].append(
-                f"requested {max_observations} observations, got "
-                f"{summary['envelopes_accepted']}")
-        if summary["rejections"] != 0:
-            summary["failures"].append(
-                f"unexpected rejections: {summary['rejections_by_reason']}")
-        if not color_ok:
-            summary["failures"].append("color positive/negative check failed")
-        if summary["sent_non_hello"]:
-            summary["failures"].append(
-                f"non-hello frames sent: {summary['sent_non_hello']}")
-        summary["status"] = (
-            "PASS" if not summary["failures"] else "FAIL")
+        failures = acceptance_failures(summary, max_observations, save_frames)
+        summary["failures"].extend(failures)
+        summary["status"] = "PASS" if not summary["failures"] else "FAIL"
         summary["envelope_sha256"] = [
             {"observation_seq": json.loads(line)["observation_seq"],
              "sha256": json.loads(line)["image_sha256"],

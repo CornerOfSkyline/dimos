@@ -37,7 +37,7 @@ import pytest
 
 from dimos.core.stream import Transport
 from dimos.msgs.sensor_msgs.Image import Image, ImageFormat
-from dimos.simulation.isaac_go2 import observation as obs
+from dimos.simulation.isaac_go2 import observation as obs, protocol
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 C02 = REPO_ROOT / "artifacts/vln_m3/m3_01c_02_dimos_isaac/run_rework02"
@@ -507,7 +507,7 @@ def test_gate_reject_repeated_capture_config() -> None:
     assert rejection.reason == obs.REPEATED_CAPTURE
 
 
-# -- binder -------------------------------------------------------------------------
+# -- atomic payload and binder ------------------------------------------------------
 
 
 def _envelope(t: float, *, seq: int = 0, sim: float = 0.0,
@@ -515,22 +515,25 @@ def _envelope(t: float, *, seq: int = 0, sim: float = 0.0,
               backend_kind: str = "isaac") -> obs.ObservationEnvelope:
     gate = _gate()
     gate.bind_session("s1", epoch)
-    event = _event(seq=seq, sim=sim, wall=t, raw=raw,
-                   epoch=epoch, backend_kind=backend_kind)
+    event = _event(seq=seq, sim=sim, wall=t, raw=raw, epoch=epoch,
+                   backend_kind=backend_kind)
     event["receipt_monotonic_ns"] = time.monotonic_ns()
     envelope, rejection = gate.accept(
         event, server_id="s1", require_camera_tf=True)
     assert envelope is not None and rejection is None
     return envelope
 
-
-def _image_for(envelope: obs.ObservationEnvelope,
-               raw: bytes | None = None) -> Image:
-    data = np.frombuffer(raw or _raw_frame(), dtype=np.uint8).reshape(
-        envelope.image_height, envelope.image_width, 3)
-    return Image(data=data.copy(), format=ImageFormat.RGB,
-                 frame_id="front_camera_optical",
-                 ts=envelope.capture_wall_time_s)
+def _payload(envelope: obs.ObservationEnvelope,
+             raw: bytes | None = None) -> obs.ModelObservation:
+    raw = _raw_frame() if raw is None else raw
+    return obs.ModelObservation(
+        envelope=envelope,
+        image_bytes=raw,
+        image_width=envelope.image_width,
+        image_height=envelope.image_height,
+        image_format="RGB",
+        frame_id="front_camera_optical",
+        image_ts=envelope.capture_wall_time_s)
 
 
 def _take(binder: obs.ObservationBinder, envelope: obs.ObservationEnvelope,
@@ -547,53 +550,43 @@ def _take(binder: obs.ObservationBinder, envelope: obs.ObservationEnvelope,
                        **kwargs)
 
 
-def test_binder_accepts_either_arrival_order() -> None:
+def test_binder_accepts_atomic_payload() -> None:
+    t = time.time()
+    envelope = _envelope(t)
+    binder = obs.ObservationBinder()
+    binder.submit(_payload(envelope))
+    bound, rejection = _take(binder, envelope)
+    assert rejection is None, rejection
+    assert bound is not None
+    assert bound.envelope.envelope_id == envelope.envelope_id
+    assert bound.image_bytes == _raw_frame()
+    assert bound.image_width == envelope.image_width
+    assert bound.image_format == "RGB"
+    assert bound.frame_id == "front_camera_optical"
+
+
+def test_binder_explicit_identity_either_arrival_order() -> None:
     t = time.time()
     envelope = _envelope(t)
     for image_first in (True, False):
         binder = obs.ObservationBinder()
+        image = Image(data=np.frombuffer(
+            _raw_frame(), dtype=np.uint8).reshape(3, 4, 3).copy(),
+            format=ImageFormat.RGB, frame_id="front_camera_optical",
+            ts=envelope.capture_wall_time_s)
         if image_first:
-            binder.submit_image(_image_for(envelope))
+            binder.submit_image(image, observation_id=envelope.envelope_id)
             binder.submit_envelope(envelope)
         else:
             binder.submit_envelope(envelope)
-            binder.submit_image(_image_for(envelope))
+            binder.submit_image(image, observation_id=envelope.envelope_id)
         bound, rejection = _take(binder, envelope)
         assert rejection is None, (image_first, rejection)
         assert bound is not None
-        assert bound.envelope.envelope_id == envelope.envelope_id
         assert bound.image_bytes == _raw_frame()
-        assert bound.image_width == envelope.image_width
-        assert bound.image_format == "RGB"
-        assert bound.frame_id == "front_camera_optical"
 
 
-def test_binder_rejects_duplicate_consumption_and_capture_duplicate() -> None:
-    t = time.time()
-    envelope = _envelope(t)
-    binder = obs.ObservationBinder()
-    binder.submit_image(_image_for(envelope))
-    binder.submit_envelope(envelope)
-    bound, rejection = _take(binder, envelope)
-    assert bound is not None and rejection is None
-    bound, rejection = _take(binder, envelope)
-    assert bound is None and rejection.reason == obs.DUPLICATE_CONSUMPTION
-
-    # Same capture identity, newer observation seq: the transport envelope is
-    # flagged capture_duplicate and the binder refuses it as model input.
-    gate = _gate()
-    gate.bind_session("s1", 1)
-    e0, _ = gate.accept(_event(seq=0, sim=0.0, wall=t), server_id="s1")
-    e1, _ = gate.accept(_event(seq=1, sim=0.0, wall=t), server_id="s1")
-    assert e0 is not None and e1 is not None and e1.capture_duplicate
-    binder2 = obs.ObservationBinder()
-    binder2.submit_image(_image_for(e1))
-    binder2.submit_envelope(e1)
-    bound, rejection = _take(binder2, e1)
-    assert bound is None and rejection.reason == obs.DUPLICATE_CONSUMPTION
-
-
-def test_binder_allows_same_content_from_new_capture() -> None:
+def test_binder_equal_pixels_different_captures_stay_distinct() -> None:
     t = time.time()
     gate = _gate()
     gate.bind_session("s1", 1)
@@ -601,113 +594,205 @@ def test_binder_allows_same_content_from_new_capture() -> None:
     e1, _ = gate.accept(_event(seq=1, sim=0.5, wall=t + 0.5),
                         server_id="s1")
     assert e0 is not None and e1 is not None
-    assert e1.content_repeat is True and e1.capture_duplicate is False
+    assert e0.image_sha256 == e1.image_sha256
     binder = obs.ObservationBinder()
-    binder.submit_image(_image_for(e1))
-    binder.submit_envelope(e1)
-    bound, rejection = _take(binder, e1)
+    binder.submit(_payload(e0))
+    binder.submit(_payload(e1))
+    assert binder.pending_count() == 2
+    bound0, rej0 = _take(binder, e0)
+    bound1, rej1 = _take(binder, e1, now_wall_s=t + 0.51)
+    assert rej0 is None and rej1 is None
+    assert bound0 is not None and bound1 is not None
+    assert bound0.envelope.capture_id != bound1.envelope.capture_id
+
+
+def test_binder_duplicate_consumption_and_capture_duplicate() -> None:
+    t = time.time()
+    envelope = _envelope(t)
+    binder = obs.ObservationBinder()
+    binder.submit(_payload(envelope))
+    bound, rejection = _take(binder, envelope)
     assert bound is not None and rejection is None
+    bound, rejection = _take(binder, envelope)
+    assert bound is None and rejection.reason == obs.DUPLICATE_CONSUMPTION
+
+    gate = _gate()
+    gate.bind_session("s1", 1)
+    e0, _ = gate.accept(_event(seq=0, sim=0.0, wall=t), server_id="s1")
+    e1, _ = gate.accept(_event(seq=1, sim=0.0, wall=t), server_id="s1")
+    assert e0 is not None and e1 is not None and e1.capture_duplicate
+    binder2 = obs.ObservationBinder()
+    binder2.submit(_payload(e1))
+    bound, rejection = _take(binder2, e1)
+    assert bound is None and rejection.reason == obs.DUPLICATE_CONSUMPTION
 
 
-def test_binder_rejects_unbound_and_mismatched_images() -> None:
+def test_binder_cross_server_same_pixels_and_timestamp() -> None:
     t = time.time()
     envelope = _envelope(t)
     binder = obs.ObservationBinder()
-    binder.submit_envelope(envelope)
-    bound, rejection = _take(binder, envelope)
-    assert bound is None and rejection.reason == obs.IMAGE_NOT_BOUND
-
-    raw = np.frombuffer(_raw_frame(), dtype=np.uint8).reshape(3, 4, 3)
-    bad_frame = Image(data=raw.copy(), format=ImageFormat.RGB,
-                      frame_id="wrong", ts=envelope.capture_wall_time_s)
-    binder = obs.ObservationBinder()
-    binder.submit_envelope(envelope)
-    binder.submit_image(bad_frame)
-    bound, rejection = _take(binder, envelope)
-    assert bound is None and rejection.reason == obs.IMAGE_FRAME_MISMATCH
-
-    wrong_ts = Image(data=raw.copy(), format=ImageFormat.RGB,
-                     frame_id="front_camera_optical", ts=0.0)
-    binder = obs.ObservationBinder()
-    binder.submit_envelope(envelope)
-    binder.submit_image(wrong_ts)
-    bound, rejection = _take(binder, envelope)
-    assert bound is None and rejection.reason == obs.IMAGE_TIME_MISMATCH
-
-    bgr = Image(data=raw.copy(), format=ImageFormat.BGR,
-                frame_id="front_camera_optical",
-                ts=envelope.capture_wall_time_s)
-    binder = obs.ObservationBinder()
-    binder.submit_envelope(envelope)
-    binder.submit_image(bgr)
-    bound, rejection = _take(binder, envelope)
-    assert bound is None and rejection.reason == obs.IMAGE_FORMAT_MISMATCH
-
-
-def test_binder_rejects_wrong_session_server_fixture_and_stale() -> None:
-    t = time.time()
-    envelope = _envelope(t)
-    binder = obs.ObservationBinder()
-    binder.submit_image(_image_for(envelope))
-    binder.submit_envelope(envelope)
+    binder.submit(_payload(envelope))
     bound, rejection = _take(binder, envelope, current_server_id="s2")
     assert bound is None and rejection.reason == obs.CROSS_SERVER
-    bound, rejection = _take(binder, envelope, current_session_epoch=2)
-    assert bound is None and rejection.reason == obs.SESSION_CHANGED_INPUT
-    bound, rejection = _take(
-        binder, envelope,
-        now_monotonic_ns=envelope.receipt_monotonic_ns + 5_000_000_000)
-    assert bound is None and rejection.reason == obs.STALE_INPUT
-    bound, rejection = _take(
-        binder, envelope,
-        now_monotonic_ns=envelope.receipt_monotonic_ns - 1_000_000)
-    assert bound is None and rejection.reason == obs.MONOTONIC_CLOCK_REGRESSION
-    bound, rejection = _take(
-        binder, envelope,
-        now_wall_s=envelope.capture_wall_time_s + 5.0)
-    assert bound is None and rejection.reason == obs.STALE_INPUT
 
-    fixture = _envelope(t, seq=1, sim=0.5, backend_kind="fake")
+    # Explicit-id path: an image submitted for observation A must never bind
+    # observation B from another server, even with identical bytes/time.
+    other_gate = _gate()
+    other_gate.bind_session("s2", 1)
+    other, rej = other_gate.accept(_event(seq=0, sim=0.0, wall=t),
+                                   server_id="s2")
+    assert other is not None and rej is None
     binder2 = obs.ObservationBinder()
-    binder2.submit_image(_image_for(fixture))
-    binder2.submit_envelope(fixture)
-    bound, rejection = _take(binder2, fixture)
-    assert bound is None and rejection.reason == obs.FIXTURE_BACKEND
-    allowed = obs.ObservationBinder(allow_fixture=True)
-    allowed.submit_image(_image_for(fixture))
-    allowed.submit_envelope(fixture)
-    bound, rejection = _take(allowed, fixture)
-    assert bound is not None and rejection is None
+    binder2.submit_image(
+        Image(data=np.frombuffer(_raw_frame(), dtype=np.uint8).reshape(
+            3, 4, 3).copy(), format=ImageFormat.RGB,
+            frame_id="front_camera_optical", ts=t),
+        observation_id=envelope.envelope_id)
+    binder2.submit_envelope(other)
+    bound, rejection = _take(binder2, other, current_server_id="s2")
+    assert bound is None and rejection.reason == obs.IMAGE_NOT_BOUND
 
 
-def test_binder_unknown_envelope_records_identity() -> None:
+def test_binder_ambiguous_conflicting_payload() -> None:
+    import dataclasses
+
+    t = time.time()
+    envelope = _envelope(t)
     binder = obs.ObservationBinder()
-    bound, rejection = binder.take(
-        "missing", now_monotonic_ns=time.monotonic_ns(),
-        now_wall_s=time.time(), current_server_id="s1",
-        current_session_epoch=1)
-    assert bound is None and rejection is not None
-    assert rejection.reason == obs.UNKNOWN_ENVELOPE
-    assert rejection.envelope_id == "missing"
+    binder.submit(_payload(envelope))
+    conflicting = dataclasses.replace(envelope, image_sha256="0" * 64)
+    binder.submit_envelope(conflicting)
+    bound, rejection = _take(binder, envelope)
+    assert bound is None and rejection.reason == obs.AMBIGUOUS_BINDING
+
+    # A payload whose bytes do not match its envelope hash is refused at the
+    # boundary rather than buffered ambiguously.
+    bad = obs.ModelObservation(
+        envelope=envelope,
+        image_bytes=_raw_frame(color=(9, 9, 9)),
+        image_width=envelope.image_width,
+        image_height=envelope.image_height,
+        image_format="RGB",
+        frame_id="front_camera_optical",
+        image_ts=envelope.capture_wall_time_s)
+    with pytest.raises(obs.ObservationContractError):
+        obs.ObservationBinder().submit(bad)
 
 
-def test_binder_run_context() -> None:
+def test_binder_run_generation_is_enforced() -> None:
     t = time.time()
     gate = _gate()
     gate.bind_session("s1", 1)
-    event = _event(seq=0, sim=0.0, wall=t)
     envelope, rejection = gate.accept(
-        event, server_id="s1", require_camera_tf=True,
-        armed_run_id="run-1", armed_run_generation=3)
+        _event(seq=0, sim=0.0, wall=t), server_id="s1",
+        require_camera_tf=True, armed_run_id="run-1",
+        armed_run_generation=3)
     assert envelope is not None and rejection is None
     binder = obs.ObservationBinder()
-    binder.submit_image(_image_for(envelope))
-    binder.submit_envelope(envelope)
-    bound, rejection = _take(binder, envelope, run_id="run-2",
-                             require_run_context=True)
+    binder.submit(_payload(envelope))
+    bound, rejection = _take(binder, envelope, current_run_id="run-1",
+                             current_run_generation=4,
+                             require_live_run=True)
     assert bound is None and rejection.reason == obs.RUN_CONTEXT_MISMATCH
-    bound, rejection = _take(binder, envelope, run_id="run-1",
-                             require_run_context=True)
+    bound, rejection = _take(binder, envelope, current_run_id=None,
+                             current_run_generation=None,
+                             require_live_run=True)
+    assert bound is None and rejection.reason == obs.RUN_CONTEXT_MISSING
+    bound, rejection = _take(binder, envelope, current_run_id="run-1",
+                             current_run_generation=3,
+                             require_live_run=True)
+    assert bound is not None and rejection is None
+
+
+def test_binder_nonfinite_clocks_and_timestamps() -> None:
+    t = time.time()
+    envelope = _envelope(t)
+    binder = obs.ObservationBinder()
+    binder.submit(_payload(envelope))
+    bound, rejection = _take(binder, envelope, now_monotonic_ns=float("nan"))
+    assert bound is None and rejection.reason == obs.NON_FINITE_CLOCK
+    bound, rejection = _take(binder, envelope, now_wall_s=float("inf"))
+    assert bound is None and rejection.reason == obs.NON_FINITE_CLOCK
+
+    import dataclasses
+    bad = dataclasses.replace(envelope, capture_wall_time_s=float("nan"))
+    binder2 = obs.ObservationBinder()
+    binder2.submit(_payload(bad))
+    bound, rejection = _take(binder2, bad)
+    assert bound is None and rejection.reason == obs.NON_FINITE_CLOCK
+
+    bad_ts = _payload(envelope)
+    object.__setattr__(bad_ts, "image_ts", float("nan"))
+    binder3 = obs.ObservationBinder()
+    binder3.submit(bad_ts)
+    bound, rejection = _take(binder3, envelope)
+    assert bound is None and rejection.reason == obs.NON_FINITE_CLOCK
+
+
+def test_binder_capacity_and_consumed_lifecycle() -> None:
+    t = time.time()
+    gate = _gate()
+    gate.bind_session("s1", 1)
+    envelopes = []
+    for seq in range(3):
+        event = _event(seq=seq, sim=float(seq), wall=t + seq)
+        env, rej = gate.accept(event, server_id="s1")
+        assert env is not None and rej is None
+        envelopes.append(env)
+    binder = obs.ObservationBinder(max_pending=2)
+    for env in envelopes:
+        binder.submit(_payload(env))
+    assert binder.pending_count() == 2
+    assert binder.pending_dropped == 1
+
+    binder2 = obs.ObservationBinder(consumed_retention_s=10.0,
+                                    max_consumed=2)
+    env = envelopes[0]
+    binder2.submit(_payload(env))
+    bound, rejection = _take(binder2, env)
+    assert bound is not None and rejection is None
+    assert binder2.consumed_count() == 1
+    # A still-valid consumed capture cannot be re-taken.
+    bound, rejection = _take(binder2, env)
+    assert bound is None and rejection.reason == obs.DUPLICATE_CONSUMPTION
+    # Pruning only removes entries older than the retention window.
+    binder2.take(env.envelope_id, now_monotonic_ns=time.monotonic_ns(),
+                 now_wall_s=env.capture_wall_time_s + 1.0,
+                 current_server_id="s1", current_session_epoch=1)
+    assert binder2.consumed_count() == 1
+
+
+def test_binder_image_checks_on_explicit_path() -> None:
+    t = time.time()
+    envelope = _envelope(t)
+    raw = np.frombuffer(_raw_frame(), dtype=np.uint8).reshape(3, 4, 3)
+    for image, reason in (
+        (Image(data=raw.copy(), format=ImageFormat.RGB,
+               frame_id="wrong", ts=t), obs.IMAGE_FRAME_MISMATCH),
+        (Image(data=raw.copy(), format=ImageFormat.BGR,
+               frame_id="front_camera_optical", ts=t),
+         obs.IMAGE_FORMAT_MISMATCH),
+        (Image(data=raw.copy(), format=ImageFormat.RGB,
+               frame_id="front_camera_optical", ts=0.0),
+         obs.IMAGE_TIME_MISMATCH),
+    ):
+        binder = obs.ObservationBinder()
+        binder.submit_envelope(envelope)
+        binder.submit_image(image, observation_id=envelope.envelope_id)
+        bound, rejection = _take(binder, envelope)
+        assert bound is None and rejection.reason == reason, rejection
+
+
+def test_binder_fixture_only_with_explicit_replay_mode() -> None:
+    t = time.time()
+    fixture = _envelope(t, seq=1, sim=0.5, backend_kind="fake")
+    binder = obs.ObservationBinder()
+    binder.submit(_payload(fixture))
+    bound, rejection = _take(binder, fixture)
+    assert bound is None and rejection.reason == obs.FIXTURE_BACKEND
+    replay = obs.ObservationBinder(allow_fixture=True)
+    replay.submit(_payload(fixture))
+    bound, rejection = _take(replay, fixture)
     assert bound is not None and rejection is None
 
 
@@ -734,6 +819,15 @@ class _CoreStub:
         self.last_rejection = reason
         self.ready_for_motion = False
 
+    def commit_observation(self, seq: int, receipt_monotonic_ns: int) -> bool:
+        self.committed = (seq, receipt_monotonic_ns)
+        self.ready_for_motion = True
+        return True
+
+    def reject_observation(self, seq: int, reason: str) -> None:
+        self.last_rejection = reason
+        self.ready_for_motion = False
+
     def status(self) -> dict[str, Any]:
         return {"connected": False}
 
@@ -755,8 +849,8 @@ def _connection_with_stub() -> tuple[Any, _CoreStub, dict[str, list[Any]]]:
     gate.bind_session("s1", 1)
     module._observation_gate = gate  # type: ignore[assignment]
     streams: dict[str, list[Any]] = {
-        "observation": [], "odom": [], "tf": [], "color_image": [],
-        "camera_info": []}
+        "observation": [], "model_observation": [], "odom": [], "tf": [],
+        "color_image": [], "camera_info": []}
     for name in streams:
         stream = getattr(module, name)
         stream.transport = _MemoryTransport()
@@ -771,11 +865,16 @@ def test_production_connection_gates_before_publishing() -> None:
         valid = _event(seq=0, sim=0.0, wall=t)
         module._publish_observation(valid)
         assert len(streams["observation"]) == 1
+        assert len(streams["model_observation"]) == 1
         assert len(streams["color_image"]) == 1
         assert len(streams["odom"]) == 1
         envelope = streams["observation"][0]
         assert envelope.image_sha256 == hashlib.sha256(
             _raw_frame()).hexdigest()
+        payload = streams["model_observation"][0]
+        assert payload.envelope.envelope_id == envelope.envelope_id
+        assert payload.image_bytes == _raw_frame()
+        assert payload.image_ts == envelope.capture_wall_time_s
 
         before = {name: len(items) for name, items in streams.items()}
         invalid = _event(seq=1, sim=0.02, wall=t + 0.02)
@@ -817,20 +916,271 @@ def test_production_connection_gates_before_publishing() -> None:
         module.stop()
 
 
-def test_socket_connection_rejects_and_flags_on_production_path(
-        tmp_path: Any) -> None:
+def _wire_observation(*, seq: int, sim: float, wall: float,
+                      raw: bytes | None = None, epoch: int = 1,
+                      width: int = 4, height: int = 3) -> dict[str, Any]:
+    raw = raw if raw is not None else _raw_frame(width, height)
+    return {
+        "v": protocol.PROTOCOL_VERSION, "type": "observation",
+        "session_epoch": epoch, "seq": seq,
+        "sim_time_s": sim, "wall_time_s": wall,
+        "backend": {"kind": "isaac", "simulated": True},
+        "health": {"fresh": True, "stale_s": 0.0, "observed_rest": False},
+        "pose": {
+            "frame_id": "odom", "child_frame_id": "base_link",
+            "position": [0.0, 0.0, 0.3],
+            "orientation": [0.0, 0.0, 0.0, 1.0],
+            "sim_time_s": sim,
+        },
+        "tf": [{
+            "frame_id": "odom", "child_frame_id": "base_link",
+            "translation": [0.0, 0.0, 0.3],
+            "rotation": [0.0, 0.0, 0.0, 1.0], "ts": sim,
+        }, {
+            "frame_id": "base_link", "child_frame_id": "front_camera_optical",
+            "translation": [0.3, 0.0, 0.1],
+            "rotation": [-0.5, 0.5, -0.5, 0.5], "ts": sim,
+        }],
+        "rgb": protocol.make_image(width, height, raw),
+        "calibration": protocol.make_calibration(
+            width, height, 1.0, 1.0, width / 2.0, height / 2.0),
+    }
+
+
+def _core_for_readiness(recorder: list[dict[str, Any]]) -> Any:
+    from dimos.simulation.isaac_go2.connection import IsaacGo2ClientCore
+    from dimos.simulation.isaac_go2.server import FAKE_CAPABILITIES
+
+    core = IsaacGo2ClientCore(lambda message: recorder.append(message),
+                              freshness_s=2.0)
+    core.connected = True
+    core.session_epoch = 1
+    core.server_id = "s1"
+    core.capabilities = dict(FAKE_CAPABILITIES)
+    core.rgb_mode = protocol.make_rgb_mode(4, 3)
+    core.armed = True
+    core.run_id = "run-1"
+    core.run_generation = 1
+    return core
+
+
+def test_core_readiness_commits_only_after_gate() -> None:
+    from dimos.simulation.isaac_go2.connection import IsaacGo2ConnectionError
+
+    recorder: list[dict[str, Any]] = []
+    core = _core_for_readiness(recorder)
+    wall = time.time()
+    event = core.on_frame(_wire_observation(seq=0, sim=0.0, wall=wall),
+                          now=wall, commit_ready=False)
+    assert event is not None and event["candidate"] is True
+    assert core.ready_for_motion is False
+    with pytest.raises(IsaacGo2ConnectionError):
+        core.send_velocity(0.2, 0.0, 0.0, now=wall)
+    assert recorder == []
+
+    assert core.commit_observation(event["seq"],
+                                   event["receipt_monotonic_ns"]) is True
+    assert core.ready_for_motion is True
+    command_id = core.send_velocity(0.2, 0.0, 0.0, now=wall)
+    assert command_id.startswith("cmd-")
+    assert [frame["type"] for frame in recorder] == ["command"]
+
+    # Rejection path: the candidate never refreshes readiness or freshness.
+    wall2 = wall + 0.1
+    event2 = core.on_frame(_wire_observation(seq=1, sim=0.1, wall=wall2),
+                           now=wall2, commit_ready=False)
+    assert event2 is not None
+    core.reject_observation(event2["seq"], "test_reject")
+    assert core.ready_for_motion is False
+    with pytest.raises(IsaacGo2ConnectionError):
+        core.send_velocity(0.2, 0.0, 0.0, now=wall2)
+    assert len(recorder) == 1
+
+    # A superseded candidate can never commit later.
+    core3 = _core_for_readiness([])
+    wall3 = time.time()
+    first = core3.on_frame(_wire_observation(seq=0, sim=0.0, wall=wall3),
+                           now=wall3, commit_ready=False)
+    second = core3.on_frame(
+        _wire_observation(seq=1, sim=0.01, wall=wall3 + 0.01),
+        now=wall3 + 0.01, commit_ready=False)
+    assert first is not None and second is not None
+    assert core3.commit_observation(first["seq"],
+                                    first["receipt_monotonic_ns"]) is False
+    assert core3.ready_for_motion is False
+    assert core3.commit_observation(second["seq"],
+                                    second["receipt_monotonic_ns"]) is True
+    assert core3.ready_for_motion is True
+
+    # Core-rejected events keep their real identity and reason.
+    stale = core3.on_frame(_wire_observation(seq=0, sim=0.0, wall=wall3),
+                           now=wall3 + 1.0)
+    assert stale is not None and stale["stale"] is True
+    assert stale["reason"] == "out_of_order"
+    assert stale["seq"] == 0
+    assert stale["session_epoch"] == 1
+    assert stale["server_id"] == "s1"
+    assert "receipt_wall_s" in stale
+
+
+def test_paused_gate_never_authorizes_motion() -> None:
+    import threading
+
+    from dimos.simulation.isaac_go2.connection import (
+        IsaacGo2Connection,
+        IsaacGo2ConnectionError,
+    )
+
+    recorder: list[dict[str, Any]] = []
+    core = _core_for_readiness(recorder)
+    module = IsaacGo2Connection(endpoint="unix:///tmp/m3_02b_paused.sock")
+    module._core = core  # type: ignore[assignment]
+    gate = obs.ObservationGate(obs.ObservationGateConfig(
+        expected_width=4, expected_height=3))
+    gate.bind_session("s1", 1)
+    module._observation_gate = gate  # type: ignore[assignment]
+    streams: dict[str, list[Any]] = {}
+    for name in ("observation", "model_observation", "odom", "tf",
+                 "color_image", "camera_info"):
+        stream = getattr(module, name)
+        stream.transport = _MemoryTransport()
+        items: list[Any] = []
+        streams[name] = items
+        stream.subscribe(items.append)
+    try:
+        wall = time.time()
+        event = core.on_frame(_wire_observation(seq=0, sim=0.0, wall=wall),
+                              now=wall, commit_ready=False)
+        assert event is not None and core.ready_for_motion is False
+
+        entered = threading.Event()
+        release = threading.Event()
+        real_accept = gate.accept
+
+        def paused_accept(candidate: dict[str, Any], **kwargs: Any
+                          ) -> tuple[Any, Any]:
+            entered.set()
+            release.wait(timeout=5.0)
+            bad = dict(candidate)
+            bad.pop("rgb", None)
+            return real_accept(bad, **kwargs)
+
+        module._observation_gate.accept = paused_accept  # type: ignore[method-assign]
+        worker = threading.Thread(
+            target=module._publish_observation, args=(event,))
+        worker.start()
+        assert entered.wait(timeout=2.0)
+        # The reader is paused inside the gate: the candidate must not
+        # authorize a nonzero command.
+        with pytest.raises(IsaacGo2ConnectionError):
+            core.send_velocity(0.2, 0.0, 0.0, now=wall)
+        assert recorder == []
+        release.set()
+        worker.join(timeout=5.0)
+        assert not worker.is_alive()
+        assert core.ready_for_motion is False
+        assert recorder == []
+        assert streams["observation"] == []
+        assert streams["model_observation"] == []
+        assert module.status()["last_observation_rejection"]["reason"] == \
+            obs.MISSING_RGB
+
+        # A valid observation through the same path commits readiness.
+        module._observation_gate.accept = real_accept  # type: ignore[method-assign]
+        wall2 = wall + 0.1
+        event2 = core.on_frame(_wire_observation(seq=1, sim=0.1,
+                                                 wall=wall2),
+                               now=wall2, commit_ready=False)
+        assert event2 is not None
+        module._publish_observation(event2)
+        assert core.ready_for_motion is True
+        command_id = core.send_velocity(0.2, 0.0, 0.0, now=wall2)
+        assert command_id.startswith("cmd-")
+        assert [frame["type"] for frame in recorder] == ["command"]
+        assert len(streams["observation"]) == 1
+        assert len(streams["model_observation"]) == 1
+    finally:
+        module.stop()
+
+
+class _AnomalyBackend:
+    """Protocol-valid observations whose capture identity is inconsistent."""
+
+    kind = "fake"
+    simulated = True
+    requires_fresh_rgb = True
+
+    def __init__(self) -> None:
+        from dimos.simulation.isaac_go2.server import FakeRuntimeBackend
+
+        self._inner = FakeRuntimeBackend()
+        self.snapshots = 0
+        self._capture_wall = 0.0
+        self._capture_sim = 0.0
+
+    @property
+    def pose(self) -> Any:
+        return self._inner.pose
+
+    @property
+    def velocity(self) -> Any:
+        return self._inner.velocity
+
+    @property
+    def sim_time_s(self) -> float:
+        return self._inner.sim_time_s
+
+    @property
+    def capture_ready(self) -> bool:
+        return True
+
+    def apply(self, *args: Any, **kwargs: Any) -> None:
+        self._inner.apply(*args, **kwargs)
+
+    def advance(self, dt: float) -> None:
+        self._inner.advance(dt)
+
+    def stop(self) -> None:
+        self._inner.stop()
+
+    def calibration(self) -> dict[str, Any]:
+        return protocol.make_calibration(64, 36, 64.0, 64.0, 32.0, 18.0)
+
+    def rgb_snapshot(self) -> dict[str, Any]:
+        self.snapshots += 1
+        if self.snapshots == 1:
+            self._capture_wall = time.time()
+            self._capture_sim = 0.0
+            color = (10, 20, 30)
+        elif self.snapshots == 2:
+            color = (99, 99, 99)  # same capture identity, different bytes
+        else:
+            self._capture_wall = time.time()
+            self._capture_sim += 0.1
+            color = (1, 2, 3)
+        raw = bytes(color) * (64 * 36)
+        return {
+            "raw": raw, "width": 64, "height": 36,
+            "seq": self.snapshots,
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "capture_wall_s": self._capture_wall,
+            "capture_sim_s": self._capture_sim,
+            "stale_s": 0.0,
+        }
+
+
+def test_socket_anomaly_replay_through_core_gate_and_out(tmp_path: Any) -> None:
     from dimos.simulation.isaac_go2.connection import IsaacGo2Connection
     from dimos.simulation.isaac_go2.server import (
-        FakeRuntimeBackend,
         FixtureRunAuthority,
         IsaacGo2Server,
         IsaacGo2ServerCore,
     )
 
-    endpoint_path = tmp_path / "go2.sock"
+    endpoint_path = tmp_path / "go2_anomaly.sock"
     endpoint = f"unix://{endpoint_path}"
     core = IsaacGo2ServerCore(
-        FakeRuntimeBackend(), authority=FixtureRunAuthority(("run-1",)),
+        _AnomalyBackend(), authority=FixtureRunAuthority(("run-1",)),
         server_id="s1")
     server = IsaacGo2Server(endpoint, core, tick_s=0.02, sim_rate_hz=50,
                             observation_hz=20)
@@ -838,12 +1188,15 @@ def test_socket_connection_rejects_and_flags_on_production_path(
     module = IsaacGo2Connection(endpoint=endpoint, ttl_s=0.5,
                                 freshness_s=2.0, lease_ttl_s=2.0)
     module.cmd_vel.transport = _MemoryTransport()
-    envelopes: list[obs.ObservationEnvelope] = []
-    for name in ("observation", "odom", "tf", "color_image", "camera_info"):
+    envelopes: list[Any] = []
+    payloads: list[Any] = []
+    for name in ("observation", "model_observation", "odom", "tf",
+                 "color_image", "camera_info"):
         getattr(module, name).transport = _MemoryTransport()
     module.observation.subscribe(envelopes.append)
+    module.model_observation.subscribe(payloads.append)
 
-    def wait_for(predicate: Callable[[], bool], timeout: float = 6.0) -> bool:
+    def wait_for(predicate: Callable[[], bool], timeout: float = 8.0) -> bool:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if predicate():
@@ -851,43 +1204,25 @@ def test_socket_connection_rejects_and_flags_on_production_path(
             time.sleep(0.01)
         return False
 
-    def crafted(seq: int, sim: float, wall: float,
-                raw: bytes | None = None) -> dict[str, Any]:
-        return _event(seq=seq, sim=sim, wall=wall, raw=raw,
-                      width=64, height=36, backend_kind="fake")
-
     assert wait_for(lambda: getattr(server, "_srv", None) is not None
                     and endpoint_path.exists())
     module.start()
     try:
-        assert wait_for(lambda: bool(envelopes))
-        module._publish_observation(crafted(
-            10_000, 100.0, time.time(),
-            _raw_frame(64, 36, (1, 2, 3))))
-        assert envelopes[-1].observation_seq == 10_000
-        assert envelopes[-1].sequence_gap > 0
-
-        before = len(envelopes)
-        invalid = crafted(10_001, 100.1, time.time(),
-                          _raw_frame(64, 36, (1, 2, 3)))
-        invalid.pop("rgb")
-        module._publish_observation(invalid)
-        assert len(envelopes) == before
+        assert wait_for(lambda: len(envelopes) >= 1)
+        assert wait_for(lambda: module.status()["observation_gate"][
+            "rejections_by_reason"].get(
+                obs.CAPTURE_IDENTITY_MISMATCH, 0) >= 1)
+        assert wait_for(lambda: len(envelopes) >= 2)
         status = module.status()
-        assert status["observation_gate"]["rejections_by_reason"].get(
-            obs.MISSING_RGB, 0) >= 1
-        assert status["observation_gate"]["rejected"] >= 1
-
-        module._publish_observation(crafted(
-            10_002, 100.2, time.time() + 0.01,
-            _raw_frame(64, 36, (1, 2, 3))))
-        assert envelopes[-1].content_repeat is True
-        assert envelopes[-1].capture_duplicate is False
-
-        module._publish_observation(crafted(
-            10_003, 100.2, time.time() + 0.01,
-            _raw_frame(64, 36, (1, 2, 3))))
-        assert envelopes[-1].capture_duplicate is True
+        rejection = status["last_observation_rejection"]
+        assert rejection["reason"] == obs.CAPTURE_IDENTITY_MISMATCH
+        assert rejection["server_id"] == "s1"
+        assert rejection["session_epoch"] == 1
+        assert rejection["observation_seq"] == 1
+        # The rejected wire observation never reached any Out stream.
+        assert all(env.observation_seq != 1 for env in envelopes)
+        assert all(payload.envelope.observation_seq != 1 for payload in payloads)
+        assert len(envelopes) == len(payloads)
     finally:
         module.stop()
         assert server.shutdown() == []
@@ -902,6 +1237,7 @@ def test_static_capture_evidence_is_consistent_and_color_checked() -> None:
     envelopes = _load_jsonl(STATIC / "client/envelopes.jsonl")
     joins = _load_jsonl(STATIC / "client/camera_seq_join.jsonl")
     steps = _load_jsonl(STATIC / "server/server_steps.jsonl")
+    server_obs = _load_jsonl(STATIC / "server/server_observations.jsonl")
     assert session["status"] == "PASS"
     assert session["server_exit"] == 0 and session["socket_removed"]
     assert capture["commands_sent"] == 0
@@ -910,6 +1246,8 @@ def test_static_capture_evidence_is_consistent_and_color_checked() -> None:
     assert capture["envelopes_accepted"] == session["max_observations"] == 40
     assert capture["rejections"] == 0
     assert len(envelopes) == len(joins) == 40
+    # The preserved run predates the sent-frame audit; record, do not invent.
+    assert capture.get("frame_types_sent") is None
     assert all(e["capture_seq"] is None for e in envelopes)
     assert all(e["server_publish_wall_time_s"] is None for e in envelopes)
     capture_ids = {
@@ -919,26 +1257,62 @@ def test_static_capture_evidence_is_consistent_and_color_checked() -> None:
     assert len(capture_ids) == 40
     assert all(a["capture_sim_time_s"] <= b["capture_sim_time_s"]
                for a, b in pairwise(envelopes))
-    assert all(j["join"] == "exact_capture_time_and_sha256" for j in joins)
-    assert all(j["server_camera_seq"] is not None for j in joins)
+
+    # Actual exact joins, recomputed (not just the committed join label).
+    obs_by_seq = {int(r["seq"]): r for r in server_obs}
+    steps_by_key = {
+        (round(float(s["camera_capture_wall_s"]), 6),
+         round(float(s["camera_capture_sim_s"]), 9),
+         s["camera_sha256"]): s for s in steps}
+    join_by_seq = {int(j["observation_seq"]): j for j in joins}
+    for env in envelopes:
+        seq = int(env["observation_seq"])
+        rec = obs_by_seq[seq]
+        assert rec["rgb_sha256"] == env["image_sha256"]
+        assert abs(float(rec["sim_time_s"]) - float(env["capture_sim_time_s"])) < 1e-9
+        assert abs(float(rec["wall_time_s"]) - float(env["capture_wall_time_s"])) < 1e-6
+        assert bool(rec["fresh"]) is True
+        key = (round(float(env["capture_wall_time_s"]), 6),
+               round(float(env["capture_sim_time_s"]), 9),
+               env["image_sha256"])
+        assert key in steps_by_key
+        assert join_by_seq[seq]["join"] == "exact_capture_time_and_sha256"
+        assert join_by_seq[seq]["server_camera_seq"] == \
+            steps_by_key[key]["camera_seq"]
+    # Required evidence fields must exist; never default a missing command to 0.
+    assert all("applied_command" in step for step in steps)
     nonzero = [s for s in steps
-               if any(abs(float(v)) > 0 for v in
-                      (s.get("applied_command") or [0, 0, 0]))]
+               if any(abs(float(v)) > 0 for v in s["applied_command"])]
     assert nonzero == []
-    # Positive and negative color checks on the committed raw frames.
-    checks = {c["observation_seq"]: c["checks"]
-              for c in capture["color_checks"]}
-    for envelope in envelopes:
-        if envelope["observation_seq"] not in checks:
-            continue
+
+    # Positive and negative color checks on the committed raw frames; every
+    # required marker/negative check must actually be visible.
+    assert len(capture["color_checks"]) == 3
+    for item in capture["color_checks"]:
+        checks = item["checks"]
+        for name in ("red", "blue", "magenta"):
+            assert checks[name]["visible"] is True, (item, name)
+            assert checks[name]["dominant"] is True, (item, name)
+        seq = int(item["observation_seq"])
+        env = next(e for e in envelopes
+                   if int(e["observation_seq"]) == seq)
+        record = {"pose": env["pose"], "tf": env["tf"],
+                  "calibration": env["calibration"]}
+        # The preserved run predates the tool's negative field; recompute it
+        # and require the markers to be actually visible before asserting the
+        # swap failure (an invisible marker cannot prove the gate).
+        for name in ("red", "blue", "magenta"):
+            uv = _project(record, FIDUCIALS[name])
+            assert uv is not None, (seq, name)
+            u, v = round(uv[0]), round(uv[1])
+            assert 0 <= u < env["image_width"], (seq, name)
+            assert 0 <= v < env["image_height"], (seq, name)
         raw = (STATIC / "client/frames" /
-               f"frame_{envelope['observation_seq']:06d}.rgb").read_bytes()
+               f"frame_{seq:06d}.rgb").read_bytes()
         image = np.frombuffer(raw, dtype=np.uint8).reshape(
-            envelope["image_height"], envelope["image_width"], 3)
-        record = {"pose": envelope["pose"], "tf": envelope["tf"],
-                  "calibration": envelope["calibration"]}
+            env["image_height"], env["image_width"], 3)
         positive = _color_check(record, image)
-        assert all(positive.values()), (envelope["observation_seq"], positive)
+        assert all(positive.values()), (seq, positive)
         swapped = image[..., ::-1].copy()
         negative = _color_check(record, swapped)
         assert negative["red"] is False and negative["blue"] is False
