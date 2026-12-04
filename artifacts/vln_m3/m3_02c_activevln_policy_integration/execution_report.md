@@ -181,7 +181,7 @@ and metadata. Fake-client unit tests remain.
 
 - `dimos/dimos/navigation/experimental/active_vln/fixture_loader.py` — loader
   with source schema/1 → derived schema/2 mapping, original identity and
-  evidence Git SHA (`a6fc6fe…`)/paths, replay clock derived only from the
+  evidence Git SHA (`735518e…`)/paths, replay clock derived only from the
   original capture/receipt clocks.
 - `dimos/dimos/navigation/experimental/active_vln/c03_fixture_inference.py` —
   gated real inference entry reusing the same loader and adapter.

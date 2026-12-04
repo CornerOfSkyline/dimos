@@ -181,6 +181,10 @@ def test_loader_preserves_original_identity_and_maps_derivation() -> None:
             fixture_loader.SOURCE_EVIDENCE_GIT_SHA
         assert mapping["evidence_git_sha"] == \
             _manifest()["evidence_git_sha"]
+        assert mapping["evidence_report_git_sha"] == \
+            fixture_loader.SOURCE_EVIDENCE_REPORT_GIT_SHA
+        assert mapping["evidence_report_git_sha"] == \
+            _manifest()["evidence_report_git_sha"]
         assert mapping["evidence_static_root"] == \
             "artifacts/vln_m3/m3_02b_observation_contract/run/static"
         assert mapping["evidence_report"] == \

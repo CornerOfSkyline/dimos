@@ -135,7 +135,7 @@ observation id (for rejected bindings) and error detail. The JSON schema is
 `m3_02b.observation/1` static run. It verifies the retained raw RGB SHA-256,
 the original envelope ID, server ID, session epoch, observation seq, capture
 wall/sim, receipt wall/monotonic, client publish clock and the evidence Git
-SHA/paths (`a6fc6fe…`, M3-02B static run). It derives a schema `/2`
+SHA/paths (`735518e…`, M3-02B static run). It derives a schema `/2`
 `ObservationEnvelope`/`ModelObservation` and records both the source and
 derived envelope/capture IDs plus an explicit replay clock. It never invents
 a server id (`static-c03` is not used) and never substitutes current time for

@@ -87,8 +87,9 @@
     "clock_domain": "replay",
     "rule": "scheduler now = source capture_wall + 0.01 s; monotonic now = source receipt_monotonic_ns + 1,000,000 ns; no current time"
   },
-  "evidence_git_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
-  "evidence_git_note": "M3-02B-REWORK-03 implementation head that produced the preserved static run; static evidence unchanged by M3-02C.",
+  "evidence_git_sha": "735518e45d279c65af60cd607228da1f522a237a",
+  "evidence_git_note": "Static run produced 2026-12-03T15:52Z and preserved by commit 735518e (M3-02B atomic observation envelope and binding gate); the M3-02B final report head is a6fc6fe. Static evidence is unchanged by M3-02C.",
   "evidence_report": "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json",
-  "evidence_static_root": "artifacts/vln_m3/m3_02b_observation_contract/run/static"
+  "evidence_static_root": "artifacts/vln_m3/m3_02b_observation_contract/run/static",
+  "evidence_report_git_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65"
 }

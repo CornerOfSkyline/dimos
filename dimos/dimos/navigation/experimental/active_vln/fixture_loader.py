@@ -35,7 +35,8 @@ from typing import Any
 from dimos.simulation.isaac_go2 import observation as obs
 
 SOURCE_SCHEMA = "m3_02b.observation/1"
-SOURCE_EVIDENCE_GIT_SHA = "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65"
+SOURCE_EVIDENCE_GIT_SHA = "735518e45d279c65af60cd607228da1f522a237a"
+SOURCE_EVIDENCE_REPORT_GIT_SHA = "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65"
 SOURCE_EVIDENCE_RUN = ("artifacts/vln_m3/m3_02b_observation_contract/"
                        "run/static")
 SOURCE_EVIDENCE_REPORT = ("artifacts/vln_m3/m3_02b_observation_contract/"
@@ -309,6 +310,7 @@ def load_fixture_cases(manifest_path: str | Path,
             "source_armed_run_generation":
                 source.get("armed_run_generation"),
             "evidence_git_sha": SOURCE_EVIDENCE_GIT_SHA,
+            "evidence_report_git_sha": SOURCE_EVIDENCE_REPORT_GIT_SHA,
             "evidence_static_root": SOURCE_EVIDENCE_RUN,
             "evidence_report": SOURCE_EVIDENCE_REPORT,
             "replay_clock": {
