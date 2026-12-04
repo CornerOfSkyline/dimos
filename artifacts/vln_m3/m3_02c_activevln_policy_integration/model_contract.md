@@ -142,10 +142,25 @@ a server id (`static-c03` is not used) and never substitutes current time for
 a receipt clock.
 
 `c03_fixture_inference.py` is the real inference entry. `--plan` is offline
-and verifies the identity digest and endpoint/model; it constructs no client.
-`--execute` requires an authorization file naming the verified digest,
-endpoint/model and rights acknowledgement, then reuses the same loader and
-adapter for one request per case in a fresh conversation and records the raw
-response, Policy Result, latency and hashes. It was not executed in
-REWORK-01 and `fixture_manifest.json` remains
-`NOT_RUN_NOT_AUTHORIZED`.
+and verifies the identity digest, rights document, schema/template and exact
+frozen cases; it constructs no client and makes no network request.
+
+REWORK-02 adds a versioned `c03_authorization.schema.json` and an explicitly
+unauthorized template. An authorization binds the exact code SHA and clean
+worktree, fixture manifest SHA, frozen case IDs/instructions/envelopes/image
+hashes, request-config digest, model repo/revision/weights digest, model
+identity file SHA, rights-position file SHA, served model, endpoint and
+authorized GPU UUIDs, with limits of 3 cases / 1 request per case / 3 total /
+0 retries and no action/config changes. The runner checks the runtime code SHA
+and worktree itself, not just the file's declaration.
+
+Before any client is constructed, the runner performs a read-only preflight:
+listening PID on the expected local port, process executable/cmdline and
+`vllm.entrypoints.openai.api_server`, resolved model path against the model
+identity, GPU inventory and the service/worker GPU UUIDs against the
+authorization, and only then `/v1/models`. Any ambiguity or probe failure is
+`PREFLIGHT_FAILED` with no client, request, output directory or evidence file.
+The actual Chat Completions attempt is counted by a delegating client wrapper,
+so `COMPLETED` requires exactly one real request and response for each of the
+three cases. `--execute` was not invoked in REWORK-02 and
+`fixture_manifest.json` remains `NOT_RUN_NOT_AUTHORIZED`.

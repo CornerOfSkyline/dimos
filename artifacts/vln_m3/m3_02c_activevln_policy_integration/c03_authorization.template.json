@@ -1,0 +1,60 @@
+{
+  "schema_version": "m3_02c.c03_authorization/1",
+  "task_id": "M3-02C",
+  "c03_authorized": false,
+  "operator": "REPLACE_WITH_OPERATOR",
+  "authorized_at": "1970-01-01T00:00:00Z",
+  "code": {
+    "git_sha": "0000000000000000000000000000000000000000",
+    "worktree_clean": false
+  },
+  "fixture": {
+    "manifest_sha256": "7dde1d082ce97a675af08bc5f8823b5c2e42ccfbf343f3a231b6bcb437882de9",
+    "request_config_sha256": "22e0c8bc01b06177e240b4ab892389d0928e41fc61108a877eec143e7b529de6",
+    "cases": [
+      {
+        "case_id": "c03-case-0",
+        "instruction": "Walk forward toward the far wall and stop.",
+        "source_envelope_id": "38ad9092068b9ef790cb314a664f069f08cebd0fe210b751d439b6c6b19bd316",
+        "source_image_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211"
+      },
+      {
+        "case_id": "c03-case-1",
+        "instruction": "Turn slightly right and stop.",
+        "source_envelope_id": "c5ff2ad002ad6072527cc10fcd00966f8ecc98ef4bcb46840e5e4e448dc104b6",
+        "source_image_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810"
+      },
+      {
+        "case_id": "c03-case-2",
+        "instruction": "Walk forward and stop near the colored markers.",
+        "source_envelope_id": "3b42b6f512e805478da181e8553b6014aaa15837de2e41cf01740b62714aa5be",
+        "source_image_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d"
+      }
+    ]
+  },
+  "model": {
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518",
+    "weights_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+    "model_identity_file_sha256": "5e8af008aabebb119e95d1a26d3096dc2a4a3bfe7e7f31b0900c1db22ca0f814",
+    "served_model": "activevln",
+    "endpoint": "http://localhost:8003/v1",
+    "gpu_uuids": ["GPU-00000000-0000-0000-0000-000000000000"]
+  },
+  "rights": {
+    "rights_position_acknowledged": false,
+    "model_rights_position_sha256": "c9f44cf6d39ab939e43b0fd757b230f930f70c8b9e86f74d47573586cd26b813",
+    "use_scope": "internal_non_commercial_research_validation",
+    "weight_license_risk_acknowledged": false,
+    "operator_authorization_is_not_rights_holder_permission": false
+  },
+  "limits": {
+    "max_cases": 3,
+    "max_requests_per_case": 1,
+    "max_total_requests": 3,
+    "max_retries": 0,
+    "allow_action_execution": false,
+    "allow_extra_cases": false,
+    "allow_model_or_config_change": false
+  }
+}
