@@ -1,4 +1,4 @@
-/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 199346 is still running
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 218242 is still running
   _warn("subprocess %s is still running" % self.pid,
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 [1m============================= test session starts ==============================[0m
@@ -16,10 +16,10 @@ dimos/navigation/experimental/active_vln/test_c03_runner_gate.py [32m.[0m[32m
 [0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                    [100%][0m
 
 ============================= slowest 10 durations =============================
-0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_preflight_failure_constructs_no_client
+0.02s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_preflight_failure_constructs_no_client
 
 (9 durations < 0.005s hidden.  Use -vv to show these durations.)
-[32m====================== [32m[1m28 passed[0m, [33m56 deselected[0m[32m in 0.55s[0m[32m =======================[0m
+[32m====================== [32m[1m28 passed[0m, [33m56 deselected[0m[32m in 0.81s[0m[32m =======================[0m
 
-[rework03] command: cd dimos && pytest test_c03_runner_gate.py -q -k preflight subset
+[rework03] command: pytest preflight subset
 [rework03] exit_code=0

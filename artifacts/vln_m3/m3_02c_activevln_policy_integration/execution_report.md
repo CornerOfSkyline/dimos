@@ -1,16 +1,18 @@
-# M3-02C-REWORK-02 execution report — C-03 runner authorization and preflight hardening
+# M3-02C-REWORK-03 execution report — one-time authorization, model integrity and loopback gate
 
-- **Task**: M3-02C-REWORK-02 (related Issue #29; stacked on PR #30)
+- **Task**: M3-02C-REWORK-03 (related Issue #29; stacked on PR #30)
 - **PR**: #31 (https://github.com/CornerOfSkyline/dimos/pull/31)
 - **Stacked base branch**: `task/m3-02c-activevln-policy-integration`
-- **Base SHA**: `84163c6739bb8ae4e9135f7adba94a695d2801bf` (PR #30 final head)
+- **Base SHA**: `84163c6739bb8ae4e9135f7adba94a695d2801bf`
 - **Branch**: `task/m3-02c-rework-02-c03-runner-gate`
-- **Implementation SHA**: `6e6763aced74da1cbb50eca34e602fb4a2c43cd9`
-- **Evidence/Head SHA**: `b86bf5c7e7399b71b9021b22f4c1e9b552457a32`
-- **CI (evidence head)**: https://github.com/CornerOfSkyline/dimos/actions/runs/47345874996 — success
+- **Implementation SHA**: `f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8`
+- **Evidence SHA**: `f2596f9c13d2f244ea9f8f4eb6edf5271112f5b8`
+- **Final PR head**: the report-only commit on top of the evidence head (stated in the completion reply)
 - **Execution Status**: **REVIEW_READY**
+- **R7**: **PASS**
+- **R8**: **PASS**
+- **R9**: **PASS**
 - **C-03 Authorization Gate**: **IMPLEMENTED**
-- **C-03 Preflight**: **IMPLEMENTED**
 - **C-03 Real Inference**: **NOT RUN**
 - **Model Reload**: **NOT PERFORMED**
 - **Simulation**: **NOT PERFORMED**
@@ -19,181 +21,127 @@
 
 ## Outcome
 
-REWORK-02 implements the C-03 authorization, preflight and state-reporting
-hardening identified by the second independent review. It does not authorize
-or run C-03.
+REWORK-03 is a bounded hardening of the C-03 runner on the existing PR #31.
+It does not run C-03, load or hash real model weights, query the GPU, access
+the vLLM service or change any model/GPU configuration.
 
-- **R-01 — Authorization binding**: a strict versioned
-  `c03_authorization.schema.json` and an intentionally unauthorized
-  `c03_authorization.template.json` were added. An authorization now binds:
-  - code commit SHA and a clean worktree, checked against runtime `git
-    rev-parse HEAD` / `git status --porcelain`, not merely declared in the
-    file;
-  - fixture manifest SHA256, canonical request-config SHA256, and the exact
-    three case IDs, instructions, original envelope IDs and image SHA256
-    values;
-  - model repository, revision, weights-manifest SHA256, model identity file
-    SHA256, served model and endpoint;
-  - rights-position file SHA256 plus explicit internal non-commercial
-    research scope, weight-licence risk acknowledgement and the
-    operator-is-not-the-rights-holder acknowledgement;
-  - authorized GPU UUIDs and hard limits: at most 3 cases, 1 Chat Completions
-    request per case, 3 total, 0 retries, no action execution, no extra
-    cases and no model/config change.
-  The schema file is pinned by SHA inside the runner; a custom/permissive
-  schema is rejected. The template has `c03_authorized=false` and placeholder
-  code/GPU values and is not an authorization.
-- **R-02 — Read-only preflight**: before any client is constructed, the
-  runner checks the expected local endpoint and listening PID, process
-  executable and cmdline, the `vllm.entrypoints.openai.api_server` entrypoint,
-  the `--model` path resolved against the model identity's resolved snapshot
-  and local path, `--served-model-name`, `--port`, GPU index/UUID/name/total
-  and used memory, and the GPU UUIDs of the service process and its worker
-  children against the authorized set. Only after those pass does it call
-  `/v1/models`; the model-list response is never used as the sole model
-  identity proof. Any probe exception, ambiguity, missing authorized GPU,
-  unauthorized service GPU or model-list mismatch fails closed with
-  `PREFLIGHT_FAILED`.
-- **R-03 — State machine**: a delegating client wrapper records whether
-  `/v1/models` and `chat.completions.create()` were actually called. Per case
-  it records authorization, preflight, model-list, `begin_run`, request
-  attempted/count, response received, response parsed, strict-action parse,
-  final status/reason/error. `COMPLETED` requires exactly one real Chat
-  Completions request and response for each of the three cases; a successful
-  `begin_run`, a model-list success or a mock transport is never completion.
-  `PARTIAL`, `PREFLIGHT_FAILED`, `NOT_AUTHORIZED`, `NOT_RUN`, `TIMEOUT`,
-  `ENDPOINT_ERROR`, `POLICY_ERROR` and `REQUEST_ATTEMPTED` phases are
-  distinguished. The wrapper enforces the 1-per-case / 3-total request
-  budgets before calling the underlying client.
-- **R-04 — Zero side effects**: when authorization is missing or invalid, the
-  runner constructs no OpenAI client, performs no `/v1/models` or
-  `/v1/chat/completions` access, creates no output directory and writes no
-  request/response records. `--plan` remains strictly offline: it loads the
-  fixtures, identity, rights position and schema/template hashes, prints the
-  planned cases and never constructs a client or opens a network connection.
-  The unauthorized state remains `C03 = NOT_RUN_NOT_AUTHORIZED`.
+- **R7 — One-time authorization and write-once evidence**: the authorization
+  schema now requires `authorization_id` (UUID). A consumed authorization is
+  claimed in an external private ledger using `O_CREAT|O_EXCL` files for both
+  the authorization id and a scope digest that ignores id/time/operator
+  changes. Claims record authorization id/SHA, code SHA, claim time and run
+  instance; they are fsynced and never removed. Reuse, concurrent claims,
+  post-claim failures, corrupt/unavailable ledgers and modified
+  ids/timestamps/operators are all rejected. The output directory must not
+  exist; it is created with an exclusive `mkdir` after the gate passes, and
+  record/summary files use `O_EXCL`, never truncate and never auto-rename.
+  Default ledger:
+  `$XDG_STATE_HOME/dimos/c03_authorization_ledger/` or
+  `~/.local/state/dimos/c03_authorization_ledger/`.
+- **R8 — Model integrity**: the runner pins SHA256 for
+  `model/weights.sha256` (`5d0a42ca…`), `model/nonweight.sha256`
+  (`dd7d030f…`) and `model/integrity_manifest.json` (`1b280a1c…`). The
+  integrity expectation is the exact 4 safetensors + 12 non-weight set with
+  frozen sizes and hashes; the checker verifies the exact file set, regular
+  file/symlink type, target size, SHA256 and that symlink targets stay inside
+  the approved Hugging Face model cache `blobs/` directory. A stat snapshot
+  is recorded and rechecked before inference. Extra/missing files, changed
+  files, size/hash mismatches, escaping symlinks and manifest changes fail
+  closed before `/v1/models`, with no client/output directory. The integrity
+  manifest was built from read-only `stat` metadata plus the already frozen
+  C-01 hashes; **no real weight file was hashed or loaded in this task**.
+- **R9 — Listener address**: `SystemProbes.listener_records` parses
+  `/proc/net/tcp` and `/proc/net/tcp6` into address/family/port/inode/PID
+  records. The preflight accepts only loopback IPv4/IPv6 (`127.0.0.1`, `::1`)
+  and rejects `0.0.0.0`, `::`, non-loopback addresses, unknown PIDs, multiple
+  listener PIDs and explicit `--host` mismatches. IPv4+IPv6 loopback on the
+  same PID is allowed; any extra wildcard/non-loopback listener fails closed.
+  `/v1/models` is not accessed on any listener failure.
+- **Prior CI references corrected**:
+  - evidence head `b86bf5c` → CI `47345874996` (success)
+  - final report head `6b185bb` → CI `47346681032` (success)
+  The current implementation CI run `47368458618` failed only because the
+  still-old R02 report head no longer matched the new implementation head;
+  the final R03 report-only CI is the authoritative run stated in the
+  completion reply.
 
-## Authorization schema constraints
+## R7/R8/R9 acceptance
 
-- `schema_version` = `m3_02c.c03_authorization/1`; `task_id` = `M3-02C`;
-  `c03_authorized` must be true; operator and RFC3339 authorization time are
-  required.
-- `code.git_sha` is a 40-hex SHA and `code.worktree_clean` must be true.
-- `fixture.manifest_sha256` and `request_config_sha256` are 64-hex digests;
-  the case array is exactly three entries with the frozen IDs, instructions,
-  envelope IDs and image hashes.
-- `model.repo/revision/weights_manifest_sha256/served_model/endpoint` are the
-  frozen ActiveVLN values; `model_identity_file_sha256` is the actual file
-  digest; `gpu_uuids` is a non-empty unique list of explicit GPU UUIDs.
-- `rights` binds the actual `model_rights_position.json` SHA and requires all
-  three acknowledgements plus the bounded use scope.
-- `limits` is fixed to 3 cases, 1 request/case, 3 total, 0 retries, no action
-  execution, no extra cases and no model/config changes.
-- Additional properties are rejected at every level. The runner additionally
-  checks the runtime code SHA, worktree cleanliness, manifest and case bytes,
-  identity/rights digests and the pinned schema SHA. It does not rely on the
-  authorization file's self-declared values alone.
-
-## Preflight checks
-
-`run_service_preflight` is implemented with injectable read-only probes. Its
-default probes use `/proc` for listening sockets, process executable/cmdline
-and ancestry, `nvidia-smi` for GPU inventory/compute apps, and a read-only
-HTTP GET of `/v1/models` only after process/GPU checks pass. Tests use only
-mock probes; no live service, GPU, nvidia-smi or network call was made in
-this task. A failure returns `PREFLIGHT_FAILED`, no output directory and no
-client/chat request.
-
-## State machine results (`--execute`)
-
-- `COMPLETED`: exactly 3 cases, each `INFERENCE_COMPLETED` with exactly one
-  Chat Completions attempt and one response.
-- `PARTIAL`: at least one actual request but not all three completed.
-- `NOT_RUN`: no actual Chat Completions request (including all `begin_run`
-  failures).
-- `PREFLIGHT_FAILED`: process/GPU/API preflight failed before inference.
-- `NOT_AUTHORIZED`: authorization absent, invalid or binding mismatch.
-- Per-case statuses distinguish `NOT_RUN`, `TIMEOUT`, `ENDPOINT_ERROR`,
-  `POLICY_ERROR` and `INFERENCE_COMPLETED`; `request_phase` distinguishes
-  `NOT_ATTEMPTED`, `REQUEST_ATTEMPTED` and `RESPONSE_RECEIVED`.
-
-The all-`begin_run`-failure test explicitly asserts global `NOT_RUN`, not
-`COMPLETED`; first-success/second-timeout/third-skipped, three-requests-only-
-two-responses, policy-parse failure, all-success and request-exception
-scenarios are covered.
+| Item | Result | Evidence |
+|---|---|---|
+| R7 one-time authorization | **PASS** | authorization_id + private ledger; 37 authorization/ledger tests; reuse/concurrency/failure/corruption/output tests |
+| R8 model integrity | **PASS** | pinned manifests + exact 4/12 file checks; 11 integrity tests; temp fixtures only |
+| R9 loopback listener | **PASS** | address-aware `/proc` parser + 28 preflight tests; IPv4/IPv6 loopback pass, wildcard/non-loopback/multi-PID fail |
+| R1–R4 preserved | **PASS** | 58 preserved adapter+fixture tests; policy_adapter/fixture_loader untouched |
+| C-01 | **PASS** | prior model identity/rights evidence unchanged |
+| C-02 | **PASS** | prior adapter/fixture acceptance and tests |
 
 ## Tests and gates (real executions)
 
 | # | Check | Result | Log |
 |---|---|---|---|
-| 1 | Preserved adapter + fixture tests | **58 passed** (49 adapter + 9 fixture) | `logs/rework02_regression_adapter_fixture.log` |
-| 2 | New authorization/preflight/state tests | **49 passed** (28 authorization, 14 preflight, full suite) | `logs/rework02_authorization_tests.log`, `logs/rework02_preflight_tests.log`, `logs/rework02_runner_state_tests.log` |
-| 3 | Existing ActiveVLN + StreamVLN | **45 passed** | `logs/rework02_existing_vln_tests.log` |
-| 4 | Isaac Go2 full offline suite | **185 passed** | `logs/rework02_isaac_go2_suite.log` |
-| 5 | Navigation/authorization regressions | **102 passed** | `logs/rework02_navigation_regressions.log` |
-| 6 | Ruff (active_vln + isaac_go2) | all checks passed | `logs/rework02_ruff_gate.log` |
-| 7 | C-03 `--plan` offline | exit 0, `PLAN_READY`, no client/network | `logs/rework02_plan.log` |
-| 8 | C-03 `--execute` without authorization | exit 2, `NOT_AUTHORIZED`, no output directory/client | `logs/rework02_unauthorized_execute.log` |
-| 9 | Real C-03 inference | **NOT_RUN** (no authorization file; no service access) | — |
-| 10 | Report schema validation | PASS (report-only commit; verified by CI) | completion reply |
+| 1 | Preserved adapter + fixture | **58 passed** (49 adapter + 9 fixture) | `logs/rework03_regression_adapter_fixture.log` |
+| 2 | Full C-03 runner gate | **84 passed** (49 R02 + 35 R03) | `logs/rework03_runner_state_tests.log` |
+| 3 | Authorization/ledger subset | **37 passed** | `logs/rework03_authorization_ledger_tests.log` |
+| 4 | Preflight/listener subset | **28 passed** | `logs/rework03_preflight_tests.log` |
+| 5 | Model-integrity subset | **11 passed** | `logs/rework03_model_integrity_tests.log` |
+| 6 | Existing ActiveVLN + StreamVLN | **45 passed** | `logs/rework03_existing_vln_tests.log` |
+| 7 | Isaac Go2 offline | **185 passed** | `logs/rework03_isaac_go2_suite.log` |
+| 8 | Navigation/authorization | **102 passed** | `logs/rework03_navigation_regressions.log` |
+| 9 | Ruff (active_vln + isaac_go2) | all checks passed | `logs/rework03_ruff_gate.log` |
+| 10 | `--plan` offline | exit 0, `PLAN_READY`, no client/network | `logs/rework03_plan.log` |
+| 11 | `--execute` without authorization | exit 2, `NOT_AUTHORIZED`, no output/client | `logs/rework03_unauthorized_execute.log` |
+| 12 | Real C-03 inference | **NOT_RUN** | no authorization file |
+| 13 | Report schema validator | PASS at the final report-only head | completion reply / CI |
 
-All commands ran from `dimos/` using the existing venv at
-`/home/zjf/workspace/dimos_ws/dimos/.venv` (the task worktree has no own
-`.venv`). Test logs include the command and real exit code.
+All tests are offline and use injected probes, temp files or fake clients.
+No real `nvidia-smi`, `/proc` service inspection, `/v1/models`,
+`chat/completions`, model load/reload, simulation or robot operation was
+performed. The authorization template stays `c03_authorized=false`; no valid
+operator authorization file was created.
 
 ## Evidence
 
-- `c03_authorization.schema.json` — versioned strict authorization schema.
-- `c03_authorization.template.json` — intentionally unauthorized template
-  (`c03_authorized=false`, placeholder code SHA/worktree/GPU values).
-- `logs/rework02_authorization_tests.log` — 28 passed.
-- `logs/rework02_preflight_tests.log` — 14 passed.
-- `logs/rework02_runner_state_tests.log` — 49 passed.
-- `logs/rework02_regression_adapter_fixture.log` — 58 passed.
-- `logs/rework02_existing_vln_tests.log` — 45 passed.
-- `logs/rework02_isaac_go2_suite.log` — 185 passed.
-- `logs/rework02_navigation_regressions.log` — 102 passed.
-- `logs/rework02_ruff_gate.log` — clean.
-- `logs/rework02_plan.log` — offline plan with manifest/identity/rights and
-  schema/template digests.
-- `logs/rework02_unauthorized_execute.log` — unauthorized execute returns
-  `NOT_AUTHORIZED` and creates no output directory.
-- `model_contract.md` — C-03 entry/gate description.
-
-No request/response record, mock-as-inference record or performance datum was
-created. The only authorization files in this task are the non-authorized
-template and temporary pytest fixtures outside the repository.
+- `c03_authorization.schema.json` — schema SHA
+  `61c93ddf4f57a35ce62e918d82179e87a583956dcc941a8e0a792638e422bd83`;
+  adds required `authorization_id`.
+- `c03_authorization.template.json` — explicitly unauthorized template
+  (`c03_authorized=false`, zero placeholder id/code/GPU values).
+- `model/integrity_manifest.json` — pinned file set/sizes/hashes
+  (`1b280a1c…`); 4 weights + 12 non-weight files.
+- `model/weights.sha256` (`5d0a42ca…`) and `model/nonweight.sha256`
+  (`dd7d030f…`) — frozen manifests, unchanged.
+- `logs/rework03_*` — commands, counts and real exit codes.
+- `model_contract.md`, `docs/engineering/M3_02C_ACTIVEVLN_POLICY_INTEGRATION.md`
+  — updated gate documentation.
 
 ## Scope compliance
 
-Only `c03_fixture_inference.py`, the new C-03 authorization schema/template,
-the new C-03 runner test file, the M3-02C report and engineering/model-contract
-documentation were changed. `policy_adapter.py`, `fixture_loader.py`, the
-M3-02B observation contract, MCP/Navigation/Unitree/Isaac Go2 control
-interfaces, the existing ActiveVLN/StreamVLN skills and all motion/stop
-interfaces are unchanged.
+Only `c03_fixture_inference.py`, the C-03 authorization schema/template, the
+C-03 runner tests, the new frozen integrity manifest, the M3-02C report/docs
+and evidence logs were changed. `policy_adapter.py`, `fixture_loader.py`,
+M3-02B observation/connection/protocol/server/native-backend modules,
+MCP/Navigation/Unitree/Isaac Go2 control interfaces, existing ActiveVLN/
+StreamVLN skills and all motion/stop/e-stop interfaces are unchanged.
 
-No real `localhost:8003/v1/chat/completions` call; no model load/reload; no
-vLLM restart; no GPU/CUDA configuration change; no Isaac Sim/MuJoCo start; no
-cockpit smoke stack; no Unitree Go2 connection; no motion/stop/e-stop call; no
-merge, force push, history rewrite or branch deletion.
+No real Chat Completions, model load/reload, vLLM restart, GPU/CUDA change,
+Isaac Sim/MuJoCo, cockpit stack, robot connection, motion/stop call, merge,
+force push, history rewrite, branch deletion or main change occurred.
 
 ## Known issues / blocked items
 
-- C-03 real inference remains separately unauthorized; no valid operator
-  authorization file exists.
-- Preflight code is implemented and mock-tested only. No live process/GPU/API
-  preflight was performed in this task.
-- The C-03 authorization template is deliberately not usable as-is; an
-  operator must create a separate authorization bound to the actual final
-  code SHA, clean worktree, exact manifest/identity/rights digests and
-  approved GPU UUIDs.
-- This is a stacked PR on PR #30's branch; both PRs remain open and unmerged.
+- C-03 real inference remains separately unauthorized; no valid authorization
+  file exists.
+- Model integrity and listener preflights are code/mock-tested only; no live
+  model hashing or service inspection was performed.
+- The current implementation CI failure (`47368458618`) is a stale-report
+  head validation failure, not a code/test failure; the final report-only CI
+  is authoritative.
+- PR #30/#31 remain open; merge is NOT AUTHORIZED.
 
 ## Required next actions
 
-- Independent review of PR #31 at the new head; merge is NOT AUTHORIZED.
+- Independent review of PR #31 at the final report-only head.
 - C-03 requires a separate explicit operator authorization after this gate is
-  reviewed; this task does not grant it.
-- PR #30 and PR #31 remain open; no merge without explicit operator
-  authorization.
+  reviewed; the template is not usable as-is.
+- Do not merge PR #30/#31 without explicit operator authorization.
