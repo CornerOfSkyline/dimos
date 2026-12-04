@@ -856,14 +856,17 @@ def verify_model_integrity_snapshot(
     return {"status": "PASS", "reasons": []}
 
 
-def default_model_integrity_check() -> dict[str, Any]:
-    identity = load_verified_identity(DEFAULT_IDENTITY)
+def default_model_integrity_check(
+        identity: dict[str, Any] | None = None) -> dict[str, Any]:
+    identity = identity or load_verified_identity(DEFAULT_IDENTITY)
     expectation = load_model_integrity_expectation(identity=identity)
     return run_model_integrity_check(expectation)
 
 
-def default_model_integrity_verify(result: dict[str, Any]) -> dict[str, Any]:
-    identity = load_verified_identity(DEFAULT_IDENTITY)
+def default_model_integrity_verify(
+        result: dict[str, Any],
+        identity: dict[str, Any] | None = None) -> dict[str, Any]:
+    identity = identity or load_verified_identity(DEFAULT_IDENTITY)
     expectation = load_model_integrity_expectation(identity=identity)
     return verify_model_integrity_snapshot(result.get("snapshot", []),
                                            expectation)
@@ -1770,7 +1773,8 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
             manifest, f"authorization ledger rejected the run: {exc}")
 
     try:
-        integrity = (model_integrity_check or default_model_integrity_check)()
+        integrity = (model_integrity_check
+                     or (lambda: default_model_integrity_check(identity)))()
     except Exception as exc:
         integrity = {"status": STATUS_PREFLIGHT_FAILED,
                      "reasons": [f"integrity check failed: "
@@ -1795,8 +1799,9 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
 
     try:
         integrity_verify = (
-            model_integrity_verify or default_model_integrity_verify)(
-                integrity)
+            model_integrity_verify
+            or (lambda result: default_model_integrity_verify(
+                result, identity)))(integrity)
     except Exception as exc:
         integrity_verify = {"status": STATUS_PREFLIGHT_FAILED,
                             "reasons": [f"integrity re-check failed: "
