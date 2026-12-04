@@ -1,0 +1,25 @@
+{
+  "task": "M3-02C",
+  "date": "2026-12-04",
+  "model": {
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518"
+  },
+  "status": "RESEARCH_POSITION_RECORDED",
+  "c03_inference_authorized": false,
+  "layers": {
+    "project_code": {"license": "Apache-2.0", "repo": "arvillion/ActiveVLN", "commit": "3a0c63b00e4f42c828cc74c3554afce17641da60"},
+    "rl_checkpoint": {"license": null, "note": "no cardData.license; no LICENSE file in the local snapshot"},
+    "sft_ancestor": {"repo": "Arvil/Qwen2.5-VL-3B_sft_r2r_envdrop_multiturn", "license": null, "note": "no cardData.license"},
+    "base_model": {"repo": "Qwen/Qwen2.5-VL-3B-Instruct", "revision": "66285546d2b821cf421d4f5eb2576359d3770cd3", "license": "qwen-research", "license_name": "qwen-research"},
+    "data_lineage": {"datasets": ["R2R", "R2R-EnvDrop", "RxR"], "note": "upstream README: RxR SFT data was collected by StreamVLN and converted to the R2R action space"}
+  },
+  "operator_position": {
+    "use": "internal non-commercial research validation only",
+    "redistribution": "not permitted",
+    "commercial_deployment": "not permitted",
+    "residual_risk": "the checkpoint publisher declares no explicit weight license; the base model is research-licensed",
+    "authorization_note": "operator engineering authorization does not replace rights-holder permission; C-03 requires separate explicit authorization"
+  },
+  "c03_status": "NOT_RUN_NOT_AUTHORIZED"
+}

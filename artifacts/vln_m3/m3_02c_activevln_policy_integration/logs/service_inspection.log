@@ -1,0 +1,52 @@
+# M3-02C C-01 service inspection 2026-12-04T19:27:24+08:00
+
+## process
+    PID    PPID                  STARTED     ELAPSED CMD
+ 285680       1 Tue Dec  1 10:34:57 2026  3-08:52:27 /home/zjf/workspace/dimos_ws/activevln-serve/bin/python -m vllm.entrypoints.openai.api_server --model /home/zjf/workspace/dimos_ws/activevln-model --served-model-name activevln --trust-remote-code --limit-mm-per-prompt {"image": 200, "video": 0} --mm-processor-kwargs {"max_pixels": 80000} --max-model-len 32768 --enable-prefix-caching --enforce-eager --gpu-memory-utilization 0.85 --port 8003
+
+## children/workers
+285680 /home/zjf/workspace/dimos_ws/activevln-serve/bin/python -m vllm.entrypoints.openai.api_server --model /home/zjf/workspace/dimos_ws/activevln-model --served-model-name activevln --trust-remote-code --limit-mm-per-prompt {"image": 200, "video": 0} --mm-processor-kwargs {"max_pixels": 80000} --max-model-len 32768 --enable-prefix-caching --enforce-eager --gpu-memory-utilization 0.85 --port 8003
+287239 /home/zjf/workspace/dimos_ws/activevln-serve/bin/python -c from multiprocessing.resource_tracker import main;main(46)
+3446209 /usr/bin/zsh -c source /home/zjf/.claude/shell-snapshots/snapshot-zsh-1796341461179-txafn3.sh 2>/dev/null || true && \builtin setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL NO_BRACE_CCL NO_MAGIC_EQUAL_SUBST NO_RC_QUOTES NO_EQUALS 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'cd /home/zjf/workspace/dimos_ws-m3-02c/artifacts/vln_m3/m3_02c_activevln_policy_integration && OUT=logs/service_inspection.log; { echo "# M3-02C C-01 service inspection $(date -Is)"; echo; echo "## process"; ps -o pid,ppid,lstart,etime,cmd -p 285680; echo; echo "## children/workers"; pgrep -af "vllm|activevln-serve" | head -10; echo; echo "## cmdline"; tr '"'"'\0'"'"' '"'"' '"'"' < /proc/285680/cmdline; echo; echo "## cwd"; readlink -f /proc/285680/cwd; echo; echo "## model symlink"; readlink -f /home/zjf/workspace/dimos_ws/activevln-model; echo; echo "## /v1/models"; curl -s --max-time 10 http://localhost:8003/v1/models; echo; echo; echo "## GPU"; nvidia-smi --query-gpu=index,uuid,name,memory.used,memory.total --format=csv; echo; echo "## compute apps"; nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv; echo; echo "## vllm log model/load lines"; grep -aE "model=|Loading|loading|activevln-model|vLLM API server|Starting vLLM|api_server" /tmp/activevln_vllm.log 2>/dev/null | tail -20; echo; echo "## log file"; ls -l /tmp/activevln_vllm.log; } > "$OUT" 2>&1; cat "$OUT" | head -80' && pwd -P >| /tmp/claude-f2b1-cwd
+
+## cmdline
+/home/zjf/workspace/dimos_ws/activevln-serve/bin/python -m vllm.entrypoints.openai.api_server --model /home/zjf/workspace/dimos_ws/activevln-model --served-model-name activevln --trust-remote-code --limit-mm-per-prompt {"image": 200, "video": 0} --mm-processor-kwargs {"max_pixels": 80000} --max-model-len 32768 --enable-prefix-caching --enforce-eager --gpu-memory-utilization 0.85 --port 8003 
+## cwd
+/home/zjf/workspace/dimos_ws/dimos
+
+## model symlink
+/home/zjf/.cache/huggingface/hub/models--Arvil--Qwen2.5-VL-3B_rl_r2r_4000/snapshots/160987313e3e869705f42400d1b8f28177044518
+
+## /v1/models
+{"object":"list","data":[{"id":"activevln","object":"model","created":1796383644,"owned_by":"vllm","root":"/home/zjf/workspace/dimos_ws/activevln-model","parent":null,"max_model_len":32768,"permission":[{"id":"modelperm-a7d0ddc5b9e9cf9b","object":"model_permission","created":1796383644,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+
+## GPU
+index, uuid, name, memory.used [MiB], memory.total [MiB]
+0, GPU-385e423e-a034-380d-6865-17c838836b06, NVIDIA GeForce RTX 4090, 6233 MiB, 49140 MiB
+1, GPU-90119126-a468-d681-b47b-0c74d08a8228, NVIDIA GeForce RTX 4090, 41502 MiB, 49140 MiB
+
+## compute apps
+pid, gpu_uuid, used_gpu_memory [MiB]
+21837, GPU-385e423e-a034-380d-6865-17c838836b06, 392 MiB
+3360794, GPU-385e423e-a034-380d-6865-17c838836b06, 5763 MiB
+287240, GPU-90119126-a468-d681-b47b-0c74d08a8228, 41492 MiB
+
+## vllm log model/load lines
+/home/zjf/workspace/dimos_ws/activevln-serve/lib/python3.12/site-packages/vllm/entrypoints/openai/api_server.py:24: DeprecationWarning: `vllm.entrypoints.openai.api_server` is deprecated and will likely beunsupported in a future version. Use the corresponding function from `vllm.entrypoints.launchers` instead.
+/home/zjf/workspace/dimos_ws/activevln-serve/lib/python3.12/site-packages/vllm/entrypoints/openai/api_server.py:51: DeprecationWarning: The `python -m vllm.entrypoints.openai.api_server` command is deprecated and may be removed in a future release. Please use `vllm server` instead.
+(APIServer pid=285680) INFO 12-01 10:35:10 [startup.py:38]   █▄█▀ █     █     █     █  model   /home/zjf/workspace/dimos_ws/activevln-model
+(APIServer pid=285680) INFO 12-01 10:35:10 [startup.py:96] non-default args: {'port': 8003, 'model': '/home/zjf/workspace/dimos_ws/activevln-model', 'trust_remote_code': True, 'max_model_len': 32768, 'enforce_eager': True, 'served_model_name': ['activevln'], 'gpu_memory_utilization': 0.85, 'enable_prefix_caching': True, 'limit_mm_per_prompt': {'image': 200, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 80000}}
+(EngineCore pid=287240) INFO 12-01 10:35:28 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='/home/zjf/workspace/dimos_ws/activevln-model', speculative_config=None, tokenizer='/home/zjf/workspace/dimos_ws/activevln-model', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=activevln, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=287240) INFO 12-01 10:35:31 [model_runner.py:399] Loading model from scratch...
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:12<00:37, 12.36s/it]
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:23<00:23, 11.86s/it]
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:35<00:11, 11.63s/it]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:38<00:00,  8.24s/it]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:38<00:00,  9.57s/it]
+(EngineCore pid=287240) INFO 12-01 10:36:10 [default_loader.py:506] Loading weights took 38.31 seconds
+(EngineCore pid=287240) INFO 12-01 10:36:13 [model_runner.py:428] Model loading took 7.16 GiB memory and 42.991579 seconds
+(APIServer pid=285680) INFO 12-01 10:36:23 [entry.py:139] Starting vLLM server on http://0.0.0.0:8003
+
+## log file
+-rw-rw-r-- 1 zjf zjf 102259 12月  4 19:27 /tmp/activevln_vllm.log

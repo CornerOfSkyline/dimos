@@ -1,0 +1,58 @@
+{
+  "task": "M3-02C",
+  "c03_status": "NOT_RUN_NOT_AUTHORIZED",
+  "inference_authorized": false,
+  "evidence_rule": "No request/response record is created while C-03 is unauthorized; a mock may never stand in for real inference.",
+  "fixture_source": "artifacts/vln_m3/m3_02b_observation_contract/run/static (frozen, unchanged)",
+  "request_config": {
+    "base_url": "http://localhost:8003/v1",
+    "model": "activevln",
+    "max_pixels": 80000,
+    "temperature": 0.2,
+    "top_p": 0.8,
+    "max_completion_tokens": 512,
+    "request_timeout_s": 120.0
+  },
+  "cases": [
+    {
+      "case_id": "c03-case-0",
+      "observation_seq": 0,
+      "envelope_id": "38ad9092068b9ef790cb314a664f069f08cebd0fe210b751d439b6c6b19bd316",
+      "image_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+      "raw_frame": "artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000000.rgb",
+      "raw_frame_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+      "capture_wall_time_s": 1796313147.7817097,
+      "capture_sim_time_s": 0.08999999798834324,
+      "instruction": "Walk forward toward the far wall and stop."
+    },
+    {
+      "case_id": "c03-case-1",
+      "observation_seq": 1,
+      "envelope_id": "c5ff2ad002ad6072527cc10fcd00966f8ecc98ef4bcb46840e5e4e448dc104b6",
+      "image_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+      "raw_frame": "artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000001.rgb",
+      "raw_frame_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+      "capture_wall_time_s": 1796313147.9393044,
+      "capture_sim_time_s": 0.12999999709427357,
+      "instruction": "Turn slightly right and stop."
+    },
+    {
+      "case_id": "c03-case-2",
+      "observation_seq": 2,
+      "envelope_id": "3b42b6f512e805478da181e8553b6014aaa15837de2e41cf01740b62714aa5be",
+      "image_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+      "raw_frame": "artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000002.rgb",
+      "raw_frame_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+      "capture_wall_time_s": 1796313148.1094213,
+      "capture_sim_time_s": 0.1699999962002039,
+      "instruction": "Walk forward and stop near the colored markers."
+    }
+  ],
+  "acceptance": [
+    "Each case is one real model request in a fresh conversation; no action is executed.",
+    "Raw output, strict parse result, PolicyResult, latency and hashes are recorded; invalid output is a POLICY_ERROR and is not retried to force an expected action.",
+    "No continuous still frames are described as post-motion history; real multi-turn motion feedback belongs to M3-02E."
+  ],
+  "requests": [],
+  "responses": []
+}

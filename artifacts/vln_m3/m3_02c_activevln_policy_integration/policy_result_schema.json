@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "M3-02C ActiveVLN PolicyResult",
+  "type": "object",
+  "required": ["run_id", "turn_id", "model", "observation", "raw_response", "actions", "terminal", "terminal_intent", "status", "reason", "inference_latency_ms", "request", "image", "usage", "error_detail"],
+  "properties": {
+    "run_id": {"type": ["string", "null"]},
+    "turn_id": {"type": "integer", "minimum": 0},
+    "model": {
+      "type": "object",
+      "required": ["repo", "revision", "served_model", "endpoint"],
+      "properties": {
+        "repo": {"type": "string"},
+        "revision": {"type": "string"},
+        "served_model": {"type": "string"},
+        "endpoint": {"type": "string"},
+        "checkpoint_manifest_sha256": {"type": ["string", "null"]}
+      }
+    },
+    "observation": {
+      "type": ["object", "null"],
+      "properties": {
+        "envelope_id": {"type": "string"},
+        "capture_id": {"type": "string"},
+        "server_id": {"type": ["string", "null"]},
+        "session_epoch": {"type": "integer"},
+        "observation_seq": {"type": "integer"},
+        "capture_wall_time_s": {"type": "number"},
+        "capture_sim_time_s": {"type": "number"},
+        "image_sha256": {"type": "string"},
+        "pose": {"type": "object"},
+        "tf": {"type": "array"},
+        "calibration": {"type": ["object", "null"]},
+        "armed_run_id": {"type": ["string", "null"]},
+        "armed_run_generation": {"type": ["integer", "null"]}
+      }
+    },
+    "raw_response": {"type": ["string", "null"]},
+    "actions": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["action_id", "action_type", "magnitude", "unit"],
+        "properties": {
+          "action_id": {"type": "integer", "enum": [0, 1, 2, 3]},
+          "action_type": {"type": "string", "enum": ["stop", "forward", "left", "right"]},
+          "magnitude": {"type": "number"},
+          "unit": {"type": "string", "enum": ["cm", "deg", "none"]}
+        }
+      }
+    },
+    "terminal": {"type": "boolean"},
+    "terminal_intent": {"type": "string", "enum": ["STOP", "CONTINUE"]},
+    "status": {"type": "string", "enum": ["OK", "STOP", "INVALID_RESPONSE", "INVALID_OBSERVATION", "TIMEOUT", "ENDPOINT_ERROR", "MODEL_IDENTITY_ERROR", "CANCELLED", "RUN_STATE_ERROR"]},
+    "reason": {"type": ["string", "null"]},
+    "inference_latency_ms": {"type": ["number", "null"]},
+    "request": {"type": "object"},
+    "image": {
+      "type": ["object", "null"],
+      "properties": {
+        "original_sha256": {"type": "string"},
+        "input_width": {"type": "integer"},
+        "input_height": {"type": "integer"},
+        "processed_width": {"type": "integer"},
+        "processed_height": {"type": "integer"},
+        "jpeg_sha256": {"type": "string"},
+        "jpeg_bytes": {"type": "integer"},
+        "max_pixels": {"type": "integer"}
+      }
+    },
+    "usage": {
+      "type": ["object", "null"],
+      "properties": {
+        "prompt_tokens": {"type": ["integer", "null"]},
+        "completion_tokens": {"type": ["integer", "null"]},
+        "total_tokens": {"type": ["integer", "null"]}
+      }
+    },
+    "error_detail": {"type": ["string", "null"]}
+  }
+}
