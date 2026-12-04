@@ -5,10 +5,11 @@
   "description": "Strict, versioned authorization for one bounded C-03 fixture inference run. This is an operator engineering authorization for future use only; it is not a rights-holder licence and it does not authorize this task to run inference.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "task_id", "c03_authorized", "operator", "authorized_at", "code", "fixture", "model", "rights", "limits"],
+  "required": ["schema_version", "task_id", "authorization_id", "c03_authorized", "operator", "authorized_at", "code", "fixture", "model", "rights", "limits"],
   "properties": {
     "schema_version": {"const": "m3_02c.c03_authorization/1"},
     "task_id": {"const": "M3-02C"},
+    "authorization_id": {"type": "string", "format": "uuid"},
     "c03_authorized": {"const": true},
     "operator": {"type": "string", "minLength": 1},
     "authorized_at": {"type": "string", "format": "date-time"},

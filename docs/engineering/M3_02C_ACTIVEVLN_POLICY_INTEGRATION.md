@@ -3,9 +3,10 @@
 - **Task**: M3-02C-ACTIVEVLN-POLICY-INTEGRATION (Issue #29; parent M3-02 #25)
 - **Base**: `main` @ `634fb48e4807d61c56f72dc9d1b9873aa9b3b42b`
 - **Status**: C-01 **PASS**; C-02 **PASS** (REWORK-01 accepted);
-  **C-03 NOT_RUN_NOT_AUTHORIZED**; REWORK-02 authorization gate and
-  read-only preflight **IMPLEMENTED**; real inference **NOT RUN**; merge NOT
-  AUTHORIZED.
+  **C-03 NOT_RUN_NOT_AUTHORIZED**; REWORK-02 authorization gate/preflight
+  **IMPLEMENTED**; REWORK-03 one-time authorization, model integrity and
+  loopback listener checks **IMPLEMENTED**; real inference **NOT RUN**;
+  merge NOT AUTHORIZED.
 - **Branch**: `task/m3-02c-activevln-policy-integration`
 
 ## 1. C-01 — model, rights and service preflight
@@ -88,7 +89,26 @@ REWORK-02 (stacked on PR #30 head `84163c6`) does not run C-03. It adds:
 - zero side effects before authorization: no client, no model-list or chat
   request, no output directory and no request/response evidence.
 
-## 4. C-03 — not authorized
+## 4. REWORK-03 — one-time authorization, model integrity and listener checks
+
+REWORK-03 (same PR #31, no history rewrite) adds:
+
+- required `authorization_id` (UUID) in the strict authorization schema;
+- a one-time ledger outside the repo/output directory: atomic
+  `O_CREAT|O_EXCL` id and scope claims, private `0700` directory, fsynced
+  records (id, auth SHA, code SHA, claim time, run instance), never released;
+- write-once output: existing directories, symlinks or records are rejected;
+  the output directory and record/summary files are created exclusively and
+  never truncated;
+- pinned `weights.sha256`, `nonweight.sha256` and
+  `model/integrity_manifest.json`: exact 4 weight + 12 non-weight file set,
+  size and SHA256, allowed HF snapshot symlinks to the approved model cache
+  blobs only, plus a post-check stat snapshot;
+- listener address verification from `/proc/net/tcp` and `/proc/net/tcp6`:
+  only loopback IPv4/IPv6, one listening PID, explicit `--host` consistency,
+  no wildcard/non-loopback and no `/v1/models` on any failure.
+
+## 5. C-03 — not authorized
 
 Three single-turn cases from the preserved static Isaac evidence are
 predeclared in `fixture_manifest.json` (`NOT_RUN_NOT_AUTHORIZED`, empty
@@ -99,23 +119,28 @@ Loader→Binder→Adapter→Fake SDK with the real retained RGB. The runner
 was not invoked. No model request, response, Policy Result or mock substitute
 for a real request was produced. C5 is NOT_RUN; M3-02C is not accepted.
 
-## 5. Gates
+## 6. Gates
 
 | Gate | Result |
 |---|---|
 | adapter + fixture tests (REWORK-01 preserved) | **58 passed** (49 adapter + 9 fixture) |
-| REWORK-02 authorization/preflight/state tests | **49 passed** |
+| REWORK-03 full runner gate suite | **84 passed** (49 preserved + 35 new) |
+| REWORK-03 authorization/ledger subset | **37 passed** |
+| REWORK-03 preflight/listener subset | **28 passed** |
+| REWORK-03 model-integrity subset | **11 passed** |
 | existing ActiveVLN + StreamVLN | **45 passed** |
 | isaac_go2 suite | **185 passed** |
 | navigation/authorization regressions | **102 passed** |
 | Ruff (active_vln + isaac_go2) | clean |
 | C-03 runner `--plan` (offline) | exit 0, `PLAN_READY`, no client |
 | C-03 `--execute` without authorization | exit 2, `NOT_AUTHORIZED`, no output dir/client |
+| C-03 authorization ledger/output conflict | fail-closed tests pass; old records byte-identical |
+| C-03 model integrity failure | fail-closed tests pass; no `/v1/models`/client/output |
 | real fixture inference | **NOT_RUN** (C-03 unauthorized) |
 
 Evidence: `artifacts/vln_m3/m3_02c_activevln_policy_integration/`.
 
-## 6. Required next actions
+## 7. Required next actions
 
 - Independent review of the stacked REWORK-02 PR #31 at its final head;
   merge of PR #30/#31 is NOT AUTHORIZED.

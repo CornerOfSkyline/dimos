@@ -145,7 +145,7 @@ a receipt clock.
 and verifies the identity digest, rights document, schema/template and exact
 frozen cases; it constructs no client and makes no network request.
 
-REWORK-02 adds a versioned `c03_authorization.schema.json` and an explicitly
+REWORK-02/03 add a versioned `c03_authorization.schema.json` and an explicitly
 unauthorized template. An authorization binds the exact code SHA and clean
 worktree, fixture manifest SHA, frozen case IDs/instructions/envelopes/image
 hashes, request-config digest, model repo/revision/weights digest, model
@@ -155,11 +155,19 @@ authorized GPU UUIDs, with limits of 3 cases / 1 request per case / 3 total /
 and worktree itself, not just the file's declaration.
 
 Before any client is constructed, the runner performs a read-only preflight:
-listening PID on the expected local port, process executable/cmdline and
-`vllm.entrypoints.openai.api_server`, resolved model path against the model
-identity, GPU inventory and the service/worker GPU UUIDs against the
-authorization, and only then `/v1/models`. Any ambiguity or probe failure is
-`PREFLIGHT_FAILED` with no client, request, output directory or evidence file.
+actual `/proc/net/tcp`/`tcp6` listener addresses and PID (only IPv4/IPv6
+loopback, never wildcard or non-loopback), process executable/cmdline and
+`vllm.entrypoints.openai.api_server`, explicit `--host`/`--port` checks,
+resolved model path against the model identity, GPU inventory and the
+service/worker GPU UUIDs against the authorization, and only then
+`/v1/models`. Model files are checked against the pinned
+`model/integrity_manifest.json` plus the pinned `weights.sha256` and
+`nonweight.sha256` manifests: exact 4-weight/12-non-weight set, size,
+SHA256, regular-file/symlink type and symlink targets restricted to the
+approved HF model cache blobs; a post-check stat snapshot detects changes
+before inference. Any ambiguity, hash mismatch, extra/missing file or probe
+failure is `PREFLIGHT_FAILED` with no client, chat request, output directory
+or evidence file.
 The actual Chat Completions attempt is counted by a delegating client wrapper,
 so `COMPLETED` requires exactly one real request and response for each of the
 three cases. `--execute` was not invoked in REWORK-02 and

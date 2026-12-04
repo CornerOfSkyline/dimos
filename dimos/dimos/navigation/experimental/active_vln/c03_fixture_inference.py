@@ -35,15 +35,19 @@ from __future__ import annotations
 import argparse
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
+import stat as stat_module
 import subprocess
 from types import SimpleNamespace
 from typing import Any
 from urllib.parse import urlparse
 import urllib.request
+import uuid
 
 import jsonschema
 
@@ -67,7 +71,13 @@ EXPECTED_SERVED_MODEL = "activevln"
 EXPECTED_ENDPOINT = "http://localhost:8003/v1"
 EXPECTED_VLLM_ENTRYPOINT = "vllm.entrypoints.openai.api_server"
 EXPECTED_AUTH_SCHEMA_SHA256 = (
-    "0d98f35fb7c40d19568ead20e4657f9c89460d549440f908eb9e66f9f1cf9f75")
+    "61c93ddf4f57a35ce62e918d82179e87a583956dcc941a8e0a792638e422bd83")
+EXPECTED_WEIGHTS_MANIFEST_FILE_SHA256 = (
+    "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41")
+EXPECTED_NONWEIGHT_MANIFEST_FILE_SHA256 = (
+    "dd7d030fffab9d9b79aac39a49605fe447413f32eea8e0280c14db3436b89763")
+EXPECTED_INTEGRITY_MANIFEST_SHA256 = (
+    "1b280a1c8457062bb90fb7d636c78883f2a2e8e242b57c064887c97c51467533")
 
 DEFAULT_MANIFEST = ("artifacts/vln_m3/m3_02c_activevln_policy_integration/"
                     "fixture_manifest.json")
@@ -81,6 +91,12 @@ DEFAULT_AUTH_SCHEMA = ("artifacts/vln_m3/m3_02c_activevln_policy_integration/"
                        "c03_authorization.schema.json")
 DEFAULT_AUTH_TEMPLATE = ("artifacts/vln_m3/m3_02c_activevln_policy_integration/"
                          "c03_authorization.template.json")
+DEFAULT_WEIGHTS_MANIFEST = ("artifacts/vln_m3/m3_02c_activevln_policy_integration/"
+                            "model/weights.sha256")
+DEFAULT_NONWEIGHT_MANIFEST = ("artifacts/vln_m3/m3_02c_activevln_policy_integration/"
+                              "model/nonweight.sha256")
+DEFAULT_INTEGRITY_MANIFEST = ("artifacts/vln_m3/m3_02c_activevln_policy_integration/"
+                              "model/integrity_manifest.json")
 
 STATUS_NOT_AUTHORIZED = "NOT_AUTHORIZED"
 STATUS_PREFLIGHT_FAILED = "PREFLIGHT_FAILED"
@@ -133,6 +149,10 @@ EXPECTED_FROZEN_CASES: tuple[dict[str, str], ...] = (
 
 class RunnerError(RuntimeError):
     """The fixture, identity, rights or authorization is not the pinned set."""
+
+
+class AuthorizationAlreadyConsumedError(RunnerError):
+    """This authorization identity or scope has already been claimed."""
 
 
 # ---------------------------------------------------------------------------
@@ -197,6 +217,149 @@ def _request_config_sha256(manifest: dict[str, Any]) -> str:
 
 def _frozen_cases() -> list[dict[str, str]]:
     return [dict(case) for case in EXPECTED_FROZEN_CASES]
+
+
+# ---------------------------------------------------------------------------
+# One-time authorization ledger and write-once output
+
+
+def default_ledger_dir() -> Path:
+    xdg = os.environ.get("XDG_STATE_HOME")
+    base = Path(xdg) if xdg else Path.home() / ".local" / "state"
+    return base / "dimos" / "c03_authorization_ledger"
+
+
+def authorization_scope_sha256(authorization: dict[str, Any]) -> str:
+    """A stable scope digest that ignores id/time/operator changes."""
+    scope = {key: value for key, value in authorization.items()
+             if key not in ("authorization_id", "authorized_at", "operator")}
+    return _canonical_sha256(scope)
+
+
+def _fsync_dir(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _write_all(fd: int, payload: bytes) -> None:
+    view = memoryview(payload)
+    while view:
+        written = os.write(fd, view)
+        view = view[written:]
+
+
+def _exclusive_write(path: Path, payload: bytes) -> None:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        _write_all(fd, payload)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _read_claim(path: Path) -> dict[str, Any]:
+    try:
+        record = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RunnerError(f"authorization ledger entry is corrupt: {exc}")
+    if not isinstance(record, dict):
+        raise RunnerError("authorization ledger entry is not an object")
+    return record
+
+
+def claim_authorization(authorization: dict[str, Any], *,
+                        authorization_sha256: str, code_sha: str,
+                        ledger_dir: str | Path | None = None) -> dict[str, Any]:
+    """Claim an authorization exactly once using O_CREAT|O_EXCL entries.
+
+    Both the authorization id and a scope digest are claimed.  The latter
+    prevents changing an id, timestamp or operator field from reusing the
+    same granted scope under a copied file.  Claims are never removed.
+    """
+    authorization_id = str(authorization.get("authorization_id", ""))
+    try:
+        uuid.UUID(authorization_id)
+    except (ValueError, AttributeError) as exc:
+        raise RunnerError(f"invalid authorization_id: {exc}")
+    scope_sha = authorization_scope_sha256(authorization)
+    ledger = Path(ledger_dir) if ledger_dir is not None else default_ledger_dir()
+    if ledger.is_symlink():
+        raise RunnerError("authorization ledger must not be a symlink")
+    try:
+        ledger.mkdir(parents=True, mode=0o700, exist_ok=True)
+        os.chmod(ledger, 0o700)
+    except OSError as exc:
+        raise RunnerError(f"authorization ledger is not usable: {exc}")
+    if not ledger.is_dir():
+        raise RunnerError("authorization ledger is not a directory")
+    if stat_module.S_IMODE(ledger.stat().st_mode) & 0o077:
+        raise RunnerError("authorization ledger permissions are not private")
+
+    id_path = ledger / f"id-{authorization_id}.json"
+    scope_path = ledger / f"scope-{scope_sha}.json"
+    # Pre-checks give a clean rejection in the common sequential case; the
+    # exclusive creates below are the actual race-safe gate.
+    if id_path.exists():
+        _read_claim(id_path)
+        raise AuthorizationAlreadyConsumedError(
+            "authorization_id has already been consumed")
+    if scope_path.exists():
+        _read_claim(scope_path)
+        raise AuthorizationAlreadyConsumedError(
+            "authorization scope has already been consumed")
+
+    record = {
+        "authorization_id": authorization_id,
+        "authorization_sha256": authorization_sha256,
+        "scope_sha256": scope_sha,
+        "code_git_sha": code_sha,
+        "claimed_at": datetime.now(timezone.utc).isoformat(),
+        "run_instance_id": str(uuid.uuid4()),
+        "pid": os.getpid(),
+    }
+    payload = (json.dumps(record, sort_keys=True) + "\n").encode("utf-8")
+    try:
+        _exclusive_write(id_path, payload)
+    except FileExistsError:
+        _read_claim(id_path)
+        raise AuthorizationAlreadyConsumedError(
+            "authorization_id has already been consumed")
+    except OSError as exc:
+        raise RunnerError(f"authorization ledger is not writable: {exc}")
+    _fsync_dir(ledger)
+    try:
+        _exclusive_write(scope_path, payload)
+    except FileExistsError:
+        _read_claim(scope_path)
+        raise AuthorizationAlreadyConsumedError(
+            "authorization scope has already been consumed")
+    except OSError as exc:
+        raise RunnerError(f"authorization ledger is not writable: {exc}")
+    _fsync_dir(ledger)
+    return record
+
+
+def check_output_path(output_dir: str | Path) -> Path:
+    """Fail-closed pre-check: the caller's exact path must not exist."""
+    path = Path(output_dir)
+    if os.path.lexists(path):
+        raise RunnerError("output path already exists; refusing to overwrite")
+    if not path.parent.is_dir():
+        raise RunnerError("output parent directory is not available")
+    return path
+
+
+def create_output_dir(path: Path) -> Path:
+    try:
+        os.mkdir(path, 0o700)
+    except FileExistsError:
+        raise RunnerError("output path already exists; refusing to overwrite")
+    except OSError as exc:
+        raise RunnerError(f"output directory could not be created: {exc}")
+    return path
 
 
 # ---------------------------------------------------------------------------
@@ -437,6 +600,276 @@ def validate_authorization_bindings(
 
 
 # ---------------------------------------------------------------------------
+# Read-only model file integrity
+
+
+@dataclass(frozen=True)
+class ModelFileExpectation:
+    name: str
+    kind: str
+    size: int
+    sha256: str
+
+
+@dataclass(frozen=True)
+class ModelIntegrityExpectation:
+    snapshot: str
+    blob_root: str
+    files: tuple[ModelFileExpectation, ...]
+
+
+def _sha256_path(path: Path, chunk_size: int = 4 * 1024 * 1024) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while True:
+            chunk = handle.read(chunk_size)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _is_within(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _parse_hash_manifest(path: Path) -> dict[str, str]:
+    entries: dict[str, str] = {}
+    for line_number, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            raise RunnerError(
+                f"{path}:{line_number}: malformed hash manifest line")
+        digest, name = parts[0].strip(), parts[1].strip()
+        name = Path(name).name
+        if not name or name in entries:
+            raise RunnerError(
+                f"{path}:{line_number}: duplicate or empty file name")
+        entries[name] = digest
+    return entries
+
+
+def load_model_integrity_expectation(
+        *,
+        identity: dict[str, Any] | None = None,
+        integrity_path: str | Path = DEFAULT_INTEGRITY_MANIFEST,
+        expected_integrity_sha256: str = EXPECTED_INTEGRITY_MANIFEST_SHA256,
+        weights_path: str | Path = DEFAULT_WEIGHTS_MANIFEST,
+        expected_weights_sha256: str = EXPECTED_WEIGHTS_MANIFEST_FILE_SHA256,
+        nonweight_path: str | Path = DEFAULT_NONWEIGHT_MANIFEST,
+        expected_nonweight_sha256: str =
+            EXPECTED_NONWEIGHT_MANIFEST_FILE_SHA256,
+        ) -> ModelIntegrityExpectation:
+    identity = identity or load_verified_identity(DEFAULT_IDENTITY)
+    integrity_file = _resolve(integrity_path)
+    integrity_bytes = integrity_file.read_bytes()
+    _require(_sha256_bytes(integrity_bytes) == expected_integrity_sha256,
+             "model integrity manifest SHA256 is not pinned")
+    integrity = json.loads(integrity_bytes)
+    _require(integrity.get("repo") == identity.get("repo"),
+             "integrity manifest repo mismatch")
+    _require(integrity.get("revision") == identity.get("revision"),
+             "integrity manifest revision mismatch")
+    _require(integrity.get("snapshot_revision") == identity.get("revision"),
+             "integrity manifest snapshot revision mismatch")
+
+    weights_file = _resolve(weights_path)
+    nonweight_file = _resolve(nonweight_path)
+    weights_bytes = weights_file.read_bytes()
+    nonweight_bytes = nonweight_file.read_bytes()
+    _require(_sha256_bytes(weights_bytes) == expected_weights_sha256,
+             "weights manifest SHA256 is not pinned")
+    _require(_sha256_bytes(nonweight_bytes) == expected_nonweight_sha256,
+             "nonweight manifest SHA256 is not pinned")
+    _require(integrity.get("weights_manifest_sha256")
+             == expected_weights_sha256,
+             "integrity manifest weights manifest digest mismatch")
+    _require(integrity.get("nonweight_manifest_sha256")
+             == expected_nonweight_sha256,
+             "integrity manifest nonweight manifest digest mismatch")
+    weights = _parse_hash_manifest(weights_file)
+    nonweight = _parse_hash_manifest(nonweight_file)
+    _require(len(weights) == 4, "weights manifest must list four shards")
+    _require(len(nonweight) == 12,
+             "nonweight manifest must list twelve files")
+
+    declared = integrity.get("files")
+    _require(isinstance(declared, list), "integrity files are missing")
+    by_name: dict[str, ModelFileExpectation] = {}
+    for entry in declared:
+        _require(isinstance(entry, dict), "integrity file entry is invalid")
+        name = str(entry.get("name", ""))
+        kind = str(entry.get("kind", ""))
+        size = entry.get("size")
+        digest = str(entry.get("sha256", ""))
+        _require(name and name not in by_name,
+                 "integrity file name is empty or duplicated")
+        _require(kind in ("weight", "nonweight"),
+                 f"unexpected integrity kind for {name}")
+        _require(isinstance(size, int) and size >= 0,
+                 f"invalid size for {name}")
+        by_name[name] = ModelFileExpectation(name, kind, size, digest)
+
+    _require(set(by_name) == set(weights) | set(nonweight),
+             "integrity manifest file set is not the frozen file set")
+    _require(integrity.get("file_count") == len(by_name),
+             "integrity manifest file_count mismatch")
+    identity_weights = {
+        item.get("file"): item.get("bytes")
+        for item in identity.get("weights", [])
+        if isinstance(item, dict)
+    }
+    for name, digest in weights.items():
+        entry = by_name[name]
+        _require(entry.kind == "weight", f"{name} is not marked as a weight")
+        _require(entry.sha256 == digest, f"{name} weight SHA256 mismatch")
+        _require(entry.size == identity_weights.get(name),
+                 f"{name} weight size does not match model identity")
+    for name, digest in nonweight.items():
+        entry = by_name[name]
+        _require(entry.kind == "nonweight",
+                 f"{name} is not marked as non-weight")
+        _require(entry.sha256 == digest, f"{name} nonweight SHA256 mismatch")
+
+    snapshot = os.path.realpath(str(identity["resolved_snapshot"]))
+    blob_root = str(Path(snapshot).parents[1] / "blobs")
+    return ModelIntegrityExpectation(
+        snapshot=snapshot, blob_root=blob_root,
+        files=tuple(by_name[name] for name in sorted(by_name)))
+
+
+def run_model_integrity_check(
+        expectation: ModelIntegrityExpectation,
+        hash_file: Callable[[Path], str] = _sha256_path) -> dict[str, Any]:
+    """Hash and verify the exact frozen file set under the model snapshot."""
+    root = Path(expectation.snapshot)
+    result: dict[str, Any] = {
+        "status": STATUS_PREFLIGHT_FAILED,
+        "reasons": [],
+        "snapshot": [],
+        "snapshot_root": str(root),
+        "blob_root": str(expectation.blob_root),
+        "checks": {},
+    }
+
+    def fail(message: str) -> dict[str, Any]:
+        result["reasons"].append(message)
+        return result
+
+    if not root.is_dir():
+        return fail(f"model snapshot is not a directory: {root}")
+    if os.path.realpath(root) != os.path.realpath(expectation.snapshot):
+        return fail("model snapshot path changed")
+    try:
+        actual_names = {entry.name for entry in root.iterdir()}
+    except OSError as exc:
+        return fail(f"cannot list model snapshot: {exc}")
+    expected_names = {entry.name for entry in expectation.files}
+    if actual_names != expected_names:
+        unexpected = sorted(actual_names - expected_names)
+        missing = sorted(expected_names - actual_names)
+        return fail(f"model file set changed (unexpected={unexpected[:5]}, "
+                    f"missing={missing[:5]})")
+
+    allowed_blob_root = Path(expectation.blob_root)
+    for entry in expectation.files:
+        path = root / entry.name
+        try:
+            link_stat = path.lstat()
+        except OSError as exc:
+            return fail(f"{entry.name}: cannot stat: {exc}")
+        if stat_module.S_ISLNK(link_stat.st_mode):
+            try:
+                target = path.resolve(strict=True)
+            except OSError as exc:
+                return fail(f"{entry.name}: broken symlink: {exc}")
+            if not target.is_file():
+                return fail(f"{entry.name}: symlink target is not a file")
+            if not _is_within(target, allowed_blob_root):
+                return fail(f"{entry.name}: symlink target is outside the "
+                            "approved model cache")
+        elif stat_module.S_ISREG(link_stat.st_mode):
+            target = path
+            if not _is_within(target, root):
+                return fail(f"{entry.name}: regular file escapes the snapshot")
+        else:
+            return fail(f"{entry.name}: not a regular file or symlink")
+        try:
+            target_stat = target.stat()
+        except OSError as exc:
+            return fail(f"{entry.name}: cannot stat target: {exc}")
+        if target_stat.st_size != entry.size:
+            return fail(f"{entry.name}: size {target_stat.st_size} != "
+                        f"{entry.size}")
+        try:
+            digest = hash_file(target)
+        except OSError as exc:
+            return fail(f"{entry.name}: cannot read for hashing: {exc}")
+        if digest != entry.sha256:
+            return fail(f"{entry.name}: SHA256 mismatch")
+        result["snapshot"].append({
+            "name": entry.name,
+            "kind": entry.kind,
+            "size": entry.size,
+            "sha256": entry.sha256,
+            "path": str(path),
+            "target": str(target),
+            "mtime_ns": target_stat.st_mtime_ns,
+            "inode": target_stat.st_ino,
+        })
+    result["checks"]["file_set"] = True
+    result["checks"]["hashes"] = True
+    result["status"] = "PASS"
+    return result
+
+
+def verify_model_integrity_snapshot(
+        snapshot: list[dict[str, Any]],
+        expectation: ModelIntegrityExpectation) -> dict[str, Any]:
+    """Confirm no file changed after the full hash check, without rehashing."""
+    expected = {entry.name: entry for entry in expectation.files}
+    if {item.get("name") for item in snapshot} != set(expected):
+        return {"status": STATUS_PREFLIGHT_FAILED,
+                "reasons": ["integrity snapshot file set changed"]}
+    for item in snapshot:
+        name = str(item["name"])
+        target = Path(str(item["target"]))
+        path = Path(str(item.get("path", item["target"])))
+        try:
+            current_target = path.resolve(strict=True)
+            current = current_target.stat()
+        except OSError as exc:
+            return {"status": STATUS_PREFLIGHT_FAILED,
+                    "reasons": [f"{name}: file disappeared: {exc}"]}
+        if current_target != target:
+            return {"status": STATUS_PREFLIGHT_FAILED,
+                    "reasons": [f"{name}: symlink target changed"]}
+        if current.st_size != item.get("size") or                 current.st_mtime_ns != item.get("mtime_ns") or                 current.st_ino != item.get("inode"):
+            return {"status": STATUS_PREFLIGHT_FAILED,
+                    "reasons": [f"{name}: file changed after integrity check"]}
+    return {"status": "PASS", "reasons": []}
+
+
+def default_model_integrity_check() -> dict[str, Any]:
+    identity = load_verified_identity(DEFAULT_IDENTITY)
+    expectation = load_model_integrity_expectation(identity=identity)
+    return run_model_integrity_check(expectation)
+
+
+def default_model_integrity_verify(result: dict[str, Any]) -> dict[str, Any]:
+    identity = load_verified_identity(DEFAULT_IDENTITY)
+    expectation = load_model_integrity_expectation(identity=identity)
+    return verify_model_integrity_snapshot(result.get("snapshot", []),
+                                           expectation)
+
+
+# ---------------------------------------------------------------------------
 # Read-only service / GPU / API preflight
 
 
@@ -452,7 +885,7 @@ class ServiceExpectation:
 
 @dataclass(frozen=True)
 class PreflightProbes:
-    listener_pids: Callable[[str, int], list[int]]
+    listener_records: Callable[[int], list[dict[str, Any]]]
     process_info: Callable[[int], dict[str, Any]]
     is_descendant: Callable[[int, int], bool]
     gpu_inventory: Callable[[], list[dict[str, Any]]]
@@ -464,9 +897,19 @@ class SystemProbes:
     """Read-only Linux / nvidia-smi / HTTP probes used by the real runner."""
 
     @staticmethod
-    def listener_pids(host: str, port: int) -> list[int]:
-        inodes: set[str] = set()
-        for name in ("/proc/net/tcp", "/proc/net/tcp6"):
+    def _decode_proc_address(address_hex: str, family: str) -> str:
+        raw = bytes.fromhex(address_hex)
+        if family == "ipv4":
+            return str(ipaddress.IPv4Address(raw[::-1]))
+        words = b"".join(raw[index:index + 4][::-1]
+                         for index in range(0, 16, 4))
+        return str(ipaddress.IPv6Address(words))
+
+    @staticmethod
+    def listener_records(port: int) -> list[dict[str, Any]]:
+        listeners: list[dict[str, Any]] = []
+        for name, family in (("/proc/net/tcp", "ipv4"),
+                             ("/proc/net/tcp6", "ipv6")):
             try:
                 lines = Path(name).read_text().splitlines()[1:]
             except OSError:
@@ -476,14 +919,24 @@ class SystemProbes:
                 if len(fields) < 10 or fields[3] != "0A":
                     continue
                 try:
-                    local_port = int(fields[1].rsplit(":", 1)[1], 16)
+                    local_address, local_port_hex = fields[1].rsplit(":", 1)
+                    local_port = int(local_port_hex, 16)
+                    address = SystemProbes._decode_proc_address(
+                        local_address, family)
                 except (IndexError, ValueError):
                     continue
-                if local_port == port:
-                    inodes.add(fields[9])
-        if not inodes:
+                if local_port != port:
+                    continue
+                listeners.append({
+                    "family": family,
+                    "address": address,
+                    "port": local_port,
+                    "inode": fields[9],
+                })
+        if not listeners:
             return []
-        pids: set[int] = set()
+        inode_pids: dict[str, set[int]] = {
+            listener["inode"]: set() for listener in listeners}
         for proc in Path("/proc").iterdir():
             if not proc.name.isdigit():
                 continue
@@ -496,11 +949,18 @@ class SystemProbes:
                     target = os.readlink(fd)
                 except OSError:
                     continue
-                if target.startswith("socket:[") and \
-                        target[8:-1] in inodes:
-                    pids.add(int(proc.name))
-                    break
-        return sorted(pids)
+                if target.startswith("socket:["):
+                    inode = target[8:-1]
+                    if inode in inode_pids:
+                        inode_pids[inode].add(int(proc.name))
+        result: list[dict[str, Any]] = []
+        for listener in listeners:
+            pids = sorted(inode_pids.get(listener["inode"], set()))
+            if not pids:
+                result.append({**listener, "pid": None})
+            for pid in pids:
+                result.append({**listener, "pid": pid})
+        return result
 
     @staticmethod
     def process_info(pid: int) -> dict[str, Any]:
@@ -589,7 +1049,7 @@ class SystemProbes:
 def default_preflight_probes() -> PreflightProbes:
     system = SystemProbes()
     return PreflightProbes(
-        listener_pids=system.listener_pids,
+        listener_records=system.listener_records,
         process_info=system.process_info,
         is_descendant=system.is_descendant,
         gpu_inventory=system.gpu_inventory,
@@ -655,27 +1115,52 @@ def run_service_preflight(
     port = int(port)
 
     try:
-        pids = sorted({int(pid) for pid in
-                       probes.listener_pids(parsed.hostname, port)})
+        listeners = probes.listener_records(port)
     except Exception as exc:
         return fail(f"listener probe failed: {type(exc).__name__}: {exc}")
-    if not pids:
+    if not isinstance(listeners, list) or not listeners:
         return fail(f"no process is listening on port {port}")
-    result["checks"]["listener_found"] = True
-
-    candidates: list[tuple[int, dict[str, Any]]] = []
-    for pid in pids:
+    addresses: set[str] = set()
+    listener_pids: set[int] = set()
+    for record in listeners:
+        if not isinstance(record, dict):
+            return fail("listener record is not an object")
+        address = record.get("address")
+        record_port = record.get("port")
+        pid_value = record.get("pid")
+        inode = record.get("inode")
+        if not isinstance(address, str) or not address:
+            return fail("listener record has no address")
         try:
-            info = probes.process_info(pid)
-        except Exception:
-            continue
-        cmdline = info.get("cmdline")
-        if isinstance(cmdline, list) and \
-                _vllm_entrypoint([str(x) for x in cmdline]) is not None:
-            candidates.append((pid, info))
-    if len(candidates) != 1:
-        return fail("cannot identify exactly one vLLM listener process")
-    pid, info = candidates[0]
+            parsed_address = ipaddress.ip_address(address)
+        except ValueError:
+            return fail(f"listener address is not parseable: {address!r}")
+        if parsed_address.is_unspecified or not parsed_address.is_loopback:
+            return fail(f"listener address {address} is not a loopback address")
+        if record_port != port:
+            return fail("listener record port does not match the endpoint")
+        if not isinstance(pid_value, int):
+            return fail("listener PID cannot be identified")
+        if not isinstance(inode, str) or not inode:
+            return fail("listener socket inode is missing")
+        addresses.add(address)
+        listener_pids.add(pid_value)
+    result["checks"]["listener_found"] = True
+    result["checks"]["listener_loopback"] = True
+    if len(listener_pids) != 1:
+        return fail("multiple or ambiguous listener PIDs for the same port")
+    pid = next(iter(listener_pids))
+    result["checks"]["listener_single_pid"] = True
+    result["listeners"] = listeners
+    try:
+        info = probes.process_info(pid)
+    except Exception as exc:
+        return fail(f"listener process probe failed: "
+                    f"{type(exc).__name__}: {exc}")
+    cmdline = info.get("cmdline")
+    if not isinstance(cmdline, list) or \
+            _vllm_entrypoint([str(x) for x in cmdline]) is None:
+        return fail("listener process is not the vLLM API server")
     result["checks"]["process_selected"] = True
 
     cmdline_raw = info.get("cmdline")
@@ -726,6 +1211,17 @@ def run_service_preflight(
     except ValueError:
         return fail("vLLM --port is not an integer")
     result["checks"]["port_arg"] = True
+
+    host_arg = _cmdline_value(cmdline, "--host")
+    if host_arg is not None:
+        host_value = host_arg.strip().lower()
+        if host_value not in {"localhost", "127.0.0.1", "::1"}:
+            return fail(f"vLLM --host {host_arg!r} is not a loopback host")
+        if host_value == "127.0.0.1" and "127.0.0.1" not in addresses:
+            return fail("vLLM --host does not match the listening address")
+        if host_value == "::1" and "::1" not in addresses:
+            return fail("vLLM --host does not match the listening address")
+    result["checks"]["host_arg"] = True
 
     try:
         inventory = probes.gpu_inventory()
@@ -944,6 +1440,13 @@ def plan(manifest_path: str | Path = DEFAULT_MANIFEST,
         "authorization_schema_sha256": schema_sha,
         "authorization_template": str(_resolve(DEFAULT_AUTH_TEMPLATE)),
         "authorization_template_sha256": template_sha,
+        "weights_manifest_sha256": _sha256_file(
+            DEFAULT_WEIGHTS_MANIFEST),
+        "nonweight_manifest_sha256": _sha256_file(
+            DEFAULT_NONWEIGHT_MANIFEST),
+        "integrity_manifest_sha256": _sha256_file(
+            DEFAULT_INTEGRITY_MANIFEST),
+        "ledger_dir": str(default_ledger_dir()),
         "evidence_rule": manifest.get("evidence_rule"),
     }
 
@@ -1131,6 +1634,47 @@ def _preflight_failed_summary(
     }
 
 
+def _runner_error_summary(manifest: dict[str, Any], reason: str
+                           ) -> dict[str, Any]:
+    config = manifest.get("request_config", {})
+    records = []
+    for case in manifest.get("cases", []):
+        records.append({
+            "case_id": case.get("case_id"),
+            "instruction": case.get("instruction"),
+            "authorization_passed": True,
+            "service_preflight_passed": False,
+            "service_preflight_model_list_passed": False,
+            "adapter_model_list_attempts": 0,
+            "adapter_model_list_ok": False,
+            "adapter_model_list_error": None,
+            "begin_run_status": None,
+            "chat_request_attempted": False,
+            "chat_request_attempts": 0,
+            "request_phase": "NOT_ATTEMPTED",
+            "response_received": False,
+            "response_parsed": False,
+            "strict_actions_parsed": False,
+            "result_status": None,
+            "reason": reason,
+            "error": None,
+            "status": STATUS_NOT_RUN,
+            "request_config": config,
+            "policy_result": None,
+            "actions_executed": False,
+        })
+    return {
+        "task": EXPECTED_TASK,
+        "mode": "execute",
+        "status": STATUS_RUNNER_ERROR,
+        "c03_status": C03_NOT_RUN,
+        "reason": reason,
+        "real_requests_made": 0,
+        "responses_received": 0,
+        "cases": records,
+    }
+
+
 def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
             static_root: str | Path = DEFAULT_STATIC_ROOT,
             identity_path: str | Path = DEFAULT_IDENTITY,
@@ -1142,7 +1686,11 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
             code_state: dict[str, Any] | None = None,
             preflight_probes: PreflightProbes | None = None,
             client_factory: Callable[[], Any] | None = None,
-            stop_after_transport_failure: bool = True
+            stop_after_transport_failure: bool = True,
+            ledger_dir: str | Path | None = None,
+            model_integrity_check: Callable[[], dict[str, Any]] | None = None,
+            model_integrity_verify: Callable[
+                [dict[str, Any]], dict[str, Any]] | None = None,
             ) -> tuple[int, dict[str, Any]]:
     """Run only under a strict, operator-supplied authorization; fail closed."""
     manifest_path = _resolve(manifest_path)
@@ -1203,6 +1751,34 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
         return 2, _not_authorized_summary(
             manifest, "; ".join(errors[:6]) or "authorization invalid")
 
+    try:
+        output_path = check_output_path(output_dir)
+    except RunnerError as exc:
+        return 2, _runner_error_summary(manifest, str(exc))
+
+    authorization_sha = _sha256_file(authorization_path)
+    try:
+        claim = claim_authorization(
+            authorization, authorization_sha256=authorization_sha,
+            code_sha=str(code_state.get("git_sha", "")),
+            ledger_dir=ledger_dir)
+    except AuthorizationAlreadyConsumedError as exc:
+        return 2, _not_authorized_summary(
+            manifest, f"authorization already consumed: {exc}")
+    except RunnerError as exc:
+        return 2, _not_authorized_summary(
+            manifest, f"authorization ledger rejected the run: {exc}")
+
+    try:
+        integrity = (model_integrity_check or default_model_integrity_check)()
+    except Exception as exc:
+        integrity = {"status": STATUS_PREFLIGHT_FAILED,
+                     "reasons": [f"integrity check failed: "
+                                 f"{type(exc).__name__}: {exc}"]}
+    if integrity.get("status") != "PASS":
+        return 2, _preflight_failed_summary(
+            manifest, cases, {"integrity": integrity})
+
     expectation = ServiceExpectation(
         endpoint=manifest["request_config"]["base_url"],
         served_model=manifest["request_config"]["model"],
@@ -1214,13 +1790,37 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
     preflight = run_service_preflight(expectation, preflight_probes)
     preflight_ok = preflight.get("status") == STATUS_PREFLIGHT_PASS
     if not preflight_ok:
-        return 2, _preflight_failed_summary(manifest, cases, preflight)
+        return 2, _preflight_failed_summary(
+            manifest, cases, {"service": preflight, "integrity": integrity})
+
+    try:
+        integrity_verify = (
+            model_integrity_verify or default_model_integrity_verify)(
+                integrity)
+    except Exception as exc:
+        integrity_verify = {"status": STATUS_PREFLIGHT_FAILED,
+                            "reasons": [f"integrity re-check failed: "
+                                        f"{type(exc).__name__}: {exc}"]}
+    if integrity_verify.get("status") != "PASS":
+        return 2, _preflight_failed_summary(
+            manifest, cases, {"service": preflight, "integrity": integrity,
+                              "integrity_verify": integrity_verify})
+    integrity_root = integrity.get("snapshot_root")
+    service_root = preflight.get("service", {}).get("model_root_resolved")
+    if integrity_root and service_root != integrity_root:
+        return 2, _preflight_failed_summary(
+            manifest, cases, {
+                "service": preflight, "integrity": integrity,
+                "reason": "service model root != integrity snapshot root"})
 
     config = manifest["request_config"]
-    out = Path(output_dir)
-    out.mkdir(parents=True, exist_ok=True)
+    try:
+        out = create_output_dir(output_path)
+    except RunnerError as exc:
+        return 2, _runner_error_summary(manifest, str(exc))
     records_path = out / "inference_records.jsonl"
-    records_path.write_text("")
+    records_fd = os.open(records_path,
+                         os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 
     hub = TraceHub(ClientTrace())
 
@@ -1306,13 +1906,16 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
         else:
             record["reason"] = error or trace.chat_error or "no_result"
         records.append(record)
-        with records_path.open("a") as handle:
-            handle.write(json.dumps(record, sort_keys=True) + "\n")
+        _write_all(
+            records_fd,
+            (json.dumps(record, sort_keys=True) + "\n").encode("utf-8"))
+        os.fsync(records_fd)
         if stop_after_transport_failure and record["status"] in (
                 STATUS_TIMEOUT, STATUS_ENDPOINT_ERROR) and \
                 trace.chat_attempts > 0:
             stop_reason = "skipped_after_transport_failure"
 
+    os.close(records_fd)
     any_chat = any(record["chat_request_attempts"] > 0 for record in records)
     status = _summary_status(records, any_chat)
     summary = {
@@ -1327,7 +1930,16 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
         "completed_cases": sum(
             1 for record in records
             if record["status"] == STATUS_INFERENCE_COMPLETED),
-        "authorization_sha256": _sha256_file(authorization_path),
+        "authorization_sha256": authorization_sha,
+        "authorization_id": authorization.get("authorization_id"),
+        "authorization_scope_sha256": authorization_scope_sha256(
+            authorization),
+        "ledger_claim": claim,
+        "model_integrity": {
+            "status": integrity.get("status"),
+            "files": len(integrity.get("snapshot", [])),
+            "checks": integrity.get("checks"),
+        },
         "code_state": code_state,
         "manifest_sha256": manifest_sha,
         "model_identity_sha256": identity_sha,
@@ -1340,8 +1952,18 @@ def execute(manifest_path: str | Path = DEFAULT_MANIFEST,
         "cases": records,
         "actions_executed": False,
     }
-    (out / "inference_summary.json").write_text(
-        json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    summary_path = out / "inference_summary.json"
+    summary_fd = os.open(summary_path,
+                         os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        _write_all(
+            summary_fd,
+            (json.dumps(summary, indent=1, sort_keys=True) + "\n")
+            .encode("utf-8"))
+        os.fsync(summary_fd)
+    finally:
+        os.close(summary_fd)
+    _fsync_dir(out)
     return _exit_code(status), summary
 
 

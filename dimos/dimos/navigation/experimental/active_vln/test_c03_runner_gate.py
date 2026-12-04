@@ -22,6 +22,8 @@ are temporary test fixtures, not operator authorizations.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -57,6 +59,7 @@ def _valid_auth() -> dict[str, Any]:
     return {
         "schema_version": runner.AUTHORIZATION_SCHEMA_VERSION,
         "task_id": runner.EXPECTED_TASK,
+        "authorization_id": "11111111-1111-4111-8111-111111111111",
         "c03_authorized": True,
         "operator": "test-operator",
         "authorized_at": "2026-12-04T20:00:00Z",
@@ -110,16 +113,20 @@ def _code_state(**overrides: Any) -> dict[str, Any]:
     return state
 
 
-def _process_info(model_root: str) -> dict[str, Any]:
+def _process_info(model_root: str,
+                  host: str | None = None) -> dict[str, Any]:
+    cmdline = [
+        "/usr/bin/python3", "-m", runner.EXPECTED_VLLM_ENTRYPOINT,
+        "--model", model_root,
+        "--served-model-name", runner.EXPECTED_SERVED_MODEL,
+        "--port", "8003",
+    ]
+    if host is not None:
+        cmdline.extend(["--host", host])
     return {
         "pid": 100,
         "executable": "/usr/bin/python3",
-        "cmdline": [
-            "/usr/bin/python3", "-m", runner.EXPECTED_VLLM_ENTRYPOINT,
-            "--model", model_root,
-            "--served-model-name", runner.EXPECTED_SERVED_MODEL,
-            "--port", "8003",
-        ],
+        "cmdline": cmdline,
         "cwd": "/workspace/dimos",
     }
 
@@ -140,7 +147,9 @@ def _passing_probes(*, model_list=None):
         return [{"pid": 101, "gpu_uuid": GPU, "used_memory_mib": 41492}]
 
     probes = runner.PreflightProbes(
-        listener_pids=lambda host, port: [100],
+        listener_records=lambda port: [{
+            "family": "ipv4", "address": "127.0.0.1", "port": port,
+            "inode": "1", "pid": 100}],
         process_info=lambda pid: _process_info(
             _identity()["resolved_snapshot"]),
         is_descendant=lambda pid, ancestor: pid == 101,
@@ -170,7 +179,7 @@ def _sentinel_probes() -> runner.PreflightProbes:
         raise AssertionError("preflight must not run")
 
     return runner.PreflightProbes(
-        listener_pids=_boom, process_info=_boom, is_descendant=_boom,
+        listener_records=_boom, process_info=_boom, is_descendant=_boom,
         gpu_inventory=_boom, compute_apps=_boom, model_list=_boom)
 
 
@@ -223,10 +232,15 @@ def _execute(tmp_path: Path, *, auth: dict[str, Any] | None = None,
              probes: runner.PreflightProbes | None = None,
              client: _FakeClient | None = None,
              stop_after_transport_failure: bool = True,
-             output: bool = True):
-    auth_path = _write_auth(tmp_path, auth if auth is not None
-                            else _valid_auth())
-    out = tmp_path / "out" if output else None
+             output: bool = True, out_name: str = "out",
+             auth_name: str = "c03_authorization.json",
+             ledger_dir: Path | None = None,
+             integrity_check: Any = None,
+             integrity_verify: Any = None):
+    auth_path = tmp_path / auth_name
+    auth_path.write_text(json.dumps(
+        auth if auth is not None else _valid_auth()))
+    out = tmp_path / out_name if output else None
     probes = probes if probes is not None else _passing_probes()[0]
     client = client if client is not None else _FakeClient(
         [None, None, None], ["stop", "stop", "stop"])
@@ -238,6 +252,12 @@ def _execute(tmp_path: Path, *, auth: dict[str, Any] | None = None,
         preflight_probes=probes,
         client_factory=lambda: client,
         stop_after_transport_failure=stop_after_transport_failure,
+        ledger_dir=ledger_dir if ledger_dir is not None
+        else tmp_path / "ledger",
+        model_integrity_check=integrity_check
+        or (lambda: {"status": "PASS", "snapshot": []}),
+        model_integrity_verify=integrity_verify
+        or (lambda result: {"status": "PASS"}),
     )
 
 
@@ -339,6 +359,284 @@ def test_authorization_rejects_template(tmp_path: Path) -> None:
     assert not (tmp_path / "out").exists()
 
 
+# -- one-time authorization and write-once evidence -------------------------
+
+
+def test_authorization_is_consumed_exactly_once(tmp_path: Path) -> None:
+    first_code, first = _execute(tmp_path, out_name="out-1")
+    assert first_code == 0
+    assert first["status"] == runner.STATUS_COMPLETED
+    records = (tmp_path / "out-1" / "inference_records.jsonl").read_bytes()
+    second_code, second = _execute(tmp_path, out_name="out-2")
+    assert second_code == 2
+    assert second["status"] == runner.STATUS_NOT_AUTHORIZED
+    assert "consumed" in second["reason"]
+    assert not (tmp_path / "out-2").exists()
+    assert (tmp_path / "out-1" / "inference_records.jsonl").read_bytes() == \
+        records
+
+
+def test_concurrent_runners_only_one_claims(tmp_path: Path) -> None:
+    auth_path = tmp_path / "auth.json"
+    auth_path.write_text(json.dumps(_valid_auth()))
+    ledger = tmp_path / "ledger"
+
+    def run(out_name: str):
+        client = _FakeClient([None, None, None], ["stop", "stop", "stop"])
+        return runner.execute(
+            MANIFEST, STATIC, IDENTITY_PATH, auth_path, tmp_path / out_name,
+            rights_path=RIGHTS_PATH, schema_path=SCHEMA_PATH,
+            code_state=_code_state(), preflight_probes=_passing_probes()[0],
+            client_factory=lambda: client, ledger_dir=ledger,
+            model_integrity_check=lambda: {
+            "status": "PASS", "snapshot": [],
+            "snapshot_root": _identity()["resolved_snapshot"]},
+            model_integrity_verify=lambda result: {"status": "PASS"})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(run, ["out-a", "out-b"]))
+    statuses = sorted(payload["status"] for _, payload in results)
+    assert statuses == [runner.STATUS_COMPLETED,
+                        runner.STATUS_NOT_AUTHORIZED]
+    assert sum((tmp_path / name / "inference_records.jsonl").exists()
+               for name in ("out-a", "out-b")) == 1
+    assert len(list(ledger.glob("id-*.json"))) == 1
+    assert len(list(ledger.glob("scope-*.json"))) == 1
+
+
+def test_failed_run_still_consumes_authorization(tmp_path: Path) -> None:
+    probes, _ = _passing_probes()
+    failing = runner.PreflightProbes(
+        listener_records=lambda port: [],
+        process_info=probes.process_info,
+        is_descendant=probes.is_descendant,
+        gpu_inventory=probes.gpu_inventory,
+        compute_apps=probes.compute_apps,
+        model_list=probes.model_list)
+    first_code, first = _execute(tmp_path, out_name="out-1", probes=failing)
+    assert first_code == 2
+    assert first["status"] == runner.STATUS_PREFLIGHT_FAILED
+    assert not (tmp_path / "out-1").exists()
+    second_code, second = _execute(tmp_path, out_name="out-2")
+    assert second_code == 2
+    assert second["status"] == runner.STATUS_NOT_AUTHORIZED
+    assert "consumed" in second["reason"]
+    assert not (tmp_path / "out-2").exists()
+
+
+def test_exception_after_claim_still_consumes_authorization(
+        tmp_path: Path) -> None:
+    def _boom() -> dict[str, Any]:
+        raise RuntimeError("integrity worker crashed")
+
+    first_code, first = _execute(
+        tmp_path, out_name="out-1", integrity_check=_boom)
+    assert first_code == 2
+    assert first["status"] == runner.STATUS_PREFLIGHT_FAILED
+    assert not (tmp_path / "out-1").exists()
+    second_code, second = _execute(tmp_path, out_name="out-2")
+    assert second_code == 2
+    assert second["status"] == runner.STATUS_NOT_AUTHORIZED
+    assert "consumed" in second["reason"]
+
+
+def test_ledger_unavailable_is_rejected(tmp_path: Path) -> None:
+    ledger_file = tmp_path / "ledger-file"
+    ledger_file.write_text("not a directory")
+    code, payload = _execute(tmp_path, ledger_dir=ledger_file)
+    assert code == 2
+    assert payload["status"] == runner.STATUS_NOT_AUTHORIZED
+    assert "ledger" in payload["reason"]
+    assert not (tmp_path / "out").exists()
+
+
+def test_corrupt_ledger_entry_is_rejected(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger"
+    ledger.mkdir(mode=0o700)
+    (ledger / "id-11111111-1111-4111-8111-111111111111.json").write_text(
+        "{not-json")
+    code, payload = _execute(tmp_path, ledger_dir=ledger)
+    assert code == 2
+    assert payload["status"] == runner.STATUS_NOT_AUTHORIZED
+    assert "corrupt" in payload["reason"]
+    assert not (tmp_path / "out").exists()
+
+
+def test_existing_output_and_records_are_never_modified(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    record = out / "inference_records.jsonl"
+    record.write_bytes(b"sentinel-record\n")
+    code, payload = _execute(tmp_path)
+    assert code == 2
+    assert payload["status"] == runner.STATUS_RUNNER_ERROR
+    assert "already exists" in payload["reason"]
+    assert record.read_bytes() == b"sentinel-record\n"
+    assert not (tmp_path / "ledger").exists()
+
+
+def test_broken_output_symlink_is_rejected(tmp_path: Path) -> None:
+    (tmp_path / "out").symlink_to(tmp_path / "missing-target")
+    code, payload = _execute(tmp_path)
+    assert code == 2
+    assert payload["status"] == runner.STATUS_RUNNER_ERROR
+    assert not (tmp_path / "ledger").exists()
+
+
+def test_modified_id_time_or_operator_cannot_reuse_scope(
+        tmp_path: Path) -> None:
+    first_code, first = _execute(tmp_path, out_name="out-1")
+    assert first_code == 0
+    base = _valid_auth()
+    variants = []
+    variant = json.loads(json.dumps(base))
+    variant["authorization_id"] = "22222222-2222-4222-8222-222222222222"
+    variants.append(variant)
+    variant = json.loads(json.dumps(base))
+    variant["authorized_at"] = "2026-12-05T00:00:00Z"
+    variants.append(variant)
+    variant = json.loads(json.dumps(base))
+    variant["operator"] = "another-operator"
+    variants.append(variant)
+    for index, auth in enumerate(variants):
+        code, payload = _execute(
+            tmp_path, auth=auth, out_name=f"out-{index + 2}",
+            auth_name=f"auth-{index}.json")
+        assert code == 2
+        assert payload["status"] == runner.STATUS_NOT_AUTHORIZED
+        assert "consumed" in payload["reason"]
+        assert not (tmp_path / f"out-{index + 2}").exists()
+
+
+# -- model file integrity ---------------------------------------------------
+
+
+def _integrity_fixture(tmp_path: Path, *, names=("weight-a", "tokenizer")):
+    snapshot = tmp_path / "snapshot"
+    blobs = tmp_path / "blobs"
+    snapshot.mkdir()
+    blobs.mkdir()
+    files = []
+    for index, name in enumerate(names):
+        payload = (f"payload-{name}".encode() * (index + 2))
+        blob = blobs / f"{name}.blob"
+        blob.write_bytes(payload)
+        link = snapshot / name
+        link.symlink_to(Path("..") / "blobs" / blob.name)
+        files.append(runner.ModelFileExpectation(
+            name=name,
+            kind="weight" if index == 0 else "nonweight",
+            size=len(payload),
+            sha256=hashlib.sha256(payload).hexdigest()))
+    expectation = runner.ModelIntegrityExpectation(
+        snapshot=str(snapshot), blob_root=str(blobs),
+        files=tuple(files))
+    return expectation, snapshot, blobs
+
+
+def test_model_integrity_passes_on_frozen_fixture(tmp_path: Path) -> None:
+    expectation, _, _ = _integrity_fixture(tmp_path)
+    result = runner.run_model_integrity_check(expectation)
+    assert result["status"] == "PASS"
+    assert len(result["snapshot"]) == 2
+    assert runner.verify_model_integrity_snapshot(
+        result["snapshot"], expectation)["status"] == "PASS"
+
+
+@pytest.mark.parametrize("mutation", ["content", "content_nonweight",
+                                      "missing", "extra", "outside_link",
+                                      "directory"])
+def test_model_integrity_tamper_fails(tmp_path: Path, mutation: str) -> None:
+    expectation, snapshot, blobs = _integrity_fixture(tmp_path)
+    if mutation == "content":
+        (blobs / "weight-a.blob").write_bytes(b"tampered")
+    elif mutation == "content_nonweight":
+        (blobs / "tokenizer.blob").write_bytes(b"tampered-tokenizer")
+    elif mutation == "missing":
+        (snapshot / "tokenizer").unlink()
+    elif mutation == "extra":
+        (snapshot / "unexpected.json").write_text("{}")
+    elif mutation == "directory":
+        (snapshot / "tokenizer").unlink()
+        (snapshot / "tokenizer").mkdir()
+    else:
+        outside = tmp_path / "outside.bin"
+        outside.write_bytes(b"outside")
+        (snapshot / "tokenizer").unlink()
+        (snapshot / "tokenizer").symlink_to(outside)
+    result = runner.run_model_integrity_check(expectation)
+    assert result["status"] == runner.STATUS_PREFLIGHT_FAILED
+    assert result["reasons"]
+
+
+def test_model_integrity_snapshot_detects_late_change(tmp_path: Path) -> None:
+    expectation, _, blobs = _integrity_fixture(tmp_path)
+    result = runner.run_model_integrity_check(expectation)
+    assert result["status"] == "PASS"
+    (blobs / "weight-a.blob").write_bytes(b"changed-after-check")
+    verify = runner.verify_model_integrity_snapshot(
+        result["snapshot"], expectation)
+    assert verify["status"] == runner.STATUS_PREFLIGHT_FAILED
+
+
+def test_model_integrity_manifest_pins_reject_changes(tmp_path: Path) -> None:
+    with pytest.raises(runner.RunnerError):
+        runner.load_model_integrity_expectation(
+            identity=_identity(), expected_integrity_sha256="0" * 64)
+    with pytest.raises(runner.RunnerError):
+        runner.load_model_integrity_expectation(
+            identity=_identity(), expected_weights_sha256="0" * 64)
+    with pytest.raises(runner.RunnerError):
+        runner.load_model_integrity_expectation(
+            identity=_identity(), expected_nonweight_sha256="0" * 64)
+
+    real = json.loads((BASE / "model/integrity_manifest.json").read_text())
+    real["files"][0]["sha256"] = "0" * 64
+    modified = tmp_path / "integrity_manifest.json"
+    modified.write_text(json.dumps(real))
+    digest = hashlib.sha256(modified.read_bytes()).hexdigest()
+    with pytest.raises(runner.RunnerError):
+        runner.load_model_integrity_expectation(
+            identity=_identity(), integrity_path=modified,
+            expected_integrity_sha256=digest)
+
+
+def test_integrity_failure_blocks_api_client_and_output(
+        tmp_path: Path) -> None:
+    called = {"client": False, "preflight": False}
+
+    def _client() -> Any:
+        called["client"] = True
+        raise AssertionError("client constructed")
+
+    def _probe(*args: Any, **kwargs: Any) -> Any:
+        called["preflight"] = True
+        raise AssertionError("preflight ran")
+
+    probes = runner.PreflightProbes(
+        listener_records=_probe, process_info=_probe, is_descendant=_probe,
+        gpu_inventory=_probe, compute_apps=_probe, model_list=_probe)
+    code, payload = _execute(
+        tmp_path, probes=probes, client=_FakeClient([], []),
+        integrity_check=lambda: {
+            "status": runner.STATUS_PREFLIGHT_FAILED,
+            "reasons": ["weight SHA256 mismatch"]},
+        integrity_verify=lambda result: {"status": "PASS"})
+    assert code == 2
+    assert payload["status"] == runner.STATUS_PREFLIGHT_FAILED
+    assert called["client"] is False
+    assert called["preflight"] is False
+    assert not (tmp_path / "out").exists()
+
+
+def test_default_integrity_expectation_matches_committed_manifests() -> None:
+    expectation = runner.load_model_integrity_expectation(
+        identity=_identity())
+    assert len(expectation.files) == 16
+    assert sum(item.kind == "weight" for item in expectation.files) == 4
+    assert sum(item.kind == "nonweight" for item in expectation.files) == 12
+
+
 # -- service / GPU / API preflight ------------------------------------------
 
 
@@ -371,7 +669,7 @@ def _assert_preflight_fails(result: dict[str, Any],
 def test_preflight_no_listener_fails_closed() -> None:
     probes, calls = _passing_probes()
     probes = runner.PreflightProbes(
-        listener_pids=lambda host, port: [],
+        listener_records=lambda port: [],
         process_info=probes.process_info,
         is_descendant=probes.is_descendant,
         gpu_inventory=probes.gpu_inventory,
@@ -397,7 +695,7 @@ def test_preflight_no_vllm_entrypoint_fails_closed() -> None:
         return info
 
     probes = runner.PreflightProbes(
-        listener_pids=probes.listener_pids, process_info=_process,
+        listener_records=probes.listener_records, process_info=_process,
         is_descendant=probes.is_descendant,
         gpu_inventory=probes.gpu_inventory,
         compute_apps=probes.compute_apps, model_list=probes.model_list)
@@ -414,7 +712,7 @@ def test_preflight_executable_mismatch_fails_closed() -> None:
         return info
 
     probes = runner.PreflightProbes(
-        listener_pids=probes.listener_pids, process_info=_process,
+        listener_records=probes.listener_records, process_info=_process,
         is_descendant=probes.is_descendant,
         gpu_inventory=probes.gpu_inventory,
         compute_apps=probes.compute_apps, model_list=probes.model_list)
@@ -430,7 +728,7 @@ def test_preflight_model_path_mismatch_fails_closed() -> None:
         return info
 
     probes = runner.PreflightProbes(
-        listener_pids=probes.listener_pids, process_info=_process,
+        listener_records=probes.listener_records, process_info=_process,
         is_descendant=probes.is_descendant,
         gpu_inventory=probes.gpu_inventory,
         compute_apps=probes.compute_apps, model_list=probes.model_list)
@@ -441,7 +739,7 @@ def test_preflight_model_path_mismatch_fails_closed() -> None:
 def test_preflight_gpu_uuid_mismatch_fails_closed() -> None:
     probes, calls = _passing_probes()
     probes = runner.PreflightProbes(
-        listener_pids=probes.listener_pids,
+        listener_records=probes.listener_records,
         process_info=probes.process_info,
         is_descendant=probes.is_descendant,
         gpu_inventory=lambda: [{"index": 1, "uuid": "GPU-other",
@@ -457,7 +755,7 @@ def test_preflight_gpu_uuid_mismatch_fails_closed() -> None:
 def test_preflight_service_gpu_outside_authorization_fails() -> None:
     probes, calls = _passing_probes()
     probes = runner.PreflightProbes(
-        listener_pids=probes.listener_pids,
+        listener_records=probes.listener_records,
         process_info=probes.process_info,
         is_descendant=probes.is_descendant,
         gpu_inventory=lambda: [
@@ -474,10 +772,109 @@ def test_preflight_service_gpu_outside_authorization_fails() -> None:
     _assert_preflight_fails(result, calls["model_list"])
 
 
+def _probes_with_listeners(records: list[dict[str, Any]],
+                           *, process_host: str | None = None):
+    probes, calls = _passing_probes()
+    if process_host is not None:
+        def process(pid: int) -> dict[str, Any]:
+            return _process_info(_identity()["resolved_snapshot"],
+                                 host=process_host)
+    else:
+        process = probes.process_info
+    return runner.PreflightProbes(
+        listener_records=lambda port: records,
+        process_info=process,
+        is_descendant=probes.is_descendant,
+        gpu_inventory=probes.gpu_inventory,
+        compute_apps=probes.compute_apps,
+        model_list=probes.model_list), calls
+
+
+def _listener(address: str = "127.0.0.1", pid: int | None = 100,
+              family: str = "ipv4") -> dict[str, Any]:
+    return {"family": family, "address": address, "port": 8003,
+            "inode": "1", "pid": pid}
+
+
+@pytest.mark.parametrize("hex_address,family,expected", [
+    ("0100007F", "ipv4", "127.0.0.1"),
+    ("00000000", "ipv4", "0.0.0.0"),
+    ("00000000000000000000000001000000", "ipv6", "::1"),
+    ("00000000000000000000000000000000", "ipv6", "::"),
+])
+def test_proc_address_decoding(hex_address: str, family: str,
+                               expected: str) -> None:
+    assert runner.SystemProbes._decode_proc_address(
+        hex_address, family) == expected
+
+
+@pytest.mark.parametrize("address,family", [
+    ("127.0.0.1", "ipv4"),
+    ("::1", "ipv6"),
+])
+def test_preflight_loopback_addresses_pass(address: str,
+                                            family: str) -> None:
+    probes, calls = _probes_with_listeners([_listener(address, family=family)])
+    result = runner.run_service_preflight(_expectation(), probes)
+    assert result["status"] == runner.STATUS_PREFLIGHT_PASS
+    assert result["checks"]["listener_loopback"] is True
+    assert calls["model_list"] == 1
+
+
+def test_preflight_same_pid_ipv4_and_ipv6_loopback_pass() -> None:
+    probes, calls = _probes_with_listeners([
+        _listener("127.0.0.1", family="ipv4"),
+        _listener("::1", family="ipv6"),
+    ])
+    result = runner.run_service_preflight(_expectation(), probes)
+    assert result["status"] == runner.STATUS_PREFLIGHT_PASS
+    assert calls["model_list"] == 1
+
+
+@pytest.mark.parametrize("address,family", [
+    ("0.0.0.0", "ipv4"),
+    ("::", "ipv6"),
+    ("203.0.113.5", "ipv4"),
+    ("2001:db8::1", "ipv6"),
+])
+def test_preflight_non_loopback_or_wildcard_fails(address: str,
+                                                   family: str) -> None:
+    probes, calls = _probes_with_listeners([_listener(address, family=family)])
+    result = runner.run_service_preflight(_expectation(), probes)
+    _assert_preflight_fails(result, calls["model_list"])
+
+
+def test_preflight_multiple_listener_pids_fails() -> None:
+    probes, calls = _probes_with_listeners([
+        _listener(pid=100), _listener(pid=200)])
+    result = runner.run_service_preflight(_expectation(), probes)
+    _assert_preflight_fails(result, calls["model_list"])
+
+
+def test_preflight_unidentified_listener_pid_fails() -> None:
+    probes, calls = _probes_with_listeners([_listener(pid=None)])
+    result = runner.run_service_preflight(_expectation(), probes)
+    _assert_preflight_fails(result, calls["model_list"])
+
+
+def test_preflight_explicit_host_mismatch_fails() -> None:
+    probes, calls = _probes_with_listeners(
+        [_listener("::1", family="ipv6")], process_host="127.0.0.1")
+    result = runner.run_service_preflight(_expectation(), probes)
+    _assert_preflight_fails(result, calls["model_list"])
+
+
+def test_preflight_explicit_wildcard_host_fails() -> None:
+    probes, calls = _probes_with_listeners(
+        [_listener("127.0.0.1")], process_host="0.0.0.0")
+    result = runner.run_service_preflight(_expectation(), probes)
+    _assert_preflight_fails(result, calls["model_list"])
+
+
 def test_preflight_pid_mismatch_fails_closed() -> None:
     probes, calls = _passing_probes()
     probes = runner.PreflightProbes(
-        listener_pids=probes.listener_pids,
+        listener_records=probes.listener_records,
         process_info=probes.process_info,
         is_descendant=lambda pid, ancestor: False,
         gpu_inventory=probes.gpu_inventory,
@@ -503,7 +900,7 @@ def test_preflight_missing_model_in_api_list_fails_closed() -> None:
 def test_preflight_incomplete_process_info_fails_closed() -> None:
     probes, calls = _passing_probes()
     probes = runner.PreflightProbes(
-        listener_pids=probes.listener_pids,
+        listener_records=probes.listener_records,
         process_info=lambda pid: {"pid": pid},
         is_descendant=probes.is_descendant,
         gpu_inventory=probes.gpu_inventory,
@@ -640,7 +1037,7 @@ def test_preflight_failure_constructs_no_client(tmp_path: Path) -> None:
 
     probes, _ = _passing_probes()
     failing = runner.PreflightProbes(
-        listener_pids=lambda host, port: [],
+        listener_records=lambda port: [],
         process_info=probes.process_info,
         is_descendant=probes.is_descendant,
         gpu_inventory=probes.gpu_inventory,
@@ -651,7 +1048,11 @@ def test_preflight_failure_constructs_no_client(tmp_path: Path) -> None:
         MANIFEST, STATIC, IDENTITY_PATH, auth_path, tmp_path / "out",
         rights_path=RIGHTS_PATH, schema_path=SCHEMA_PATH,
         code_state=_code_state(), preflight_probes=failing,
-        client_factory=_client)
+        client_factory=_client, ledger_dir=tmp_path / "ledger",
+        model_integrity_check=lambda: {
+            "status": "PASS", "snapshot": [],
+            "snapshot_root": _identity()["resolved_snapshot"]},
+        model_integrity_verify=lambda result: {"status": "PASS"})
     assert code == 2
     assert payload["status"] == runner.STATUS_PREFLIGHT_FAILED
     assert payload["c03_status"] == runner.C03_NOT_RUN_PREFLIGHT_FAILED
