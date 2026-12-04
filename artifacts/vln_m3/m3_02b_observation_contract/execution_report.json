@@ -1,0 +1,235 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-02B-OBSERVATION-CONTRACT",
+  "work_package": "M3-02B",
+  "revision": "M3-02B-REWORK-03",
+  "issue_number": 27,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/27",
+  "pr_number": 28,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/28",
+  "base_branch": "main",
+  "base_sha": "a5ab36117abeaecfb72f265b8cef1abdb4950cb0",
+  "head_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+  "implementation_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+  "branch": "task/m3-02b-observation-contract",
+  "executor": "claude-code",
+  "authorization": {
+    "mode": "OPERATOR_AUTHORIZED_MANUAL_REWORK",
+    "reviewed_head_sha": "11ad6e23458164b9b95647767ec6150137e48a5a",
+    "review_url": "https://github.com/CornerOfSkyline/dimos/pull/28#issuecomment-7409065852",
+    "note": "Bounded Binder conflict/ledger closure authorized by the operator; R1/R2/R4 frozen; no protocol/server/native-backend/control-policy change and no new live Isaac run.",
+    "auto_trusted_gate": "unchanged; manual technical review, not an automatic gate pass",
+    "real_inference": "NOT_AUTHORIZED for M3-02B-REWORK-03.",
+    "motion": "NOT_AUTHORIZED; no nonzero velocity command was sent."
+  },
+  "execution_environment": {
+    "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
+    "python": "3.12.10 (dimos venv)",
+    "git": "2.34.1",
+    "gh": "2.4.0"
+  },
+  "execution_start": "2026-12-04T10:10:00Z",
+  "execution_end": "2026-12-04T10:48:26Z",
+  "modified_files": [
+    "dimos/dimos/simulation/isaac_go2/observation.py",
+    "dimos/dimos/simulation/isaac_go2/test_observation.py",
+    "docs/engineering/M3_02B_OBSERVATION_CONTRACT.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "735518e45d279c65af60cd607228da1f522a237a",
+      "subject": "feat(vln): M3-02B atomic observation envelope and binding gate"
+    },
+    {
+      "sha": "770ba603f356a3e1dc303e26cadeddd96e788a9e",
+      "subject": "fix(vln): M3-02B-REWORK-01 production gate, capture identity and binder"
+    },
+    {
+      "sha": "a5c2173ccc48108a570fb5c461762fac8639565a",
+      "subject": "fix(vln): M3-02B-REWORK-02 readiness commit, atomic binder and tool closure"
+    },
+    {
+      "sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+      "subject": "fix(vln): M3-02B-REWORK-03 sticky binder conflicts and bounded ledger"
+    }
+  ],
+  "tests": [
+    {
+      "name": "isaac_go2 offline gate",
+      "command": "cd dimos && .venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
+      "environment": "local dimos venv; no Isaac/model/hardware import",
+      "exit_code": 0,
+      "result": "185 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/offline_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "observation contract tests",
+      "command": "cd dimos && .venv/bin/python -m pytest dimos/simulation/isaac_go2/test_observation.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "52 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/observation_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "targeted binder closure tests (A-H)",
+      "command": "cd dimos && .venv/bin/python -m pytest dimos/simulation/isaac_go2/test_observation.py -q -k 'identical or conflicting or ambiguous or explicit_path or ledger or concurrent_take or cbor_roundtrip or live_and_replay' -v",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "11 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/binder_targeted.log",
+      "status": "PASS"
+    },
+    {
+      "name": "navigation/authorization regressions",
+      "command": "cd dimos && .venv/bin/python -m pytest dimos/navigation/experimental/test_auth_gate_matrix.py dimos/navigation/experimental/test_execution_adapter.py dimos/navigation/experimental/test_recovery_supervisor.py dimos/navigation/experimental/test_vln_task.py dimos/robot/unitree/go2/test_connection.py -q",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "102 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/regression_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "static tool acceptance tests",
+      "command": "cd artifacts/.../tools && PYTHONPATH=<worktree>/dimos .venv/bin/python -m pytest test_static_capture.py -q",
+      "environment": "local dimos venv; synthetic summaries only",
+      "exit_code": 0,
+      "result": "5 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/tools_acceptance_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "package ruff",
+      "command": "cd dimos && .venv/bin/python -m ruff check dimos/simulation/isaac_go2/",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "all checks passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/ruff_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "tools ruff",
+      "command": "cd artifacts/.../tools && .venv/bin/python -m ruff check .",
+      "environment": "local dimos venv",
+      "exit_code": 0,
+      "result": "all checks passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/tools_ruff_gate.log",
+      "status": "PASS"
+    },
+    {
+      "name": "preserved static evidence offline verification",
+      "command": "pytest .../test_observation.py -q -k static_capture_evidence -v",
+      "environment": "local dimos venv over the unchanged static run",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/static_evidence_verification.log",
+      "status": "PASS"
+    },
+    {
+      "name": "socket anomaly replay",
+      "command": "pytest .../test_observation.py -q -k socket_anomaly -v",
+      "environment": "local dimos venv + fake server over Unix socket",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/socket_anomaly_replay.log",
+      "status": "PASS"
+    },
+    {
+      "name": "readiness concurrency",
+      "command": "pytest .../test_observation.py -q -k 'paused_gate or readiness' -v",
+      "environment": "local dimos venv; no real motion",
+      "exit_code": 0,
+      "result": "2 passed",
+      "log": "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/readiness_concurrency.log",
+      "status": "PASS"
+    },
+    {
+      "name": "execution report schema validation",
+      "command": "python3 scripts/collaboration/validate_report.py artifacts/.../execution_report.json",
+      "environment": "local repo at the report commit",
+      "exit_code": 0,
+      "result": "strict schema + git-object/ancestry + evidence + head-consistency valid (run after the report commit)",
+      "log": null,
+      "status": "PASS"
+    },
+    {
+      "name": "real VLN model inference",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: separately authorized",
+      "log": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "new Isaac live simulation run",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: not authorized; preserved static data unchanged",
+      "log": null,
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "robot motion / nonzero velocity command",
+      "command": null,
+      "environment": null,
+      "exit_code": null,
+      "result": "not run: not authorized; no nonzero command sent",
+      "log": null,
+      "status": "NOT_RUN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "FIX-01",
+      "item": "Sticky per-id conflict semantics; metadata signatures; no last-write-wins; live/replay boundaries",
+      "status": "PASS",
+      "evidence": "tests A-D; observation.py signatures/conflict sets; explicit path strict"
+    },
+    {
+      "id": "FIX-02",
+      "item": "Hard consumed-ledger cap; dual-clock safe prune; capacity rejection; atomic concurrent take",
+      "status": "PASS",
+      "evidence": "tests E-G; observation.py capacity/prune; concurrent take"
+    },
+    {
+      "id": "H",
+      "item": "ModelObservation CBOR round-trip preserves envelope and RGB bytes",
+      "status": "PASS",
+      "evidence": "test H"
+    },
+    {
+      "id": "FROZEN",
+      "item": "R1/R2/R4, static evidence, protocol/server/native backend/control policy untouched",
+      "status": "PASS",
+      "evidence": "diff list; unchanged run/static; no wire/server/backend changes"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_02b_observation_contract/observation_contract.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/logs_rework03/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/run/static/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/tools/*",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.md",
+    "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json",
+    "docs/engineering/M3_02B_OBSERVATION_CONTRACT.md"
+  ],
+  "known_issues": [
+    "No new Isaac live run or arm context; fake/recorded clocks and payloads only.",
+    "Preserved static data unchanged; its pre-rework send audit remains a documented legacy limitation.",
+    "Wire capture sequence/server publish time remain unavailable.",
+    "No model inference and no motion; M3-02C/D remain separately authorized."
+  ],
+  "blocked_items": [
+    "M3-02C real model inference requires separate authorization and a recorded ActiveVLN rights position.",
+    "M3-02D motion execution requires separate authorization and must follow the review carry-forward corrections."
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

@@ -52,6 +52,13 @@ from dimos.msgs.sensor_msgs.CameraInfo import CameraInfo
 from dimos.msgs.sensor_msgs.Image import Image, ImageFormat
 from dimos.msgs.tf2_msgs.TFMessage import TFMessage
 from dimos.simulation.isaac_go2 import protocol
+from dimos.simulation.isaac_go2.observation import (
+    CANDIDATE_SUPERSEDED,
+    ModelObservation,
+    ObservationEnvelope,
+    ObservationGate,
+    ObservationGateConfig,
+)
 from dimos.simulation.isaac_go2.transport import TransportError, UnixSocketClient
 
 MAX_ERRORS = 64
@@ -101,6 +108,7 @@ class IsaacGo2ClientCore:
         self.observations = 0
         self.dropped_observations = 0
         self.last_observation_seq = -1
+        self._pending_candidate: dict[str, Any] | None = None
         self.last_fresh_capture: float | None = None
         self.last_fresh_receipt: float | None = None
         self.last_capture_wall_time_s: float | None = None
@@ -144,8 +152,15 @@ class IsaacGo2ClientCore:
 
     # -- inbound -------------------------------------------------------
 
-    def on_frame(self, frame: dict, now: float | None = None) -> dict | None:
-        """Apply one inbound frame; returns an observation event or None."""
+    def on_frame(self, frame: dict, now: float | None = None,
+                 commit_ready: bool = True) -> dict | None:
+        """Apply one inbound frame; returns an observation event or None.
+
+        ``commit_ready=False`` stages the observation as a candidate: motion
+        readiness and freshness are NOT committed until ``commit_observation``
+        is called after the observation gate accepts it.  The default (True)
+        keeps the core-only path compatible.
+        """
         kind = frame.get("type")
         with self._lock:
             if kind == "welcome":
@@ -171,7 +186,8 @@ class IsaacGo2ClientCore:
                 self._error(frame)
                 return None
             if kind == "observation":
-                return self._observation(frame, now)
+                return self._observation(frame, now,
+                                         commit_ready=commit_ready)
         raise IsaacGo2ConnectionError(f"unexpected message type {kind!r}")
 
     def _welcome(self, frame: dict) -> None:
@@ -182,6 +198,7 @@ class IsaacGo2ClientCore:
         if epoch != self.session_epoch:
             # R3: a new epoch resets sequence, freshness and ACK state.
             self.last_observation_seq = -1
+            self._pending_candidate = None
             self.last_fresh_capture = None
             self.last_fresh_receipt = None
             self.last_ack = None
@@ -277,7 +294,30 @@ class IsaacGo2ClientCore:
             raise IsaacGo2ConnectionError(f"inbound frame epoch {epoch} != session "
                                           f"{self.session_epoch}")
 
-    def _observation(self, frame: dict, now: float | None) -> dict:
+    def _stale_event(self, reason: str, obs: dict[str, Any], now: float,
+                     **extra: Any) -> dict[str, Any]:
+        """A core-rejected observation keeps its real identity and reason."""
+        event = {
+            "type": "observation", "stale": True, "reason": reason,
+            "server_id": self.server_id,
+            "session_epoch": obs["session_epoch"],
+            "seq": obs["seq"],
+            "sim_time_s": obs["sim_time_s"],
+            "wall_time_s": obs["wall_time_s"],
+            "receipt_wall_s": now,
+            "receipt_monotonic_ns": time.monotonic_ns(),
+            "receipt_context": self.receipt_context_locked(),
+        }
+        event.update(extra)
+        return event
+
+    def receipt_context_locked(self) -> dict[str, Any]:
+        """Receipt-time run context; caller holds ``_lock``."""
+        return {"run_id": self.run_id, "generation": self.run_generation,
+                "armed": self.armed}
+
+    def _observation(self, frame: dict, now: float | None,
+                     commit_ready: bool = True) -> dict:
         obs = protocol.validate_observation(
             frame, expected_capabilities=self.capabilities,
             expected_rgb_mode=self.rgb_mode or None)
@@ -286,39 +326,110 @@ class IsaacGo2ClientCore:
         if obs["seq"] <= self.last_observation_seq:
             self.dropped_observations += 1
             self.ready_for_motion = False
-            return {"type": "observation", "stale": True,
-                    "reason": "out_of_order"}
+            return self._stale_event("out_of_order", obs, now)
         self.last_observation_seq = obs["seq"]
         self.observations += 1
         wall = obs["wall_time_s"]
         if wall > now + protocol.MAX_CLOCK_SKEW_S:
             self.dropped_observations += 1
             self.ready_for_motion = False
-            return {"type": "observation", "stale": True, "reason": "future"}
+            return self._stale_event("future", obs, now)
         age = max(now - wall, 0.0)
         if not obs["fresh"] or age > self.freshness_s:
             self.dropped_observations += 1
             self.ready_for_motion = False
-            return {"type": "observation", "stale": True, "age": age,
-                    "reason": "stale" if not obs["fresh"] else "stale_age"}
+            return self._stale_event(
+                "stale" if not obs["fresh"] else "stale_age", obs, now,
+                age=age)
         if self.capabilities.get("rgb") and obs["rgb"] is None:
             raise IsaacGo2ConnectionError("declared rgb is missing")
-        self.ready_for_motion = True
         receipt_monotonic = time.monotonic()
-        self.last_fresh_capture = wall
-        self.last_fresh_receipt = now
-        self.last_capture_wall_time_s = wall
-        self.last_receipt_monotonic = receipt_monotonic
-        self.last_sim_time_s = obs["sim_time_s"]
-        self.last_observed_rest = obs["observed_rest"]
-        self.last_tf = list(obs["tf"])
+        receipt_monotonic_ns = time.monotonic_ns()
+        context = self.receipt_context_locked()
+        candidate = {
+            "seq": obs["seq"],
+            "receipt_monotonic_ns": receipt_monotonic_ns,
+            "receipt_monotonic": receipt_monotonic,
+            "receipt_wall_s": now,
+            "capture_wall_s": wall,
+            "sim_time_s": obs["sim_time_s"],
+            "observed_rest": obs["observed_rest"],
+            "tf": list(obs["tf"]),
+        }
+        if commit_ready:
+            self._commit_candidate_locked(candidate)
+        else:
+            # R1-CLOSURE: a candidate observation must not authorize motion
+            # until the gate accepts it and commit_observation() runs.
+            self._pending_candidate = candidate
         return {"type": "observation", "stale": False, "age": age,
+                "server_id": self.server_id,
+                "session_epoch": obs["session_epoch"],
                 "seq": obs["seq"], "pose": obs["pose"], "tf": obs["tf"],
                 "rgb": obs["rgb"], "calibration": obs["calibration"],
                 "sim_time_s": obs["sim_time_s"], "wall_time_s": wall,
+                "receipt_wall_s": now,
                 "receipt_monotonic": receipt_monotonic,
-                "receipt_monotonic_ns": time.monotonic_ns(),
-                "observed_rest": obs["observed_rest"]}
+                "receipt_monotonic_ns": receipt_monotonic_ns,
+                "fresh": obs["fresh"], "stale_s": obs["stale_s"],
+                "backend_kind": obs["backend_kind"],
+                "backend_simulated": True,
+                "observed_rest": obs["observed_rest"],
+                "receipt_context": context,
+                "candidate": not commit_ready}
+
+    def _commit_candidate_locked(self, candidate: dict[str, Any]) -> None:
+        self.ready_for_motion = True
+        self.last_fresh_capture = candidate["capture_wall_s"]
+        self.last_fresh_receipt = candidate["receipt_wall_s"]
+        self.last_capture_wall_time_s = candidate["capture_wall_s"]
+        self.last_receipt_monotonic = candidate["receipt_monotonic"]
+        self.last_sim_time_s = candidate["sim_time_s"]
+        self.last_observed_rest = candidate["observed_rest"]
+        self.last_tf = list(candidate["tf"])
+
+    def commit_observation(self, seq: int, receipt_monotonic_ns: int) -> bool:
+        """Commit readiness/freshness for the candidate after gate acceptance.
+
+        The candidate must still be the one this event staged; a superseded
+        candidate fails closed (returns False) and never commits readiness.
+        """
+        with self._lock:
+            candidate = self._pending_candidate
+            if candidate is None or candidate["seq"] != seq or \
+                    candidate["receipt_monotonic_ns"] != receipt_monotonic_ns:
+                return False
+            self._pending_candidate = None
+            self._commit_candidate_locked(candidate)
+            return True
+
+    def reject_observation(self, seq: int, reason: str) -> None:
+        """Clear a candidate after a gate rejection; never refresh freshness."""
+        with self._lock:
+            candidate = self._pending_candidate
+            if candidate is not None and candidate["seq"] == seq:
+                self._pending_candidate = None
+            self.ready_for_motion = False
+            self.errors.append({"code": "observation_rejected",
+                                "detail": reason})
+
+    def receipt_context(self) -> dict[str, Any]:
+        """Snapshot run/generation at receipt under the core lock.
+
+        This is client receipt-time context, not capture-time authorization.
+        """
+        with self._lock:
+            return {"run_id": self.run_id,
+                    "generation": self.run_generation,
+                    "armed": self.armed}
+
+    def note_observation_rejected(self, reason: str) -> None:
+        """A rejected observation must not leave motion readiness latched."""
+        with self._lock:
+            self.ready_for_motion = False
+            self._pending_candidate = None
+            self.errors.append({"code": "observation_rejected",
+                                "detail": reason})
 
     # -- outbound ------------------------------------------------------
 
@@ -333,6 +444,7 @@ class IsaacGo2ClientCore:
             self._link_lost = True
             self.armed = False
             self.ready_for_motion = False
+            self._pending_candidate = None
             self.pending_run_id = None
             self.renew_requested_at = None
             self._outstanding.clear()
@@ -384,6 +496,7 @@ class IsaacGo2ClientCore:
             self.terminal = True
             self.armed = False
             self.ready_for_motion = False
+            self._pending_candidate = None
             if not self.connected or self.session_epoch is None:
                 raise IsaacGo2ConnectionError("cannot stop before welcome")
             self.seq += 1
@@ -446,6 +559,14 @@ class IsaacGo2Connection(Module):
     odom: Out[PoseStamped]
     tf: Out[TFMessage]
     camera_info: Out[CameraInfo]
+    # M3-02B: the atomic observation envelope built from the same server event
+    # as color_image/odom/tf/camera_info. Consumers that need exact binding
+    # (the future VLN model input) subscribe here and bind the image by hash;
+    # they never reconstruct an observation from the latest stream values.
+    observation: Out[ObservationEnvelope]
+    # M3-02B REWORK-02: the atomic model-facing payload (accepted envelope +
+    # the exact RGB bytes from the same event). Consumers never pair streams.
+    model_observation: Out[ModelObservation]
     cmd_vel: In[Twist]
 
     authority: SimulationAuthority
@@ -457,6 +578,9 @@ class IsaacGo2Connection(Module):
         self._core: IsaacGo2ClientCore | None = None
         self._thread: threading.Thread | None = None
         self._running = threading.Event()
+        self._observation_gate: ObservationGate | None = None
+        self._observation_rejections = 0
+        self._last_observation_rejection: dict[str, Any] | None = None
 
     @rpc
     def start(self) -> None:
@@ -472,10 +596,23 @@ class IsaacGo2Connection(Module):
             if welcome is None:
                 raise IsaacGo2ConnectionError("no welcome within connect timeout")
             self._core.on_frame(welcome)
+            rgb_mode = self._core.rgb_mode or {}
+            expected_width = (int(rgb_mode["width"])
+                              if self._core.capabilities.get("rgb") else None)
+            expected_height = (int(rgb_mode["height"])
+                               if self._core.capabilities.get("rgb") else None)
+            self._observation_gate = ObservationGate(ObservationGateConfig(
+                expected_width=expected_width,
+                expected_height=expected_height))
+            if self._core.session_epoch is None:
+                raise IsaacGo2ConnectionError("welcome carried no session epoch")
+            self._observation_gate.bind_session(self._core.server_id,
+                                                self._core.session_epoch)
         except Exception:
             self._client.close()
             self._client = None
             self._core = None
+            self._observation_gate = None
             raise
         super().start()
         try:
@@ -505,7 +642,7 @@ class IsaacGo2Connection(Module):
             if frame is None:
                 continue
             try:
-                event = self._core.on_frame(frame)
+                event = self._core.on_frame(frame, commit_ready=False)
                 if event is not None:
                     self._publish_observation(event)
             except Exception as exc:
@@ -516,8 +653,60 @@ class IsaacGo2Connection(Module):
                 self._drop_link()
                 break
 
+    def _record_rejection(self, record: dict[str, Any]) -> None:
+        self._observation_rejections += 1
+        self._last_observation_rejection = record
+
     def _publish_observation(self, event: dict) -> None:
+        assert self._core is not None
+        assert self._observation_gate is not None
         if event.get("stale"):
+            # Core-level rejection: keep its real identity and reason.
+            self._record_rejection({
+                "reason": event.get("reason", "stale"),
+                "detail": event.get("detail", ""),
+                "server_id": event.get("server_id"),
+                "session_epoch": event.get("session_epoch"),
+                "observation_seq": event.get("seq"),
+                "receipt_wall_time_s": event.get("receipt_wall_s"),
+                "receipt_monotonic_ns": event.get("receipt_monotonic_ns"),
+            })
+            self._core.note_observation_rejected(
+                str(event.get("reason", "stale")))
+            return
+        context = event.get("receipt_context") or self._core.receipt_context()
+        # R1: validate BEFORE any observation-derived stream is published.
+        # A rejected event never reaches the model-facing observation stream
+        # and never leaves motion readiness latched.
+        envelope, rejection = self._observation_gate.accept(
+            event,
+            server_id=self._core.server_id,
+            armed_run_id=context["run_id"],
+            armed_run_generation=(context["generation"]
+                                  if context["run_id"] is not None else None),
+            client_publish_wall_time_s=time.time(),
+            require_calibration=bool(
+                self._core.capabilities.get("calibration", False)),
+            require_camera_tf=(event.get("backend_kind") == "isaac"))
+        if rejection is not None:
+            self._record_rejection(rejection.to_dict())
+            self._core.reject_observation(event["seq"], rejection.reason)
+            return
+        assert envelope is not None
+        if not self._core.commit_observation(
+                event["seq"], event["receipt_monotonic_ns"]):
+            # The candidate was superseded between receipt and gate commit;
+            # fail closed rather than publish an uncommitted observation.
+            self._record_rejection({
+                "reason": CANDIDATE_SUPERSEDED,
+                "detail": "core candidate was superseded before commit",
+                "server_id": event.get("server_id"),
+                "session_epoch": event.get("session_epoch"),
+                "observation_seq": event.get("seq"),
+                "receipt_wall_time_s": event.get("receipt_wall_s"),
+                "receipt_monotonic_ns": event.get("receipt_monotonic_ns"),
+            })
+            self._core.reject_observation(event["seq"], CANDIDATE_SUPERSEDED)
             return
         pose = event["pose"]
         wall = event["wall_time_s"]
@@ -556,6 +745,20 @@ class IsaacGo2Connection(Module):
                 D=list(calibration["D"]), K=list(calibration["K"]),
                 R=list(calibration["R"]), P=list(calibration["P"]),
                 frame_id=camera_frame, ts=wall))
+        assert envelope is not None
+        self.observation.publish(envelope)
+        raw = bytes(event["rgb"]["raw"])
+        camera_frame = next(
+            (link["child_frame_id"] for link in envelope.tf
+             if link["frame_id"] == "base_link"), "camera_optical")
+        self.model_observation.publish(ModelObservation(
+            envelope=envelope,
+            image_bytes=raw,
+            image_width=envelope.image_width,
+            image_height=envelope.image_height,
+            image_format=envelope.image_format,
+            frame_id=camera_frame,
+            image_ts=envelope.capture_wall_time_s))
 
     def _on_cmd_vel(self, twist: Twist) -> None:
         if self._core is None:
@@ -668,4 +871,11 @@ class IsaacGo2Connection(Module):
 
     @rpc
     def status(self) -> dict[str, Any]:
-        return self._core.status() if self._core is not None else {"connected": False}
+        if self._core is None:
+            return {"connected": False}
+        status = self._core.status()
+        gate = self._observation_gate
+        status["observation_gate"] = None if gate is None else gate.stats()
+        status["observation_rejections"] = self._observation_rejections
+        status["last_observation_rejection"] = self._last_observation_rejection
+        return status

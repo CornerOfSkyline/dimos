@@ -1,0 +1,23 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3101477 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0 -- /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/zjf/workspace/dimos_ws-m3-02b/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+[1mcollecting ... [0mcollected 44 items / 43 deselected / 1 selected
+
+dimos/simulation/isaac_go2/test_observation.py::test_socket_anomaly_replay_through_core_gate_and_out [32mPASSED[0m[32m [100%][0m
+
+============================= slowest 10 durations =============================
+0.68s call     dimos/simulation/isaac_go2/test_observation.py::test_socket_anomaly_replay_through_core_gate_and_out
+0.01s setup    dimos/simulation/isaac_go2/test_observation.py::test_socket_anomaly_replay_through_core_gate_and_out
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m======================= [32m[1m1 passed[0m, [33m43 deselected[0m[32m in 0.83s[0m[32m =======================[0m
