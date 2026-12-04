@@ -1,0 +1,38 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3677388 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws-m3-02c/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 102 items
+
+dimos/navigation/experimental/test_auth_gate_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 16%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                              [ 27%][0m
+dimos/navigation/experimental/test_execution_adapter.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m  [ 42%][0m
+dimos/navigation/experimental/test_recovery_supervisor.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 55%]
+[0m[32m.[0m[32m                                                                        [ 56%][0m
+dimos/navigation/experimental/test_vln_task.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 81%]
+[0m[32m.[0m[32m                                                                        [ 82%][0m
+dimos/robot/unitree/go2/test_connection.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m            [100%][0m
+
+============================= slowest 10 durations =============================
+3.01s call     dimos/navigation/experimental/test_execution_adapter.py::test_zero_twist_on_safety_rejected_and_completed
+2.51s call     dimos/navigation/experimental/test_execution_adapter.py::test_9_consecutive_actions_chain
+1.69s call     dimos/navigation/experimental/test_execution_adapter.py::test_10_both_policies_share_the_adapter
+1.18s call     dimos/navigation/experimental/test_execution_adapter.py::test_1_normal_forward_completes_with_errors
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_5_stale_costmap_proceeds_unverified
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_4_costmap_missing_proceeds_unverified
+0.84s call     dimos/navigation/experimental/test_execution_adapter.py::test_legacy_mode_unchanged_pd_path
+0.83s call     dimos/navigation/experimental/test_execution_adapter.py::test_1b_normal_turn_completes
+0.53s call     dimos/robot/unitree/go2/test_connection.py::test_publish_tf_off_keeps_odometry_on_its_port
+0.22s call     dimos/navigation/experimental/test_execution_adapter.py::test_9b_blocked_streak_reported_not_looped
+[32m============================= [32m[1m102 passed[0m[32m in 19.34s[0m[32m =============================[0m
+
+[rework01] command: cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_auth_gate_matrix.py dimos/navigation/experimental/test_execution_adapter.py dimos/navigation/experimental/test_recovery_supervisor.py dimos/navigation/experimental/test_vln_task.py dimos/robot/unitree/go2/test_connection.py -q
+[rework01] exit_code=0
