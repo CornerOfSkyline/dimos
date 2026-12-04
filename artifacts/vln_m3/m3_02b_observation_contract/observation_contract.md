@@ -1,134 +1,126 @@
-# M3-02B — Embodied observation contract and binding (REWORK-02)
+# M3-02B — Embodied observation contract and binding (REWORK-03)
 
 - **Task**: M3-02B-OBSERVATION-CONTRACT (Issue #27; parent M3-02 Issue #25)
 - **Base**: `main` @ `a5ab36117abeaecfb72f265b8cef1abdb4950cb0`
 - **Branch**: `task/m3-02b-observation-contract`
-- **Reviewed head for this rework**: `b322fe80d46b133093b1c1ced21537a2d598c17e`
-- **Scope**: readiness commit ordering, atomic model-input payload/binder,
-  static tool acceptance and socket anomaly replay. No wire-protocol,
-  server, native-backend or control-policy change; no new live run.
+- **Reviewed head for this rework**: `11ad6e23458164b9b95647767ec6150137e48a5a`
+- **Scope**: ObservationBinder conflict/identity and consumed-ledger closure
+  only. R1 candidate/commit readiness, R2 capture/content identity, the atomic
+  ModelObservation architecture, static evidence and the accepted socket
+  anomaly path are frozen; no protocol/server/native-backend/control-policy
+  change and no new live run.
 
-## 1. Wire source availability (unchanged)
+## 1. Frozen context
 
-The `dimos.isaac_go2/0.3.1` observation frame is frozen. The native backend
-sets observation `wall_time_s`/`sim_time_s` from `rgb_snapshot()` capture
-clocks; the RGB payload is the same capture. The wire has no camera capture
-sequence and no server publish timestamp: both stay `None` with explicit
-source strings, never fabricated. Receipt wall/monotonic is client-side.
+- Wire v0.3.1 is unchanged; capture wall/sim are the native camera capture
+  clocks, while camera capture sequence and server publish time remain
+  unavailable and recorded as `None` with explicit sources.
+- The client core stages a candidate and commits readiness only after gate
+  acceptance; rejected/superseded candidates never refresh freshness.
+- The connection publishes the atomic `ModelObservation` (accepted envelope +
+  exact RGB bytes/geometry/format/frame/timestamp) from the same event; the
+  generic RGB/Odom/TF/CameraInfo streams keep their semantics.
 
-## 2. Candidate vs accepted readiness (R1-CLOSURE)
+## 2. Binder conflict and identity semantics (FIX-01)
 
-`IsaacGo2ClientCore.on_frame(..., commit_ready=False)` stages a **candidate**
-under the core lock: it records the receipt clocks, receipt-time run context,
-capture clocks and TF, but does **not** set `ready_for_motion` or refresh the
-valid freshness fields. `commit_observation(seq, receipt_monotonic_ns)` only
-commits that exact candidate, under the same lock. A superseded candidate
-returns `False` and never commits.
+`ObservationBinder` now treats every observation id as a **sticky conflict
+domain**:
 
-`IsaacGo2Connection` uses the deferred path in its reader:
+- An identical re-submission is idempotent: the first cached payload is kept
+  and no conflict is raised.
+- Any competing atomic payload with the same id but different bytes **or
+  metadata** marks the id ambiguous. The metadata signature includes the
+  envelope fields that affect model input (server/epoch/seq/capture/receipt
+  clocks, pose, TF, calibration, run context, image hash/geometry/format) and
+  the image timestamp/frame. `client_publish_wall_time_s` is excluded because
+  it does not change the input.
+- A conflicting submission never overwrites the cached valid payload; the
+  conflict is sticky, so a later identical submission cannot clear it, and
+  `take` rejects with `ambiguous_binding`.
+- The explicit-id compatibility path is strict and fixture-oriented: an image
+  is keyed by its observation id (never hash-only); a second image or envelope
+  for the same id with different bytes/metadata marks a conflict and preserves
+  the first value. There is no last-write-wins.
+- When both the atomic payload and explicit entries exist for one id, their
+  envelope and image metadata signatures are compared (not only the hash);
+  disagreement is ambiguous.
+- The atomic `ModelObservation` remains the formal model-input path.
 
-1. core stages the candidate (no readiness);
-2. the connection gate validates;
-3. on acceptance, `commit_observation` commits readiness/freshness;
-4. on rejection, `reject_observation` clears the candidate and readiness and
-   never refreshes freshness;
-5. a rejected event publishes no observation-derived stream and no model
-   payload.
+Live/replay boundaries:
 
-The default `commit_ready=True` keeps the core-only path compatible. Core
-stale/out-of-order/future events now carry their real seq/epoch/server/wall/
-receipt identity and reason; the connection records them without inventing
-fields.
+- `clock_domain="live"` (default) forbids `allow_fixture=True`, requires a
+  finite image timestamp on the atomic payload (`missing_image_timestamp`),
+  and requires the backend to be the native `isaac` source.
+- `clock_domain="replay"` is the explicit recorded/fixture clock domain and
+  cannot enter live-run mode (`replay_in_live_run`).
+- `require_live_run=True` requires explicit run id **and** generation and
+  matches them against the envelope; `None/None` is never authorization
+  (`run_context_missing`).
+- Ordinary unarmed native observations remain usable with
+  `require_live_run=False`; they are not treated as live-run authorization.
+- Live receipt freshness uses the local monotonic receipt clock; replay skips
+  that cross-clock comparison and explicitly documents its replay clock.
 
-## 3. Atomic model-facing payload (R3-CLOSURE)
+## 3. Consumed ledger (FIX-02)
 
-The connection now publishes `model_observation: Out[ModelObservation]` built
-from the same accepted event: the accepted envelope plus the exact RGB bytes,
-geometry, format, camera frame and image timestamp. Consumers do not pair
-streams. The existing `color_image`/`odom`/`tf`/`camera_info` semantics are
-unchanged.
+- `max_consumed` is a hard bound: a new consumption is refused with
+  `consumed_ledger_full` when the ledger is full and no entry can be safely
+  expired.
+- Entries are pruned only when **both** the local monotonic consumption age
+  and the observation wall age exceed the retention window; a backwards
+  clock, a wall-fresh capture with a manipulated monotonic value, or cache
+  pressure cannot free a still-valid consumed record.
+- Duplicate detection runs before capacity handling, so an already-consumed
+  capture is `duplicate_consumption` even under pressure.
+- Check, duplicate detection, capacity decision and append happen under one
+  binder lock; concurrent `take` calls have exactly one winner.
+- Pending payloads and the consumed ledger remain bounded; no external cache
+  framework or database is introduced.
 
-`ObservationBinder` consumes that atomic payload (or an explicit-id
-compatibility path where the image names its `observation_id`; hash alone is
-never identity). All checks and the single consumption are performed under
-one lock:
+## 4. Tests and evidence (REWORK-03)
 
-- finite clock inputs and envelope/image timestamps (`non_finite_clock`);
-- live mode rejects fixture backends; replay mode is explicit;
-- current server and session epoch;
-- live-run mode requires explicit run id **and** generation, and they must
-  match the envelope (no `None/None` authorization);
-- monotonic receipt age and wall capture age/future skew;
-- duplicate consumption by capture identity within documented wall/sim
-  tolerances; duplicate capture envelopes are refused;
-- payload hash, byte count, dimensions, `RGB` format, camera frame and image
-  timestamp;
-- conflicting submissions with the same envelope id are `ambiguous_binding`.
+`dimos/simulation/isaac_go2/test_observation.py` — **52 tests**, with 11
+targeted binder tests covering the requested cases:
 
-Pending payloads and consumed markers are bounded. Consumed markers are
-pruned only after the declared retention window; a still-valid consumed
-capture can never be re-allowed by simple eviction. A superseded candidate and
-a consumed capture fail closed.
+| Case | Test |
+|---|---|
+| A identical submission idempotent | `test_binder_identical_submission_is_idempotent` |
+| B same id / same RGB / different metadata sticky | `test_binder_same_id_conflicting_metadata_is_sticky` |
+| C explicit-path competing/conflicting submissions | `test_binder_explicit_path_conflicts` |
+| D missing live image timestamp; replay/fixture in live-run | `test_binder_live_and_replay_clock_boundaries` |
+| E max_consumed=2, three distinct valid consumptions | `test_binder_consumed_ledger_is_hard_capped` |
+| F duplicate after capacity pressure | `test_binder_ledger_pressure_does_not_resurrect_consumed` |
+| G concurrent take single winner | `test_binder_concurrent_take_has_one_winner` |
+| H ModelObservation CBOR preserves envelope + RGB | `test_model_observation_cbor_roundtrip_keeps_rgb_bytes` |
 
-## 4. Static acceptance and socket evidence (R4-CLOSURE)
+Existing binder tests for equal-pixel distinct captures, either arrival order,
+cross-server same pixels/timestamp, ambiguity, run generation, `None/None`,
+non-finite clocks, duplicate consumption, capacity/lifecycle, image
+frame/format/timestamp checks and fixture/replay separation remain.
 
-`acceptance_failures()` is the single static-capture acceptance rule. It
-requires: the requested count, zero unexpected rejects, an actual
-`frame_types_sent == ["hello"]` audit, and for **every** saved frame visible
-red/blue/magenta positive checks and visible red/blue negative-swap failures.
-All-invisible checks, missing negatives, missing audit or wrong counts cannot
-pass. The preserved `run/static/` data is byte-identical; the old run predates
-the sent-frame audit (recorded as a legacy limitation), and is re-verified
-offline with exact joins, required `applied_command` fields (never defaulted),
-zero nonzero applied targets, positive colors and recomputed swap negatives.
-
-The anomaly socket test is a true wire path: a fake backend emits
-protocol-valid observations where a same-capture identity changes bytes. The
-frame travels Socket → Core → Gate → Module Out; the gate rejects the second
-event (`capture_identity_mismatch`), no Out envelope/payload is published for
-it, and the third valid observation is accepted.
-
-## 5. Tests and evidence (REWORK-02)
-
-`dimos/simulation/isaac_go2/test_observation.py` — **44 tests**, including:
-
-- candidate/commit/reject readiness, paused-gate command interleaving with a
-  recording fake transport, superseded candidate, core stale identity;
-- atomic payload binder: equal-pixel distinct captures concurrently pending,
-  either arrival order on the explicit-id path, cross-server same pixels/time,
-  ambiguous/conflicting binding, run id+generation, `None/None`, non-finite
-  clocks/timestamps, duplicate/concurrent consumption, capacity/lifecycle,
-  image frame/format/timestamp checks, fixture/replay separation;
-- true socket anomaly replay through Core→Gate→Out;
-- preserved static evidence exact joins and positive/negative color checks.
-
-Tool acceptance tests (`tools/test_static_capture.py`) — **5 tests** for the
-false-pass conditions.
-
-Gates (real runs, logs in `logs_rework02/`):
+Gates (real runs, logs in `logs_rework03/`):
 
 | Gate | Result |
 |---|---|
-| `pytest dimos/simulation/isaac_go2/ -q` | **177 passed** |
-| observation tests | **44 passed** |
+| `pytest dimos/simulation/isaac_go2/ -q` | **185 passed** |
+| observation tests | **52 passed** |
+| targeted binder tests | **11 passed** |
 | navigation/authorization regressions | **102 passed** |
 | tool acceptance tests | **5 passed** |
 | package + tools ruff | all checks passed |
 | static evidence offline verification | passed |
 | socket anomaly replay | passed |
-| readiness concurrency tests | 2 passed |
+| readiness concurrency | 2 passed |
 
-## 6. Limitations
+## 5. Limitations
 
-- No new Isaac live run was performed (not authorized). The preserved static
-  evidence was produced by the pre-rework tool; its data is unchanged and
-  re-verified offline. The new send audit applies to future runs.
-- No live arm context or real motion was exercised; fake/recorded transports
-  only. No model inference.
-- The wire still lacks capture sequence/server publish time; declared as
-  unavailable.
+- No new Isaac live run or arm context; fake/recorded clocks and payloads only.
+- The preserved static evidence is unchanged and re-verified offline; its
+  pre-rework send audit remains a documented legacy limitation.
+- No model inference or motion; M3-02C remains separately authorized.
+- Wire capture sequence/server publish time remain unavailable.
 
-## 7. Scope compliance
+## 6. Scope compliance
 
 No `protocol.py`/`server.py`/`native_backend.py` change, no control-policy
 change, no model inference, no motion, no training, no RLinf, no real robot,

@@ -109,6 +109,9 @@ RUN_CONTEXT_MISSING = "run_context_missing"
 AMBIGUOUS_BINDING = "ambiguous_binding"
 CANDIDATE_SUPERSEDED = "candidate_superseded"
 NON_FINITE_CLOCK = "non_finite_clock"
+MISSING_IMAGE_TIMESTAMP = "missing_image_timestamp"
+REPLAY_IN_LIVE_RUN = "replay_in_live_run"
+CONSUMED_LEDGER_FULL = "consumed_ledger_full"
 
 REJECTION_REASONS = (
     MISSING_RGB, MISSING_POSE, MISSING_TF, MISSING_CALIBRATION,
@@ -123,7 +126,8 @@ REJECTION_REASONS = (
     IMAGE_MISMATCH, IMAGE_FORMAT_MISMATCH, IMAGE_FRAME_MISMATCH,
     IMAGE_TIME_MISMATCH, UNKNOWN_ENVELOPE, FIXTURE_BACKEND,
     RUN_CONTEXT_MISMATCH, RUN_CONTEXT_MISSING, AMBIGUOUS_BINDING,
-    CANDIDATE_SUPERSEDED, NON_FINITE_CLOCK,
+    CANDIDATE_SUPERSEDED, NON_FINITE_CLOCK, MISSING_IMAGE_TIMESTAMP,
+    REPLAY_IN_LIVE_RUN, CONSUMED_LEDGER_FULL,
 )
 
 
@@ -838,40 +842,74 @@ def _is_finite_number(value: Any) -> bool:
             and math.isfinite(float(value)))
 
 
+def _envelope_signature(envelope: ObservationEnvelope) -> str:
+    """Metadata signature; publish wall time does not change model input."""
+    data = envelope.to_dict()
+    data.pop("client_publish_wall_time_s", None)
+    return json.dumps(data, sort_keys=True, separators=(",", ":"))
+
+
+def _image_signature(entry: _ImageEntry) -> tuple[Any, ...]:
+    return (sha256_bytes(entry.raw), entry.width, entry.height,
+            entry.format, entry.frame_id, round(entry.ts, 9))
+
+
+def _payload_image_signature(payload: ModelObservation) -> tuple[Any, ...]:
+    return (payload.envelope.image_sha256, payload.image_width,
+            payload.image_height, payload.image_format, payload.frame_id,
+            None if payload.image_ts is None else round(payload.image_ts, 9))
+
+
+def _payload_signature(payload: ModelObservation) -> tuple[Any, ...]:
+    return (_envelope_signature(payload.envelope),
+            *_payload_image_signature(payload))
+
+
 class ObservationBinder:
     """Atomic single-owner consumption of accepted ModelObservation payloads.
 
-    The binder stores the atomic envelope+RGB payload produced by the
-    connection, so equal-pixel captures from different observations remain
-    distinct and an image from another server/epoch can never bind by hash
-    alone.  ``take`` performs the liveness, identity, run-generation,
-    duplicate and consumption checks under one lock, so check-and-consume is
-    atomic.  Live mode rejects fixture backends and requires an explicit run
-    id/generation; replay mode opts into recorded/fixture clocks explicitly.
+    Conflict rules are sticky per observation id: an identical re-submission is
+    idempotent, any competing bytes **or metadata** marks the id ambiguous and
+    the first cached payload is preserved (never last-write-wins).  ``take``
+    performs liveness, identity, run-generation, duplicate and capacity checks
+    plus consumption under one lock.
+
+    ``clock_domain="live"`` forbids fixtures and requires a finite image
+    timestamp on the atomic payload; ``clock_domain="replay"`` explicitly
+    selects recorded/fixture clocks and cannot enter live-run mode.
     """
 
     def __init__(self, config: ObservationGateConfig | None = None, *,
-                 allow_fixture: bool = False, max_pending: int = 64,
+                 allow_fixture: bool = False, clock_domain: str = "live",
+                 max_pending: int = 64,
                  consumed_retention_s: float = 300.0,
                  max_consumed: int = 4096) -> None:
+        if clock_domain not in ("live", "replay"):
+            raise ValueError(f"unknown clock domain {clock_domain!r}")
+        if clock_domain == "live" and allow_fixture:
+            raise ValueError("live clock domain cannot allow fixture input; "
+                             "use clock_domain='replay' explicitly")
         self.config = config or ObservationGateConfig()
         self.allow_fixture = allow_fixture
-        self.max_pending = max_pending
-        self.consumed_retention_s = consumed_retention_s
-        self.max_consumed = max_consumed
+        self.clock_domain = clock_domain
+        self.max_pending = int(max_pending)
+        self.consumed_retention_s = float(consumed_retention_s)
+        self.max_consumed = int(max_consumed)
         self._lock = threading.RLock()
         self._pending: dict[str, _PendingObservation] = {}
-        # Explicit-id compatibility path (image keyed by observation id, not
-        # by hash alone), for producers that cannot publish the atomic payload.
+        self._conflicts: set[str] = set()
+        # Explicit-id compatibility path (strict, fixture-oriented): the image
+        # names its observation; no hash-only lookup and no last-write-wins.
         self._envelopes: dict[str, ObservationEnvelope] = {}
-        self._images: dict[tuple[str, str], _ImageEntry] = {}
-        self._consumed: list[tuple[str | None, int, float, float]] = []
+        self._images: dict[str, _ImageEntry] = {}
+        self._consumed: list[tuple[str | None, int, float, float, int]] = []
         self.bound = 0
         self.rejected = 0
         self.rejections_by_reason: dict[str, int] = {}
         self.pending_dropped = 0
         self.consumed_pruned = 0
         self.image_dropped = 0
+        self.conflicts = 0
 
     def pending_count(self) -> int:
         with self._lock:
@@ -881,6 +919,10 @@ class ObservationBinder:
         with self._lock:
             return len(self._consumed)
 
+    def conflict_count(self) -> int:
+        with self._lock:
+            return len(self._conflicts)
+
     def _reject(self, reason: str, detail: str, *,
                 payload: ModelObservation | None = None,
                 envelope_id: str | None = None,
@@ -888,7 +930,8 @@ class ObservationBinder:
                 ) -> ObservationRejection:
         with self._lock:
             self.rejected += 1
-            self.rejections_by_reason[reason] =                 self.rejections_by_reason.get(reason, 0) + 1
+            self.rejections_by_reason[reason] = (
+                self.rejections_by_reason.get(reason, 0) + 1)
         envelope = payload.envelope if payload is not None else None
         return ObservationRejection(
             reason=reason,
@@ -904,50 +947,96 @@ class ObservationBinder:
             capture_id=envelope.capture_id if envelope else None,
         )
 
-    def _prune_consumed_locked(self, now_wall_s: float) -> None:
-        retention = max(self.consumed_retention_s,
-                        self.config.max_input_age_s * 2.0)
-        kept = [entry for entry in self._consumed
-                if now_wall_s - entry[2] <= retention]
-        self.consumed_pruned += len(self._consumed) - len(kept)
-        self._consumed = kept
-        if len(self._consumed) > self.max_consumed:
-            # Only an entry already older than the input age can be dropped:
-            # a still-valid consumed observation must never become consumable.
-            kept = []
-            for entry in self._consumed:
-                if (len(kept) < self.max_consumed
-                        and now_wall_s - entry[2] >
-                        self.config.max_input_age_s):
-                    self.consumed_pruned += 1
-                    continue
+    def _mark_conflict_locked(self, envelope_id: str) -> None:
+        if envelope_id not in self._conflicts:
+            self._conflicts.add(envelope_id)
+            self.conflicts += 1
+
+    def _check_cross_path_locked(
+            self, envelope_id: str, envelope: ObservationEnvelope,
+            image_signature: tuple[Any, ...]) -> None:
+        explicit_env = self._envelopes.get(envelope_id)
+        if explicit_env is not None and \
+                _envelope_signature(explicit_env) != \
+                _envelope_signature(envelope):
+            self._mark_conflict_locked(envelope_id)
+        explicit_image = self._images.get(envelope_id)
+        if explicit_image is not None and \
+                _image_signature(explicit_image) != image_signature:
+            self._mark_conflict_locked(envelope_id)
+
+    def _prune_consumed_locked(self, now_monotonic_ns: int,
+                               now_wall_s: float) -> None:
+        """Prune only entries safely older than the retention lifecycle.
+
+        Both the local monotonic clock and the observation wall time must have
+        moved beyond the retention window; a backwards clock, or a wall-fresh
+        capture with a manipulated monotonic value, never frees a record.
+        """
+        retention_s = max(self.consumed_retention_s,
+                          self.config.max_input_age_s * 2.0)
+        retention_ns = int(retention_s * 1e9)
+        kept = []
+        for entry in self._consumed:
+            capture_wall = entry[2]
+            consumed_ns = entry[4]
+            if now_monotonic_ns < consumed_ns or now_wall_s < capture_wall:
                 kept.append(entry)
-            self._consumed = kept
+                continue
+            if (now_monotonic_ns - consumed_ns > retention_ns
+                    and now_wall_s - capture_wall > retention_s):
+                self.consumed_pruned += 1
+                continue
+            kept.append(entry)
+        self._consumed = kept
 
     def submit(self, payload: ModelObservation) -> None:
-        """Buffer one atomic payload; same id + different bytes = conflict."""
+        """Buffer one atomic payload with idempotent/conflict semantics."""
         envelope = payload.envelope
         if sha256_bytes(payload.image_bytes) != envelope.image_sha256:
             raise ObservationContractError(
                 IMAGE_MISMATCH, "payload bytes do not match the envelope hash")
+        envelope_id = envelope.envelope_id
+        signature = _payload_signature(payload)
         with self._lock:
-            existing = self._pending.get(envelope.envelope_id)
-            if existing is not None and (
-                    existing.payload.envelope.image_sha256 !=
-                    envelope.image_sha256
-                    or existing.payload.image_bytes != payload.image_bytes):
-                existing.conflict = True
-            self._pending[envelope.envelope_id] = _PendingObservation(
-                payload=payload,
-                received_monotonic_ns=time.monotonic_ns())
+            if envelope_id in self._conflicts:
+                return
+            existing = self._pending.get(envelope_id)
+            if existing is not None:
+                if _payload_signature(existing.payload) != signature:
+                    self._mark_conflict_locked(envelope_id)
+                    return
+                self._check_cross_path_locked(
+                    envelope_id, envelope,
+                    _payload_image_signature(payload))
+                return
+            self._check_cross_path_locked(
+                envelope_id, envelope, _payload_image_signature(payload))
+            self._pending[envelope_id] = _PendingObservation(
+                payload=payload, received_monotonic_ns=time.monotonic_ns())
             while len(self._pending) > self.max_pending:
                 self._pending.pop(next(iter(self._pending)))
                 self.pending_dropped += 1
 
     def submit_envelope(self, envelope: ObservationEnvelope) -> None:
         """Explicit-id compatibility: buffer an envelope by its own id."""
+        envelope_id = envelope.envelope_id
         with self._lock:
-            self._envelopes[envelope.envelope_id] = envelope
+            if envelope_id in self._conflicts:
+                return
+            existing = self._envelopes.get(envelope_id)
+            if existing is not None:
+                if _envelope_signature(existing) != \
+                        _envelope_signature(envelope):
+                    self._mark_conflict_locked(envelope_id)
+                return
+            pending = self._pending.get(envelope_id)
+            if pending is not None and \
+                    _envelope_signature(pending.payload.envelope) != \
+                    _envelope_signature(envelope):
+                self._mark_conflict_locked(envelope_id)
+                return
+            self._envelopes[envelope_id] = envelope
             while len(self._envelopes) > self.max_pending:
                 self._envelopes.pop(next(iter(self._envelopes)))
                 self.pending_dropped += 1
@@ -955,8 +1044,8 @@ class ObservationBinder:
     def submit_image(self, image: Any, *, observation_id: str) -> None:
         """Explicit-id compatibility: an image must name its observation.
 
-        The image is keyed by ``(observation_id, sha256)``; it can never bind
-        to another observation merely because the bytes are equal.
+        A second image for the same observation id with different bytes or
+        metadata marks a sticky conflict; the first image is preserved.
         """
         import numpy as np
 
@@ -975,8 +1064,21 @@ class ObservationBinder:
             ts=float(getattr(image, "ts", 0.0)),
             received_monotonic_ns=time.monotonic_ns(),
         )
+        signature = _image_signature(entry)
         with self._lock:
-            self._images[(observation_id, sha256_bytes(raw))] = entry
+            if observation_id in self._conflicts:
+                return
+            existing = self._images.get(observation_id)
+            if existing is not None:
+                if _image_signature(existing) != signature:
+                    self._mark_conflict_locked(observation_id)
+                return
+            pending = self._pending.get(observation_id)
+            if pending is not None and \
+                    _payload_image_signature(pending.payload) != signature:
+                self._mark_conflict_locked(observation_id)
+                return
+            self._images[observation_id] = entry
             while len(self._images) > self.max_pending:
                 self._images.pop(next(iter(self._images)))
                 self.image_dropped += 1
@@ -989,7 +1091,7 @@ class ObservationBinder:
 
     def _is_consumed_capture_locked(
             self, envelope: ObservationEnvelope) -> bool:
-        for server, epoch, wall, sim in self._consumed:
+        for server, epoch, wall, sim, _ in self._consumed:
             if server == envelope.server_id and \
                     epoch == envelope.session_epoch and \
                     abs(wall - envelope.capture_wall_time_s) <= \
@@ -998,6 +1100,60 @@ class ObservationBinder:
                     self.config.capture_identity_sim_tolerance_s:
                 return True
         return False
+
+    def _resolve_payload_locked(
+            self, envelope_id: str, now_wall_s: float,
+            now_monotonic_ns: int
+            ) -> tuple[ModelObservation | None, ObservationRejection | None]:
+        if envelope_id in self._conflicts:
+            return None, self._reject(
+                AMBIGUOUS_BINDING,
+                "this observation id has conflicting cached submissions",
+                envelope_id=envelope_id, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        pending = self._pending.get(envelope_id)
+        explicit_env = self._envelopes.get(envelope_id)
+        explicit_image = self._images.get(envelope_id)
+        if pending is not None:
+            if explicit_env is not None and \
+                    _envelope_signature(explicit_env) != \
+                    _envelope_signature(pending.payload.envelope):
+                self._mark_conflict_locked(envelope_id)
+                return None, self._reject(
+                    AMBIGUOUS_BINDING,
+                    "atomic payload and explicit envelope disagree",
+                    payload=pending.payload, now_wall_s=now_wall_s,
+                    now_monotonic_ns=now_monotonic_ns)
+            if explicit_image is not None and \
+                    _image_signature(explicit_image) != \
+                    _payload_image_signature(pending.payload):
+                self._mark_conflict_locked(envelope_id)
+                return None, self._reject(
+                    AMBIGUOUS_BINDING,
+                    "atomic payload and explicit image disagree",
+                    payload=pending.payload, now_wall_s=now_wall_s,
+                    now_monotonic_ns=now_monotonic_ns)
+            return pending.payload, None
+        if explicit_env is None:
+            return None, self._reject(
+                UNKNOWN_ENVELOPE,
+                f"no buffered payload {envelope_id!r}",
+                envelope_id=envelope_id, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        if explicit_image is None:
+            return None, self._reject(
+                IMAGE_NOT_BOUND,
+                "no image with this explicit observation id",
+                envelope_id=envelope_id, now_wall_s=now_wall_s,
+                now_monotonic_ns=now_monotonic_ns)
+        return ModelObservation(
+            envelope=explicit_env,
+            image_bytes=explicit_image.raw,
+            image_width=explicit_image.width,
+            image_height=explicit_image.height,
+            image_format=explicit_image.format,
+            frame_id=explicit_image.frame_id,
+            image_ts=explicit_image.ts), None
 
     def take(
         self,
@@ -1020,49 +1176,11 @@ class ObservationBinder:
                     f"wall={now_wall_s!r})",
                     envelope_id=envelope_id, now_wall_s=now_wall_s,
                     now_monotonic_ns=now_monotonic_ns)
-            pending = self._pending.get(envelope_id)
-            explicit_envelope = self._envelopes.get(envelope_id)
-            if pending is None and explicit_envelope is None:
-                return None, self._reject(
-                    UNKNOWN_ENVELOPE,
-                    f"no buffered payload {envelope_id!r}",
-                    envelope_id=envelope_id, now_wall_s=now_wall_s,
-                    now_monotonic_ns=now_monotonic_ns)
-            if pending is not None and pending.conflict:
-                return None, self._reject(
-                    AMBIGUOUS_BINDING,
-                    "the same envelope id was submitted with conflicting bytes",
-                    payload=pending.payload, now_wall_s=now_wall_s,
-                    now_monotonic_ns=now_monotonic_ns)
-            if pending is not None:
-                if explicit_envelope is not None and \
-                        explicit_envelope.image_sha256 != \
-                        pending.payload.envelope.image_sha256:
-                    return None, self._reject(
-                        AMBIGUOUS_BINDING,
-                        "atomic payload and explicit envelope disagree",
-                        payload=pending.payload, now_wall_s=now_wall_s,
-                        now_monotonic_ns=now_monotonic_ns)
-                payload = pending.payload
-            else:
-                assert explicit_envelope is not None
-                entry = self._images.get(
-                    (envelope_id, explicit_envelope.image_sha256))
-                if entry is None:
-                    return None, self._reject(
-                        IMAGE_NOT_BOUND,
-                        "no image with this explicit observation id and hash",
-                        payload=None, envelope_id=envelope_id,
-                        now_wall_s=now_wall_s,
-                        now_monotonic_ns=now_monotonic_ns)
-                payload = ModelObservation(
-                    envelope=explicit_envelope,
-                    image_bytes=entry.raw,
-                    image_width=entry.width,
-                    image_height=entry.height,
-                    image_format=entry.format,
-                    frame_id=entry.frame_id,
-                    image_ts=entry.ts)
+            payload, rejection = self._resolve_payload_locked(
+                envelope_id, now_wall_s, now_monotonic_ns)
+            if rejection is not None:
+                return None, rejection
+            assert payload is not None
             envelope = payload.envelope
             if not (_is_finite_number(envelope.capture_wall_time_s)
                     and _is_finite_number(envelope.capture_sim_time_s)
@@ -1088,6 +1206,26 @@ class ObservationBinder:
                     f"{current_session_epoch}",
                     payload=payload, now_wall_s=now_wall_s,
                     now_monotonic_ns=now_monotonic_ns)
+            if self.clock_domain == "live":
+                if self.allow_fixture or envelope.backend_kind != "isaac":
+                    return None, self._reject(
+                        FIXTURE_BACKEND,
+                        f"backend {envelope.backend_kind!r} is not live "
+                        "native input",
+                        payload=payload, now_wall_s=now_wall_s,
+                        now_monotonic_ns=now_monotonic_ns)
+                if payload.image_ts is None:
+                    return None, self._reject(
+                        MISSING_IMAGE_TIMESTAMP,
+                        "live atomic payload requires an image timestamp",
+                        payload=payload, now_wall_s=now_wall_s,
+                        now_monotonic_ns=now_monotonic_ns)
+            if require_live_run and self.clock_domain != "live":
+                return None, self._reject(
+                    REPLAY_IN_LIVE_RUN,
+                    "live-run mode is not available in the replay clock domain",
+                    payload=payload, now_wall_s=now_wall_s,
+                    now_monotonic_ns=now_monotonic_ns)
             if not self.allow_fixture and envelope.backend_kind != "isaac":
                 return None, self._reject(
                     FIXTURE_BACKEND,
@@ -1110,21 +1248,22 @@ class ObservationBinder:
                         f"({current_run_id!r},{current_run_generation!r})",
                         payload=payload, now_wall_s=now_wall_s,
                         now_monotonic_ns=now_monotonic_ns)
-            age_mono = (float(now_monotonic_ns)
-                        - float(envelope.receipt_monotonic_ns)) / 1e9
-            if age_mono < -self.config.time_tolerance_s:
-                return None, self._reject(
-                    MONOTONIC_CLOCK_REGRESSION,
-                    f"monotonic receipt age {age_mono:.6f}s is negative",
-                    payload=payload, now_wall_s=now_wall_s,
-                    now_monotonic_ns=now_monotonic_ns)
-            if age_mono > self.config.max_input_age_s:
-                return None, self._reject(
-                    STALE_INPUT,
-                    f"monotonic receipt age {age_mono:.3f}s > "
-                    f"{self.config.max_input_age_s}s",
-                    payload=payload, now_wall_s=now_wall_s,
-                    now_monotonic_ns=now_monotonic_ns)
+            if self.clock_domain == "live":
+                age_mono = (float(now_monotonic_ns)
+                            - float(envelope.receipt_monotonic_ns)) / 1e9
+                if age_mono < -self.config.time_tolerance_s:
+                    return None, self._reject(
+                        MONOTONIC_CLOCK_REGRESSION,
+                        f"monotonic receipt age {age_mono:.6f}s is negative",
+                        payload=payload, now_wall_s=now_wall_s,
+                        now_monotonic_ns=now_monotonic_ns)
+                if age_mono > self.config.max_input_age_s:
+                    return None, self._reject(
+                        STALE_INPUT,
+                        f"monotonic receipt age {age_mono:.3f}s > "
+                        f"{self.config.max_input_age_s}s",
+                        payload=payload, now_wall_s=now_wall_s,
+                        now_monotonic_ns=now_monotonic_ns)
             age_wall = now_wall_s - envelope.capture_wall_time_s
             if age_wall < -self.config.max_clock_skew_s:
                 return None, self._reject(
@@ -1139,7 +1278,7 @@ class ObservationBinder:
                     f"{self.config.max_input_age_s}s",
                     payload=payload, now_wall_s=now_wall_s,
                     now_monotonic_ns=now_monotonic_ns)
-            self._prune_consumed_locked(now_wall_s)
+            self._prune_consumed_locked(now_monotonic_ns, now_wall_s)
             if self._is_consumed_capture_locked(envelope):
                 return None, self._reject(
                     DUPLICATE_CONSUMPTION,
@@ -1193,9 +1332,17 @@ class ObservationBinder:
                     f"payload frame {payload.frame_id!r} != {camera_frame!r}",
                     payload=payload, now_wall_s=now_wall_s,
                     now_monotonic_ns=now_monotonic_ns)
+            if len(self._consumed) >= self.max_consumed:
+                return None, self._reject(
+                    CONSUMED_LEDGER_FULL,
+                    f"consumed ledger is full ({len(self._consumed)}/"
+                    f"{self.max_consumed}); no safe entry can expire yet",
+                    payload=payload, now_wall_s=now_wall_s,
+                    now_monotonic_ns=now_monotonic_ns)
             self._consumed.append(
                 (envelope.server_id, envelope.session_epoch,
-                 envelope.capture_wall_time_s, envelope.capture_sim_time_s))
+                 envelope.capture_wall_time_s, envelope.capture_sim_time_s,
+                 int(now_monotonic_ns)))
             self.bound += 1
             return payload, None
 

@@ -536,6 +536,27 @@ def _payload(envelope: obs.ObservationEnvelope,
         image_ts=envelope.capture_wall_time_s)
 
 
+def _explicit_image(envelope: obs.ObservationEnvelope,
+                    raw: bytes | None = None) -> Image:
+    data = np.frombuffer(raw or _raw_frame(), dtype=np.uint8).reshape(
+        envelope.image_height, envelope.image_width, 3).copy()
+    return Image(data=data, format=ImageFormat.RGB,
+                 frame_id="front_camera_optical",
+                 ts=envelope.capture_wall_time_s)
+
+
+def _capture_envelopes(count: int, t: float) -> list[obs.ObservationEnvelope]:
+    gate = _gate()
+    gate.bind_session("s1", 1)
+    envelopes = []
+    for seq in range(count):
+        event = _event(seq=seq, sim=seq * 0.5, wall=t + seq * 0.5)
+        envelope, rejection = gate.accept(event, server_id="s1")
+        assert envelope is not None and rejection is None
+        envelopes.append(envelope)
+    return envelopes
+
+
 def _take(binder: obs.ObservationBinder, envelope: obs.ObservationEnvelope,
           **kwargs: Any) -> tuple[Any, Any]:
     now_mono = kwargs.pop("now_monotonic_ns",
@@ -790,10 +811,218 @@ def test_binder_fixture_only_with_explicit_replay_mode() -> None:
     binder.submit(_payload(fixture))
     bound, rejection = _take(binder, fixture)
     assert bound is None and rejection.reason == obs.FIXTURE_BACKEND
-    replay = obs.ObservationBinder(allow_fixture=True)
+    replay = obs.ObservationBinder(allow_fixture=True,
+                                   clock_domain="replay")
     replay.submit(_payload(fixture))
     bound, rejection = _take(replay, fixture)
     assert bound is not None and rejection is None
+
+
+def test_binder_identical_submission_is_idempotent() -> None:
+    t = time.time()
+    envelope = _envelope(t)
+    payload = _payload(envelope)
+    binder = obs.ObservationBinder()
+    binder.submit(payload)
+    binder.submit(payload)
+    assert binder.pending_count() == 1
+    assert binder.conflict_count() == 0
+    bound, rejection = _take(binder, envelope)
+    assert bound is not None and rejection is None
+
+
+def test_binder_same_id_conflicting_metadata_is_sticky() -> None:
+    import dataclasses
+
+    t = time.time()
+    envelope = _envelope(t)
+    first = _payload(envelope)
+    same_bytes_new_ts = dataclasses.replace(
+        first, image_ts=envelope.capture_wall_time_s + 1.0)
+    binder = obs.ObservationBinder()
+    binder.submit(first)
+    binder.submit(same_bytes_new_ts)
+    assert binder.conflict_count() == 1
+    # An identical re-submission must not clear the conflict.
+    binder.submit(first)
+    assert binder.conflict_count() == 1
+    bound, rejection = _take(binder, envelope)
+    assert bound is None and rejection.reason == obs.AMBIGUOUS_BINDING
+
+    # Envelope metadata (same id, same bytes) is also a conflict.
+    other_env = dataclasses.replace(
+        envelope, pose={**envelope.pose, "position": [1.0, 2.0, 3.0]})
+    second = dataclasses.replace(first, envelope=other_env)
+    binder2 = obs.ObservationBinder()
+    binder2.submit(first)
+    binder2.submit(second)
+    assert binder2.conflict_count() == 1
+    bound, rejection = _take(binder2, envelope)
+    assert bound is None and rejection.reason == obs.AMBIGUOUS_BINDING
+
+
+def test_binder_explicit_path_conflicts() -> None:
+    import dataclasses
+
+    t = time.time()
+    envelope = _envelope(t)
+    binder = obs.ObservationBinder()
+    binder.submit_envelope(envelope)
+    binder.submit_image(_explicit_image(envelope),
+                        observation_id=envelope.envelope_id)
+    # A competing image for the same id (different bytes) is sticky.
+    binder.submit_image(_explicit_image(envelope, _raw_frame(color=(9, 9, 9))),
+                        observation_id=envelope.envelope_id)
+    assert binder.conflict_count() == 1
+    bound, rejection = _take(binder, envelope)
+    assert bound is None and rejection.reason == obs.AMBIGUOUS_BINDING
+
+    # Competing envelopes for the same id (different metadata).
+    binder2 = obs.ObservationBinder()
+    binder2.submit_envelope(envelope)
+    other = dataclasses.replace(
+        envelope, pose={**envelope.pose, "position": [4.0, 5.0, 6.0]})
+    binder2.submit_envelope(other)
+    assert binder2.conflict_count() == 1
+    bound, rejection = _take(binder2, envelope)
+    assert bound is None and rejection.reason == obs.AMBIGUOUS_BINDING
+
+    # Atomic payload plus a conflicting explicit envelope.
+    binder3 = obs.ObservationBinder()
+    binder3.submit(_payload(envelope))
+    binder3.submit_envelope(other)
+    assert binder3.conflict_count() == 1
+    bound, rejection = _take(binder3, envelope)
+    assert bound is None and rejection.reason == obs.AMBIGUOUS_BINDING
+
+
+def test_binder_live_and_replay_clock_boundaries() -> None:
+    import dataclasses
+
+    t = time.time()
+    envelope = _envelope(t)
+    payload = dataclasses.replace(_payload(envelope), image_ts=None)
+    binder = obs.ObservationBinder()
+    binder.submit(payload)
+    bound, rejection = _take(binder, envelope)
+    assert bound is None and rejection.reason == obs.MISSING_IMAGE_TIMESTAMP
+
+    fixture = _envelope(t, seq=1, sim=0.5, backend_kind="fake")
+    live = obs.ObservationBinder()
+    live.submit(_payload(fixture))
+    bound, rejection = _take(live, fixture)
+    assert bound is None and rejection.reason == obs.FIXTURE_BACKEND
+
+    replay = obs.ObservationBinder(allow_fixture=True, clock_domain="replay")
+    replay.submit(_payload(fixture))
+    bound, rejection = _take(replay, fixture, current_run_id="run-1",
+                             current_run_generation=1,
+                             require_live_run=True)
+    assert bound is None and rejection.reason == obs.REPLAY_IN_LIVE_RUN
+
+    with pytest.raises(ValueError):
+        obs.ObservationBinder(allow_fixture=True)
+
+
+def test_binder_consumed_ledger_is_hard_capped() -> None:
+    t = time.time()
+    envelopes = _capture_envelopes(3, t)
+    binder = obs.ObservationBinder(max_consumed=2,
+                                   consumed_retention_s=300.0)
+    for envelope in envelopes:
+        binder.submit(_payload(envelope))
+    first, rej0 = _take(binder, envelopes[0])
+    second, rej1 = _take(binder, envelopes[1],
+                         now_wall_s=envelopes[1].capture_wall_time_s + 0.01)
+    assert rej0 is None and rej1 is None
+    assert first is not None and second is not None
+    third, rej2 = _take(binder, envelopes[2],
+                        now_wall_s=envelopes[2].capture_wall_time_s + 0.01)
+    assert third is None and rej2.reason == obs.CONSUMED_LEDGER_FULL
+    assert binder.consumed_count() == 2
+
+
+def test_binder_ledger_pressure_does_not_resurrect_consumed() -> None:
+    t = time.time()
+    envelopes = _capture_envelopes(3, t)
+    binder = obs.ObservationBinder(max_consumed=2,
+                                   consumed_retention_s=300.0)
+    for envelope in envelopes:
+        binder.submit(_payload(envelope))
+    _take(binder, envelopes[0])
+    _take(binder, envelopes[1],
+          now_wall_s=envelopes[1].capture_wall_time_s + 0.01)
+    _take(binder, envelopes[2],
+          now_wall_s=envelopes[2].capture_wall_time_s + 0.01)
+    assert binder.consumed_count() == 2
+    # After capacity pressure, the two consumed captures remain blocked.
+    for envelope in envelopes[:2]:
+        bound, rejection = _take(
+            binder, envelope,
+            now_wall_s=envelope.capture_wall_time_s + 0.01)
+        assert bound is None and rejection.reason == obs.DUPLICATE_CONSUMPTION
+
+    # A manipulated-forward monotonic value cannot free a wall-fresh consumed
+    # record (replay domain skips the live monotonic age check, so this
+    # exercises the dual-clock prune guard directly).
+    replay = obs.ObservationBinder(clock_domain="replay", max_consumed=2,
+                                   consumed_retention_s=1.0)
+    for envelope in envelopes:
+        replay.submit(_payload(envelope))
+    _take(replay, envelopes[0])
+    _take(replay, envelopes[1],
+          now_wall_s=envelopes[1].capture_wall_time_s + 0.01)
+    bound, rejection = _take(
+        replay, envelopes[2],
+        now_monotonic_ns=time.monotonic_ns() + 10**12,
+        now_wall_s=envelopes[2].capture_wall_time_s + 0.01)
+    assert bound is None and rejection.reason == obs.CONSUMED_LEDGER_FULL
+    assert replay.consumed_count() == 2
+
+
+def test_binder_concurrent_take_has_one_winner() -> None:
+    import threading
+
+    t = time.time()
+    envelope = _envelope(t)
+    binder = obs.ObservationBinder()
+    binder.submit(_payload(envelope))
+    barrier = threading.Barrier(2)
+    results: list[Any] = []
+
+    def worker() -> None:
+        barrier.wait(timeout=2.0)
+        results.append(_take(binder, envelope))
+
+    threads = [threading.Thread(target=worker) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=5.0)
+    assert len(results) == 2
+    winners = [r for r in results if r[0] is not None]
+    losers = [r for r in results if r[1] is not None]
+    assert len(winners) == 1
+    assert len(losers) == 1
+    assert losers[0][1].reason == obs.DUPLICATE_CONSUMPTION
+
+
+def test_model_observation_cbor_roundtrip_keeps_rgb_bytes() -> None:
+    from dimos.protocol.encode import cbor
+
+    t = time.time()
+    envelope = _envelope(t)
+    payload = _payload(envelope)
+    decoded = cbor.decode(cbor.encode(payload))
+    assert isinstance(decoded, obs.ModelObservation)
+    assert decoded.envelope.envelope_id == envelope.envelope_id
+    assert decoded.envelope.capture_id == envelope.capture_id
+    assert decoded.image_bytes == payload.image_bytes
+    assert decoded.image_width == envelope.image_width
+    assert decoded.image_height == envelope.image_height
+    assert decoded.image_format == "RGB"
+    assert decoded.frame_id == "front_camera_optical"
+    assert decoded.image_ts == envelope.capture_wall_time_s
 
 
 # -- production connection path -----------------------------------------------------
