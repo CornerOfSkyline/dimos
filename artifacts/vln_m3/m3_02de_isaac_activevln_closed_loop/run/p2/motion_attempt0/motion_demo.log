@@ -1,0 +1,115 @@
+{
+ "task": "M3-02DE-P2",
+ "kind": "deterministic_micro_action_checks",
+ "started_at": "2026-12-05T03:33:19Z",
+ "endpoint": "unix:///tmp/dimos_p2_isaac.sock",
+ "run_id": "p2-motion",
+ "cases_requested": [
+  "C0",
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "C7"
+ ],
+ "code_head": "4b54505f8dbe232708570b61baa10bc8c070a3c4",
+ "host": "local-isaac-sim",
+ "status_before_arm": {
+  "connected": true,
+  "session_epoch": 1,
+  "server_id": "3a1c86b56cc8471c892f21308f299ce4",
+  "capabilities": {
+   "rgb": true,
+   "depth": false,
+   "imu": false,
+   "tf": true,
+   "odometry": true,
+   "calibration": true
+  },
+  "rgb_mode": {
+   "width": 320,
+   "height": 240,
+   "encoding": "raw_rgb8"
+  },
+  "armed": false,
+  "run_id": null,
+  "run_generation": 0,
+  "pending_run_id": null,
+  "renew_pending": false,
+  "terminal": false,
+  "faulted": false,
+  "ready_for_motion": true,
+  "last_ack": null,
+  "last_watchdog": null,
+  "errors": [],
+  "observations": 1,
+  "dropped_observations": 0,
+  "last_observation_seq": 0,
+  "last_fresh_capture": 1796441599.6186354,
+  "last_capture_wall_time_s": 1796441599.6186354,
+  "last_receipt_monotonic": 353101.058100901,
+  "last_sim_time_s": 1.529999965801835,
+  "last_observed_rest": true,
+  "last_tf": [
+   {
+    "frame_id": "odom",
+    "child_frame_id": "base_link",
+    "translation": [
+     -0.018138375133275986,
+     -0.01802193373441696,
+     0.24144843220710754
+    ],
+    "rotation": [
+     0.012062921188771725,
+     0.023707909509539604,
+     0.003790477057918906,
+     0.9996389746665955
+    ],
+    "ts": 1.529999965801835
+   },
+   {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.09999999403953552
+    ],
+    "rotation": [
+     -0.5,
+     0.5,
+     -0.5,
+     0.5
+    ],
+    "ts": 1.529999965801835
+   }
+  ],
+  "extrinsics_source": "isaac_observation_tf",
+  "link_lost": false,
+  "ack_history": [],
+  "observation_gate": {
+   "bound": true,
+   "server_id": "3a1c86b56cc8471c892f21308f299ce4",
+   "session_epoch": 1,
+   "accepted": 1,
+   "rejected": 0,
+   "rejections_by_reason": {},
+   "sequence_gaps": 0,
+   "content_repeats": 0,
+   "capture_duplicates": 0
+  },
+  "observation_rejections": 0,
+  "last_observation_rejection": null
+ },
+ "arm_request": {
+  "request_sent": true,
+  "armed": false,
+  "pending_run_id": "p2-motion",
+  "note": "armed becomes true only after the server's armed ACK"
+ },
+ "error": "AttributeError: 'VlnActionResult' object has no attribute 'action_magnitude'",
+ "cases": {},
+ "case_pass": {}
+}

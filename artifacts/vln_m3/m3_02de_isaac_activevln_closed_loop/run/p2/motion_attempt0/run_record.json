@@ -1,0 +1,115 @@
+{
+ "arm_request": {
+  "armed": false,
+  "note": "armed becomes true only after the server's armed ACK",
+  "pending_run_id": "p2-motion",
+  "request_sent": true
+ },
+ "case_pass": {},
+ "cases": {},
+ "cases_requested": [
+  "C0",
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "C7"
+ ],
+ "code_head": "4b54505f8dbe232708570b61baa10bc8c070a3c4",
+ "endpoint": "unix:///tmp/dimos_p2_isaac.sock",
+ "error": "AttributeError: 'VlnActionResult' object has no attribute 'action_magnitude'",
+ "host": "local-isaac-sim",
+ "kind": "deterministic_micro_action_checks",
+ "run_id": "p2-motion",
+ "started_at": "2026-12-05T03:33:19Z",
+ "status_before_arm": {
+  "ack_history": [],
+  "armed": false,
+  "capabilities": {
+   "calibration": true,
+   "depth": false,
+   "imu": false,
+   "odometry": true,
+   "rgb": true,
+   "tf": true
+  },
+  "connected": true,
+  "dropped_observations": 0,
+  "errors": [],
+  "extrinsics_source": "isaac_observation_tf",
+  "faulted": false,
+  "last_ack": null,
+  "last_capture_wall_time_s": 1796441599.6186354,
+  "last_fresh_capture": 1796441599.6186354,
+  "last_observation_rejection": null,
+  "last_observation_seq": 0,
+  "last_observed_rest": true,
+  "last_receipt_monotonic": 353101.058100901,
+  "last_sim_time_s": 1.529999965801835,
+  "last_tf": [
+   {
+    "child_frame_id": "base_link",
+    "frame_id": "odom",
+    "rotation": [
+     0.012062921188771725,
+     0.023707909509539604,
+     0.003790477057918906,
+     0.9996389746665955
+    ],
+    "translation": [
+     -0.018138375133275986,
+     -0.01802193373441696,
+     0.24144843220710754
+    ],
+    "ts": 1.529999965801835
+   },
+   {
+    "child_frame_id": "front_camera_optical",
+    "frame_id": "base_link",
+    "rotation": [
+     -0.5,
+     0.5,
+     -0.5,
+     0.5
+    ],
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.09999999403953552
+    ],
+    "ts": 1.529999965801835
+   }
+  ],
+  "last_watchdog": null,
+  "link_lost": false,
+  "observation_gate": {
+   "accepted": 1,
+   "bound": true,
+   "capture_duplicates": 0,
+   "content_repeats": 0,
+   "rejected": 0,
+   "rejections_by_reason": {},
+   "sequence_gaps": 0,
+   "server_id": "3a1c86b56cc8471c892f21308f299ce4",
+   "session_epoch": 1
+  },
+  "observation_rejections": 0,
+  "observations": 1,
+  "pending_run_id": null,
+  "ready_for_motion": true,
+  "renew_pending": false,
+  "rgb_mode": {
+   "encoding": "raw_rgb8",
+   "height": 240,
+   "width": 320
+  },
+  "run_generation": 0,
+  "run_id": null,
+  "server_id": "3a1c86b56cc8471c892f21308f299ce4",
+  "session_epoch": 1,
+  "terminal": false
+ },
+ "task": "M3-02DE-P2"
+}
