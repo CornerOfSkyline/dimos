@@ -1,7 +1,9 @@
 # M3-02C execution report — C-03 real fixture inference
 - Task: M3-02C-ACTIVEVLN-POLICY-INTEGRATION (Issue #29)
 - PR #31 (stacked on PR #30)
-- Code/implementation head: `1c48e500063059b78bb1fd13878f1efffdfc07cc`
+- Execution code head: `1c48e500063059b78bb1fd13878f1efffdfc07cc`
+- Implementation SHA: `afeb3a87aad7c0ed208ad330cd1873c93751d0eb`
+- Evidence head: `b5d0d49c702502184aea06e6ed100b3ba361f75a`
 - Execution status: **REVIEW_READY**
 - Task status: **C03_INFERENCE_COMPLETED**
 - C-03: **COMPLETED — 3/3 requests/responses**
