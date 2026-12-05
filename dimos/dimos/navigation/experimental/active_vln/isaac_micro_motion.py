@@ -91,8 +91,8 @@ class IsaacMotionConfig:
     max_w: float = 0.5
     kp_trans: float = 2.0
     kp_yaw: float = 2.0
-    min_v: float = 0.05
-    min_w: float = 0.08
+    min_v: float = 0.20
+    min_w: float = 0.15
     done_m: float = 0.03
     done_deg: float = 2.0
     heading_tolerance_deg: float = 5.0
@@ -370,7 +370,9 @@ class IsaacSingleAxisExecutor:
             except Exception:
                 pass
         finally:
-            diagnostics["duration_s"] = self._wall_time() - t0
+            duration = self._wall_time() - t0
+            result.duration_s = duration
+            diagnostics["duration_s"] = duration
             diagnostics["end_sim_time_s"] = self._sim_time()
             diagnostics["attempts"] = diagnostics["attempts"][-400:]
             diagnostics["acks"] = diagnostics["acks"][-200:]
