@@ -1,0 +1,480 @@
+{
+ "actions": [
+  {
+   "action_index": 0,
+   "arc_translation_m": 0.1647,
+   "end": {
+    "x": 0.14264658093452454,
+    "y": 0.00944905448704958,
+    "yaw_deg": 13.492164316139815
+   },
+   "executed_status": "COMPLETED",
+   "forward_m": 0.1635,
+   "model_turn": 1,
+   "next_model_turn": 2,
+   "outcome": "arc_turn_done",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": null,
+   "request": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 2.6899999398738146,
+   "sim_start_s": 1.0899999756366014,
+   "start": {
+    "x": -0.020700981840491295,
+    "y": -0.01123481523245573,
+    "yaw_deg": 0.4585886557832887
+   },
+   "wall_duration_s": 7.839743137359619,
+   "yaw_delta_deg": 13.03
+  },
+  {
+   "action_index": 1,
+   "arc_translation_m": 0.1155,
+   "end": {
+    "x": 0.22601094841957092,
+    "y": 0.089422807097435,
+    "yaw_deg": 24.030153086150868
+   },
+   "executed_status": "BLOCKED",
+   "forward_m": 0.0997,
+   "model_turn": 1,
+   "next_model_turn": 2,
+   "outcome": "stuck",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": "arc-turn: no measured yaw progress",
+   "request": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 5.369999879971147,
+   "sim_start_s": 2.6899999398738146,
+   "start": {
+    "x": 0.14264658093452454,
+    "y": 0.00944905448704958,
+    "yaw_deg": 13.492164316139815
+   },
+   "wall_duration_s": 12.325026750564575,
+   "yaw_delta_deg": 10.54
+  },
+  {
+   "action_index": 0,
+   "arc_translation_m": 0.0538,
+   "end": {
+    "x": 0.23942247033119202,
+    "y": 0.1320740133523941,
+    "yaw_deg": 33.6250573486425
+   },
+   "executed_status": "BLOCKED",
+   "forward_m": 0.0403,
+   "model_turn": 2,
+   "next_model_turn": 3,
+   "outcome": "stuck",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": "arc-turn: no measured yaw progress",
+   "request": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 9.329999791458249,
+   "sim_start_s": 5.569999875500798,
+   "start": {
+    "x": 0.21688196063041687,
+    "y": 0.08319010585546494,
+    "yaw_deg": 23.786155209220045
+   },
+   "wall_duration_s": 17.043306350708008,
+   "yaw_delta_deg": 9.84
+  },
+  {
+   "action_index": 0,
+   "arc_translation_m": null,
+   "end": {
+    "x": 0.41993454098701477,
+    "y": 0.22562231123447418,
+    "yaw_deg": 31.78816730929989
+   },
+   "executed_status": "COMPLETED",
+   "forward_m": 0.2216,
+   "model_turn": 3,
+   "next_model_turn": 4,
+   "outcome": "done",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": null,
+   "request": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "sim_end_s": 11.409999744966626,
+   "sim_start_s": 9.549999786540866,
+   "start": {
+    "x": 0.22268493473529816,
+    "y": 0.12299660593271255,
+    "yaw_deg": 32.133967554801146
+   },
+   "wall_duration_s": 8.718753337860107,
+   "yaw_delta_deg": -0.35
+  },
+  {
+   "action_index": 1,
+   "arc_translation_m": 0.0597,
+   "end": {
+    "x": 0.4280312657356262,
+    "y": 0.28475284576416016,
+    "yaw_deg": 41.97867482056588
+   },
+   "executed_status": "BLOCKED",
+   "forward_m": 0.038,
+   "model_turn": 3,
+   "next_model_turn": 4,
+   "outcome": "stuck",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": "arc-turn: no measured yaw progress",
+   "request": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 15.349999656900764,
+   "sim_start_s": 11.409999744966626,
+   "start": {
+    "x": 0.41993454098701477,
+    "y": 0.22562231123447418,
+    "yaw_deg": 31.78816730929989
+   },
+   "wall_duration_s": 18.239652156829834,
+   "yaw_delta_deg": 10.19
+  },
+  {
+   "action_index": 0,
+   "arc_translation_m": null,
+   "end": {
+    "x": 0.5946432948112488,
+    "y": 0.4016988277435303,
+    "yaw_deg": 40.42975004071941
+   },
+   "executed_status": "COMPLETED",
+   "forward_m": 0.2233,
+   "model_turn": 4,
+   "next_model_turn": 5,
+   "outcome": "done",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": null,
+   "request": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "sim_end_s": 17.42999961040914,
+   "sim_start_s": 15.589999651536345,
+   "start": {
+    "x": 0.41304531693458557,
+    "y": 0.27047622203826904,
+    "yaw_deg": 40.5421401393255
+   },
+   "wall_duration_s": 8.321470737457275,
+   "yaw_delta_deg": -0.11
+  },
+  {
+   "action_index": 1,
+   "arc_translation_m": 0.1249,
+   "end": {
+    "x": 0.7122901678085327,
+    "y": 0.44376957416534424,
+    "yaw_deg": 28.46634135798505
+   },
+   "executed_status": "BLOCKED",
+   "forward_m": 0.1168,
+   "model_turn": 4,
+   "next_model_turn": 5,
+   "outcome": "stuck",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": "arc-turn: no measured yaw progress",
+   "request": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 21.18999952636659,
+   "sim_start_s": 17.42999961040914,
+   "start": {
+    "x": 0.5946432948112488,
+    "y": 0.4016988277435303,
+    "yaw_deg": 40.42975004071941
+   },
+   "wall_duration_s": 17.53183913230896,
+   "yaw_delta_deg": -11.96
+  },
+  {
+   "action_index": 0,
+   "arc_translation_m": 0.0842,
+   "end": {
+    "x": 0.7249583601951599,
+    "y": 0.5161451697349548,
+    "yaw_deg": 41.82183447923797
+   },
+   "executed_status": "BLOCKED",
+   "forward_m": 0.0615,
+   "model_turn": 5,
+   "next_model_turn": 6,
+   "outcome": "stuck",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": "arc-turn: no measured yaw progress",
+   "request": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 24.309999456629157,
+   "sim_start_s": 21.40999952144921,
+   "start": {
+    "x": 0.7001004815101624,
+    "y": 0.43564966320991516,
+    "yaw_deg": 29.765438464237388
+   },
+   "wall_duration_s": 13.426638126373291,
+   "yaw_delta_deg": 12.06
+  },
+  {
+   "action_index": 0,
+   "arc_translation_m": null,
+   "end": {
+    "x": 0.8814785480499268,
+    "y": 0.6452592015266418,
+    "yaw_deg": 41.35365150632513
+   },
+   "executed_status": "COMPLETED",
+   "forward_m": 0.2214,
+   "model_turn": 6,
+   "next_model_turn": null,
+   "outcome": "done",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": null,
+   "request": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "sim_end_s": 26.829999400302768,
+   "sim_start_s": 24.54999945126474,
+   "start": {
+    "x": 0.7107365131378174,
+    "y": 0.504237949848175,
+    "yaw_deg": 40.87284592628363
+   },
+   "wall_duration_s": 10.613600492477417,
+   "yaw_delta_deg": 0.48
+  },
+  {
+   "action_index": 1,
+   "arc_translation_m": 0.0526,
+   "end": {
+    "x": 0.8964377045631409,
+    "y": 0.6956675052642822,
+    "yaw_deg": 28.27891523339675
+   },
+   "executed_status": "COMPLETED",
+   "forward_m": 0.0445,
+   "model_turn": 6,
+   "next_model_turn": null,
+   "outcome": "arc_turn_done",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": null,
+   "request": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 28.549999361857772,
+   "sim_start_s": 26.829999400302768,
+   "start": {
+    "x": 0.8814785480499268,
+    "y": 0.6452592015266418,
+    "yaw_deg": 41.35365150632513
+   },
+   "wall_duration_s": 8.115565538406372,
+   "yaw_delta_deg": -13.07
+  },
+  {
+   "action_index": 2,
+   "arc_translation_m": 0.0478,
+   "end": {
+    "x": 0.9241334199905396,
+    "y": 0.7345790863037109,
+    "yaw_deg": 16.362924028446333
+   },
+   "executed_status": "BLOCKED",
+   "forward_m": 0.0428,
+   "model_turn": 6,
+   "next_model_turn": null,
+   "outcome": "stuck",
+   "path_length_m": null,
+   "ppo_input": "policy_velocity_commands == backend_command_target (B/Native telemetry; every inspected nonzero turn step)",
+   "reason": "arc-turn: no measured yaw progress",
+   "request": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "sim_end_s": 31.289999300614,
+   "sim_start_s": 28.549999361857772,
+   "start": {
+    "x": 0.8964377045631409,
+    "y": 0.6956675052642822,
+    "yaw_deg": 28.27891523339675
+   },
+   "wall_duration_s": 12.58534049987793,
+   "yaw_delta_deg": -11.92
+  }
+ ],
+ "blocked": 6,
+ "code_head": "2043f113a8d023d6fa66b3db04075730bf979ce3",
+ "completed": 5,
+ "executed_actions": 11,
+ "failure_factors": {
+  "A_model_output": "PLAUSIBLE/not primary: repeated turn requests and forward 25cm; no malformed actions",
+  "B_action_incomplete": "DOMINANT: 6/11 executed actions BLOCKED, all turns",
+  "C_semantic_mismatch": "CONTRIBUTING: arc turns attach 0.01-0.12m translation in D2; not in-place semantics",
+  "D_time": "CONTRIBUTING: D2 wall 141s > configured 120s; task deadline checked only at turn boundaries",
+  "E_vision": "NO EVIDENCE of target-recognition failure; target visible and model responses coherent"
+ },
+ "final_distance_m": 2.9682,
+ "final_pose": {
+  "x": 0.9241334199905396,
+  "y": 0.7345790863037109,
+  "yaw_deg": 16.362924028446333
+ },
+ "model_requests": 6,
+ "model_turns": 6,
+ "raw_responses": [
+  {
+   "raw": "turn left 15 degrees, turn left 45 degrees, turn left 30 degrees",
+   "turn": 1
+  },
+  {
+   "raw": "turn left 45 degrees, turn left 15 degrees, move forward 25cm",
+   "turn": 2
+  },
+  {
+   "raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+   "turn": 3
+  },
+  {
+   "raw": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+   "turn": 4
+  },
+  {
+   "raw": "turn left 15 degrees, move forward 25cm, turn left 15 degrees",
+   "turn": 5
+  },
+  {
+   "raw": "move forward 25cm, turn right 15 degrees, turn right 15 degrees",
+   "turn": 6
+  }
+ ],
+ "run": "demo2/D2",
+ "skipped_actions": [
+  {
+   "action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 30.0,
+    "unit": "deg"
+   },
+   "index": 2,
+   "turn": 1
+  },
+  {
+   "action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "index": 1,
+   "turn": 2
+  },
+  {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "index": 2,
+   "turn": 2
+  },
+  {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "index": 2,
+   "turn": 3
+  },
+  {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "index": 2,
+   "turn": 4
+  },
+  {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "index": 1,
+   "turn": 5
+  },
+  {
+   "action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "index": 2,
+   "turn": 5
+  }
+ ],
+ "target": [
+  3.8,
+  0.0
+ ],
+ "task": "M3-03-A",
+ "wall_elapsed_s": null
+}

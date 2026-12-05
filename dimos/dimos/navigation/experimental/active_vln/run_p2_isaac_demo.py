@@ -97,6 +97,10 @@ def main() -> int:
     parser.add_argument("--allow-combined-axis", action="store_true",
                         default=False)
     parser.add_argument("--arc-forward-v", type=float, default=0.20)
+    parser.add_argument("--target-x", type=float, default=None)
+    parser.add_argument("--target-y", type=float, default=None)
+    parser.add_argument("--success-distance", type=float, default=None)
+    parser.add_argument("--eval-label", default="")
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -120,6 +124,7 @@ def main() -> int:
     queue = ObservationQueue(binder)
     latest_odom: list[Any] = [None]
     observations: list[dict[str, Any]] = []
+    trajectory: list[dict[str, Any]] = []
 
     def on_observation(payload: Any) -> None:
         env = payload.envelope
@@ -154,6 +159,16 @@ def main() -> int:
 
     def on_odom(message: Any) -> None:
         latest_odom[0] = message
+        try:
+            trajectory.append({
+                "wall_time_s": float(message.ts),
+                "x": float(message.position.x),
+                "y": float(message.position.y),
+                "yaw_deg": float(__import__("math").degrees(
+                    message.orientation.to_euler().yaw)),
+            })
+        except Exception:
+            pass
 
     policy = ActiveVlnPolicyAdapter(
         base_url=args.base_url, model=args.model,
@@ -262,6 +277,41 @@ def main() -> int:
         record["rest_confirmed_after_stop"] = _wait(
             lambda: status().get("last_observed_rest") is True, 20.0)
         record["status_after_stop"] = status()
+        final_pose = latest_odom[0]
+        final_eval: dict[str, Any] = {}
+        if final_pose is not None:
+            import math as _math
+            fx = float(final_pose.position.x)
+            fy = float(final_pose.position.y)
+            fyaw = _math.degrees(
+                float(final_pose.orientation.to_euler().yaw))
+            final_eval["final_pose"] = {"x": fx, "y": fy,
+                                        "yaw_deg": fyaw}
+            if args.target_x is not None and args.target_y is not None:
+                distance = _math.hypot(fx - args.target_x,
+                                       fy - args.target_y)
+                final_eval["distance_to_target_m"] = round(distance, 4)
+                if args.success_distance is not None:
+                    final_eval["goal_reached"] = (
+                        distance <= float(args.success_distance))
+        final_eval["model_stop_emitted"] = any(
+            p.get("terminal") for p in loop_result.policy_results)
+        final_eval["model_requests"] = len(loop_result.policy_results)
+        final_eval["loop_iterations"] = loop_result.turns
+        final_eval["completed_actions"] = sum(
+            1 for a in loop_result.action_results
+            if a.result.status.value == "COMPLETED")
+        final_eval["failed_actions"] = sum(
+            1 for a in loop_result.action_results
+            if a.result.status.value in ("BLOCKED", "TIMEOUT",
+                                         "EXECUTION_ERROR",
+                                         "SAFETY_REJECTED"))
+        final_eval["navigation_success"] = bool(
+            final_eval.get("goal_reached") and
+            final_eval.get("model_stop_emitted") and
+            record.get("rest_confirmed_after_stop"))
+        record["evaluation"] = final_eval
+        record["trajectory"] = trajectory
         record["stop_confirmed"] = {
             "last_observed_rest": status().get("last_observed_rest"),
             "last_watchdog": status().get("last_watchdog"),

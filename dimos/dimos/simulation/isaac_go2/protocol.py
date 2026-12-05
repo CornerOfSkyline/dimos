@@ -483,11 +483,18 @@ def validate_command(message: dict[str, Any], *,
     wz = _bounded_vel("yaw_rate", message.get("yaw_rate"))
     nonzero = [axis for axis, value in (("vx", vx), ("vy", vy), ("yaw_rate", wz))
                if value != 0.0]
-    if len(nonzero) > 1 and not allow_combined_axis:
-        raise ProtocolError(
-            "bad_message",
-            "combined-axis command is outside the single-axis software cap: "
-            f"{nonzero}")
+    if len(nonzero) > 1:
+        if not allow_combined_axis:
+            raise ProtocolError(
+                "bad_message",
+                "combined-axis command is outside the single-axis software cap: "
+                f"{nonzero}")
+        # The simulator opt-in is deliberately narrow: vx + yaw_rate only.
+        if vy != 0.0 or vx == 0.0 or wz == 0.0:
+            raise ProtocolError(
+                "bad_message",
+                "combined-axis opt-in supports only vx + yaw_rate (vy=0): "
+                f"{nonzero}")
     ttl = _finite("ttl_s", message.get("ttl_s"))
     if not (MIN_TTL_S <= ttl <= MAX_TTL_S):
         raise ProtocolError("bad_message", f"ttl_s {ttl} outside [{MIN_TTL_S}, {MAX_TTL_S}]")

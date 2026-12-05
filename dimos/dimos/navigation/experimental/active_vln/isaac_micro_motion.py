@@ -443,6 +443,8 @@ class IsaacSingleAxisExecutor:
         diagnostics["expected_sim_s"] = expected_sim
         deadline = start_mono + self._wall_budget(expected_sim,
                                                   self._cfg.expected_rtf)
+        if req.deadline_monotonic is not None:
+            deadline = min(deadline, float(req.deadline_monotonic))
         sim_deadline = (start_sim + expected_sim *
                         self._cfg.sim_timeout_factor +
                         self._cfg.sim_timeout_margin_s

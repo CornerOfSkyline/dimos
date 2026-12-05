@@ -221,6 +221,18 @@ def test_stuck_action_is_bounded_not_infinite() -> None:
     assert world.violations == []
 
 
+def test_past_task_deadline_publishes_only_zero() -> None:
+    world = _FakeWorld()
+    executor = IsaacSingleAxisExecutor(
+        world, IsaacMotionConfig(), wall_clock=world.clock,
+        wall_time=world.clock, sleep=world.sleep)
+    request = _request(1, 25.0, "cm")
+    request.deadline_monotonic = world.clock() - 1.0
+    result = executor.execute(request)
+    assert result.status == ExecutionStatus.TIMEOUT
+    assert world.commands and all(c.is_zero() for c in world.commands)
+
+
 def test_missing_ack_is_reported_as_execution_error() -> None:
     class _NoAckWorld(_FakeWorld):
         def get_status(self) -> dict[str, Any]:

@@ -475,6 +475,9 @@ class IsaacGo2ClientCore:
                 if not self.capabilities.get("combined_axis"):
                     raise IsaacGo2ConnectionError(
                         "server did not negotiate opt-in combined-axis mode")
+                if float(vy) != 0.0 or float(vx) == 0.0 or float(yaw_rate) == 0.0:
+                    raise IsaacGo2ConnectionError(
+                        "combined-axis opt-in supports only vx + yaw_rate (vy=0)")
             nonzero = any(v != 0.0 for v in values.values())
             now = time.time() if now is None else now
             if nonzero:

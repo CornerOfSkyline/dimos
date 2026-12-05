@@ -84,6 +84,9 @@ class VlnActionRequest:
     action_unit: str  # "cm" | "deg" | "none"
     skill: Any  # duck-typed _pd_drive surface: _latest_odom/tele_cmd_vel/config/_running
     cancel: threading.Event | None = None
+    # Optional wall-clock deadline for the enclosing task.  Adapters must
+    # not publish a new nonzero command after it; zero/stop remains allowed.
+    deadline_monotonic: float | None = None
 
 
 @dataclass

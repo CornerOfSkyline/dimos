@@ -256,8 +256,13 @@ class IsaacArcTurnExecutor:
         diagnostics["start_sim_time_s"] = self._sim()
         start_wall = self._wall_clock()
         deadline = start_wall + self._cfg.max_wall_timeout_s
+        if req.deadline_monotonic is not None:
+            deadline = min(deadline, float(req.deadline_monotonic))
         last_progress_yaw = start.yaw_deg
         last_progress_time = self._sim()
+        path_length = 0.0
+        last_path_pose = start
+        diagnostics["path_length_m"] = 0.0
         while True:
             if req.cancel is not None and req.cancel.is_set():
                 self._surface.tele_cmd_vel.publish(Twist.zero())
@@ -279,22 +284,50 @@ class IsaacArcTurnExecutor:
                 result.failure_reason = "odometry lost during arc turn"
                 result.outcome_reason = "odom_lost"
                 return
+            path_length += math.hypot(pose.x - last_path_pose.x,
+                                      pose.y - last_path_pose.y)
+            last_path_pose = pose
+            diagnostics["path_length_m"] = round(path_length, 4)
             error = _wrap(segment_target - pose.yaw_deg)
             if abs(error) <= self._cfg.done_deg:
                 self._surface.tele_cmd_vel.publish(Twist.zero())
                 if segment_index + 1 >= segment_count:
+                    # Finish by measuring the settled pose; a completed yaw
+                    # must not hide out-of-bound attached translation.
+                    settle_deadline = min(
+                        self._wall_clock() + 3.0, deadline)
+                    while self._wall_clock() < settle_deadline:
+                        st = self._status()
+                        if st is not None and st.get(
+                                "last_observed_rest") is True:
+                            break
+                        self._sleep(1.0 / self._cfg.control_hz)
+                    settled = _pose(getattr(
+                        self._surface, "_latest_odom", None)) or pose
+                    final_translation = math.hypot(
+                        settled.x - start.x, settled.y - start.y)
+                    diagnostics["arc_translation_m"] = round(
+                        final_translation, 4)
+                    if final_translation > self._cfg.max_translation_m:
+                        result.status = ExecutionStatus.BLOCKED
+                        result.failure_reason = (
+                            f"final arc translation {final_translation:.3f} m "
+                            f"exceeds {self._cfg.max_translation_m:.3f} m")
+                        result.outcome_reason = "arc_translation_exceeded"
+                        return
                     result.status = ExecutionStatus.COMPLETED
                     result.outcome_reason = "arc_turn_done"
                     result.heading_error_deg = round(_wrap(
-                        start.yaw_deg + signed - pose.yaw_deg), 2)
+                        start.yaw_deg + signed - settled.yaw_deg), 2)
                     result.heading_drift_deg = round(_wrap(
-                        pose.yaw_deg - start.yaw_deg), 2)
+                        settled.yaw_deg - start.yaw_deg), 2)
                     diagnostics["in_place_turn_validated"] = False
                     diagnostics["arc_turn_pass"] = True
                     return
                 # Confirm measured rest before the next 15-degree segment;
                 # a fixed sleep is not enough for this diagnostic.
-                rest_deadline = now + self._cfg.turn_segment_rest_timeout_s
+                rest_deadline = min(
+                    now + self._cfg.turn_segment_rest_timeout_s, deadline)
                 rest_ok = False
                 while self._wall_clock() < rest_deadline:
                     st = self._status()
@@ -315,6 +348,16 @@ class IsaacArcTurnExecutor:
                 last_progress_time = self._sim()
                 diagnostics["arc_segments_completed"] = segment_index
                 continue
+            pre_translation = math.hypot(pose.x - start.x, pose.y - start.y)
+            if pre_translation > self._cfg.max_translation_m:
+                self._surface.tele_cmd_vel.publish(Twist.zero())
+                result.status = ExecutionStatus.BLOCKED
+                result.failure_reason = (
+                    f"arc translation {pre_translation:.3f} m exceeds "
+                    f"{self._cfg.max_translation_m:.3f} m before command")
+                result.outcome_reason = "arc_translation_exceeded"
+                diagnostics["arc_translation_m"] = round(pre_translation, 4)
+                return
             vx = self._cfg.forward_v
             wz = max(-self._cfg.max_w, min(self._cfg.max_w,
                                            self._cfg.kp_yaw *
@@ -368,6 +411,7 @@ class HybridIsaacActionExecutor:
         self._arc = arc
 
     def execute(self, request: VlnActionRequest) -> VlnActionResult:
-        if int(request.action_id) in (2, 3):
+        if int(request.action_id) in (2, 3) and \
+                float(request.action_magnitude) > 15.0:
             return self._arc.execute(request)
         return self._single.execute(request)

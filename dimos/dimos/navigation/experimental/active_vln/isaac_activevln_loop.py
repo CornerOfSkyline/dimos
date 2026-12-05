@@ -216,7 +216,8 @@ class PolicyActionExecutor:
 
     def execute(self, action: PolicyAction, *, run_id: str, turn_id: int,
                 action_index: int,
-                cancel: threading.Event | None = None) -> VlnActionResult:
+                cancel: threading.Event | None = None,
+                deadline_monotonic: float | None = None) -> VlnActionResult:
         unit = "cm" if action.action_type == "forward" else "deg"
         request = VlnActionRequest(
             run_id=run_id,
@@ -227,6 +228,7 @@ class PolicyActionExecutor:
             action_unit=unit,
             skill=self._surface,
             cancel=cancel,
+            deadline_monotonic=deadline_monotonic,
         )
         return self._adapter.execute(request)
 
@@ -376,14 +378,30 @@ class IsaacActiveVlnLoop:
                     self.runtime.set_stage(handle, "WAITING_OBSERVATION", turn)
                 if self._lease_keepalive is not None:
                     self._lease_keepalive()
+                remaining = deadline - self._clock()
+                if remaining <= 0.0:
+                    self.policy.cancel()
+                    self._finish_runtime(handle, STATUS_LOOP_TIMEOUT,
+                                         EXECUTION_ERROR, "task timeout")
+                    return LoopResult(STATUS_LOOP_TIMEOUT, "task_timeout",
+                                      begun.get("run_id"), turns,
+                                      policy_results, actions, after_capture)
                 observation = self.inbox.wait_for_new(
-                    after_capture, self.observation_timeout_s,
+                    after_capture, min(self.observation_timeout_s, remaining),
                     after_capture_wall_s=after_capture_wall,
                     after_seq=after_seq,
                     after_server_id=after_server,
                     after_session_epoch=after_epoch)
                 if observation is None:
                     self.policy.cancel()
+                    if self._clock() >= deadline:
+                        self._finish_runtime(handle, STATUS_LOOP_TIMEOUT,
+                                             EXECUTION_ERROR, "task timeout")
+                        return LoopResult(STATUS_LOOP_TIMEOUT,
+                                          "task_timeout",
+                                          begun.get("run_id"), turns,
+                                          policy_results, actions,
+                                          after_capture)
                     self._finish_runtime(handle, STATUS_SENSOR_UNAVAILABLE,
                                          EXECUTION_ERROR,
                                          "no new observation")
@@ -409,6 +427,13 @@ class IsaacActiveVlnLoop:
                     require_live_run=self.require_live_run,
                     current_run_generation=expected_generation)
                 policy_results.append(result.to_dict())
+                if self._clock() >= deadline:
+                    self.policy.cancel()
+                    self._finish_runtime(handle, STATUS_LOOP_TIMEOUT,
+                                         EXECUTION_ERROR, "task timeout")
+                    return LoopResult(STATUS_LOOP_TIMEOUT, "task_timeout",
+                                      begun.get("run_id"), turns,
+                                      policy_results, actions, after_capture)
                 if result.status == "CANCELLED":
                     self._finish_runtime(handle, STATUS_CANCELLED,
                                          USER_CANCELLED)
@@ -447,10 +472,18 @@ class IsaacActiveVlnLoop:
                                           begun.get("run_id"), turns,
                                           policy_results, actions,
                                           after_capture)
+                    if self._clock() >= deadline:
+                        self.policy.cancel()
+                        self._finish_runtime(handle, STATUS_LOOP_TIMEOUT,
+                                             EXECUTION_ERROR, "task timeout")
+                        return LoopResult(
+                            STATUS_LOOP_TIMEOUT, "task_timeout",
+                            begun.get("run_id"), turns, policy_results,
+                            actions, after_capture)
                     action_result = self.executor.execute(
                         action, run_id=begun.get("run_id") or "",
                         turn_id=result.turn_id, action_index=index,
-                        cancel=cancel)
+                        cancel=cancel, deadline_monotonic=deadline)
                     actions.append(ActionRecord(action.to_dict(),
                                                 action_result))
                     if action_result.status == ExecutionStatus.CANCELLED:
@@ -501,6 +534,13 @@ class IsaacActiveVlnLoop:
                                 begun.get("run_id"), turns, policy_results,
                                 actions, after_capture)
                         break
+                if self._clock() >= deadline:
+                    self.policy.cancel()
+                    self._finish_runtime(handle, STATUS_LOOP_TIMEOUT,
+                                         EXECUTION_ERROR, "task timeout")
+                    return LoopResult(STATUS_LOOP_TIMEOUT, "task_timeout",
+                                      begun.get("run_id"), turns,
+                                      policy_results, actions, after_capture)
                 after_capture_wall = self._wall()
                 after_seq = current_seq
                 if terminal_result:

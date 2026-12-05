@@ -311,6 +311,10 @@ class TestProtocolValidation:
             message, allow_combined_axis=True)
         assert parsed["vx"] == 0.2
         assert parsed["yaw_rate"] == 0.2
+        with pytest.raises(protocol.ProtocolError):
+            protocol.validate_command(
+                _command(vx=0.1, vy=0.1, yaw_rate=0.2),
+                allow_combined_axis=True)
         # Per-axis caps are still enforced in the opt-in mode.
         with pytest.raises(protocol.ProtocolError):
             protocol.validate_command(
