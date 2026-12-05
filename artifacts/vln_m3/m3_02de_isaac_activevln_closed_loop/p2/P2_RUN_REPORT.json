@@ -1,0 +1,303 @@
+{
+ "activevln_closed_loop": "NOT_RUN",
+ "activevln_not_run_reason": "C4 45-degree left turn failed; D precondition (basic turn) not met",
+ "activevln_service": "127.0.0.1:8003 not used for P2 inference (D not run)",
+ "c4_diagnosis": {
+  "accepted_nonzero_commands": 165,
+  "acknowledged": true,
+  "earlier_0_5_radps_run": {
+   "code_head": "0fc04d68222b17a3974d38832107143322e0d3ba",
+   "note": "continuous 45 deg at max_w=0.5 also stalled; not a command-contract failure",
+   "status": "BLOCKED",
+   "yaw_reached_deg": 34.63083309922165
+  },
+  "finding": "CONFIRMED low-level Go2 PPO pure-yaw stall; all commands legal and ACKed",
+  "heading_error_deg": 30.64,
+  "no_progress_s": 1.52,
+  "requested_action": "left 45 deg",
+  "segmentation": "TURN_SEGMENT_DONE + TURN_PAUSE occurred; the second 15-degree segment did not progress",
+  "status": "BLOCKED",
+  "yaw_reached_deg": 15.407834760441096
+ },
+ "c_run": {
+  "c5_c7_not_run": true,
+  "c5_c7_reason": "stop-on-failure after C4",
+  "case_pass": {
+   "C0": true,
+   "C1": true,
+   "C2": true,
+   "C3": true,
+   "C4": false
+  },
+  "cases_requested": [
+   "C0",
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "C6",
+   "C7"
+  ],
+  "code_head_at_run": "2f558df6762bfad2e06fc8c0fd105b9a0ca29ec7",
+  "finished_at": "2026-12-05T04:10:11Z",
+  "run_id": "p2-motion",
+  "started_at": "2026-12-05T04:09:34Z"
+ },
+ "cases": {
+  "C0": {
+   "actions": [
+    {
+     "acknowledged": false,
+     "attempt_count": 1,
+     "duration_s": 0.36996912956237793,
+     "end_pose": {
+      "x": -0.02022857591509819,
+      "y": -0.01227150671184063,
+      "yaw_deg": 0.4533786656356653
+     },
+     "end_sim_time_s": 1.0899999756366014,
+     "failure_reason": null,
+     "forward_progress_m": 0.0005,
+     "heading_error_deg": null,
+     "lateral_offset_m": -0.001,
+     "nonzero_attempts": 0,
+     "outcome_reason": "done",
+     "phases": [
+      "STOP"
+     ],
+     "position_error_m": -0.0005,
+     "start_pose": {
+      "x": -0.020700981840491295,
+      "y": -0.01123481523245573,
+      "yaw_deg": 0.4585886557832887
+     },
+     "start_sim_time_s": null,
+     "status": "COMPLETED"
+    }
+   ],
+   "pass": true,
+   "status_after": {
+    "armed": true,
+    "last_observed_rest": true,
+    "run_generation": 1
+   }
+  },
+  "C1": {
+   "actions": [
+    {
+     "acknowledged": true,
+     "attempt_count": 57,
+     "duration_s": 5.61409854888916,
+     "end_pose": {
+      "x": 0.2008674144744873,
+      "y": -0.011121688410639763,
+      "yaw_deg": 1.0051712158070254
+     },
+     "end_sim_time_s": 2.2899999488145113,
+     "failure_reason": null,
+     "forward_progress_m": 0.2211,
+     "heading_error_deg": null,
+     "lateral_offset_m": -0.0006,
+     "nonzero_attempts": 56,
+     "outcome_reason": "done",
+     "phases": [
+      "DONE",
+      "FORWARD"
+     ],
+     "position_error_m": 0.0289,
+     "start_pose": {
+      "x": -0.02022857591509819,
+      "y": -0.01227150671184063,
+      "yaw_deg": 0.4533786656356653
+     },
+     "start_sim_time_s": 1.0899999756366014,
+     "status": "COMPLETED"
+    }
+   ],
+   "pass": true,
+   "status_after": {
+    "armed": true,
+    "last_observed_rest": false,
+    "run_generation": 1
+   }
+  },
+  "C2": {
+   "actions": [
+    {
+     "acknowledged": true,
+     "attempt_count": 50,
+     "duration_s": 4.909948825836182,
+     "end_pose": {
+      "x": 0.17917954921722412,
+      "y": -0.021742869168519974,
+      "yaw_deg": 14.115024713712176
+     },
+     "end_sim_time_s": 3.3099999260157347,
+     "failure_reason": null,
+     "forward_progress_m": -0.0219,
+     "heading_error_deg": 1.89,
+     "lateral_offset_m": -0.0102,
+     "nonzero_attempts": 49,
+     "outcome_reason": "done",
+     "phases": [
+      "DONE",
+      "TURN"
+     ],
+     "position_error_m": 0.0241,
+     "start_pose": {
+      "x": 0.2008674144744873,
+      "y": -0.011121688410639763,
+      "yaw_deg": 1.0051712158070254
+     },
+     "start_sim_time_s": 2.2899999488145113,
+     "status": "COMPLETED"
+    }
+   ],
+   "pass": true,
+   "status_after": {
+    "armed": true,
+    "last_observed_rest": false,
+    "run_generation": 1
+   }
+  },
+  "C3": {
+   "actions": [
+    {
+     "acknowledged": true,
+     "attempt_count": 72,
+     "duration_s": 7.114746570587158,
+     "end_pose": {
+      "x": 0.17557644844055176,
+      "y": -0.020945336669683456,
+      "yaw_deg": 1.046523069467717
+     },
+     "end_sim_time_s": 4.829999892041087,
+     "failure_reason": null,
+     "forward_progress_m": -0.0033,
+     "heading_error_deg": -1.93,
+     "lateral_offset_m": 0.0017,
+     "nonzero_attempts": 71,
+     "outcome_reason": "done",
+     "phases": [
+      "DONE",
+      "TURN"
+     ],
+     "position_error_m": 0.0037,
+     "start_pose": {
+      "x": 0.17917954921722412,
+      "y": -0.021742869168519974,
+      "yaw_deg": 14.115024713712176
+     },
+     "start_sim_time_s": 3.3099999260157347,
+     "status": "COMPLETED"
+    }
+   ],
+   "pass": true,
+   "status_after": {
+    "armed": true,
+    "last_observed_rest": false,
+    "run_generation": 1
+   }
+  },
+  "C4": {
+   "actions": [
+    {
+     "acknowledged": true,
+     "attempt_count": 192,
+     "duration_s": 18.96924114227295,
+     "end_pose": {
+      "x": 0.16926352679729462,
+      "y": -0.01649833843111992,
+      "yaw_deg": 15.407834760441096
+     },
+     "end_sim_time_s": 8.889999801293015,
+     "failure_reason": "isaac single-axis: no measured progress for 1.52s",
+     "forward_progress_m": -0.0062,
+     "heading_error_deg": 30.64,
+     "lateral_offset_m": 0.0046,
+     "nonzero_attempts": 165,
+     "outcome_reason": "stuck",
+     "phases": [
+      "STUCK",
+      "TURN",
+      "TURN_PAUSE",
+      "TURN_SEGMENT_DONE"
+     ],
+     "position_error_m": 0.0077,
+     "start_pose": {
+      "x": 0.17557644844055176,
+      "y": -0.020945336669683456,
+      "yaw_deg": 1.046523069467717
+     },
+     "start_sim_time_s": 4.829999892041087,
+     "status": "BLOCKED"
+    }
+   ],
+   "pass": false,
+   "status_after": {
+    "armed": true,
+    "last_observed_rest": false,
+    "run_generation": 1
+   }
+  }
+ },
+ "closed_loop_with_completed_action_pass": false,
+ "completed_motion_actions": [
+  "C1 forward 25 cm",
+  "C2 left 15 deg",
+  "C3 right 15 deg"
+ ],
+ "evidence": [
+  "run/p2/motion_r5/run_record.json.gz",
+  "run/p2/motion_r5_demo.log",
+  "run/p2/server_motion_r5/server_record.json.gz",
+  "run/p2/server_motion_r5/server_steps.jsonl.gz",
+  "run/p2/server_motion_r5/server_zero_events.json",
+  "run/p2/server_motion_r5/demo_third_person.mp4",
+  "run/p2/motion_r2/run_record.json.gz",
+  "run/p2/motion_r3/run_record.json.gz",
+  "run/p2/motion_r4/run_record.json.gz",
+  "root_cause/A_ROOT_CAUSE.md",
+  "root_cause/A_ROOT_CAUSE.json",
+  "logs/"
+ ],
+ "kind": "deterministic_motion_and_ActiveVLN",
+ "merge": "NOT_AUTHORIZED",
+ "model_calls_used": 0,
+ "motion_primitives_pass": false,
+ "navigation_status": "NAVIGATION_SUCCESS_NOT_ESTABLISHED",
+ "navigation_success": false,
+ "next_decision": "If 45-degree turns are required, authorize either a combined-axis exception or a PPO/policy adaptation; do not modify protocol/PPO unilaterally.",
+ "server": {
+  "endpoint": "unix:///tmp/dimos_p2_isaac.sock",
+  "out": "run/p2/server_motion_r5",
+  "pid": 3631116,
+  "stopped_after_run": true
+ },
+ "status": "MOTION_PRIMITIVES_PARTIAL",
+ "stop": {
+  "armed_after_stop": false,
+  "last_observed_rest_after_stop": false,
+  "server_exit_ok": true,
+  "stop_confirmed": {
+   "armed": false,
+   "last_ack": {
+    "command_id": "cmd-1-370",
+    "reason": null,
+    "seq": 370,
+    "session_epoch": 1,
+    "status": "accepted"
+   },
+   "last_observed_rest": false,
+   "last_watchdog": null
+  }
+ },
+ "task": "M3-02DE-P2",
+ "tests": {
+  "active_vln": 191,
+  "isaac_go2": 185,
+  "navigation_runtime": 76,
+  "ruff": "clean"
+ }
+}

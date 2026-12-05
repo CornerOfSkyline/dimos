@@ -2,8 +2,10 @@
 
 - **Task**: M3-02DE-P2 (continues PR #32 / `task/m3-02de-isaac-activevln-closed-loop`)
 - **P1 baseline**: `2c81b7e`; P1 evidence `aa624cf`
-- **Status**: implementation + offline tests REVIEW_READY; live C/D runs are
-  **NOT YET RUN** and require the operator's one-time P2 confirmation.
+- **Status**: **MOTION_PRIMITIVES_PARTIAL**. C0–C3 passed; C4 (left 45°) was
+  BLOCKED by the low-level Go2 PPO pure-yaw stall. C5–C7 were not run after
+  stop-on-failure. ActiveVLN D was **NOT RUN** because the 45° primitive did
+  not pass; the task precondition forbids model-driven navigation.
 
 ## 1. P1 root cause (read-only analysis)
 
@@ -145,6 +147,32 @@ ActiveVLN service (`127.0.0.1:8003`) and cockpit untouched.
   channel.
 - P1 evidence is preserved; the P1 full `server/` and `front_frames/` remain
   local and are not modified by P2.
+
+## 6. Actual C result (2026-12-05)
+
+Run code head: `2f558df6762bfad2e06fc8c0fd105b9a0ca29ec7`
+(`run/p2/motion_r5/run_record.json`).
+
+| Case | Result | Measurement |
+|---|---|---|
+| C0 STOP | COMPLETED | zero command, rests |
+| C1 forward 25 cm | **COMPLETED** | 0.2211 m, error 2.89 cm |
+| C2 left 15° | **COMPLETED** | heading error 1.89° |
+| C3 right 15° | **COMPLETED** | heading error -1.93° |
+| C4 left 45° | **BLOCKED** | 15.41° reached; error 30.64°; 1.52 s no progress |
+| C5 right 45° | NOT RUN | stop-on-failure |
+| C6 forward 75 cm | NOT RUN | stop-on-failure |
+| C7 sequence | NOT RUN | stop-on-failure |
+
+C4 evidence: 165 nonzero pure-angular commands were accepted/applied (ACK
+acknowledged); the executor reached one 15° segment, completed its pause,
+then the second segment produced no yaw progress. An earlier continuous 45°
+attempt at max 0.5 rad/s reached 34.6° and also stalled. C2/C3 15° turns passed.
+This is a low-level Go2 PPO pure-yaw limitation, not a command-contract
+failure. No protocol/PPO change was made.
+
+ActiveVLN D: **NOT RUN**; 0 model calls; existing ActiveVLN service untouched.
+Navigation success: **NAVIGATION_SUCCESS_NOT_ESTABLISHED**.
 
 ## 6. Evidence locations
 

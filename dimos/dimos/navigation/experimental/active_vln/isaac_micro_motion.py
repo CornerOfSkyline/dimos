@@ -425,8 +425,8 @@ class IsaacSingleAxisExecutor:
         target_yaw = _wrap_deg(start.yaw_deg +
                                (signed_turn_deg if kind == "turn" else 0.0))
         target_turn = signed_turn_deg if kind == "turn" else 0.0
-        turn_segments = (max(1, int(math.ceil(
-            abs(signed_turn_deg) / self._cfg.turn_segment_deg)))
+        turn_segments = (max(1, math.ceil(
+            abs(signed_turn_deg) / self._cfg.turn_segment_deg))
             if kind == "turn" else 0)
         turn_pause_total = max(0, turn_segments - 1) * \
             self._cfg.turn_segment_pause_sim_s
