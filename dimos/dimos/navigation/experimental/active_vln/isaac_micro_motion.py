@@ -95,6 +95,10 @@ class IsaacMotionConfig:
     min_w: float = 0.15
     done_m: float = 0.03
     done_deg: float = 2.0
+    turn_segment_deg: float = 15.0
+    turn_segment_done_deg: float = 1.5
+    turn_segment_pause_sim_s: float = 0.5
+    turn_segment_pause_wall_s: float = 1.5
     heading_tolerance_deg: float = 5.0
     max_heading_correction_deg: float = 30.0
     control_hz: float = 10.0
@@ -130,6 +134,8 @@ class IsaacMotionConfig:
                 f"[{isaac_protocol.MIN_TTL_S}, {isaac_protocol.MAX_TTL_S}]")
         if self.done_m <= 0.0 or self.done_deg <= 0.0:
             raise ValueError("done thresholds must be positive")
+        if self.turn_segment_deg <= 0.0 or                 self.turn_segment_done_deg <= 0.0:
+            raise ValueError("turn segment thresholds must be positive")
 
 
 @dataclass(frozen=True)
@@ -419,8 +425,13 @@ class IsaacSingleAxisExecutor:
         target_yaw = _wrap_deg(start.yaw_deg +
                                (signed_turn_deg if kind == "turn" else 0.0))
         target_turn = signed_turn_deg if kind == "turn" else 0.0
+        turn_segments = (max(1, int(math.ceil(
+            abs(signed_turn_deg) / self._cfg.turn_segment_deg)))
+            if kind == "turn" else 0)
+        turn_pause_total = max(0, turn_segments - 1) * \
+            self._cfg.turn_segment_pause_sim_s
         expected_sim = (abs(signed_turn_deg) / 57.29577951308232
-                        / self._cfg.max_w + 1.2
+                        / self._cfg.max_w + 1.2 + turn_pause_total
                         if kind == "turn"
                         else distance_m / self._cfg.max_v + 1.2)
         start_mono = self._wall_clock()
@@ -434,6 +445,13 @@ class IsaacSingleAxisExecutor:
                         self._cfg.sim_timeout_margin_s
                         if start_sim is not None else None)
 
+        sign = 1.0 if signed_turn_deg >= 0 else -1.0
+        turn_seg_index = 0
+        turn_seg_target_yaw = _wrap_deg(
+            start.yaw_deg + sign * min(self._cfg.turn_segment_deg,
+                                       abs(signed_turn_deg)))
+        turn_pause_until_sim: float | None = None
+        turn_pause_until_wall: float | None = None
         phase = "TURN" if kind == "turn" else "FORWARD"
         last_progress_value: float | None = None
         last_progress_sim = start_sim
@@ -491,6 +509,26 @@ class IsaacSingleAxisExecutor:
             yaw_error = _wrap_deg(target_yaw - pose.yaw_deg)
             turn_remaining = _wrap_deg(target_turn - yaw_from_start)
 
+            if kind == "turn" and turn_pause_until_sim is not None:
+                self._publish_zero(diagnostics, phase="TURN_PAUSE")
+                pause_done = (
+                    now_sim is not None and now_sim >= turn_pause_until_sim
+                ) if turn_pause_until_sim is not None else (
+                    now_mono >= (turn_pause_until_wall or now_mono))
+                if pause_done:
+                    turn_pause_until_sim = None
+                    turn_pause_until_wall = None
+                    turn_seg_index += 1
+                    turn_seg_target_yaw = _wrap_deg(
+                        start.yaw_deg + sign * min(
+                            self._cfg.turn_segment_deg *
+                            (turn_seg_index + 1),
+                            abs(signed_turn_deg)))
+                    last_progress_value = None
+                else:
+                    self._sleep(1.0 / self._cfg.control_hz)
+                    continue
+
             # heading alignment phases are bounded; a forward action must not
             # spin forever chasing a heading the plant cannot hold.
             if kind == "forward" and phase == "FORWARD" and \
@@ -520,7 +558,25 @@ class IsaacSingleAxisExecutor:
                     result.status = ExecutionStatus.COMPLETED
                     result.outcome_reason = "done"
                     return
-                wz = self._turn_command(turn_remaining)
+                seg_error = _wrap_deg(turn_seg_target_yaw - pose.yaw_deg)
+                if abs(seg_error) <= self._cfg.turn_segment_done_deg:
+                    self._publish_zero(diagnostics, phase="TURN_SEGMENT_DONE")
+                    if turn_seg_index + 1 >= turn_segments:
+                        result.status = ExecutionStatus.COMPLETED
+                        result.outcome_reason = "done"
+                        return
+                    if now_sim is not None:
+                        turn_pause_until_sim = (
+                            now_sim + self._cfg.turn_segment_pause_sim_s)
+                        turn_pause_until_wall = None
+                    else:
+                        turn_pause_until_sim = None
+                        turn_pause_until_wall = (
+                            now_mono + self._cfg.turn_segment_pause_wall_s)
+                    self._sleep(1.0 / self._cfg.control_hz)
+                    continue
+                wz = self._turn_command(
+                    seg_error, self._cfg.turn_segment_done_deg)
                 self._publish(0.0, 0.0, wz, phase="TURN",
                               diagnostics=diagnostics)
                 progress = yaw_from_start
@@ -589,8 +645,11 @@ class IsaacSingleAxisExecutor:
             self._sleep(max(0.0, 1.0 / self._cfg.control_hz -
                             (self._wall_clock() - now_mono)))
 
-    def _turn_command(self, error_deg: float) -> float:
-        if abs(error_deg) <= self._cfg.done_deg:
+    def _turn_command(self, error_deg: float,
+                      deadband_deg: float | None = None) -> float:
+        deadband = (self._cfg.done_deg if deadband_deg is None
+                    else deadband_deg)
+        if abs(error_deg) <= deadband:
             return 0.0
         value = self._cfg.kp_yaw * math.radians(error_deg)
         if abs(value) < self._cfg.min_w:

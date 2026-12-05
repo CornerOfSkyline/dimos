@@ -158,6 +158,21 @@ def test_turn_is_angular_only_and_completes_with_tolerance() -> None:
     assert abs((result.heading_drift_deg or 0.0) - 15.0) <= 3.0
 
 
+def test_large_turn_is_segmented_without_combined_commands() -> None:
+    world = _FakeWorld()
+    result = _run(world, 2, 45.0, "deg")
+    assert result.status == ExecutionStatus.COMPLETED
+    assert world.violations == []
+    assert abs((result.heading_drift_deg or 0.0) - 45.0) <= 3.0
+    assert any(abs(float(c.angular.z)) > 1e-9 for c in world.commands)
+    assert all(abs(float(c.linear.x)) < 1e-9
+               for c in world.commands
+               if abs(float(c.angular.z)) > 1e-9)
+    phases = {a["phase"] for a in (result.diagnostics or {}).get(
+        "attempts", [])}
+    assert "TURN_PAUSE" in phases
+
+
 def test_forward_aligns_without_a_combined_command() -> None:
     class _DriftWorld(_FakeWorld):
         def __init__(self, yaw_deg: float = 0.0) -> None:

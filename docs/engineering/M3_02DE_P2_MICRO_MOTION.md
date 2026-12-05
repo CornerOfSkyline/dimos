@@ -29,6 +29,8 @@ and `A_ROOT_CAUSE.json`. P1 was **not re-run**.
 - FORWARD: pure `linear.x`; heading correction happens in bounded in-place
   turn phases, never a simultaneous linear+angular command.
 - TURN_LEFT / TURN_RIGHT: pure `angular.z`; `linear.x=linear.y=0`.
+  Turns larger than 15° are executed as bounded 15° angular segments with
+  short zero-command settle pauses; every segment remains single-axis.
 - STOP: zero twist.
 - All commands are pre-validated against `MAX_ABS_VEL=0.5` and the
   single-axis contract. `max_v=0.25`, `max_w=0.25`; the protocol is never
