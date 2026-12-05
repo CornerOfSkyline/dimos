@@ -85,9 +85,11 @@ class IsaacGo2ClientCore:
     """Deterministic client state machine (transport-agnostic, thread-safe)."""
 
     def __init__(self, send: Callable[[dict], None],
-                 freshness_s: float = 0.5) -> None:
+                 freshness_s: float = 0.5,
+                 allow_combined_axis: bool = False) -> None:
         self._send = send
         self.freshness_s = float(freshness_s)
+        self.allow_combined_axis = bool(allow_combined_axis)
         self.session_epoch: int | None = None
         self.server_id: str | None = None
         self.capabilities: dict[str, bool] = {}
@@ -467,7 +469,12 @@ class IsaacGo2ClientCore:
                     raise IsaacGo2ConnectionError(
                         f"{name} exceeds the ±{protocol.MAX_ABS_VEL} software cap")
             if sum(1 for v in values.values() if v != 0.0) > 1:
-                raise IsaacGo2ConnectionError("combined-axis command is not allowed")
+                if not self.allow_combined_axis:
+                    raise IsaacGo2ConnectionError(
+                        "combined-axis command is not allowed")
+                if not self.capabilities.get("combined_axis"):
+                    raise IsaacGo2ConnectionError(
+                        "server did not negotiate opt-in combined-axis mode")
             nonzero = any(v != 0.0 for v in values.values())
             now = time.time() if now is None else now
             if nonzero:
@@ -548,6 +555,7 @@ class IsaacGo2ConnectionConfig(ModuleConfig):
     freshness_s: float = 0.5
     connect_timeout_s: float = 3.0
     lease_ttl_s: float = 2.0
+    allow_combined_axis: bool = False
 
 
 class IsaacGo2Connection(Module):
@@ -589,13 +597,19 @@ class IsaacGo2Connection(Module):
         self._client = UnixSocketClient(self.config.endpoint,
                                         self.config.connect_timeout_s)
         self._core = IsaacGo2ClientCore(self._client.send,
-                                        self.config.freshness_s)
+                                        self.config.freshness_s,
+                                        allow_combined_axis=(
+                                            self.config.allow_combined_axis))
         try:
             self._core.hello()
             welcome = self._client.recv(self.config.connect_timeout_s)
             if welcome is None:
                 raise IsaacGo2ConnectionError("no welcome within connect timeout")
             self._core.on_frame(welcome)
+            if (self.config.allow_combined_axis
+                    and not self._core.capabilities.get("combined_axis")):
+                raise IsaacGo2ConnectionError(
+                    "server did not negotiate opt-in combined-axis mode")
             rgb_mode = self._core.rgb_mode or {}
             expected_width = (int(rgb_mode["width"])
                               if self._core.capabilities.get("rgb") else None)

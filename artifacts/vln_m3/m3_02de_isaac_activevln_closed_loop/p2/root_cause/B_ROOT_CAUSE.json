@@ -1,0 +1,85 @@
+{
+ "cases": {
+  "b1": {
+   "attempts": 127,
+   "code_head": "43a699c25173e6fcf5b55fbf5120cc4094da571d",
+   "end": {
+    "x": -0.07143428921699524,
+    "y": -0.029034115374088287,
+    "yaw_deg": 13.347634284867183
+   },
+   "failure_reason": "isaac single-axis: no measured progress for 1.52s",
+   "heading_error_deg": 32.12,
+   "nonzero_attempts": 126,
+   "phases": [
+    {
+     "phase": "TURN",
+     "sim_time_s": 1.5899999644607306,
+     "wall_time_s": 1796457664.3383923
+    }
+   ],
+   "position_error_m": 0.0544,
+   "segment_rest_confirmed": null,
+   "start": {
+    "x": -0.01796593889594078,
+    "y": -0.01874426379799843,
+    "yaw_deg": 0.46735981598273985
+   },
+   "status": "BLOCKED",
+   "stop": {
+    "armed": false,
+    "last_ack": {
+     "command_id": "stop-1-128",
+     "reason": "stop",
+     "seq": 128,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": true,
+    "last_watchdog": null
+   }
+  },
+  "b2": {
+   "attempts": 218,
+   "code_head": "43a699c25173e6fcf5b55fbf5120cc4094da571d",
+   "end": {
+    "x": -0.01759841851890087,
+    "y": 0.016035789623856544,
+    "yaw_deg": -6.018086564235998
+   },
+   "failure_reason": "segment rest was not confirmed",
+   "heading_error_deg": -38.52,
+   "nonzero_attempts": 137,
+   "phases": [
+    {
+     "phase": "TURN",
+     "sim_time_s": 1.1899999734014273,
+     "wall_time_s": 1796457858.595741
+    }
+   ],
+   "position_error_m": 0.0297,
+   "segment_rest_confirmed": null,
+   "start": {
+    "x": -0.019643381237983704,
+    "y": -0.013630058616399765,
+    "yaw_deg": 0.45718138075494597
+   },
+   "status": "BLOCKED",
+   "stop": {
+    "armed": false,
+    "last_ack": {
+     "command_id": "stop-1-219",
+     "reason": "stop",
+     "seq": 219,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": true,
+    "last_watchdog": null
+   }
+  }
+ },
+ "finding": "fresh-stance pure-yaw stall under tested single-axis config; policy input equals backend target",
+ "note": "B3/B4 not run because B1/B2 already isolated the policy-input path and failed; no inherent-PPO claim.",
+ "task": "M3-02DE-P2-CONTINUE-B"
+}

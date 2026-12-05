@@ -303,6 +303,20 @@ class TestProtocolValidation:
                 protocol.validate_command(_command(**kwargs))
             assert "single-axis" in exc.value.detail
 
+    def test_combined_axis_opt_in_is_explicit(self) -> None:
+        message = _command(vx=0.2, yaw_rate=0.2)
+        with pytest.raises(protocol.ProtocolError):
+            protocol.validate_command(message)
+        parsed = protocol.validate_command(
+            message, allow_combined_axis=True)
+        assert parsed["vx"] == 0.2
+        assert parsed["yaw_rate"] == 0.2
+        # Per-axis caps are still enforced in the opt-in mode.
+        with pytest.raises(protocol.ProtocolError):
+            protocol.validate_command(
+                _command(vx=0.5000001, yaw_rate=0.2),
+                allow_combined_axis=True)
+
     def test_arm_and_renew_validation(self) -> None:
         for lease in (0.0, protocol.MAX_LEASE_S + 0.1):
             with pytest.raises(protocol.ProtocolError):

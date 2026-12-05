@@ -60,7 +60,8 @@ IMAGE_ENCODINGS = ("raw_rgb8",)
 
 #: Capability flags the server may declare. Anything not declared True is
 #: unsupported and must not be implied by the client.
-CAP_KEYS = ("rgb", "depth", "imu", "tf", "odometry", "calibration")
+CAP_KEYS = ("rgb", "depth", "imu", "tf", "odometry", "calibration",
+            "combined_axis")
 
 #: ACK status values. ``observed_rest`` is a simulation-backend observation,
 #: never a physical stop or arrival claim.
@@ -474,14 +475,15 @@ def command(*, session_epoch: int, command_id: str, seq: int,
             "server_id": str(server_id)}
 
 
-def validate_command(message: dict[str, Any]) -> dict[str, Any]:
+def validate_command(message: dict[str, Any], *,
+                     allow_combined_axis: bool = False) -> dict[str, Any]:
     _require_type(message, "command")
     vx = _bounded_vel("vx", message.get("vx"))
     vy = _bounded_vel("vy", message.get("vy"))
     wz = _bounded_vel("yaw_rate", message.get("yaw_rate"))
     nonzero = [axis for axis, value in (("vx", vx), ("vy", vy), ("yaw_rate", wz))
                if value != 0.0]
-    if len(nonzero) > 1:
+    if len(nonzero) > 1 and not allow_combined_axis:
         raise ProtocolError(
             "bad_message",
             "combined-axis command is outside the single-axis software cap: "

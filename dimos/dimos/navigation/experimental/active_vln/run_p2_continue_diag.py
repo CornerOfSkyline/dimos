@@ -41,6 +41,10 @@ from dimos.msgs.geometry_msgs.Vector3 import Vector3
 from dimos.navigation.experimental.active_vln.isaac_activevln_loop import (
     CommandVelocitySurface,
 )
+from dimos.navigation.experimental.active_vln.isaac_arc_turn import (
+    IsaacArcTurnConfig,
+    IsaacArcTurnExecutor,
+)
 from dimos.navigation.experimental.active_vln.isaac_micro_motion import (
     IsaacMotionConfig,
     IsaacSingleAxisExecutor,
@@ -85,8 +89,10 @@ def _pose_dict(pose: Any) -> dict[str, float] | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--case", choices=("B1", "B2", "B3", "B4"),
-                        required=True)
+    parser.add_argument("--case", choices=("B1", "B2", "B3", "B4",
+                                           "C1", "C2"), required=True)
+    parser.add_argument("--allow-combined-axis", action="store_true",
+                        default=False)
     parser.add_argument("--endpoint", default="unix:///tmp/dimos_p2c_isaac.sock")
     parser.add_argument("--run-id", default="p2c-diag")
     parser.add_argument("--out", required=True)
@@ -98,9 +104,11 @@ def main() -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    if args.case in ("C1", "C2") and not args.allow_combined_axis:
+        raise SystemExit("C1/C2 require --allow-combined-axis")
     module = IsaacGo2Connection(
         endpoint=args.endpoint, ttl_s=0.5, freshness_s=0.5,
-        lease_ttl_s=5.0)
+        lease_ttl_s=5.0, allow_combined_axis=args.allow_combined_axis)
     transport = _MemoryTransport()
     module.cmd_vel.transport = transport
     module.authority = _RunAuthority(args.run_id)
@@ -130,6 +138,7 @@ def main() -> int:
         "run_id": args.run_id,
         "code_head": None,
         "motion_config": dict(cfg.__dict__),
+        "combined_axis_opt_in": bool(args.allow_combined_axis),
     }
     try:
         record["code_head"] = subprocess.run(
@@ -186,6 +195,15 @@ def main() -> int:
                 action_results.append(result)
                 if result.status != ExecutionStatus.COMPLETED:
                     break
+        elif args.case in ("C1", "C2"):
+            arc = IsaacArcTurnExecutor(surface, IsaacArcTurnConfig())
+            request = _request(2 if args.case == "C1" else 3, 45.0, "deg",
+                               args.run_id, 0)
+            if not _wait(lambda: status().get("last_observed_rest") is True,
+                         args.rest_timeout_s):
+                raise RuntimeError("measured rest not confirmed before C action")
+            result = arc.execute(request)
+            action_results.append(result)
         else:  # B4 fixed pure-yaw response
             start_sim = sim_time()
             if start_sim is None:
@@ -252,6 +270,14 @@ def main() -> int:
         } for r in action_results]
         record["all_completed"] = bool(action_results) and all(
             r.status == ExecutionStatus.COMPLETED for r in action_results)
+        if args.case in ("C1", "C2"):
+            record["arc_turn"] = {
+                "in_place_turn_validated": False,
+                "arc_turn_pass": bool(record["all_completed"]),
+                "translation_m": (
+                    (action_results[0].diagnostics or {}).get(
+                        "arc_translation_m") if action_results else None),
+            }
         record["status_before_stop"] = status()
         module.cancel()
         _wait(lambda: status().get("armed") is False, 10.0)

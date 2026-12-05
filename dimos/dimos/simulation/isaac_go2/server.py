@@ -223,9 +223,13 @@ class IsaacGo2ServerCore:
                  observation_freshness_s: float = 0.5,
                  backend_timeout_s: float = 0.1,
                  authority: ServerAuthority | None = None,
-                 server_id: str | None = None) -> None:
+                 server_id: str | None = None,
+                 allow_combined_axis: bool = False) -> None:
         self.backend = backend
         self.capabilities = dict(capabilities or FAKE_CAPABILITIES)
+        self.allow_combined_axis = bool(allow_combined_axis)
+        if self.allow_combined_axis:
+            self.capabilities["combined_axis"] = True
         self.rgb_mode = dict(rgb_mode or FAKE_RGB_MODE)
         self.authority = authority or DenyAllServerAuthority()
         self.server_id = server_id or uuid.uuid4().hex
@@ -455,7 +459,8 @@ class IsaacGo2ServerCore:
                                  generation=generation)]
 
     def _command(self, message: dict[str, Any], now: float) -> list[dict[str, Any]]:
-        cmd = protocol.validate_command(message)
+        cmd = protocol.validate_command(
+            message, allow_combined_axis=self.allow_combined_axis)
         err = self._guard_ready()
         if err is not None:
             return [err]
@@ -1258,7 +1263,9 @@ class IsaacGo2Server:
         kind = message.get("type")
         if kind == "command":
             try:
-                cmd = protocol.validate_command(message)
+                cmd = protocol.validate_command(
+                    message,
+                    allow_combined_axis=self.core.allow_combined_axis)
             except protocol.ProtocolError as exc:
                 self._send(protocol.error(code=exc.code, detail=exc.detail))
                 return False
@@ -1287,7 +1294,9 @@ class IsaacGo2Server:
                 continue
             message, receipt = item
             try:
-                cmd = protocol.validate_command(message)
+                cmd = protocol.validate_command(
+                    message,
+                    allow_combined_axis=self.core.allow_combined_axis)
             except protocol.ProtocolError as exc:
                 self._send(protocol.error(code=exc.code, detail=exc.detail))
                 continue
