@@ -110,6 +110,33 @@ def test_arc_turn_is_combined_and_reports_translation() -> None:
     assert any(abs(float(c.angular.z)) > 0.0 for c in world.commands)
 
 
+def test_hybrid_dispatches_turns_to_arc_and_forward_to_single() -> None:
+    from types import SimpleNamespace
+
+    from dimos.navigation.experimental.active_vln.isaac_arc_turn import (
+        HybridIsaacActionExecutor,
+    )
+
+    calls: list[tuple[str, int]] = []
+
+    class _E:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def execute(self, request: Any) -> Any:
+            calls.append((self.name, request.action_id))
+            return SimpleNamespace(status=ExecutionStatus.COMPLETED)
+
+    hybrid = HybridIsaacActionExecutor(_E("single"), _E("arc"))
+    hybrid.execute(VlnActionRequest(
+        run_id="r", turn_id=1, action_id=1, action_index=0,
+        action_magnitude=25.0, action_unit="cm", skill=None))
+    hybrid.execute(VlnActionRequest(
+        run_id="r", turn_id=1, action_id=2, action_index=0,
+        action_magnitude=45.0, action_unit="deg", skill=None))
+    assert calls == [("single", 1), ("arc", 2)]
+
+
 def test_arc_turn_translation_bound_stops_the_arc() -> None:
     world = _ArcWorld()
     executor = IsaacArcTurnExecutor(

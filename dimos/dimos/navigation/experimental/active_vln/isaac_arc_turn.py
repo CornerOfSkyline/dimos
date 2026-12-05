@@ -322,3 +322,21 @@ class IsaacArcTurnExecutor:
                 return
             self._sleep(max(0.0, 1.0 / self._cfg.control_hz -
                             (self._wall_clock() - now)))
+
+
+class HybridIsaacActionExecutor:
+    """Use single-axis forward/stop and opt-in combined-axis turns.
+
+    This is the P2-CONTINUE D wiring: every command still passes the same
+    connection/server authority, TTL, watchdog and per-axis caps.  Turn
+    results explicitly carry `in_place_turn_validated=False`.
+    """
+
+    def __init__(self, single_axis: Any, arc: IsaacArcTurnExecutor) -> None:
+        self._single = single_axis
+        self._arc = arc
+
+    def execute(self, request: VlnActionRequest) -> VlnActionResult:
+        if int(request.action_id) in (2, 3):
+            return self._arc.execute(request)
+        return self._single.execute(request)

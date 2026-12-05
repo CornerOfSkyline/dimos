@@ -1,0 +1,151 @@
+{
+ "cases": {
+  "c1": {
+   "acknowledged": true,
+   "arc_turn": {
+    "arc_turn_pass": false,
+    "in_place_turn_validated": false,
+    "translation_m": 0.0943
+   },
+   "attempts": 278,
+   "code_head": "d0a38022afe7088b59893f31fb4908404dcc7b88",
+   "end": {
+    "x": 0.05941404029726982,
+    "y": 0.037954412400722504,
+    "yaw_deg": 35.878047095419106
+   },
+   "failure_reason": "arc-turn: no measured yaw progress",
+   "heading_error_deg": null,
+   "start": {
+    "x": -0.019754646345973015,
+    "y": -0.013356479816138744,
+    "yaw_deg": 0.4571474497692511
+   },
+   "status": "BLOCKED",
+   "stop": {
+    "armed": false,
+    "last_ack": {
+     "command_id": "stop-1-280",
+     "reason": "stop",
+     "seq": 280,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": true,
+    "last_watchdog": null
+   },
+   "translation_m": 0.0943
+  },
+  "c1b": {
+   "acknowledged": true,
+   "arc_turn": {
+    "arc_turn_pass": true,
+    "in_place_turn_validated": false,
+    "translation_m": 0.1925
+   },
+   "attempts": 277,
+   "code_head": "f103cb211aa031cef763f75693dec50f96e3ea97",
+   "end": {
+    "x": 0.1468171775341034,
+    "y": 0.08322159945964813,
+    "yaw_deg": 43.51854482040119
+   },
+   "failure_reason": null,
+   "heading_error_deg": 1.94,
+   "start": {
+    "x": -0.019754646345973015,
+    "y": -0.013356479816138744,
+    "yaw_deg": 0.4571474497692511
+   },
+   "status": "COMPLETED",
+   "stop": {
+    "armed": false,
+    "last_ack": {
+     "command_id": "stop-1-279",
+     "reason": "stop",
+     "seq": 279,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": true,
+    "last_watchdog": null
+   },
+   "translation_m": 0.1925
+  },
+  "c2": {
+   "acknowledged": true,
+   "arc_turn": {
+    "arc_turn_pass": false,
+    "in_place_turn_validated": false,
+    "translation_m": 0.1257
+   },
+   "attempts": 201,
+   "code_head": "f103cb211aa031cef763f75693dec50f96e3ea97",
+   "end": {
+    "x": 0.1039058119058609,
+    "y": -0.03497593104839325,
+    "yaw_deg": -25.892839586160793
+   },
+   "failure_reason": "arc-turn: no measured yaw progress",
+   "heading_error_deg": null,
+   "start": {
+    "x": -0.01987030915915966,
+    "y": -0.013076919130980968,
+    "yaw_deg": 0.4550770889457863
+   },
+   "status": "BLOCKED",
+   "stop": {
+    "armed": false,
+    "last_ack": {
+     "command_id": "stop-1-203",
+     "reason": "stop",
+     "seq": 203,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": false,
+    "last_watchdog": null
+   },
+   "translation_m": 0.1257
+  },
+  "c2b": {
+   "acknowledged": true,
+   "arc_turn": {
+    "arc_turn_pass": true,
+    "in_place_turn_validated": false,
+    "translation_m": 0.4929
+   },
+   "attempts": 243,
+   "code_head": "f103cb211aa031cef763f75693dec50f96e3ea97",
+   "end": {
+    "x": 0.4257543087005615,
+    "y": -0.22476138174533844,
+    "yaw_deg": -42.57015108949086
+   },
+   "failure_reason": null,
+   "heading_error_deg": -1.97,
+   "start": {
+    "x": -0.019643381237983704,
+    "y": -0.013630058616399765,
+    "yaw_deg": 0.45718138075494597
+   },
+   "status": "COMPLETED",
+   "stop": {
+    "armed": false,
+    "last_ack": {
+     "command_id": "stop-1-245",
+     "reason": "stop",
+     "seq": 245,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": false,
+    "last_watchdog": null
+   },
+   "translation_m": 0.4929
+  }
+ },
+ "note": "Combined-axis opt-in; C1b 0.10 m/s left, C2b 0.20 m/s right; translations 0.1925/0.4929 m; not in-place turns.",
+ "result": "ARC_TURN_PASS / IN_PLACE_TURN_NOT_VALIDATED",
+ "task": "M3-02DE-P2-CONTINUE-C"
+}

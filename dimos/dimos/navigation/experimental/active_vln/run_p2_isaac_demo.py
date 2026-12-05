@@ -49,6 +49,11 @@ from dimos.navigation.experimental.active_vln.isaac_activevln_loop import (
     ObservationQueue,
     PolicyActionExecutor,
 )
+from dimos.navigation.experimental.active_vln.isaac_arc_turn import (
+    HybridIsaacActionExecutor,
+    IsaacArcTurnConfig,
+    IsaacArcTurnExecutor,
+)
 from dimos.navigation.experimental.active_vln.isaac_micro_motion import (
     IsaacMotionConfig,
     IsaacSingleAxisExecutor,
@@ -89,6 +94,9 @@ def main() -> int:
     parser.add_argument("--observation-timeout-s", type=float, default=20.0)
     parser.add_argument("--task-timeout-s", type=float, default=120.0)
     parser.add_argument("--failure-streak-limit", type=int, default=3)
+    parser.add_argument("--allow-combined-axis", action="store_true",
+                        default=False)
+    parser.add_argument("--arc-forward-v", type=float, default=0.20)
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -103,7 +111,7 @@ def main() -> int:
 
     module = IsaacGo2Connection(
         endpoint=args.endpoint, ttl_s=0.5, freshness_s=0.5,
-        lease_ttl_s=5.0)
+        lease_ttl_s=5.0, allow_combined_axis=args.allow_combined_axis)
     transport = _MemoryTransport()
     module.cmd_vel.transport = transport
     module.authority = _RunAuthority(args.run_id)
@@ -164,8 +172,14 @@ def main() -> int:
         publish=lambda twist: transport.broadcast(None, twist),
         get_odom=lambda: latest_odom[0], config=motion_cfg,
         get_sim_time=get_sim_time, get_status=status)
-    executor = PolicyActionExecutor(
-        IsaacSingleAxisExecutor(surface, motion_cfg), surface)
+    single = IsaacSingleAxisExecutor(surface, motion_cfg)
+    if args.allow_combined_axis:
+        hybrid = HybridIsaacActionExecutor(
+            single, IsaacArcTurnExecutor(
+                surface, IsaacArcTurnConfig(forward_v=args.arc_forward_v)))
+        executor = PolicyActionExecutor(hybrid, surface)
+    else:
+        executor = PolicyActionExecutor(single, surface)
 
     def identity_provider() -> dict[str, Any]:
         st = status()
@@ -198,6 +212,7 @@ def main() -> int:
         "policy_endpoint": args.base_url,
         "policy_model": args.model,
         "code_head": None,
+        "combined_axis_opt_in": bool(args.allow_combined_axis),
         "motion_config": motion_cfg.__dict__,
     }
     try:
