@@ -40,6 +40,7 @@ from dimos.navigation.experimental.vln_execution_adapter import (
     ExecutionStatus,
     VlnActionResult,
 )
+from dimos.navigation.experimental.vln_task import VlnTaskRuntime
 from dimos.simulation.isaac_go2.observation import (
     ModelObservation,
     ObservationBinder,
@@ -308,6 +309,58 @@ def test_binder_rejects_wrong_server_session_or_run_identity() -> None:
         current_session_epoch=1, require_live_run=True,
         current_run_id="current", current_run_generation=7)
     assert rejection is not None
+
+
+def test_runtime_handle_uses_the_loop_run_id() -> None:
+    t = time.time()
+    p0 = _payload(t, 0)
+    binder = _binder_with(p0)
+    queue = ObservationQueue(binder)
+    queue.submit(p0)
+    policy = _FakePolicy([("STOP", [])])
+    runtime = VlnTaskRuntime("active_vln")
+    loop = IsaacActiveVlnLoop(
+        policy, queue, _FakeExecutionAdapter(), max_turns=1,
+        observation_timeout_s=0.2, task_timeout_s=5.0,
+        runtime=runtime, run_id="p2-fixed-run")
+    result = loop.run("stop")
+    assert result.status == STATUS_COMPLETED
+    snapshot = runtime.snapshot("p2-fixed-run")
+    assert snapshot is not None
+    assert snapshot.run_id == "p2-fixed-run"
+    assert snapshot.state == "COMPLETED"
+
+
+def test_consecutive_blocked_actions_exhaust_the_failure_budget() -> None:
+    class _FreshQueue:
+        """Supply one newly captured observation per turn on demand."""
+
+        def __init__(self) -> None:
+            self.binder = ObservationBinder(clock_domain="live")
+            self.index = 0
+
+        def wait_for_new(self, *_args: Any, **_kwargs: Any) -> ModelObservation:
+            self.index += 1
+            payload = _payload(time.time() - 0.5, self.index)
+            self.binder.submit(payload)
+            return payload
+
+        def take_clocks(self) -> tuple[int, float]:
+            return time.monotonic_ns(), time.time()
+
+    policy = _FakePolicy([
+        ("OK", [PolicyAction(1, "forward", 25.0, "cm")]),
+        ("OK", [PolicyAction(1, "forward", 25.0, "cm")]),
+    ])
+    adapter = _FakeExecutionAdapter(ExecutionStatus.BLOCKED)
+    loop = IsaacActiveVlnLoop(
+        policy, _FreshQueue(), adapter, max_turns=3,
+        observation_timeout_s=0.2, task_timeout_s=5.0,
+        failure_streak_limit=2)
+    result = loop.run("walk")
+    assert result.status == STATUS_EXECUTION_ERROR
+    assert result.reason == "action_failure_budget_exhausted"
+    assert len(result.action_results) == 2
 
 
 def test_stop_with_preceding_action_executes_then_completes() -> None:

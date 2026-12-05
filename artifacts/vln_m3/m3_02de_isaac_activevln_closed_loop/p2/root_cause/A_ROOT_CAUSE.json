@@ -1,0 +1,493 @@
+{
+ "command_evidence": {
+  "accepted_nonzero_clusters": 3,
+  "accepted_nonzero_commands": [
+   {
+    "applied": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "command_id": "cmd-1-6",
+    "requested": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "sim_time_s": 16.829999623820186,
+    "status": "applied",
+    "step_index": 838,
+    "wall_time_s": 1796438304.8575163
+   },
+   {
+    "applied": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "command_id": "cmd-1-10",
+    "requested": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "sim_time_s": 16.84999962337315,
+    "status": "applied",
+    "step_index": 839,
+    "wall_time_s": 1796438304.9527946
+   },
+   {
+    "applied": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "command_id": "cmd-1-12",
+    "requested": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "sim_time_s": 17.46999960951507,
+    "status": "applied",
+    "step_index": 870,
+    "wall_time_s": 1796438307.792067
+   },
+   {
+    "applied": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "command_id": "cmd-1-16",
+    "requested": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "sim_time_s": 17.489999609068036,
+    "status": "applied",
+    "step_index": 871,
+    "wall_time_s": 1796438307.8947127
+   },
+   {
+    "applied": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "command_id": "cmd-1-20",
+    "requested": [
+     0.25,
+     0.0,
+     0.0
+    ],
+    "sim_time_s": 20.109999550506473,
+    "status": "applied",
+    "step_index": 1002,
+    "wall_time_s": 1796438319.947811
+   }
+  ],
+  "action_statuses": [
+   {
+    "action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    "duration_s": 8.342318058013916,
+    "end_pose": {
+     "x": -0.040307026356458664,
+     "y": -0.022502807900309563,
+     "yaw_deg": 0.9773135814121641
+    },
+    "failure_reason": "pd_drive: timeout",
+    "heading_error_deg": 45.01,
+    "outcome_reason": "timeout",
+    "position_error_m": 0.0004,
+    "start_pose": {
+     "x": -0.04068145155906677,
+     "y": -0.022371696308255196,
+     "yaw_deg": 0.98817642083495
+    },
+    "status": "TIMEOUT"
+   },
+   {
+    "action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    "duration_s": 8.01867127418518,
+    "end_pose": {
+     "x": -0.04017532616853714,
+     "y": -0.022606724873185158,
+     "yaw_deg": 0.9745854303319866
+    },
+    "failure_reason": "pd_drive: timeout",
+    "heading_error_deg": 45.0,
+    "outcome_reason": "timeout",
+    "position_error_m": 0.0001,
+    "start_pose": {
+     "x": -0.04027281701564789,
+     "y": -0.022522401064634323,
+     "yaw_deg": 0.9764186148520315
+    },
+    "status": "TIMEOUT"
+   },
+   {
+    "action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "duration_s": 2.0222361087799072,
+    "end_pose": {
+     "x": -0.00493265688419342,
+     "y": -0.021009694784879684,
+     "yaw_deg": 0.8859147501572684
+    },
+    "failure_reason": "pd_drive: stuck; consecutive blocked/timeout streak 3 >= 3 \u2014 recovery budget exceeded, report to brain",
+    "heading_error_deg": null,
+    "outcome_reason": "stuck",
+    "position_error_m": 0.2147,
+    "start_pose": {
+     "x": -0.040173206478357315,
+     "y": -0.02261330373585224,
+     "yaw_deg": 0.9746284739265596
+    },
+    "status": "BLOCKED"
+   },
+   {
+    "action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "duration_s": 2.0200819969177246,
+    "end_pose": {
+     "x": 0.034097809344530106,
+     "y": -0.020939873531460762,
+     "yaw_deg": 0.2877428409336169
+    },
+    "failure_reason": "pd_drive: stuck; consecutive blocked/timeout streak 4 >= 3 \u2014 recovery budget exceeded, report to brain",
+    "heading_error_deg": null,
+    "outcome_reason": "stuck",
+    "position_error_m": 0.2137,
+    "start_pose": {
+     "x": -0.002122679725289345,
+     "y": -0.023528682067990303,
+     "yaw_deg": 0.7161138346259889
+    },
+    "status": "BLOCKED"
+   },
+   {
+    "action": {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    "duration_s": 8.016909837722778,
+    "end_pose": {
+     "x": 0.023714948445558548,
+     "y": -0.020205402746796608,
+     "yaw_deg": 0.4119748454655483
+    },
+    "failure_reason": "pd_drive: timeout; consecutive blocked/timeout streak 5 >= 3 \u2014 recovery budget exceeded, report to brain",
+    "heading_error_deg": -15.03,
+    "outcome_reason": "timeout",
+    "position_error_m": 0.0078,
+    "start_pose": {
+     "x": 0.03136689215898514,
+     "y": -0.018533624708652496,
+     "yaw_deg": 0.38080509430582027
+    },
+    "status": "TIMEOUT"
+   },
+   {
+    "action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 75.0,
+     "unit": "cm"
+    },
+    "duration_s": 2.018805503845215,
+    "end_pose": {
+     "x": 0.03973504155874252,
+     "y": -0.016292329877614975,
+     "yaw_deg": -1.0175311853558844
+    },
+    "failure_reason": "pd_drive: stuck; consecutive blocked/timeout streak 6 >= 3 \u2014 recovery budget exceeded, report to brain",
+    "heading_error_deg": null,
+    "outcome_reason": "stuck",
+    "position_error_m": 0.7339,
+    "start_pose": {
+     "x": 0.02364998869597912,
+     "y": -0.02076384425163269,
+     "yaw_deg": 0.3870785694818968
+    },
+    "status": "BLOCKED"
+   }
+  ],
+  "note": "The client-side single-axis/0.5-cap rejection in IsaacGo2Connection._on_cmd_vel is swallowed (connection.py:763-773), so rejected attempts are not in the server step file. Accepted nonzero commands are the 5 rows here.",
+  "p1_applied_nonzero_steps": 20,
+  "p1_nonzero_requested_steps": 5,
+  "p1_requested_combined_axis_steps": 0,
+  "p1_requested_yaw_nonzero_steps": 0,
+  "zero_event_reasons": {
+   "command_ttl_expired": 8,
+   "disconnect": 4,
+   "shutdown": 1,
+   "stop": 1
+  },
+  "zero_events": 14
+ },
+ "generated_at": "2026-12-05T03:18:17.126669+00:00",
+ "p1_action_mapping": [
+  {
+   "accepted_nonzero_commands": 0,
+   "action": 1,
+   "evidence": "no yaw command in server steps; action TIMEOUT",
+   "type": "left 45 deg"
+  },
+  {
+   "accepted_nonzero_commands": 0,
+   "action": 2,
+   "evidence": "no yaw command in server steps; action TIMEOUT",
+   "type": "left 45 deg"
+  },
+  {
+   "accepted_nonzero_commands": 2,
+   "action": 3,
+   "evidence": "vx=0.25 at sim 16.83/16.85; action BLOCKED",
+   "type": "forward 25 cm"
+  },
+  {
+   "accepted_nonzero_commands": 2,
+   "action": 4,
+   "evidence": "vx=0.25 at sim 17.47/17.49; action BLOCKED",
+   "type": "forward 25 cm"
+  },
+  {
+   "accepted_nonzero_commands": 0,
+   "action": 5,
+   "evidence": "no yaw command in server steps; action TIMEOUT",
+   "type": "right 15 deg"
+  },
+  {
+   "accepted_nonzero_commands": 1,
+   "action": 6,
+   "evidence": "vx=0.25 at sim 20.11; action BLOCKED",
+   "type": "forward 75 cm"
+  }
+ ],
+ "p1_window": {
+  "first_wall": 1796438284.0351129,
+  "last_wall": 1796438320.9439094,
+  "rtf": 0.21729236850423275,
+  "sim_elapsed_s": 8.01999982073903,
+  "steps": 402,
+  "wall_elapsed_s": 36.908796548843384
+ },
+ "ppo_response": {
+  "applied_vx_steps": [
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.24338309466838837,
+    "measured_vx": 0.08113227784633636,
+    "sim_time_s": 16.829999623820186,
+    "step_index": 838
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.24261824786663055,
+    "measured_vx": 0.14139324426651,
+    "sim_time_s": 16.84999962337315,
+    "step_index": 839
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.2417713850736618,
+    "measured_vx": 0.18265403807163239,
+    "sim_time_s": 16.869999622926116,
+    "step_index": 840
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.2409762144088745,
+    "measured_vx": 0.21088331937789917,
+    "sim_time_s": 16.88999962247908,
+    "step_index": 841
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.24031661450862885,
+    "measured_vx": 0.2309214323759079,
+    "sim_time_s": 16.909999622032046,
+    "step_index": 842
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.2397901564836502,
+    "measured_vx": 0.24372710287570953,
+    "sim_time_s": 16.92999962158501,
+    "step_index": 843
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23934823274612427,
+    "measured_vx": 0.25129127502441406,
+    "sim_time_s": 16.949999621137977,
+    "step_index": 844
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23513729870319366,
+    "measured_vx": 0.08559166640043259,
+    "sim_time_s": 17.46999960951507,
+    "step_index": 870
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23415295779705048,
+    "measured_vx": 0.13552021980285645,
+    "sim_time_s": 17.489999609068036,
+    "step_index": 871
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.2332107573747635,
+    "measured_vx": 0.17479433119297028,
+    "sim_time_s": 17.509999608621,
+    "step_index": 872
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23236514627933502,
+    "measured_vx": 0.20335522294044495,
+    "sim_time_s": 17.529999608173966,
+    "step_index": 873
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.2316361665725708,
+    "measured_vx": 0.22302746772766113,
+    "sim_time_s": 17.54999960772693,
+    "step_index": 874
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23103740811347961,
+    "measured_vx": 0.23596002161502838,
+    "sim_time_s": 17.569999607279897,
+    "step_index": 875
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.2305237352848053,
+    "measured_vx": 0.24383321404457092,
+    "sim_time_s": 17.589999606832862,
+    "step_index": 876
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23193900287151337,
+    "measured_vx": 0.05703599378466606,
+    "sim_time_s": 20.109999550506473,
+    "step_index": 1002
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23098862171173096,
+    "measured_vx": 0.09726828336715698,
+    "sim_time_s": 20.129999550059438,
+    "step_index": 1003
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.23010577261447906,
+    "measured_vx": 0.1302468478679657,
+    "sim_time_s": 20.149999549612403,
+    "step_index": 1004
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.22929763793945312,
+    "measured_vx": 0.1565369963645935,
+    "sim_time_s": 20.169999549165368,
+    "step_index": 1005
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.22851702570915222,
+    "measured_vx": 0.1751711070537567,
+    "sim_time_s": 20.189999548718333,
+    "step_index": 1006
+   },
+   {
+    "applied_vx": 0.25,
+    "height_m": 0.22776450216770172,
+    "measured_vx": 0.1844671219587326,
+    "sim_time_s": 20.2099995482713,
+    "step_index": 1007
+   }
+  ],
+  "height_end_m": 0.22713002562522888,
+  "height_max_m": 0.24389702081680298,
+  "height_min_m": 0.22713002562522888,
+  "height_start_m": 0.24389702081680298,
+  "observed_rest_false_steps": 153,
+  "observed_rest_true_steps": 249
+ },
+ "root_causes": [
+  {
+   "finding": "P1 runner used max_w=0.6, exceeding protocol.MAX_ABS_VEL=0.5. All three turn actions produced no accepted yaw command; the server has zero nonzero yaw requests.",
+   "id": "A1",
+   "status": "CONFIRMED"
+  },
+  {
+   "finding": "_pd_drive published linear.x and angular.z together every cycle. Isaac rejects combined-axis commands before dispatch; the server has zero combined-axis requests. Only 5 vx-only commands were accepted, so forward actions could not complete.",
+   "id": "A2",
+   "status": "CONFIRMED"
+  },
+  {
+   "finding": "The run was RTF 0.217 (8.02 sim s in 36.91 wall s). P1 used 50 Hz wall control, 8 s wall action timeout and 2 s wall stuck window; the server stepped at ~10.9 Hz wall and observed at ~5.5 Hz. These wall-based limits do not map to enough sim time for all requested motions, and accepted commands were sparse.",
+   "id": "A3",
+   "status": "CONFIRMED"
+  },
+  {
+   "finding": "The Go2 PPO policy did respond when a legal vx=0.25 command was applied: measured vx ramped from 0.081 to 0.251 m/s over 7 steps, height stayed 0.227-0.244 m, no episode termination, and the robot moved. The low-level policy is not the primary failure; ground contact/collision details are not recorded (UNVERIFIED).",
+   "id": "A4",
+   "status": "LIKELY"
+  }
+ ],
+ "server_lifetime": {
+  "rtf": 0.22111540590522671,
+  "sim_elapsed_s": 248.8199944384396,
+  "step_sim_dt_median_s": 0.019999999552965164,
+  "step_wall_dt_median_s": 0.09011507034301758,
+  "steps": 12442,
+  "wall_elapsed_s": 1125.29470038414
+ },
+ "sources": {
+  "connection": "dimos/dimos/simulation/isaac_go2/connection.py",
+  "legacy_controller": "dimos/dimos/navigation/experimental/active_vln/skill.py:_pd_drive",
+  "p1_runner": "dimos/dimos/navigation/experimental/active_vln/run_p1_isaac_demo.py",
+  "protocol": "dimos/dimos/simulation/isaac_go2/protocol.py",
+  "run_record": "run/p1/demo1/run_record.json",
+  "server_observations": "run/p1/server/server_observations.jsonl",
+  "server_steps": "run/p1/server/server_steps.jsonl",
+  "server_zero_events": "run/p1/server/server_zero_events.json"
+ },
+ "task": "M3-02DE-P2-A",
+ "unverified": [
+  "Exact number of client-side rejected attempts (the connection swallows the exception).",
+  "Ground contact forces / collision state (server step record does not include them).",
+  "Whether the initial 0.24 m base height is the intended standing height (stable, no fall observed)."
+ ]
+}

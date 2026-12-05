@@ -193,7 +193,8 @@ class VlnTaskRuntime:
 
     # -- run lifecycle ---------------------------------------------------------
 
-    def begin(self, instruction: str, max_turns: int) -> VlnRunHandle | None:
+    def begin(self, instruction: str, max_turns: int,
+              *, run_id: str | None = None) -> VlnRunHandle | None:
         """Mint a run handle; None when a run is still executing.
 
         RUNNING and STOPPING both refuse: STOPPING is a cancel in flight,
@@ -211,7 +212,7 @@ class VlnTaskRuntime:
             if state is not None:
                 return None
             handle = VlnRunHandle(
-                run_id=uuid.uuid4().hex,
+                run_id=(run_id or uuid.uuid4().hex),
                 policy_name=self._policy_name,
                 instruction=instruction,
                 max_turns=max_turns,

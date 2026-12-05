@@ -120,6 +120,10 @@ class VlnActionResult:
     safety_verified: bool = False
     failure_reason: str | None = None
     outcome_reason: str | None = None
+    # Additive diagnostics used by the opt-in Isaac single-axis executor.
+    # Legacy MuJoCo/_pd_drive callers leave this None; no control behavior
+    # reads it.
+    diagnostics: dict[str, Any] | None = None
 
 
 class CostmapCache(Protocol):

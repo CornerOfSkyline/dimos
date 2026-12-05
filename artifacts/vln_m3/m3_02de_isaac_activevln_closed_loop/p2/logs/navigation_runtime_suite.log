@@ -1,0 +1,35 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3402908 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws-m3-02de/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 76 items
+
+dimos/navigation/experimental/test_vln_task.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 32%]
+[0m[32m.[0m[32m                                                                        [ 34%][0m
+dimos/navigation/experimental/test_halt_loop_integration.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 50%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                              [ 64%][0m
+dimos/navigation/experimental/test_recovery_supervisor.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 82%]
+[0m[32m.[0m[32m                                                                        [ 84%][0m
+dimos/navigation/experimental/test_gate_progress_semantics.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 97%]
+[0m[32m.[0m[32m.[0m[32m                                                                       [100%][0m
+
+============================= slowest 10 durations =============================
+0.93s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r01_active_completed_no_progress_halts
+0.10s call     dimos/navigation/experimental/test_vln_task.py::test_t14_hard_death_residue_is_bounded_and_recoverable
+0.03s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_e3_new_run_resets_budgets
+0.02s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r06_new_run_after_time_budget_restarts_clock
+0.02s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r14_active_feedback_identity_is_run_scoped
+0.02s call     dimos/navigation/experimental/test_recovery_supervisor.py::test_no_new_motion_topics_or_authorization_paths
+0.01s call     dimos/navigation/experimental/test_vln_task.py::test_t08_policy_error_activevln
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r03_completed_time_budget_halts
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_e4_pre_dispatch_time_check_blocks_next_action
+0.01s call     dimos/navigation/experimental/test_halt_loop_integration.py::test_r10_cancelled_action_publishes_feedback
+[32m============================== [32m[1m76 passed[0m[32m in 4.85s[0m[32m ==============================[0m

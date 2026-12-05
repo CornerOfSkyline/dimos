@@ -53,7 +53,6 @@ from dimos.navigation.experimental.vln_execution_adapter import (
     ExecutionStatus,
     VlnActionRequest,
     VlnActionResult,
-    VlnExecutionAdapter,
 )
 from dimos.navigation.experimental.vln_task import (
     CANCELLED,
@@ -103,13 +102,28 @@ class CommandVelocitySurface:
 
     def __init__(self, publish: Callable[[Any], None],
                  get_odom: Callable[[], Any], config: Any,
-                 running: threading.Event | None = None) -> None:
+                 running: threading.Event | None = None,
+                 get_sim_time: Callable[[], float | None] | None = None,
+                 get_status: Callable[[], dict[str, Any] | None] | None = None,
+                 ) -> None:
         self._publish = publish
         self._get_odom = get_odom
         self.config = config
         self._running = running or threading.Event()
         self._running.set()
         self.tele_cmd_vel = _VelocityPublisher(publish)
+        self._get_sim_time = get_sim_time
+        self._get_status = get_status
+
+    def get_sim_time(self) -> float | None:
+        if self._get_sim_time is None:
+            return None
+        return self._get_sim_time()
+
+    def get_status(self) -> dict[str, Any] | None:
+        if self._get_status is None:
+            return None
+        return self._get_status()
 
     @property
     def _latest_odom(self) -> Any:
@@ -188,9 +202,14 @@ class ObservationQueue:
 
 
 class PolicyActionExecutor:
-    """Convert one strict PolicyAction to the existing execution adapter."""
+    """Convert one strict PolicyAction to an execution adapter.
 
-    def __init__(self, execution_adapter: VlnExecutionAdapter,
+    The default is the accepted `VlnExecutionAdapter` (MuJoCo/_pd_drive).
+    The opt-in Isaac runner passes `IsaacSingleAxisExecutor`, which has the
+    same single-method surface.
+    """
+
+    def __init__(self, execution_adapter: Any,
                  surface: MotionSurface) -> None:
         self._adapter = execution_adapter
         self._surface = surface
@@ -229,6 +248,7 @@ class ActionRecord:
             "position_error_m": r.position_error_m,
             "heading_error_deg": r.heading_error_deg,
             "duration_s": r.duration_s,
+            "diagnostics": r.diagnostics,
         }
 
 
@@ -274,6 +294,7 @@ class IsaacActiveVlnLoop:
         require_live_run: bool = False,
         run_id: str | None = None,
         lease_keepalive: Callable[[], None] | None = None,
+        failure_streak_limit: int = 3,
     ) -> None:
         if max_turns < 1:
             raise ValueError("max_turns must be >= 1")
@@ -290,6 +311,7 @@ class IsaacActiveVlnLoop:
         self.require_live_run = bool(require_live_run)
         self.run_id = run_id
         self._lease_keepalive = lease_keepalive
+        self.failure_streak_limit = max(1, int(failure_streak_limit))
 
     def _finish_runtime(self, handle: Any, status: str, reason: str,
                         error: str | None = None) -> None:
@@ -307,7 +329,8 @@ class IsaacActiveVlnLoop:
         cancel = cancel or threading.Event()
         handle = None
         if self.runtime is not None:
-            handle = self.runtime.begin(instruction, self.max_turns)
+            handle = self.runtime.begin(
+                instruction, self.max_turns, run_id=self.run_id)
             if handle is None:
                 return LoopResult(STATUS_BUSY, "run_already_active")
             self.runtime.mark_running(handle)
@@ -328,6 +351,7 @@ class IsaacActiveVlnLoop:
         after_server: str | None = None
         after_epoch: int | None = None
         turns = 0
+        failure_streak = 0
         try:
             for turn in range(1, self.max_turns + 1):
                 turns = turn
@@ -444,10 +468,14 @@ class IsaacActiveVlnLoop:
                                           begun.get("run_id"), turns,
                                           policy_results, actions,
                                           after_capture)
+                    if action_result.status == ExecutionStatus.COMPLETED:
+                        failure_streak = 0
                     if action_result.status in (ExecutionStatus.BLOCKED,
                                                 ExecutionStatus.TIMEOUT):
                         # The next observation is the policy's own recovery;
-                        # never retry the same action blindly.
+                        # never retry the same action blindly.  The streak is
+                        # bounded: repeated failures must terminate the run.
+                        failure_streak += 1
                         if terminal_result:
                             self.policy.cancel()
                             self._finish_runtime(
@@ -457,6 +485,16 @@ class IsaacActiveVlnLoop:
                             return LoopResult(
                                 STATUS_EXECUTION_ERROR,
                                 "pre_stop_action_failed",
+                                begun.get("run_id"), turns, policy_results,
+                                actions, after_capture)
+                        if failure_streak >= self.failure_streak_limit:
+                            self.policy.cancel()
+                            reason = "action_failure_budget_exhausted"
+                            self._finish_runtime(
+                                handle, STATUS_EXECUTION_ERROR, reason,
+                                action_result.failure_reason)
+                            return LoopResult(
+                                STATUS_EXECUTION_ERROR, reason,
                                 begun.get("run_id"), turns, policy_results,
                                 actions, after_capture)
                         break
