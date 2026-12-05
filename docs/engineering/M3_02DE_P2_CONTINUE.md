@@ -3,9 +3,9 @@
 - Branch: `task/m3-02de-isaac-activevln-closed-loop`
 - PR: #32 (no new REWORK PR)
 - P2 actual C code: `2f558df`
-- Status: B single-axis diagnostics **FAILED under the tested fresh-stance
-  configuration**; C opt-in combined-axis experiment is implemented and
-  pending live validation; D pending.
+- Status: **MOTION_PRIMITIVES_PARTIAL / IN_PLACE_TURN_NOT_VALIDATED /
+  ARC_TURN_PASS / CLOSED_LOOP_WITH_COMPLETED_ACTION_PASS /
+  NAVIGATION_SUCCESS_NOT_ESTABLISHED**.
 
 ## A — corrected evidence
 
@@ -47,10 +47,23 @@ Implemented (default remains single-axis):
 - Per-axis `MAX_ABS_VEL=0.5`, TTL, watchdog, lease, generation, arm/stop
   authority are unchanged.
 - External Isaac server flag: `--allow-combined-axis`.
-- `IsaacArcTurnExecutor` uses a small forward velocity (0.05 m/s) plus yaw
+- `IsaacArcTurnExecutor` uses a bounded forward velocity (0.05–0.20 m/s) plus yaw
   rate (≤0.25 rad/s), measures translation and reports
   `ARC_TURN_PASS` / `IN_PLACE_TURN_NOT_VALIDATED`; it never calls an arc an
   in-place turn.
+
+## Results
+
+- B1/B2 fresh single-axis 45° failed; policy input equalled the backend target.
+- C1b/C2b opt-in combined arcs completed 45° with 1.94°/1.97° error and
+  0.1925 m / 0.4929 m attached translation (ARC_TURN_PASS; not in-place).
+- D2: 7 real ActiveVLN turns, 6 model calls, 5 COMPLETED actions,
+  LOOP_TIMEOUT at 120 s, model STOP absent; final distance to blue ≈2.97 m;
+  stop armed=false and measured rest=true.
+- D1 was a failed trial and is preserved.
+- Total model calls D1+D2 = 11/16.
+
+See `p2/P2C_RUN_REPORT.md/json` and `run/p2c/`.
 
 ## Commands
 
