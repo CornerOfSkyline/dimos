@@ -86,7 +86,9 @@
   "authorization_id": "42d65e86-8cfe-4f90-8169-15e97af0b27f",
   "authorization_scope_sha256": "134dafcb84087413b260529de5e5ffd4774472b611863752534e4320c8c17caf",
   "authorization_sha256": "f9dfa6459bcfefaf2f064d620b9d40bf736442a9aa28aef49172ba27d6de18e6",
+  "authorization_time_note": "The authorization file recorded authorized_at=2026-12-05T08:05:00+08:00, while the ledger claim is 2026-12-05T00:01:21.705653Z (08:01:21+08). The 08:05 value was a metadata filling error made after the file had already been consumed; the operator instruction was received before the run and the actual claim time is authoritative. The original authorization file and ledger records were not modified.",
   "authorized_at": "2026-12-05T08:05:00+08:00",
+  "authorized_at_recorded": "2026-12-05T08:05:00+08:00",
   "c03_status": "RUN_COMPLETED",
   "cases": [
    {
@@ -231,6 +233,7 @@
     }
    }
   ],
+  "claimed_at": "2026-12-05T00:01:21.705653+00:00",
   "completed_cases": 3,
   "ledger_claim": {
    "authorization_id": "42d65e86-8cfe-4f90-8169-15e97af0b27f",
@@ -258,7 +261,7 @@
  "execution_start": "2026-12-05T07:54:00+08:00",
  "execution_status": "REVIEW_READY",
  "executor": "claude-code",
- "head_sha": "b5d0d49c702502184aea06e6ed100b3ba361f75a",
+ "head_sha": "cbb1394204d6b9e24d34192825138aa9bb8c9295",
  "implementation_sha": "afeb3a87aad7c0ed208ad330cd1873c93751d0eb",
  "issue_number": 29,
  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/29",
@@ -284,6 +287,8 @@
   "old_pid": 285680,
   "stop": "SIGTERM; exited; port released; GPU1 worker gone"
  },
+ "stacked_base_branch": "task/m3-02c-activevln-policy-integration",
+ "stacked_base_sha": "84163c6739bb8ae4e9135f7adba94a695d2801bf",
  "task_id": "M3-02C-ACTIVEVLN-POLICY-INTEGRATION",
  "task_status": "C03_INFERENCE_COMPLETED",
  "tests": [
