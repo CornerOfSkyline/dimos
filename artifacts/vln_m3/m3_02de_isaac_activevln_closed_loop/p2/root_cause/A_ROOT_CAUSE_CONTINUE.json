@@ -1,0 +1,85 @@
+{
+ "attempts": [
+  {
+   "cases": [],
+   "code_head": "4b54505",
+   "result": "runner serialization error",
+   "run": "motion_attempt0"
+  },
+  {
+   "cases": [
+    "C0",
+    "C1"
+   ],
+   "code_head": "0821f0f",
+   "result": "C1 fail",
+   "run": "motion"
+  },
+  {
+   "cases": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "code_head": "0418337",
+   "result": "C3 reporter sign",
+   "run": "motion_r2"
+  },
+  {
+   "cases": [
+    "C4"
+   ],
+   "code_head": "0fc04d6",
+   "result": "blocked 34.6 deg",
+   "run": "motion_r3"
+  },
+  {
+   "cases": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "code_head": "3e8a31f",
+   "result": "C4 blocked 15.4 deg",
+   "run": "motion_r4"
+  },
+  {
+   "cases": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "code_head": "2f558df",
+   "result": "C4 blocked 15.4 deg",
+   "run": "motion_r5"
+  }
+ ],
+ "c4": {
+  "applied_yaw_rows": 167,
+  "applied_yaw_unique_command_ids": 167,
+  "client_nonzero_attempts": 165,
+  "delta_deg": 14.361311690973379,
+  "end_yaw_deg": 15.407834760441096,
+  "residual_deg": 30.63868830902662,
+  "start_yaw_deg": 1.046523069467717
+ },
+ "command_term": {
+  "heading_command": false,
+  "observation": "generated_commands -> command_manager.get_command(base_velocity)",
+  "rel_standing_envs": 0.0,
+  "resampling_time_range": [
+   1000000000.0,
+   1000000000.0
+  ],
+  "runtime_policy_input_logged": false,
+  "write_target": "command_term.vel_command_b"
+ },
+ "report": "A_ROOT_CAUSE_CONTINUE.md",
+ "status": "CODE_PATH_CONFIRMED_RUNTIME_POLICY_INPUT_PENDING",
+ "task": "M3-02DE-P2-CONTINUE-A"
+}

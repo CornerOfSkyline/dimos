@@ -70,7 +70,8 @@ class _FakeWorld:
         return self.sim_time
 
     def get_status(self) -> dict[str, Any]:
-        return {"ack_history": list(self.acks)}
+        return {"ack_history": list(self.acks),
+                "last_observed_rest": True}
 
     def _publish(self, twist: Any) -> None:
         vx, vy, wz = (float(twist.linear.x), float(twist.linear.y),

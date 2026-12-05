@@ -183,6 +183,13 @@ class NativeIsaacBackend:
         self._last_commit_ok = True
         self._last_commit_event: dict[str, Any] | None = None
         self._step_commit_event: dict[str, Any] | None = None
+        # P2-CONTINUE diagnostics: the command term value the policy input
+        # observation is generated from, plus the policy action. Additive
+        # telemetry only; no control path reads these fields.
+        self._last_policy_commands: list[float] | None = None
+        self._last_policy_actions: list[float] | None = None
+        self._last_command_time_left_s: float | None = None
+        self._last_command_standing: bool | None = None
         self._step_new_commit = False
         self._rest_since_sim: float | None = None
         self.rest_window_s = float(rest_window_s)
@@ -322,8 +329,27 @@ class NativeIsaacBackend:
             # Refresh the observation so the committed command is seen by this
             # policy step (no one-step command lag).
             self._obs = self.env.observation_manager.compute()
+            # Record the command term the policy observation is generated
+            # from, before the policy acts.  This distinguishes the actual
+            # policy input from an ACK or a backend target.
+            try:
+                self._last_policy_commands = _row(
+                    self.command_term.command)
+            except Exception:
+                self._last_policy_commands = None
+            try:
+                self._last_command_time_left_s = float(
+                    self.env.command_manager.time_left[0])
+            except Exception:
+                self._last_command_time_left_s = None
+            try:
+                self._last_command_standing = bool(
+                    self.command_term.is_standing_env[0])
+            except Exception:
+                self._last_command_standing = None
             with torch.inference_mode():
                 actions = self.policy(self._obs["policy"])
+                self._last_policy_actions = _row(actions)
                 obs, _reward, terminated, truncated, _extras = self.env.step(actions)
         except Exception as exc:
             self._fault(f"native step failed: {exc}")
@@ -698,6 +724,9 @@ class NativeIsaacBackend:
             "position": list(self.position),
             "orientation_wxyz": list(self.orientation_wxyz),
             "yaw": self.pose[2],
+            "height_m": float(self.position[2]),
+            "roll_rad": _roll_pitch(self.orientation_wxyz)[0],
+            "pitch_rad": _roll_pitch(self.orientation_wxyz)[1],
             "measured_twist_body": list(self.measured_twist_body),
             "measured_velocity_planar": list(self.velocity),
             "joint_positions": joints,
@@ -725,6 +754,14 @@ class NativeIsaacBackend:
             "camera_capture_wall_s": self._capture_wall_s,
             "camera_capture_sim_s": self._capture_sim_s,
             "camera_sha256": self._rgb_sha256,
+            "policy_velocity_commands": self._last_policy_commands,
+            "backend_command_target": list(self.command_target),
+            "command_term_time_left_s": self._last_command_time_left_s,
+            "command_term_standing": self._last_command_standing,
+            "policy_actions": self._last_policy_actions,
+            "foot_contact_forces": (
+                _vector(self.robot.data, "net_contact_forces")
+                or _vector(self.robot.data, "contact_forces")),
         })
         self.step_index += 1
         self._step_commit_event = None
@@ -748,6 +785,24 @@ class NativeIsaacBackend:
                     pending=pending,
                     requested=(pending.vx, pending.vy, pending.yaw_rate),
                     applied=None, new_commit=False))
+
+
+def _row(value: Any) -> list[float] | None:
+    """Flatten the first batch row of a tensor/array for JSON telemetry."""
+    try:
+        array = value[0].detach().cpu().reshape(-1).numpy()
+    except Exception:
+        return None
+    return [float(item) for item in array]
+
+
+def _roll_pitch(quat_wxyz: tuple[float, float, float, float]) -> tuple[float, float]:
+    w, x, y, z = quat_wxyz
+    roll = math.atan2(2.0 * (w * x + y * z),
+                      1.0 - 2.0 * (x * x + y * y))
+    pitch = math.asin(max(-1.0, min(1.0,
+        2.0 * (w * y - z * x))))
+    return float(roll), float(pitch)
 
 
 def _vector(data: Any, name: str) -> list[float] | None:

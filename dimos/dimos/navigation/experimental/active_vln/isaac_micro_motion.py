@@ -99,6 +99,9 @@ class IsaacMotionConfig:
     turn_segment_done_deg: float = 1.5
     turn_segment_pause_sim_s: float = 0.5
     turn_segment_pause_wall_s: float = 1.5
+    turn_segment_require_rest: bool = True
+    turn_segment_rest_timeout_sim_s: float = 3.0
+    turn_segment_rest_timeout_wall_s: float = 8.0
     heading_tolerance_deg: float = 5.0
     max_heading_correction_deg: float = 30.0
     control_hz: float = 10.0
@@ -452,6 +455,8 @@ class IsaacSingleAxisExecutor:
                                        abs(signed_turn_deg)))
         turn_pause_until_sim: float | None = None
         turn_pause_until_wall: float | None = None
+        turn_pause_started_sim: float | None = None
+        turn_pause_started_wall: float | None = None
         phase = "TURN" if kind == "turn" else "FORWARD"
         last_progress_value: float | None = None
         last_progress_sim = start_sim
@@ -509,15 +514,23 @@ class IsaacSingleAxisExecutor:
             yaw_error = _wrap_deg(target_yaw - pose.yaw_deg)
             turn_remaining = _wrap_deg(target_turn - yaw_from_start)
 
-            if kind == "turn" and turn_pause_until_sim is not None:
+            if kind == "turn" and (turn_pause_until_sim is not None
+                                   or turn_pause_until_wall is not None):
                 self._publish_zero(diagnostics, phase="TURN_PAUSE")
-                pause_done = (
+                pause_time_done = (
                     now_sim is not None and now_sim >= turn_pause_until_sim
                 ) if turn_pause_until_sim is not None else (
                     now_mono >= (turn_pause_until_wall or now_mono))
-                if pause_done:
+                status = self._status()
+                rest_ok = (not self._cfg.turn_segment_require_rest or
+                           bool(status and status.get("last_observed_rest")))
+                if pause_time_done and rest_ok:
+                    diagnostics["segment_rest_confirmed"] = (
+                        diagnostics.get("segment_rest_confirmed", 0) + 1)
                     turn_pause_until_sim = None
                     turn_pause_until_wall = None
+                    turn_pause_started_sim = None
+                    turn_pause_started_wall = None
                     turn_seg_index += 1
                     turn_seg_target_yaw = _wrap_deg(
                         start.yaw_deg + sign * min(
@@ -526,6 +539,24 @@ class IsaacSingleAxisExecutor:
                             abs(signed_turn_deg)))
                     last_progress_value = None
                 else:
+                    if self._cfg.turn_segment_require_rest:
+                        rest_sim = (now_sim - turn_pause_started_sim
+                                    if now_sim is not None and
+                                    turn_pause_started_sim is not None
+                                    else None)
+                        rest_wall = now_mono - (turn_pause_started_wall
+                                                or now_mono)
+                        if ((rest_sim is not None and
+                             rest_sim > self._cfg.turn_segment_rest_timeout_sim_s)
+                                or rest_wall >
+                                self._cfg.turn_segment_rest_timeout_wall_s):
+                            self._publish_zero(
+                                diagnostics, phase="REST_TIMEOUT")
+                            result.status = ExecutionStatus.BLOCKED
+                            result.failure_reason = (
+                                "segment rest was not confirmed")
+                            result.outcome_reason = "rest_not_confirmed"
+                            return
                     self._sleep(1.0 / self._cfg.control_hz)
                     continue
 
@@ -565,6 +596,8 @@ class IsaacSingleAxisExecutor:
                         result.status = ExecutionStatus.COMPLETED
                         result.outcome_reason = "done"
                         return
+                    turn_pause_started_sim = now_sim
+                    turn_pause_started_wall = now_mono
                     if now_sim is not None:
                         turn_pause_until_sim = (
                             now_sim + self._cfg.turn_segment_pause_sim_s)

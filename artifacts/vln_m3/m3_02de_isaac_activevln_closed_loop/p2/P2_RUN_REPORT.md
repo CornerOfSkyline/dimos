@@ -20,7 +20,7 @@
 | C6 | forward 75 cm | **NOT RUN** | stop-on-failure after C4 |
 | C7 | sequence | **NOT RUN** | stop-on-failure after C4 |
 
-C4 used only legal pure-angular commands (max 0.25 rad/s; 165 nonzero attempts accepted/applied; ACK acknowledged). The executor completed one 15° segment and its pause, then the second segment produced no yaw progress. An earlier continuous 45° attempt at max 0.5 rad/s reached 34.6° and also stalled (code `0fc04d6`). C2/C3 15° turns passed. This is evidence of a low-level Go2 PPO pure-yaw limitation, not a command-contract violation.
+C4 used only legal pure-angular commands (max 0.25 rad/s; 165 client nonzero attempts; 167 unique native-applied yaw IDs; ACK acknowledged). The executor completed one 15° segment and its pause, then the second segment produced no yaw progress. An earlier continuous 45° attempt at max 0.5 rad/s reached 34.6° and also stalled (code `0fc04d6`). C2/C3 15° turns passed. This confirms a stall under the tested configuration, not inherent PPO incapability; a fresh-stance B diagnostic is pending.
 
 ## ActiveVLN D
 

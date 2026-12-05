@@ -164,12 +164,13 @@ Run code head: `2f558df6762bfad2e06fc8c0fd105b9a0ca29ec7`
 | C6 forward 75 cm | NOT RUN | stop-on-failure |
 | C7 sequence | NOT RUN | stop-on-failure |
 
-C4 evidence: 165 nonzero pure-angular commands were accepted/applied (ACK
-acknowledged); the executor reached one 15° segment, completed its pause,
+C4 evidence: 165 client nonzero attempts; 167 unique native-applied yaw command IDs
+(ACK acknowledged); the executor reached one 15° segment, completed its pause,
 then the second segment produced no yaw progress. An earlier continuous 45°
 attempt at max 0.5 rad/s reached 34.6° and also stalled. C2/C3 15° turns passed.
-This is a low-level Go2 PPO pure-yaw limitation, not a command-contract
-failure. No protocol/PPO change was made.
+This confirms a stall under the tested configuration, not inherent PPO
+incapability. A fresh-stance B diagnostic is pending; no protocol/PPO change
+was made.
 
 ActiveVLN D: **NOT RUN**; 0 model calls; existing ActiveVLN service untouched.
 Navigation success: **NAVIGATION_SUCCESS_NOT_ESTABLISHED**.
