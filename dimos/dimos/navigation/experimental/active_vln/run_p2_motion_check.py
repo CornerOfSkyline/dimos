@@ -253,9 +253,10 @@ def main() -> int:
             results[name] = {
                 "actions": [{
                     "request": {
-                        "action_id": r.action_id,
-                        "action_magnitude": r.action_magnitude,
-                        "action_unit": r.action_unit,
+                        "action_id": r.commanded_action.get("action_id"),
+                        "action_magnitude": r.commanded_action.get(
+                            "action_magnitude"),
+                        "action_unit": r.commanded_action.get("action_unit"),
                     },
                     "status": r.status.value,
                     "failure_reason": r.failure_reason,
