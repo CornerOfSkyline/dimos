@@ -247,6 +247,9 @@ class ActionRecord:
             "end_pose": r.end_pose,
             "position_error_m": r.position_error_m,
             "heading_error_deg": r.heading_error_deg,
+            "heading_drift_deg": r.heading_drift_deg,
+            "forward_progress_m": r.forward_progress_m,
+            "lateral_offset_m": r.lateral_offset_m,
             "duration_s": r.duration_s,
             "diagnostics": r.diagnostics,
         }

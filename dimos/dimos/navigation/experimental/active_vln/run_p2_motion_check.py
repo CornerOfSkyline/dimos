@@ -138,7 +138,8 @@ def _case_pass(name: str, results: list[Any]) -> bool:
         target = 0.25 if name == "C1" else 0.75
         return abs((results[0].forward_progress_m or 0.0) - target) <= 0.05
     if name in ("C2", "C3", "C4", "C5"):
-        target = 15.0 if name in ("C2", "C3") else 45.0
+        magnitude = 15.0 if name in ("C2", "C3") else 45.0
+        target = magnitude if name in ("C2", "C4") else -magnitude
         return abs((results[0].heading_drift_deg or 0.0) - target) <= 3.0
     if name == "C7":
         return len(results) == 4 and all(
