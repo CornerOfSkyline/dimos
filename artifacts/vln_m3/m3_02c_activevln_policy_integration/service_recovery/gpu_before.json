@@ -1,0 +1,20 @@
+{
+ "collected_at": "2026-12-04T23:53:08.717758+00:00",
+ "compute_apps": {
+  "cmd": "nvidia-smi --query-compute-apps=pid,gpu_uuid,used_memory --format=csv,noheader,nounits",
+  "exit": 0,
+  "stderr": "",
+  "stdout": "21837, GPU-385e423e-a034-380d-6865-17c838836b06, 392\n3360794, GPU-385e423e-a034-380d-6865-17c838836b06, 5763\n287240, GPU-90119126-a468-d681-b47b-0c74d08a8228, 41492\n"
+ },
+ "descendants": [
+  287239,
+  287240
+ ],
+ "inventory": {
+  "cmd": "nvidia-smi --query-gpu=index,uuid,name,memory.total,memory.used --format=csv,noheader,nounits",
+  "exit": 0,
+  "stderr": "",
+  "stdout": "0, GPU-385e423e-a034-380d-6865-17c838836b06, NVIDIA GeForce RTX 4090, 49140, 6233\n1, GPU-90119126-a468-d681-b47b-0c74d08a8228, NVIDIA GeForce RTX 4090, 49140, 41502\n"
+ },
+ "service_pid": 285680
+}

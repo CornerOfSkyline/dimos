@@ -1,0 +1,115 @@
+{
+ "api": {
+  "models": [
+   "activevln"
+  ],
+  "served_model": "activevln"
+ },
+ "checks": {
+  "api_model_list": true,
+  "authorized_gpus_present": true,
+  "endpoint_local": true,
+  "executable_match": true,
+  "host_arg": true,
+  "listener_found": true,
+  "listener_loopback": true,
+  "listener_single_pid": true,
+  "model_path": true,
+  "port_arg": true,
+  "process_selected": true,
+  "served_model_arg": true,
+  "service_gpu_authorized": true,
+  "vllm_entrypoint": true
+ },
+ "endpoint": "http://localhost:8003/v1",
+ "gpu": {
+  "authorized_gpu_uuids": [
+   "GPU-90119126-a468-d681-b47b-0c74d08a8228"
+  ],
+  "compute_apps": [
+   {
+    "gpu_uuid": "GPU-385e423e-a034-380d-6865-17c838836b06",
+    "pid": 21837,
+    "used_memory_mib": 392
+   },
+   {
+    "gpu_uuid": "GPU-385e423e-a034-380d-6865-17c838836b06",
+    "pid": 3360794,
+    "used_memory_mib": 5763
+   },
+   {
+    "gpu_uuid": "GPU-90119126-a468-d681-b47b-0c74d08a8228",
+    "pid": 2476445,
+    "used_memory_mib": 41462
+   }
+  ],
+  "inventory": [
+   {
+    "index": 0,
+    "memory_total_mib": 49140,
+    "memory_used_mib": 6233,
+    "name": "NVIDIA GeForce RTX 4090",
+    "uuid": "GPU-385e423e-a034-380d-6865-17c838836b06"
+   },
+   {
+    "index": 1,
+    "memory_total_mib": 49140,
+    "memory_used_mib": 41472,
+    "name": "NVIDIA GeForce RTX 4090",
+    "uuid": "GPU-90119126-a468-d681-b47b-0c74d08a8228"
+   }
+  ],
+  "service_apps": [
+   {
+    "gpu_uuid": "GPU-90119126-a468-d681-b47b-0c74d08a8228",
+    "pid": 2476445,
+    "used_memory_mib": 41462
+   }
+  ],
+  "service_gpu_uuids": [
+   "GPU-90119126-a468-d681-b47b-0c74d08a8228"
+  ]
+ },
+ "listeners": [
+  {
+   "address": "127.0.0.1",
+   "family": "ipv4",
+   "inode": "37064721",
+   "pid": 2474857,
+   "port": 8003
+  }
+ ],
+ "reasons": [],
+ "service": {
+  "cmdline": [
+   "/home/zjf/workspace/dimos_ws/activevln-serve/bin/python",
+   "-m",
+   "vllm.entrypoints.openai.api_server",
+   "--model",
+   "/home/zjf/workspace/dimos_ws/activevln-model",
+   "--served-model-name",
+   "activevln",
+   "--trust-remote-code",
+   "--limit-mm-per-prompt",
+   "{\"image\": 200, \"video\": 0}",
+   "--mm-processor-kwargs",
+   "{\"max_pixels\": 80000}",
+   "--max-model-len",
+   "32768",
+   "--enable-prefix-caching",
+   "--enforce-eager",
+   "--gpu-memory-utilization",
+   "0.85",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "8003"
+  ],
+  "cwd": "/home/zjf/workspace/dimos_ws/dimos",
+  "executable": "/home/zjf/miniforge3/bin/python3.12",
+  "model_arg": "/home/zjf/workspace/dimos_ws/activevln-model",
+  "model_root_resolved": "/home/zjf/.cache/huggingface/hub/models--Arvil--Qwen2.5-VL-3B_rl_r2r_4000/snapshots/160987313e3e869705f42400d1b8f28177044518",
+  "pid": 2474857
+ },
+ "status": "PASS"
+}

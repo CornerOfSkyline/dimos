@@ -1,0 +1,69 @@
+{
+ "checked_at": "2026-12-05T00:00:36.342426+00:00",
+ "compute_apps": "21837, GPU-385e423e-a034-380d-6865-17c838836b06, 392\n3360794, GPU-385e423e-a034-380d-6865-17c838836b06, 5763\n2476445, GPU-90119126-a468-d681-b47b-0c74d08a8228, 41462\n",
+ "descendants": {
+  "2476444": {
+   "cmdline": [
+    "/home/zjf/workspace/dimos_ws/activevln-serve/bin/python",
+    "-c",
+    "from multiprocessing.resource_tracker import main;main(46)"
+   ],
+   "exe": "/home/zjf/miniforge3/bin/python3.12"
+  },
+  "2476445": {
+   "cmdline": [
+    "VLLM::EngineCore"
+   ],
+   "exe": "/home/zjf/miniforge3/bin/python3.12"
+  }
+ },
+ "gpu_inventory": "0, GPU-385e423e-a034-380d-6865-17c838836b06, NVIDIA GeForce RTX 4090, 49140, 6233\n1, GPU-90119126-a468-d681-b47b-0c74d08a8228, NVIDIA GeForce RTX 4090, 49140, 41472\n",
+ "listeners": [
+  {
+   "address": "127.0.0.1",
+   "family": "ipv4",
+   "inode": "37064721",
+   "pid": 2474857,
+   "port": 8003
+  }
+ ],
+ "load_evidence": [
+  "(APIServer pid=2474857) INFO 12-05 07:59:51 [startup.py:96] non-default args: {'host': '127.0.0.1', 'port': 8003, 'model': '/home/zjf/workspace/dimos_ws/activevln-model', 'trust_remote_code': True, 'max_model_len': 32768, 'enforce_eager': True, 'served_model_name': ['activevln'], 'gpu_memory_utilization': 0.85, 'enable_prefix_caching': True, 'limit_mm_per_prompt': {'image': 200, 'video': 0}, 'mm_processor_kwargs': {'max_pixels': 80000}}",
+  "Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.66it/s]",
+  "Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:02<00:00,  1.52it/s]",
+  "(EngineCore pid=2476445) INFO 12-05 08:00:14 [default_loader.py:506] Loading weights took 2.65 seconds",
+  "(EngineCore pid=2476445) INFO 12-05 08:00:16 [model_runner.py:428] Model loading took 7.16 GiB memory and 5.714773 seconds",
+  "(APIServer pid=2474857) INFO 12-05 08:00:24 [entry.py:139] Starting vLLM server on http://127.0.0.1:8003"
+ ],
+ "log": "/home/zjf/workspace/dimos_ws_readiness/c03_service_bind_recovery_20261205/service_launch_loopback.log",
+ "pid": 2474857,
+ "process": {
+  "cmdline": [
+   "/home/zjf/workspace/dimos_ws/activevln-serve/bin/python",
+   "-m",
+   "vllm.entrypoints.openai.api_server",
+   "--model",
+   "/home/zjf/workspace/dimos_ws/activevln-model",
+   "--served-model-name",
+   "activevln",
+   "--trust-remote-code",
+   "--limit-mm-per-prompt",
+   "{\"image\": 200, \"video\": 0}",
+   "--mm-processor-kwargs",
+   "{\"max_pixels\": 80000}",
+   "--max-model-len",
+   "32768",
+   "--enable-prefix-caching",
+   "--enforce-eager",
+   "--gpu-memory-utilization",
+   "0.85",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "8003"
+  ],
+  "cwd": "/home/zjf/workspace/dimos_ws/dimos",
+  "exe": "/home/zjf/miniforge3/bin/python3.12",
+  "pid": 2474857
+ }
+}
