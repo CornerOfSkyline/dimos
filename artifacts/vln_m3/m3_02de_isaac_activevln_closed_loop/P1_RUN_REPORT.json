@@ -1,0 +1,1293 @@
+{
+ "action_results": [
+  {
+   "action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "duration_s": 8.342318058013916,
+   "end_pose": {
+    "x": -0.040307026356458664,
+    "y": -0.022502807900309563,
+    "yaw_deg": 0.9773135814121641
+   },
+   "failure_reason": "pd_drive: timeout",
+   "heading_error_deg": 45.01,
+   "outcome_reason": "timeout",
+   "position_error_m": 0.0004,
+   "start_pose": {
+    "x": -0.04068145155906677,
+    "y": -0.022371696308255196,
+    "yaw_deg": 0.98817642083495
+   },
+   "status": "TIMEOUT"
+  },
+  {
+   "action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "duration_s": 8.01867127418518,
+   "end_pose": {
+    "x": -0.04017532616853714,
+    "y": -0.022606724873185158,
+    "yaw_deg": 0.9745854303319866
+   },
+   "failure_reason": "pd_drive: timeout",
+   "heading_error_deg": 45.0,
+   "outcome_reason": "timeout",
+   "position_error_m": 0.0001,
+   "start_pose": {
+    "x": -0.04027281701564789,
+    "y": -0.022522401064634323,
+    "yaw_deg": 0.9764186148520315
+   },
+   "status": "TIMEOUT"
+  },
+  {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "duration_s": 2.0222361087799072,
+   "end_pose": {
+    "x": -0.00493265688419342,
+    "y": -0.021009694784879684,
+    "yaw_deg": 0.8859147501572684
+   },
+   "failure_reason": "pd_drive: stuck; consecutive blocked/timeout streak 3 >= 3 \u2014 recovery budget exceeded, report to brain",
+   "heading_error_deg": null,
+   "outcome_reason": "stuck",
+   "position_error_m": 0.2147,
+   "start_pose": {
+    "x": -0.040173206478357315,
+    "y": -0.02261330373585224,
+    "yaw_deg": 0.9746284739265596
+   },
+   "status": "BLOCKED"
+  },
+  {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "duration_s": 2.0200819969177246,
+   "end_pose": {
+    "x": 0.034097809344530106,
+    "y": -0.020939873531460762,
+    "yaw_deg": 0.2877428409336169
+   },
+   "failure_reason": "pd_drive: stuck; consecutive blocked/timeout streak 4 >= 3 \u2014 recovery budget exceeded, report to brain",
+   "heading_error_deg": null,
+   "outcome_reason": "stuck",
+   "position_error_m": 0.2137,
+   "start_pose": {
+    "x": -0.002122679725289345,
+    "y": -0.023528682067990303,
+    "yaw_deg": 0.7161138346259889
+   },
+   "status": "BLOCKED"
+  },
+  {
+   "action": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "duration_s": 8.016909837722778,
+   "end_pose": {
+    "x": 0.023714948445558548,
+    "y": -0.020205402746796608,
+    "yaw_deg": 0.4119748454655483
+   },
+   "failure_reason": "pd_drive: timeout; consecutive blocked/timeout streak 5 >= 3 \u2014 recovery budget exceeded, report to brain",
+   "heading_error_deg": -15.03,
+   "outcome_reason": "timeout",
+   "position_error_m": 0.0078,
+   "start_pose": {
+    "x": 0.03136689215898514,
+    "y": -0.018533624708652496,
+    "yaw_deg": 0.38080509430582027
+   },
+   "status": "TIMEOUT"
+  },
+  {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   },
+   "duration_s": 2.018805503845215,
+   "end_pose": {
+    "x": 0.03973504155874252,
+    "y": -0.016292329877614975,
+    "yaw_deg": -1.0175311853558844
+   },
+   "failure_reason": "pd_drive: stuck; consecutive blocked/timeout streak 6 >= 3 \u2014 recovery budget exceeded, report to brain",
+   "heading_error_deg": null,
+   "outcome_reason": "stuck",
+   "position_error_m": 0.7339,
+   "start_pose": {
+    "x": 0.02364998869597912,
+    "y": -0.02076384425163269,
+    "yaw_deg": 0.3870785694818968
+   },
+   "status": "BLOCKED"
+  }
+ ],
+ "action_status_counts": {
+  "BLOCKED": 3,
+  "TIMEOUT": 3
+ },
+ "actions": 6,
+ "code_head_at_run": "15b4a4873821bd1840d2b5f314dd097930f61bdd",
+ "endpoint": "unix:///tmp/dimos_p1_isaac.sock",
+ "evidence": [
+  "demo1/run_record.json",
+  "demo1.log",
+  "server_launch.log",
+  "post_run_status.json",
+  "turn_frames/",
+  "selected_frames.json"
+ ],
+ "instruction": "Walk forward toward the blue marker and stop.",
+ "model": "activevln",
+ "model_endpoint": "http://localhost:8003/v1",
+ "model_stop_emitted": false,
+ "model_turns": 6,
+ "navigation_status": "NAVIGATION_SUCCESS_NOT_ESTABLISHED",
+ "navigation_success": false,
+ "net_displacement_m": 0.0806,
+ "net_yaw_deg": -2.0057,
+ "notes": [
+  "Six real ActiveVLN turns and six model-generated action lists were executed through VlnExecutionAdapter/_pd_drive; all commands were sent through the existing Isaac cmd_vel path and accepted by the server.",
+  "All six action-level results were BLOCKED or TIMEOUT; no action was marked COMPLETED. The robot nevertheless moved a measured net 0.0806 m and changed yaw by -2.0 deg; this is not reported as action success.",
+  "The model never emitted STOP; the run ended on the frozen six-turn budget.",
+  "The post-run read-only connection probe showed armed=false, run_generation=0, last_observed_rest=true, last_observation_seq=227, confirming stop and motion-authority release.",
+  "The existing read-only Isaac cockpit/server on GPU0 was left untouched; the P1 server was an independent instance on GPU0 endpoint /tmp/dimos_p1_isaac.sock."
+ ],
+ "observations": 216,
+ "policy_results": [
+  {
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "attempted_observation_id": null,
+   "error_detail": null,
+   "finish_reason": "stop",
+   "image": {
+    "input_height": 240,
+    "input_width": 320,
+    "jpeg_bytes": 7535,
+    "jpeg_sha256": "92b4a8850bdb8bb131328791a6e885812c48684e6adf76a2c66567db616621a7",
+    "max_pixels": 80000,
+    "original_sha256": "168869a979f25640ac446adf9c98adc23b0dfb40c83667ed4729d1268b5da4aa",
+    "processed_height": 240,
+    "processed_width": 320
+   },
+   "inference_latency_ms": 985.5402319808491,
+   "model": {
+    "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+    "endpoint": "http://localhost:8003/v1",
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518",
+    "served_model": "activevln"
+   },
+   "observation": {
+    "armed_run_generation": 1,
+    "armed_run_id": "p1-closed-loop",
+    "calibration": {
+     "D": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "K": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "P": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distortion_model": "plumb_bob",
+     "height": 240,
+     "width": 320
+    },
+    "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438284.882707:12.489999721",
+    "capture_sim_time_s": 12.489999720826745,
+    "capture_wall_time_s": 1796438284.8827069,
+    "envelope_id": "757bd799fb70b0be6a86473720d845801cb82a50c584246df0804e7fccf40320",
+    "image_sha256": "168869a979f25640ac446adf9c98adc23b0dfb40c83667ed4729d1268b5da4aa",
+    "observation_seq": 1,
+    "pose": {
+     "child_frame_id": "base_link",
+     "frame_id": "odom",
+     "orientation": [
+      0.006475695408880711,
+      0.023565294221043587,
+      0.00848170556128025,
+      0.999665379524231
+     ],
+     "position": [
+      -0.04075203090906143,
+      -0.022359348833560944,
+      0.2438913732767105
+     ],
+     "sim_time_s": 12.489999720826745
+    },
+    "server_id": "ef1e9fe27de94c2b80035e0f7c14872a",
+    "session_epoch": 1,
+    "tf": [
+     {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "rotation": [
+       0.006475695408880711,
+       0.023565294221043587,
+       0.00848170556128025,
+       0.999665379524231
+      ],
+      "translation": [
+       -0.04075203090906143,
+       -0.022359348833560944,
+       0.2438913732767105
+      ],
+      "ts": 12.489999720826745
+     },
+     {
+      "child_frame_id": "front_camera_optical",
+      "frame_id": "base_link",
+      "rotation": [
+       -0.5,
+       0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.30000001192092896,
+       0.0,
+       0.09999999403953552
+      ],
+      "ts": 12.489999720826745
+     }
+    ]
+   },
+   "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "reason": null,
+   "request": {
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "max_retries": 0,
+    "metadata_timeout_s": 15.0,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "response_id": "chatcmpl-88e910eb26258356",
+   "run_id": "p1-closed-loop",
+   "status": "OK",
+   "terminal": false,
+   "terminal_intent": "CONTINUE",
+   "turn_id": 1,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 296,
+    "total_tokens": 317
+   }
+  },
+  {
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 30.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 75.0,
+     "unit": "cm"
+    }
+   ],
+   "attempted_observation_id": null,
+   "error_detail": null,
+   "finish_reason": "stop",
+   "image": {
+    "input_height": 240,
+    "input_width": 320,
+    "jpeg_bytes": 7663,
+    "jpeg_sha256": "a81a74b834f085507336b24da631824093a5e6f36f75bca05c116ec2702664c5",
+    "max_pixels": 80000,
+    "original_sha256": "d05fc0e55ef801f68b16ed6a208b6150aca59b431a29721a6e19f77cd29f3942",
+    "processed_height": 240,
+    "processed_width": 320
+   },
+   "inference_latency_ms": 963.7409659917466,
+   "model": {
+    "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+    "endpoint": "http://localhost:8003/v1",
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518",
+    "served_model": "activevln"
+   },
+   "observation": {
+    "armed_run_generation": 1,
+    "armed_run_id": "p1-closed-loop",
+    "calibration": {
+     "D": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "K": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "P": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distortion_model": "plumb_bob",
+     "height": 240,
+     "width": 320
+    },
+    "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438294.624156:14.589999674",
+    "capture_sim_time_s": 14.589999673888087,
+    "capture_wall_time_s": 1796438294.6241565,
+    "envelope_id": "b973b4e9045d6a12297f2c77e436e48e427b22a3aa4bcc0c94405ef41d99e2b1",
+    "image_sha256": "d05fc0e55ef801f68b16ed6a208b6150aca59b431a29721a6e19f77cd29f3942",
+    "observation_seq": 60,
+    "pose": {
+     "child_frame_id": "base_link",
+     "frame_id": "odom",
+     "orientation": [
+      0.006589187774807215,
+      0.023562584072351456,
+      0.00836389884352684,
+      0.9996657371520996
+     ],
+     "position": [
+      -0.04029661789536476,
+      -0.02250862494111061,
+      0.24384288489818573
+     ],
+     "sim_time_s": 14.589999673888087
+    },
+    "server_id": "ef1e9fe27de94c2b80035e0f7c14872a",
+    "session_epoch": 1,
+    "tf": [
+     {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "rotation": [
+       0.006589187774807215,
+       0.023562584072351456,
+       0.00836389884352684,
+       0.9996657371520996
+      ],
+      "translation": [
+       -0.04029661789536476,
+       -0.02250862494111061,
+       0.24384288489818573
+      ],
+      "ts": 14.589999673888087
+     },
+     {
+      "child_frame_id": "front_camera_optical",
+      "frame_id": "base_link",
+      "rotation": [
+       -0.5,
+       0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.30000001192092896,
+       0.0,
+       0.09999999403953552
+      ],
+      "ts": 14.589999673888087
+     }
+    ]
+   },
+   "raw_response": "turn left 45 degrees, turn left 30 degrees, move forward 75cm",
+   "reason": null,
+   "request": {
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "max_retries": 0,
+    "metadata_timeout_s": 15.0,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "response_id": "chatcmpl-ace9ff186f223a9b",
+   "run_id": "p1-closed-loop",
+   "status": "OK",
+   "terminal": false,
+   "terminal_intent": "CONTINUE",
+   "turn_id": 2,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 468,
+    "total_tokens": 489
+   }
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "attempted_observation_id": null,
+   "error_detail": null,
+   "finish_reason": "stop",
+   "image": {
+    "input_height": 240,
+    "input_width": 320,
+    "jpeg_bytes": 7593,
+    "jpeg_sha256": "ec7b031975593d0c12f4da6964b59ee26e55906e5e0f11e07572bb3186d749c1",
+    "max_pixels": 80000,
+    "original_sha256": "7ef1e58d957700475cb7ed59506b01d9ae31e47938704421a968499a72e9b488",
+    "processed_height": 240,
+    "processed_width": 320
+   },
+   "inference_latency_ms": 947.9496490093879,
+   "model": {
+    "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+    "endpoint": "http://localhost:8003/v1",
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518",
+    "served_model": "activevln"
+   },
+   "observation": {
+    "armed_run_generation": 1,
+    "armed_run_id": "p1-closed-loop",
+    "calibration": {
+     "D": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "K": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "P": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distortion_model": "plumb_bob",
+     "height": 240,
+     "width": 320
+    },
+    "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438303.753197:16.589999629",
+    "capture_sim_time_s": 16.589999629184604,
+    "capture_wall_time_s": 1796438303.753197,
+    "envelope_id": "6ccef3db2fdc6eda213554799970a8cc6b1574fe52555d94b4351afe96c0996d",
+    "image_sha256": "7ef1e58d957700475cb7ed59506b01d9ae31e47938704421a968499a72e9b488",
+    "observation_seq": 111,
+    "pose": {
+     "child_frame_id": "base_link",
+     "frame_id": "odom",
+     "orientation": [
+      0.006617031991481781,
+      0.023565681651234627,
+      0.00834194477647543,
+      0.9996655583381653
+     ],
+     "position": [
+      -0.04017481952905655,
+      -0.022607894614338875,
+      0.24382735788822174
+     ],
+     "sim_time_s": 16.589999629184604
+    },
+    "server_id": "ef1e9fe27de94c2b80035e0f7c14872a",
+    "session_epoch": 1,
+    "tf": [
+     {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "rotation": [
+       0.006617031991481781,
+       0.023565681651234627,
+       0.00834194477647543,
+       0.9996655583381653
+      ],
+      "translation": [
+       -0.04017481952905655,
+       -0.022607894614338875,
+       0.24382735788822174
+      ],
+      "ts": 16.589999629184604
+     },
+     {
+      "child_frame_id": "front_camera_optical",
+      "frame_id": "base_link",
+      "rotation": [
+       -0.5,
+       0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.30000001192092896,
+       0.0,
+       0.09999999403953552
+      ],
+      "ts": 16.589999629184604
+     }
+    ]
+   },
+   "raw_response": "move forward 25cm, move forward 25cm, move forward 25cm",
+   "reason": null,
+   "request": {
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "max_retries": 0,
+    "metadata_timeout_s": 15.0,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "response_id": "chatcmpl-bbef2b236b28fea2",
+   "run_id": "p1-closed-loop",
+   "status": "OK",
+   "terminal": false,
+   "terminal_intent": "CONTINUE",
+   "turn_id": 3,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 640,
+    "total_tokens": 661
+   }
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "attempted_observation_id": null,
+   "error_detail": null,
+   "finish_reason": "stop",
+   "image": {
+    "input_height": 240,
+    "input_width": 320,
+    "jpeg_bytes": 7702,
+    "jpeg_sha256": "dfbf20284f5566f6e22e0628bbda1a5ca3c7897d6fe7272d7ed0c1d49067285c",
+    "max_pixels": 80000,
+    "original_sha256": "6f492a5486ad2ba5b306a8c4aed03a4a43fe63789df3b56ec4a2d2313795caa4",
+    "processed_height": 240,
+    "processed_width": 320
+   },
+   "inference_latency_ms": 909.0872400556691,
+   "model": {
+    "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+    "endpoint": "http://localhost:8003/v1",
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518",
+    "served_model": "activevln"
+   },
+   "observation": {
+    "armed_run_generation": 1,
+    "armed_run_id": "p1-closed-loop",
+    "calibration": {
+     "D": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "K": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "P": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distortion_model": "plumb_bob",
+     "height": 240,
+     "width": 320
+    },
+    "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438306.777728:17.249999614",
+    "capture_sim_time_s": 17.249999614432454,
+    "capture_wall_time_s": 1796438306.7777278,
+    "envelope_id": "3410deaba73773b896f12dc806848c7f700b981d4176b244d0cf92a962edbb0a",
+    "image_sha256": "6f492a5486ad2ba5b306a8c4aed03a4a43fe63789df3b56ec4a2d2313795caa4",
+    "observation_seq": 128,
+    "pose": {
+     "child_frame_id": "base_link",
+     "frame_id": "odom",
+     "orientation": [
+      0.01578720472753048,
+      0.015197827480733395,
+      0.007361574564129114,
+      0.9997327923774719
+     ],
+     "position": [
+      -0.004736658185720444,
+      -0.021199161186814308,
+      0.23711621761322021
+     ],
+     "sim_time_s": 17.249999614432454
+    },
+    "server_id": "ef1e9fe27de94c2b80035e0f7c14872a",
+    "session_epoch": 1,
+    "tf": [
+     {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "rotation": [
+       0.01578720472753048,
+       0.015197827480733395,
+       0.007361574564129114,
+       0.9997327923774719
+      ],
+      "translation": [
+       -0.004736658185720444,
+       -0.021199161186814308,
+       0.23711621761322021
+      ],
+      "ts": 17.249999614432454
+     },
+     {
+      "child_frame_id": "front_camera_optical",
+      "frame_id": "base_link",
+      "rotation": [
+       -0.5,
+       0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.30000001192092896,
+       0.0,
+       0.09999999403953552
+      ],
+      "ts": 17.249999614432454
+     }
+    ]
+   },
+   "raw_response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+   "reason": null,
+   "request": {
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "max_retries": 0,
+    "metadata_timeout_s": 15.0,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "response_id": "chatcmpl-bf79e1d328719aa0",
+   "run_id": "p1-closed-loop",
+   "status": "OK",
+   "terminal": false,
+   "terminal_intent": "CONTINUE",
+   "turn_id": 4,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 812,
+    "total_tokens": 833
+   }
+  },
+  {
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "attempted_observation_id": null,
+   "error_detail": null,
+   "finish_reason": "stop",
+   "image": {
+    "input_height": 240,
+    "input_width": 320,
+    "jpeg_bytes": 7706,
+    "jpeg_sha256": "bebc25d7cf7db71b6f73c0fd2c083400ed2c2af9609b09d032b28f222375adee",
+    "max_pixels": 80000,
+    "original_sha256": "2724037f0f66c9c070244413e7bb6adddf175a73faab7e102068c58d7780e8cd",
+    "processed_height": 240,
+    "processed_width": 320
+   },
+   "inference_latency_ms": 899.7728120302781,
+   "model": {
+    "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+    "endpoint": "http://localhost:8003/v1",
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518",
+    "served_model": "activevln"
+   },
+   "observation": {
+    "armed_run_generation": 1,
+    "armed_run_id": "p1-closed-loop",
+    "calibration": {
+     "D": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "K": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "P": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distortion_model": "plumb_bob",
+     "height": 240,
+     "width": 320
+    },
+    "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438309.838098:17.909999600",
+    "capture_sim_time_s": 17.909999599680305,
+    "capture_wall_time_s": 1796438309.8380983,
+    "envelope_id": "668a2baa5a456371d129ee86640d68e8a0cf3c58018684c8bce104c3ce04c137",
+    "image_sha256": "2724037f0f66c9c070244413e7bb6adddf175a73faab7e102068c58d7780e8cd",
+    "observation_seq": 146,
+    "pose": {
+     "child_frame_id": "base_link",
+     "frame_id": "odom",
+     "orientation": [
+      0.02054820954799652,
+      0.016519663855433464,
+      0.00194835034199059,
+      0.9996504187583923
+     ],
+     "position": [
+      0.03383666276931763,
+      -0.02073204331099987,
+      0.23008523881435394
+     ],
+     "sim_time_s": 17.909999599680305
+    },
+    "server_id": "ef1e9fe27de94c2b80035e0f7c14872a",
+    "session_epoch": 1,
+    "tf": [
+     {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "rotation": [
+       0.02054820954799652,
+       0.016519663855433464,
+       0.00194835034199059,
+       0.9996504187583923
+      ],
+      "translation": [
+       0.03383666276931763,
+       -0.02073204331099987,
+       0.23008523881435394
+      ],
+      "ts": 17.909999599680305
+     },
+     {
+      "child_frame_id": "front_camera_optical",
+      "frame_id": "base_link",
+      "rotation": [
+       -0.5,
+       0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.30000001192092896,
+       0.0,
+       0.09999999403953552
+      ],
+      "ts": 17.909999599680305
+     }
+    ]
+   },
+   "raw_response": "turn right 15 degrees, turn right 45 degrees, turn right 15 degrees",
+   "reason": null,
+   "request": {
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "max_retries": 0,
+    "metadata_timeout_s": 15.0,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "response_id": "chatcmpl-b27a3f56820c9ff4",
+   "run_id": "p1-closed-loop",
+   "status": "OK",
+   "terminal": false,
+   "terminal_intent": "CONTINUE",
+   "turn_id": 5,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 984,
+    "total_tokens": 1005
+   }
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 75.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "attempted_observation_id": null,
+   "error_detail": null,
+   "finish_reason": "stop",
+   "image": {
+    "input_height": 240,
+    "input_width": 320,
+    "jpeg_bytes": 7753,
+    "jpeg_sha256": "feed8376041a50ea8b9d63b440f3836ec2a327513f89a54361ff8a46de632b58",
+    "max_pixels": 80000,
+    "original_sha256": "0aca43deac2564992c7efd7c0701ff71ddd2eed5d6c602e5782090338c05a06d",
+    "processed_height": 240,
+    "processed_width": 320
+   },
+   "inference_latency_ms": 934.1830970370211,
+   "model": {
+    "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+    "endpoint": "http://localhost:8003/v1",
+    "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+    "revision": "160987313e3e869705f42400d1b8f28177044518",
+    "served_model": "activevln"
+   },
+   "observation": {
+    "armed_run_generation": 1,
+    "armed_run_id": "p1-closed-loop",
+    "calibration": {
+     "D": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "K": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "P": [
+      274.8747253417969,
+      0.0,
+      160.0,
+      0.0,
+      0.0,
+      274.8747253417969,
+      120.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "R": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "distortion_model": "plumb_bob",
+     "height": 240,
+     "width": 320
+    },
+    "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438318.888877:19.889999555",
+    "capture_sim_time_s": 19.889999555423856,
+    "capture_wall_time_s": 1796438318.8888772,
+    "envelope_id": "f88d76f192d323b477e45e2f23aa7bb199f75e466edb5f91af7c099042096ca4",
+    "image_sha256": "0aca43deac2564992c7efd7c0701ff71ddd2eed5d6c602e5782090338c05a06d",
+    "observation_seq": 198,
+    "pose": {
+     "child_frame_id": "base_link",
+     "frame_id": "odom",
+     "orientation": [
+      0.022023430094122887,
+      0.013637956231832504,
+      0.003253297181800008,
+      0.9996591806411743
+     ],
+     "position": [
+      0.0237031951546669,
+      -0.02031380869448185,
+      0.2323961704969406
+     ],
+     "sim_time_s": 19.889999555423856
+    },
+    "server_id": "ef1e9fe27de94c2b80035e0f7c14872a",
+    "session_epoch": 1,
+    "tf": [
+     {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "rotation": [
+       0.022023430094122887,
+       0.013637956231832504,
+       0.003253297181800008,
+       0.9996591806411743
+      ],
+      "translation": [
+       0.0237031951546669,
+       -0.02031380869448185,
+       0.2323961704969406
+      ],
+      "ts": 19.889999555423856
+     },
+     {
+      "child_frame_id": "front_camera_optical",
+      "frame_id": "base_link",
+      "rotation": [
+       -0.5,
+       0.5,
+       -0.5,
+       0.5
+      ],
+      "translation": [
+       0.30000001192092896,
+       0.0,
+       0.09999999403953552
+      ],
+      "ts": 19.889999555423856
+     }
+    ]
+   },
+   "raw_response": "move forward 75cm, move forward 25cm, turn right 15 degrees",
+   "reason": null,
+   "request": {
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "max_retries": 0,
+    "metadata_timeout_s": 15.0,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "response_id": "chatcmpl-a278e7980bbd3d7b",
+   "run_id": "p1-closed-loop",
+   "status": "OK",
+   "terminal": false,
+   "terminal_intent": "CONTINUE",
+   "turn_id": 6,
+   "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 1156,
+    "total_tokens": 1177
+   }
+  }
+ ],
+ "post_run_armed": false,
+ "post_run_observed_rest": true,
+ "run_id": "p1-closed-loop",
+ "selected_frames": [
+  {
+   "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438284.882707:12.489999721",
+   "frame": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_02de_isaac_activevln_closed_loop/run/p1/demo1/front_frames/capture_000001.rgb",
+   "image_sha256": "168869a979f25640ac446adf9c98adc23b0dfb40c83667ed4729d1268b5da4aa",
+   "seq": 1,
+   "turn": 1
+  },
+  {
+   "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438294.624156:14.589999674",
+   "frame": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_02de_isaac_activevln_closed_loop/run/p1/demo1/front_frames/capture_000060.rgb",
+   "image_sha256": "d05fc0e55ef801f68b16ed6a208b6150aca59b431a29721a6e19f77cd29f3942",
+   "seq": 60,
+   "turn": 2
+  },
+  {
+   "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438303.753197:16.589999629",
+   "frame": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_02de_isaac_activevln_closed_loop/run/p1/demo1/front_frames/capture_000111.rgb",
+   "image_sha256": "7ef1e58d957700475cb7ed59506b01d9ae31e47938704421a968499a72e9b488",
+   "seq": 111,
+   "turn": 3
+  },
+  {
+   "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438306.777728:17.249999614",
+   "frame": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_02de_isaac_activevln_closed_loop/run/p1/demo1/front_frames/capture_000128.rgb",
+   "image_sha256": "6f492a5486ad2ba5b306a8c4aed03a4a43fe63789df3b56ec4a2d2313795caa4",
+   "seq": 128,
+   "turn": 4
+  },
+  {
+   "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438309.838098:17.909999600",
+   "frame": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_02de_isaac_activevln_closed_loop/run/p1/demo1/front_frames/capture_000146.rgb",
+   "image_sha256": "2724037f0f66c9c070244413e7bb6adddf175a73faab7e102068c58d7780e8cd",
+   "seq": 146,
+   "turn": 5
+  },
+  {
+   "capture_id": "ef1e9fe27de94c2b80035e0f7c14872a:1:1796438318.888877:19.889999555",
+   "frame": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_02de_isaac_activevln_closed_loop/run/p1/demo1/front_frames/capture_000198.rgb",
+   "image_sha256": "0aca43deac2564992c7efd7c0701ff71ddd2eed5d6c602e5782090338c05a06d",
+   "seq": 198,
+   "turn": 6
+  }
+ ],
+ "server_endpoint": "unix:///tmp/dimos_p1_isaac.sock",
+ "server_gpu": "GPU-0",
+ "server_pid": 3182576,
+ "status": "CLOSED_LOOP_PASS",
+ "stop_confirmed": true,
+ "task": "M3-02DE-P1",
+ "termination": "TURN_BUDGET_EXHAUSTED",
+ "termination_reason": "TURN_BUDGET_EXHAUSTED"
+}

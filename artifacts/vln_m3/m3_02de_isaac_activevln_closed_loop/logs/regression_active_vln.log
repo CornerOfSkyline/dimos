@@ -1,4 +1,4 @@
-/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2532310 is still running
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3217159 is still running
   _warn("subprocess %s is still running" % self.pid,
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 [1m============================= test session starts ==============================[0m
@@ -26,14 +26,14 @@ dimos/navigation/experimental/active_vln/test_c03_runner_gate.py [32m.[0m[32m
 1.63s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_converges_on_a_plant_tracking_faster_than_commanded
 0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_turns_in_place_and_rests
 0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_homes_a_forward_goal_and_rests
-0.30s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_stops_on_urgent_stop_and_rests
-0.30s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_survives_odom_loss_and_rests
-0.25s call     dimos/navigation/experimental/active_vln/test_policy_adapter.py::test_real_sdk_boundary_offline_success
-0.23s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_relative_goal_forward_moves_along_the_heading
+0.34s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_relative_goal_forward_moves_along_the_heading
+0.31s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_survives_odom_loss_and_rests
+0.31s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_stops_on_urgent_stop_and_rests
+0.30s call     dimos/navigation/experimental/active_vln/test_policy_adapter.py::test_real_sdk_boundary_offline_success
 0.20s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_abandons_when_blocked_and_rests
-0.06s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_concurrent_runners_only_one_claims
-0.03s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_modified_id_time_or_operator_cannot_reuse_scope
-[32m============================= [32m[1m167 passed[0m[32m in 6.20s[0m[32m ==============================[0m
+0.13s call     dimos/navigation/experimental/active_vln/test_fixture_inference.py::test_three_cases_offline_loader_binder_adapter[2]
+0.07s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_concurrent_runners_only_one_claims
+[32m============================= [32m[1m167 passed[0m[32m in 6.82s[0m[32m ==============================[0m
 
-[m3-02de] command: pytest existing active_vln/policy/fixture/runner
-[m3-02de] exit_code=0
+[m3-02de-p1] command: pytest existing active_vln/policy/fixture/runner
+[m3-02de-p1] exit_code=0

@@ -93,8 +93,13 @@ class _FakePolicy:
         self.calls: list[str] = []
         self.cancelled = False
 
-    def begin_run(self, instruction: str) -> dict[str, Any]:
-        return {"status": "RUNNING", "run_id": "run-1",
+    def begin_run(self, instruction: str,
+                  *, run_id: str | None = None) -> dict[str, Any]:
+        if run_id is not None:
+            self.run_id = run_id
+        else:
+            self.run_id = "run-1"
+        return {"status": "RUNNING", "run_id": self.run_id,
                 "instruction": instruction}
 
     def cancel(self) -> None:
@@ -264,6 +269,72 @@ def test_blocked_action_waits_for_new_observation() -> None:
     assert result.status == STATUS_COMPLETED
     assert result.action_results[0].result.status == ExecutionStatus.BLOCKED
     assert policy.calls == [p0.envelope.capture_id, p1.envelope.capture_id]
+
+
+def test_queue_rejects_capture_before_action_watermark() -> None:
+    t = time.time()
+    p_stale, p_new = _payload(t - 5.0, 0), _payload(t, 1)
+    binder = _binder_with(p_stale, p_new)
+    queue = ObservationQueue(binder)
+    queue.submit(p_stale)
+    queue.submit(p_new)
+    selected = queue.wait_for_new(
+        p_stale.envelope.capture_id, 0.2,
+        after_capture_wall_s=t - 1.0)
+    assert selected is not None
+    assert selected.envelope.capture_id == p_new.envelope.capture_id
+
+
+def test_binder_rejects_wrong_server_session_or_run_identity() -> None:
+    t = time.time()
+    p0 = _payload(t, 0)
+    binder = _binder_with(p0)
+    queue = ObservationQueue(binder)
+    queue.submit(p0)
+    now_ns, now_wall = queue.take_clocks()
+    _, rejection = binder.take(
+        p0.envelope.envelope_id, now_monotonic_ns=now_ns,
+        now_wall_s=now_wall, current_server_id="other-server",
+        current_session_epoch=1)
+    assert rejection is not None
+    _, rejection = binder.take(
+        p0.envelope.envelope_id, now_monotonic_ns=now_ns,
+        now_wall_s=now_wall, current_server_id=p0.envelope.server_id,
+        current_session_epoch=2)
+    assert rejection is not None
+    _, rejection = binder.take(
+        p0.envelope.envelope_id, now_monotonic_ns=now_ns,
+        now_wall_s=now_wall, current_server_id=p0.envelope.server_id,
+        current_session_epoch=1, require_live_run=True,
+        current_run_id="current", current_run_generation=7)
+    assert rejection is not None
+
+
+def test_stop_with_preceding_action_executes_then_completes() -> None:
+    t = time.time()
+    p0 = _payload(t, 0)
+    binder = _binder_with(p0)
+    policy = _FakePolicy([
+        ("STOP", [PolicyAction(1, "forward", 25.0, "cm")])])
+    adapter = _FakeExecutionAdapter()
+    loop, _ = _loop(policy, binder, [p0], adapter)
+    result = loop.run("move forward and stop")
+    assert result.status == STATUS_COMPLETED
+    assert len(result.action_results) == 1
+    assert len(adapter.requests) == 1
+
+
+def test_stop_with_failed_preceding_action_is_not_completed() -> None:
+    t = time.time()
+    p0 = _payload(t, 0)
+    binder = _binder_with(p0)
+    policy = _FakePolicy([
+        ("STOP", [PolicyAction(1, "forward", 25.0, "cm")])])
+    adapter = _FakeExecutionAdapter(ExecutionStatus.TIMEOUT)
+    loop, _ = _loop(policy, binder, [p0], adapter)
+    result = loop.run("move forward and stop")
+    assert result.status == STATUS_EXECUTION_ERROR
+    assert len(adapter.requests) == 1
 
 
 def test_command_velocity_surface_has_expected_interface() -> None:

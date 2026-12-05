@@ -138,23 +138,46 @@ class ObservationQueue:
             self._pending.append(payload)
             self._condition.notify_all()
 
+    def clear(self) -> None:
+        """Drop queued pre-arm/pre-action observations (binder history stays)."""
+        with self._condition:
+            self._pending.clear()
+
     def close(self) -> None:
         with self._condition:
             self._closed = True
             self._condition.notify_all()
 
     def wait_for_new(self, after_capture_id: str | None,
-                     timeout_s: float) -> ModelObservation | None:
-        """Return the first queued capture different from `after_capture_id`."""
+                     timeout_s: float,
+                     after_capture_wall_s: float | None = None,
+                     after_seq: int | None = None,
+                     after_server_id: str | None = None,
+                     after_session_epoch: int | None = None,
+                     ) -> ModelObservation | None:
+        """Return a queued capture strictly after the action watermark."""
         deadline = time.monotonic() + max(0.0, float(timeout_s))
         with self._condition:
             while True:
                 for index, payload in enumerate(self._pending):
-                    capture_id = payload.envelope.capture_id
-                    if after_capture_id is None or \
-                            capture_id != after_capture_id:
-                        del self._pending[index]
-                        return payload
+                    envelope = payload.envelope
+                    if after_capture_id is not None and \
+                            envelope.capture_id == after_capture_id:
+                        continue
+                    if after_capture_wall_s is not None and \
+                            envelope.capture_wall_time_s <= after_capture_wall_s:
+                        continue
+                    if after_seq is not None and \
+                            envelope.observation_seq <= after_seq:
+                        continue
+                    if after_server_id is not None and \
+                            envelope.server_id != after_server_id:
+                        continue
+                    if after_session_epoch is not None and \
+                            envelope.session_epoch != after_session_epoch:
+                        continue
+                    del self._pending[index]
+                    return payload
                 remaining = deadline - time.monotonic()
                 if remaining <= 0 or self._closed:
                     return None
@@ -246,6 +269,11 @@ class IsaacActiveVlnLoop:
         task_timeout_s: float = 120.0,
         runtime: VlnTaskRuntime | None = None,
         clock_monotonic: Callable[[], float] = time.monotonic,
+        clock_wall: Callable[[], float] = time.time,
+        identity_provider: Callable[[], dict[str, Any]] | None = None,
+        require_live_run: bool = False,
+        run_id: str | None = None,
+        lease_keepalive: Callable[[], None] | None = None,
     ) -> None:
         if max_turns < 1:
             raise ValueError("max_turns must be >= 1")
@@ -257,6 +285,11 @@ class IsaacActiveVlnLoop:
         self.task_timeout_s = float(task_timeout_s)
         self.runtime = runtime
         self._clock = clock_monotonic
+        self._wall = clock_wall
+        self._identity_provider = identity_provider
+        self.require_live_run = bool(require_live_run)
+        self.run_id = run_id
+        self._lease_keepalive = lease_keepalive
 
     def _finish_runtime(self, handle: Any, status: str, reason: str,
                         error: str | None = None) -> None:
@@ -280,7 +313,7 @@ class IsaacActiveVlnLoop:
             self.runtime.mark_running(handle)
             cancel = handle.cancel  # the run's own event, never a shared flag
 
-        begun = self.policy.begin_run(instruction)
+        begun = self.policy.begin_run(instruction, run_id=self.run_id)
         if begun.get("status") != "RUNNING":
             reason = str(begun.get("reason") or "policy_begin_failed")
             self._finish_runtime(handle, STATUS_POLICY_ERROR, reason)
@@ -290,6 +323,10 @@ class IsaacActiveVlnLoop:
         policy_results: list[dict[str, Any]] = []
         actions: list[ActionRecord] = []
         after_capture: str | None = None
+        after_capture_wall: float | None = None
+        after_seq: int | None = None
+        after_server: str | None = None
+        after_epoch: int | None = None
         turns = 0
         try:
             for turn in range(1, self.max_turns + 1):
@@ -310,8 +347,14 @@ class IsaacActiveVlnLoop:
                                       policy_results, actions, after_capture)
                 if handle is not None:
                     self.runtime.set_stage(handle, "WAITING_OBSERVATION", turn)
+                if self._lease_keepalive is not None:
+                    self._lease_keepalive()
                 observation = self.inbox.wait_for_new(
-                    after_capture, self.observation_timeout_s)
+                    after_capture, self.observation_timeout_s,
+                    after_capture_wall_s=after_capture_wall,
+                    after_seq=after_seq,
+                    after_server_id=after_server,
+                    after_session_epoch=after_epoch)
                 if observation is None:
                     self.policy.cancel()
                     self._finish_runtime(handle, STATUS_SENSOR_UNAVAILABLE,
@@ -324,11 +367,20 @@ class IsaacActiveVlnLoop:
                 if handle is not None:
                     self.runtime.set_stage(handle, "INFERENCE", turn)
                 now_ns, now_wall = self.inbox.take_clocks()
+                identity = (self._identity_provider()
+                            if self._identity_provider is not None else {})
+                expected_server = identity.get("server_id",
+                                               observation.envelope.server_id)
+                expected_epoch = identity.get("session_epoch",
+                                              observation.envelope.session_epoch)
+                expected_generation = identity.get("generation")
                 result: PolicyResult = self.policy.step_from_binder(
                     self.inbox.binder, observation.envelope.envelope_id,
                     now_monotonic_ns=now_ns, now_wall_s=now_wall,
-                    current_server_id=observation.envelope.server_id,
-                    current_session_epoch=observation.envelope.session_epoch)
+                    current_server_id=expected_server,
+                    current_session_epoch=expected_epoch,
+                    require_live_run=self.require_live_run,
+                    current_run_generation=expected_generation)
                 policy_results.append(result.to_dict())
                 if result.status == "CANCELLED":
                     self._finish_runtime(handle, STATUS_CANCELLED,
@@ -336,14 +388,8 @@ class IsaacActiveVlnLoop:
                     return LoopResult(STATUS_CANCELLED, USER_CANCELLED,
                                       begun.get("run_id"), turns,
                                       policy_results, actions, after_capture)
-                if result.status == "STOP":
-                    self._finish_runtime(handle, STATUS_COMPLETED, POLICY_STOP)
-                    return LoopResult(STATUS_COMPLETED, POLICY_STOP,
-                                      begun.get("run_id"), turns,
-                                      policy_results, actions,
-                                      result.observation.get("capture_id")
-                                      if result.observation else after_capture)
-                if result.status != "OK":
+                terminal_result = result.status == "STOP"
+                if result.status not in ("OK", "STOP"):
                     self.policy.cancel()
                     self._finish_runtime(handle, STATUS_POLICY_ERROR,
                                          result.reason or POLICY_ERROR)
@@ -354,7 +400,15 @@ class IsaacActiveVlnLoop:
                 current_capture = (
                     result.observation.get("capture_id")
                     if result.observation else None)
+                current_seq = (observation.envelope.observation_seq)
                 after_capture = current_capture or after_capture
+                after_server = observation.envelope.server_id
+                after_epoch = observation.envelope.session_epoch
+                if terminal_result and not result.actions:
+                    self._finish_runtime(handle, STATUS_COMPLETED, POLICY_STOP)
+                    return LoopResult(STATUS_COMPLETED, POLICY_STOP,
+                                      begun.get("run_id"), turns,
+                                      policy_results, actions, after_capture)
                 if handle is not None:
                     self.runtime.set_stage(handle, "ACTION_EXECUTION", turn)
                 for index, action in enumerate(result.actions):
@@ -394,8 +448,27 @@ class IsaacActiveVlnLoop:
                                                 ExecutionStatus.TIMEOUT):
                         # The next observation is the policy's own recovery;
                         # never retry the same action blindly.
+                        if terminal_result:
+                            self.policy.cancel()
+                            self._finish_runtime(
+                                handle, STATUS_EXECUTION_ERROR,
+                                "pre_stop_action_failed",
+                                action_result.failure_reason)
+                            return LoopResult(
+                                STATUS_EXECUTION_ERROR,
+                                "pre_stop_action_failed",
+                                begun.get("run_id"), turns, policy_results,
+                                actions, after_capture)
                         break
-                # Loop continues and waits for a *new* capture ID.
+                after_capture_wall = self._wall()
+                after_seq = current_seq
+                if terminal_result:
+                    self._finish_runtime(handle, STATUS_COMPLETED, POLICY_STOP)
+                    return LoopResult(STATUS_COMPLETED, POLICY_STOP,
+                                      begun.get("run_id"), turns,
+                                      policy_results, actions, after_capture)
+                # Loop continues and waits for a capture collected strictly
+                # after the action completion watermark.
             self.policy.cancel()
             self._finish_runtime(handle, STATUS_TURN_BUDGET,
                                  TURN_BUDGET_EXHAUSTED)
