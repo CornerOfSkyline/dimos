@@ -61,9 +61,11 @@ class IsaacArcTurnConfig:
     kp_yaw: float = 2.0
     done_deg: float = 2.0
     control_hz: float = 10.0
-    max_wall_timeout_s: float = 30.0
-    max_translation_m: float = 0.50
+    max_wall_timeout_s: float = 60.0
+    max_translation_m: float = 0.60
     stuck_sim_s: float = 1.5
+    turn_segment_deg: float = 15.0
+    turn_segment_rest_timeout_s: float = 8.0
 
     def validate(self) -> None:
         if not (0.0 < self.forward_v <= 0.20):
@@ -74,6 +76,8 @@ class IsaacArcTurnConfig:
             raise ValueError("arc min_w must be <= max_w")
         if self.control_hz <= 0.0 or self.max_wall_timeout_s <= 0.0:
             raise ValueError("arc timing config must be positive")
+        if self.turn_segment_deg <= 0.0:
+            raise ValueError("arc turn segment must be positive")
 
 
 @dataclass(frozen=True)
@@ -243,7 +247,12 @@ class IsaacArcTurnExecutor:
             return
         signed = (float(req.action_magnitude) if req.action_id == 2
                   else -float(req.action_magnitude))
-        target_yaw = _wrap(start.yaw_deg + signed)
+        direction = 1.0 if signed >= 0 else -1.0
+        segment_count = max(1, math.ceil(
+            abs(signed) / self._cfg.turn_segment_deg))
+        segment_index = 0
+        segment_target = start.yaw_deg + direction * min(
+            self._cfg.turn_segment_deg, abs(signed))
         diagnostics["start_sim_time_s"] = self._sim()
         start_wall = self._wall_clock()
         deadline = start_wall + self._cfg.max_wall_timeout_s
@@ -270,19 +279,42 @@ class IsaacArcTurnExecutor:
                 result.failure_reason = "odometry lost during arc turn"
                 result.outcome_reason = "odom_lost"
                 return
-            error = _wrap(target_yaw - pose.yaw_deg)
+            error = _wrap(segment_target - pose.yaw_deg)
             if abs(error) <= self._cfg.done_deg:
                 self._surface.tele_cmd_vel.publish(Twist.zero())
-                result.status = ExecutionStatus.COMPLETED
-                result.outcome_reason = "arc_turn_done"
-                result.heading_error_deg = round(error, 2)
-                result.heading_drift_deg = round(_wrap(
-                    pose.yaw_deg - start.yaw_deg), 2)
-                diagnostics["in_place_turn_validated"] = False
-                diagnostics["arc_turn_pass"] = True
-                return
-            # A tiny forward component keeps the PPO gait active while the
-            # yaw controller tracks the target; this is the explicit arc mode.
+                if segment_index + 1 >= segment_count:
+                    result.status = ExecutionStatus.COMPLETED
+                    result.outcome_reason = "arc_turn_done"
+                    result.heading_error_deg = round(_wrap(
+                        start.yaw_deg + signed - pose.yaw_deg), 2)
+                    result.heading_drift_deg = round(_wrap(
+                        pose.yaw_deg - start.yaw_deg), 2)
+                    diagnostics["in_place_turn_validated"] = False
+                    diagnostics["arc_turn_pass"] = True
+                    return
+                # Confirm measured rest before the next 15-degree segment;
+                # a fixed sleep is not enough for this diagnostic.
+                rest_deadline = now + self._cfg.turn_segment_rest_timeout_s
+                rest_ok = False
+                while self._wall_clock() < rest_deadline:
+                    st = self._status()
+                    if st is not None and st.get("last_observed_rest") is True:
+                        rest_ok = True
+                        break
+                    self._sleep(1.0 / self._cfg.control_hz)
+                if not rest_ok:
+                    result.status = ExecutionStatus.BLOCKED
+                    result.failure_reason = "arc segment rest not confirmed"
+                    result.outcome_reason = "rest_not_confirmed"
+                    return
+                segment_index += 1
+                segment_target = _wrap(start.yaw_deg + direction * min(
+                    self._cfg.turn_segment_deg * (segment_index + 1),
+                    abs(signed)))
+                last_progress_yaw = pose.yaw_deg
+                last_progress_time = self._sim()
+                diagnostics["arc_segments_completed"] = segment_index
+                continue
             vx = self._cfg.forward_v
             wz = max(-self._cfg.max_w, min(self._cfg.max_w,
                                            self._cfg.kp_yaw *
@@ -309,7 +341,6 @@ class IsaacArcTurnExecutor:
                 result.failure_reason = "arc-turn: no measured yaw progress"
                 result.outcome_reason = "stuck"
                 return
-            # Bound the attached translation before continuing the arc.
             translation = math.hypot(pose.x - start.x, pose.y - start.y)
             if translation > self._cfg.max_translation_m:
                 self._surface.tele_cmd_vel.publish(Twist.zero())

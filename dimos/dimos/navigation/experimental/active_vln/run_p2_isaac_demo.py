@@ -259,6 +259,8 @@ def main() -> int:
         record["cancel"] = {"requested_at": time.time()}
         _wait(lambda: status().get("armed") is False, 10.0)
         transport.broadcast(None, Twist.zero())
+        record["rest_confirmed_after_stop"] = _wait(
+            lambda: status().get("last_observed_rest") is True, 20.0)
         record["status_after_stop"] = status()
         record["stop_confirmed"] = {
             "last_observed_rest": status().get("last_observed_rest"),
