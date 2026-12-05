@@ -100,6 +100,7 @@ def main() -> int:
     parser.add_argument("--fixed-yaw-rate", type=float, default=0.25)
     parser.add_argument("--fixed-yaw-sim-s", type=float, default=2.0)
     parser.add_argument("--rest-timeout-s", type=float, default=12.0)
+    parser.add_argument("--arc-forward-v", type=float, default=0.05)
     args = parser.parse_args()
 
     out = Path(args.out)
@@ -196,7 +197,8 @@ def main() -> int:
                 if result.status != ExecutionStatus.COMPLETED:
                     break
         elif args.case in ("C1", "C2"):
-            arc = IsaacArcTurnExecutor(surface, IsaacArcTurnConfig())
+            arc = IsaacArcTurnExecutor(
+                surface, IsaacArcTurnConfig(forward_v=args.arc_forward_v))
             request = _request(2 if args.case == "C1" else 3, 45.0, "deg",
                                args.run_id, 0)
             if not _wait(lambda: status().get("last_observed_rest") is True,
