@@ -1,0 +1,43 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2236610 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws-m3-02de/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 197 items
+
+dimos/navigation/experimental/active_vln/test_isaac_arc_turn.py [32m.[0m[32m.[0m[32m.[0m[32m      [  1%][0m
+dimos/navigation/experimental/active_vln/test_isaac_micro_motion.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [  3%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                   [  6%][0m
+dimos/navigation/experimental/active_vln/test_isaac_activevln_loop.py [32m.[0m[32m.[0m[32m [  7%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                            [ 14%][0m
+dimos/navigation/experimental/active_vln/test_isaac_active_vln_skill.py [32m.[0m[32m [ 14%]
+[0m[32m.[0m[32m                                                                        [ 15%][0m
+dimos/navigation/experimental/active_vln/test_active_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 21%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                            [ 27%][0m
+dimos/navigation/experimental/active_vln/test_policy_adapter.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 31%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                [ 52%][0m
+dimos/navigation/experimental/active_vln/test_fixture_inference.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 55%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                     [ 57%][0m
+dimos/navigation/experimental/active_vln/test_c03_runner_gate.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 60%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 97%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                    [100%][0m
+
+============================= slowest 10 durations =============================
+1.62s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_converges_on_a_plant_tracking_faster_than_commanded
+0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_turns_in_place_and_rests
+0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_homes_a_forward_goal_and_rests
+0.52s call     dimos/navigation/experimental/active_vln/test_isaac_active_vln_skill.py::test_skill_exposes_activevln_start_cancel_and_status
+0.41s call     dimos/navigation/experimental/active_vln/test_policy_adapter.py::test_real_sdk_boundary_offline_success
+0.34s call     dimos/navigation/experimental/active_vln/test_isaac_arc_turn.py::test_arc_turn_is_combined_and_reports_translation
+0.31s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_stops_on_urgent_stop_and_rests
+0.30s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_survives_odom_loss_and_rests
+0.20s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_abandons_when_blocked_and_rests
+0.16s call     dimos/navigation/experimental/active_vln/test_isaac_micro_motion.py::test_p1_legacy_pd_drive_would_emit_an_illegal_turn
+[32m============================= [32m[1m197 passed[0m[32m in 7.71s[0m[32m ==============================[0m

@@ -3,7 +3,11 @@
 - Branch/PR: `task/m3-02de-isaac-activevln-closed-loop` / PR #32
 - Accepted diagnostic head: `6966856`
 - D2 actual code: `2043f11`
-- Status: implementation + frozen live trials pending; no new REWORK PR.
+- Status: **MOTION_PRIMITIVES_PARTIAL / IN_PLACE_TURN_NOT_VALIDATED /
+  ARC_TURN_PASS / CLOSED_LOOP_WITH_COMPLETED_ACTION_PASS /
+  NAVIGATION_SUCCESS_NOT_ESTABLISHED**. The frozen 3 navigation trials
+  (simple1/simple2/original1) did not reach their targets; 19/36 model calls
+  used. Simple1 ended 0.8403 m from the orange box (threshold 0.75 m).
 
 ## A — D2 action analysis
 
@@ -56,11 +60,30 @@ Reuse `IsaacGo2Connection`, `ObservationBinder`, `ActiveVlnPolicyAdapter`,
 DimOS Skill/blueprint and cockpit demo entry are added separately; CLI
 remains the diagnostic path.
 
+## Observed navigation results
+
+- simple1: 7 calls, 12 actions, 6 completed; final 0.8403 m; goal not reached;
+  rest confirmed.
+- simple2: 3 calls, 3 actions, 0 completed; final 1.4243 m; goal not reached;
+  rest confirmed.
+- original1: 9 calls, 15 actions, 6 completed; final 3.1485 m; goal not
+  reached; rest confirmed.
+- No model STOP; target truth was used only for evaluation.
+- Remaining blocker: turn completion/reliability under the current PPO and
+  arc execution, not target recognition or forward-25 execution.
+
+## DimOS Agent / Skill entry
+
+`IsaacActiveVlnSkill` and `isaac_activevln_cockpit` blueprint are implemented
+with `active_vln`, `stop_active_vln`, and `get_vln_task_status`; offline API
+and import tests pass. No additional live model trials were used for the
+Skill entry.
+
 ## Tests
 
-- ActiveVLN/executor/loop/arc: 28 targeted tests (plus core regressions)
-- Isaac Go2 suite
-- Navigation/runtime suite
+- ActiveVLN/executor/loop/arc/skill: **197 passed**
+- Isaac Go2: **186 passed**
+- Navigation/runtime: **76 passed**
 - Ruff
 
 No real robot, V2, training, PPO modification, C-03/P1 rerun, or merge.

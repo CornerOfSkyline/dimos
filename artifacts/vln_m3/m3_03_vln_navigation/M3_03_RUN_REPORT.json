@@ -1,0 +1,196 @@
+{
+ "budget": {
+  "model_call_limit": 36,
+  "model_calls_total": 19,
+  "trials": 3
+ },
+ "model_call_limit": 36,
+ "model_calls_total": 19,
+ "status": {
+  "arc_turn": "PASS",
+  "closed_loop_with_completed_action": "PASS",
+  "collision_free": "UNVERIFIED",
+  "final_rest_confirmed": true,
+  "in_place_turn": "NOT_VALIDATED",
+  "model_stop_emitted": false,
+  "motion_primitives": "PARTIAL",
+  "navigation_goal_reached": false,
+  "navigation_success": false
+ },
+ "task": "M3-03",
+ "tests": {
+  "active_vln": 197,
+  "isaac_go2": 186,
+  "navigation_runtime": 76,
+  "ruff": "clean"
+ },
+ "trials": {
+  "original1": {
+   "actions": 15,
+   "code_head": "7f1e44e465d7bc734c9eae86192fa86705c9b24f",
+   "completed": 6,
+   "evaluation": {
+    "completed_actions": 6,
+    "distance_to_target_m": 3.1485,
+    "failed_actions": 9,
+    "final_pose": {
+     "x": 0.6986405253410339,
+     "y": 0.5428957939147949,
+     "yaw_deg": 50.38492947723833
+    },
+    "goal_reached": false,
+    "loop_iterations": 9,
+    "model_requests": 9,
+    "model_stop_emitted": false,
+    "navigation_success": false
+   },
+   "failed": 9,
+   "instruction": "Walk forward toward the blue marker and stop.",
+   "loop_iterations": 9,
+   "model_requests": 9,
+   "rest_after_stop": true,
+   "stop_confirmed": {
+    "last_ack": {
+     "command_id": "cmd-1-1350",
+     "reason": "stale_run",
+     "seq": 1350,
+     "session_epoch": 1,
+     "status": "rejected"
+    },
+    "last_observed_rest": true,
+    "last_watchdog": {
+     "reason": "lease_expired",
+     "session_epoch": 1,
+     "ts": 392252.911251836
+    }
+   },
+   "success_distance_m": 0.75,
+   "target": [
+    3.8,
+    0.0
+   ],
+   "termination": "action_failure_budget_exhausted"
+  },
+  "simple1": {
+   "actions": 12,
+   "code_head": "7f1e44e465d7bc734c9eae86192fa86705c9b24f",
+   "completed": 6,
+   "evaluation": {
+    "completed_actions": 6,
+    "distance_to_target_m": 0.8403,
+    "failed_actions": 6,
+    "final_pose": {
+     "x": 0.6764061450958252,
+     "y": 0.6169114112854004,
+     "yaw_deg": 41.974289640001615
+    },
+    "goal_reached": false,
+    "loop_iterations": 7,
+    "model_requests": 7,
+    "model_stop_emitted": false,
+    "navigation_success": false
+   },
+   "failed": 6,
+   "instruction": "Walk forward toward the orange box and stop.",
+   "loop_iterations": 7,
+   "model_requests": 7,
+   "rest_after_stop": true,
+   "stop_confirmed": {
+    "last_ack": {
+     "command_id": "stop-1-1113",
+     "reason": "stop",
+     "seq": 1113,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": true,
+    "last_watchdog": {
+     "reason": "command_ttl_expired",
+     "session_epoch": 1,
+     "ts": 391945.503851011
+    }
+   },
+   "success_distance_m": 0.75,
+   "target": [
+    1.5,
+    0.45
+   ],
+   "termination": "action_failure_budget_exhausted"
+  },
+  "simple2": {
+   "actions": 3,
+   "code_head": "7f1e44e465d7bc734c9eae86192fa86705c9b24f",
+   "completed": 0,
+   "evaluation": {
+    "completed_actions": 0,
+    "distance_to_target_m": 1.4243,
+    "failed_actions": 3,
+    "final_pose": {
+     "x": 0.14411380887031555,
+     "y": 0.013882839120924473,
+     "yaw_deg": 29.232964242351915
+    },
+    "goal_reached": false,
+    "loop_iterations": 3,
+    "model_requests": 3,
+    "model_stop_emitted": false,
+    "navigation_success": false
+   },
+   "failed": 3,
+   "instruction": "Walk forward toward the orange box and stop.",
+   "loop_iterations": 3,
+   "model_requests": 3,
+   "rest_after_stop": true,
+   "stop_confirmed": {
+    "last_ack": {
+     "command_id": "stop-1-268",
+     "reason": "stop",
+     "seq": 268,
+     "session_epoch": 1,
+     "status": "accepted"
+    },
+    "last_observed_rest": true,
+    "last_watchdog": {
+     "reason": "command_ttl_expired",
+     "session_epoch": 1,
+     "ts": 392034.001808562
+    }
+   },
+   "success_distance_m": 0.75,
+   "target": [
+    1.5,
+    0.45
+   ],
+   "termination": "action_failure_budget_exhausted"
+  }
+ },
+ "trials_summary": {
+  "original1": {
+   "actions": 15,
+   "completed": 6,
+   "failed": 9,
+   "final_distance_m": 3.1485,
+   "goal_reached": false,
+   "model_requests": 9,
+   "rest_after_stop": true
+  },
+  "simple1": {
+   "actions": 12,
+   "completed": 6,
+   "failed": 6,
+   "final_distance_m": 0.8403,
+   "goal_reached": false,
+   "model_requests": 7,
+   "rest_after_stop": true
+  },
+  "simple2": {
+   "actions": 3,
+   "completed": 0,
+   "failed": 3,
+   "final_distance_m": 1.4243,
+   "goal_reached": false,
+   "model_requests": 3,
+   "rest_after_stop": true
+  }
+ }
+}
