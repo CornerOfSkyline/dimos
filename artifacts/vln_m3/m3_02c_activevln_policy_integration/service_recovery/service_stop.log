@@ -1,0 +1,9 @@
+stop_requested_at=2026-12-04T23:57:59.336099+00:00
+pid=285680
+executable=/home/zjf/miniforge3/bin/python3.12
+cmdline=/home/zjf/workspace/dimos_ws/activevln-serve/bin/python -m vllm.entrypoints.openai.api_server --model /home/zjf/workspace/dimos_ws/activevln-model --served-model-name activevln --trust-remote-code --limit-mm-per-prompt {"image": 200, "video": 0} --mm-processor-kwargs {"max_pixels": 80000} --max-model-len 32768 --enable-prefix-caching --enforce-eager --gpu-memory-utilization 0.85 --port 8003
+identity=VERIFIED_BEFORE_STOP
+signal=SIGTERM_NORMAL
+api_server_alive_after_wait=False
+port_8003_after_stop=NOT_LISTENING
+compute_apps_after_stop=21837, GPU-385e423e-a034-380d-6865-17c838836b06, 392 | 3360794, GPU-385e423e-a034-380d-6865-17c838836b06, 5763

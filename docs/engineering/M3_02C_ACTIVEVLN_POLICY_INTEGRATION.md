@@ -2,10 +2,11 @@
 
 - **Task**: M3-02C-ACTIVEVLN-POLICY-INTEGRATION (Issue #29; parent M3-02 #25)
 - **Base**: `main` @ `634fb48e4807d61c56f72dc9d1b9873aa9b3b42b`
-- **Status**: C-01 **PASS**; C-02 **REVIEW_READY** (REWORK-01 applied);
-  **C-03 NOT_RUN_NOT_AUTHORIZED**; task
-  `FIXTURE_INFERENCE_NOT_AUTHORIZED`; report schema `PARTIAL`; merge NOT
-  AUTHORIZED.
+- **Status**: C-01 **PASS**; C-02 **PASS** (REWORK-01 accepted);
+  **C-03 NOT_RUN_NOT_AUTHORIZED**; REWORK-02 authorization gate/preflight
+  **IMPLEMENTED**; REWORK-03 one-time authorization, model integrity and
+  loopback listener checks **IMPLEMENTED**; real inference **NOT RUN**;
+  merge NOT AUTHORIZED.
 - **Branch**: `task/m3-02c-activevln-policy-integration`
 
 ## 1. C-01 — model, rights and service preflight
@@ -65,7 +66,49 @@ New `dimos/navigation/experimental/active_vln/policy_adapter.py`:
 The accepted observation/connection/protocol/server/native-backend modules
 and the existing ActiveVLN/StreamVLN skills are unchanged.
 
-## 3. C-03 — not authorized
+## 3. REWORK-02 — C-03 authorization and preflight gate
+
+REWORK-02 (stacked on PR #30 head `84163c6`) does not run C-03. It adds:
+
+- `c03_authorization.schema.json` / `c03_authorization.template.json` — strict
+  versioned binding to code SHA + clean worktree, manifest SHA, exact frozen
+  cases, request-config digest, model repo/revision/weights digest, model
+  identity/rights document SHA, served model/endpoint, authorized GPU UUIDs,
+  and explicit 3-case / 1-request-per-case / 3-request / 0-retry / no-action
+  limits. The template is intentionally unauthorized.
+- read-only preflight in `c03_fixture_inference.py`: listening PID, process
+  executable/cmdline and vLLM entrypoint, resolved model path, GPU
+  inventory/UUIDs and service-worker membership, then `/v1/models`.
+  `/v1/models` is never used as the sole identity proof.
+- an instrumented delegating client and state machine distinguishing
+  `NOT_AUTHORIZED`, `PREFLIGHT_FAILED`, `NOT_RUN`, `REQUEST_ATTEMPTED`,
+  `INFERENCE_COMPLETED`, `POLICY_ERROR`, `TIMEOUT`, `ENDPOINT_ERROR`,
+  `PARTIAL` and `COMPLETED`. `COMPLETED` requires one real Chat Completions
+  request and response per case; `begin_run`/model-list/MockTransport success
+  alone is never completion.
+- zero side effects before authorization: no client, no model-list or chat
+  request, no output directory and no request/response evidence.
+
+## 4. REWORK-03 — one-time authorization, model integrity and listener checks
+
+REWORK-03 (same PR #31, no history rewrite) adds:
+
+- required `authorization_id` (UUID) in the strict authorization schema;
+- a one-time ledger outside the repo/output directory: atomic
+  `O_CREAT|O_EXCL` id and scope claims, private `0700` directory, fsynced
+  records (id, auth SHA, code SHA, claim time, run instance), never released;
+- write-once output: existing directories, symlinks or records are rejected;
+  the output directory and record/summary files are created exclusively and
+  never truncated;
+- pinned `weights.sha256`, `nonweight.sha256` and
+  `model/integrity_manifest.json`: exact 4 weight + 12 non-weight file set,
+  size and SHA256, allowed HF snapshot symlinks to the approved model cache
+  blobs only, plus a post-check stat snapshot;
+- listener address verification from `/proc/net/tcp` and `/proc/net/tcp6`:
+  only loopback IPv4/IPv6, one listening PID, explicit `--host` consistency,
+  no wildcard/non-loopback and no `/v1/models` on any failure.
+
+## 5. C-03 — not authorized
 
 Three single-turn cases from the preserved static Isaac evidence are
 predeclared in `fixture_manifest.json` (`NOT_RUN_NOT_AUTHORIZED`, empty
@@ -76,24 +119,32 @@ Loader→Binder→Adapter→Fake SDK with the real retained RGB. The runner
 was not invoked. No model request, response, Policy Result or mock substitute
 for a real request was produced. C5 is NOT_RUN; M3-02C is not accepted.
 
-## 4. Gates
+## 6. Gates
 
 | Gate | Result |
 |---|---|
-| adapter + fixture tests (REWORK-01) | **58 passed** (49 adapter + 9 fixture) |
+| adapter + fixture tests (REWORK-01 preserved) | **58 passed** (49 adapter + 9 fixture) |
+| REWORK-03 full runner gate suite | **84 passed** (49 preserved + 35 new) |
+| REWORK-03 authorization/ledger subset | **37 passed** |
+| REWORK-03 preflight/listener subset | **28 passed** |
+| REWORK-03 model-integrity subset | **11 passed** |
 | existing ActiveVLN + StreamVLN | **45 passed** |
 | isaac_go2 suite | **185 passed** |
 | navigation/authorization regressions | **102 passed** |
 | Ruff (active_vln + isaac_go2) | clean |
 | C-03 runner `--plan` (offline) | exit 0, `PLAN_READY`, no client |
+| C-03 `--execute` without authorization | exit 2, `NOT_AUTHORIZED`, no output dir/client |
+| C-03 authorization ledger/output conflict | fail-closed tests pass; old records byte-identical |
+| C-03 model integrity failure | fail-closed tests pass; no `/v1/models`/client/output |
 | real fixture inference | **NOT_RUN** (C-03 unauthorized) |
 
 Evidence: `artifacts/vln_m3/m3_02c_activevln_policy_integration/`.
 
-## 5. Required next actions
+## 7. Required next actions
 
-- Independent re-review of PR #30 at the new REWORK-01 head; merge NOT
-  AUTHORIZED.
+- Independent review of the stacked REWORK-02 PR #31 at its final head;
+  merge of PR #30/#31 is NOT AUTHORIZED.
 - To satisfy C5, separately authorize real fixture inference after explicitly
-  accepting the recorded rights position and confirming GPU/service.
+  accepting the recorded rights position and confirming GPU/service. The
+  authorization template is not usable as-is.
 - M3-02D remains separately authorized.

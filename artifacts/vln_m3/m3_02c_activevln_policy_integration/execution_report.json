@@ -1,298 +1,351 @@
 {
- "schema_version": "1",
- "task_id": "M3-02C-ACTIVEVLN-POLICY-INTEGRATION",
- "work_package": "M3-02C",
- "issue_number": 29,
- "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/29",
- "pr_number": 30,
- "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/30",
- "base_branch": "main",
- "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
- "head_sha": "597e916e5d3a2dc5ab76664e25d2609aa03f52ed",
- "implementation_sha": "597e916e5d3a2dc5ab76664e25d2609aa03f52ed",
- "branch": "task/m3-02c-activevln-policy-integration",
- "executor": "claude-code",
- "task_status": "FIXTURE_INFERENCE_NOT_AUTHORIZED",
- "authorization": {
-  "c01_c02": "authorized by the operator task; REWORK-01 limited to the four reviewed defects",
-  "c03": "NOT AUTHORIZED; no model request was made and the runner execute gate was not invoked",
-  "note": "The rights position is recorded but does not make derivative-weight rights clear. C-03 needs separate explicit authorization."
- },
- "execution_environment": {
-  "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
-  "python": "3.12.10 (dimos venv and activevln-serve)",
-  "gpu": "2x RTX 4090; ActiveVLN on GPU 1 UUID GPU-90119126-a468-d681-b47b-0c74d08a8228"
- },
- "execution_start": "2026-12-04T19:40:00+08:00",
- "execution_end": "2026-12-04T20:47:00+08:00",
- "modified_files": [
-  "dimos/dimos/navigation/experimental/active_vln/policy_adapter.py",
-  "dimos/dimos/navigation/experimental/active_vln/test_policy_adapter.py",
-  "dimos/dimos/navigation/experimental/active_vln/fixture_loader.py",
-  "dimos/dimos/navigation/experimental/active_vln/c03_fixture_inference.py",
-  "dimos/dimos/navigation/experimental/active_vln/test_fixture_inference.py",
-  "docs/engineering/M3_02C_ACTIVEVLN_POLICY_INTEGRATION.md",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_identity.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.md",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/inference_environment.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_contract.md",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/policy_result_schema.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/fixture_manifest.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model/nonweight.sha256",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/*",
+ "acceptance_checks": [
+  {
+   "evidence": "model_identity.json; weights 5d0a42ca...; actual integrity 16/16",
+   "id": "C1",
+   "item": "Frozen model identity",
+   "status": "PASS"
+  },
+  {
+   "evidence": "model_rights_position.json digest c9f44cf6...; operator authorization A",
+   "id": "C2",
+   "item": "Rights position recorded; operator confirmed research basis",
+   "status": "PASS"
+  },
+  {
+   "evidence": "three frozen derived envelopes/captures; original RGB hashes recorded",
+   "id": "C3",
+   "item": "Model input from accepted ModelObservation",
+   "status": "PASS"
+  },
+  {
+   "evidence": "adapter request config; 320x240 RGB; prompt template",
+   "id": "C4",
+   "item": "Preprocessing/prompt/history",
+   "status": "PASS"
+  },
+  {
+   "evidence": "3/3 real requests/responses, 3/3 strict parses; no STOP emitted; no action executed",
+   "id": "C5",
+   "item": "Real ActiveVLN fixture inference",
+   "status": "PASS"
+  },
+  {
+   "evidence": "raw answers/actions/latency/usage/response ids recorded; all strict parses",
+   "id": "C6",
+   "item": "Strict structured PolicyResult",
+   "status": "PASS"
+  },
+  {
+   "evidence": "84 runner gate tests; no live failure",
+   "id": "C7",
+   "item": "Timeout/cancel/late/invalid/run isolation",
+   "status": "PASS"
+  },
+  {
+   "evidence": "58+45+185+102; Ruff clean",
+   "id": "C8",
+   "item": "Existing regressions",
+   "status": "PASS"
+  },
+  {
+   "evidence": "no action execution; no sim/robot; no merge",
+   "id": "C9",
+   "item": "No motion/sim/robot/training/V2; merge not authorized",
+   "status": "PASS"
+  }
+ ],
+ "artifacts": [
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/c03_run/inference_records.jsonl",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/c03_run/inference_summary.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/c03_run/c03_execute_20261205.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/c03_run/authorization_metadata.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/service_before.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/service_after.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/service_stop.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/service_launch_loopback.log",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/service_preflight.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/model_integrity.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/plan.json",
+  "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/ledger_check.json",
   "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.md",
   "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json"
  ],
- "commits": [
-  {
-   "sha": "943657bc0f65225ec7b8475751a643af1dedcb1a",
-   "subject": "feat(vln): M3-02C ActiveVLN policy adapter and C-01 preflight"
-  },
-  {
-   "sha": "98b4eb547aac600b636a9b978b07e64f0209fda0",
-   "subject": "fix(vln): M3-02C-REWORK-01 run isolation, SDK boundary, STOP budget and fixture replay"
-  },
-  {
-   "sha": "597e916e5d3a2dc5ab76664e25d2609aa03f52ed",
-   "subject": "fix(vln): M3-02C-REWORK-01 preserve the static-run evidence Git SHA"
-  }
+ "authorization": {
+  "c03_authorized": "operator authorized in the C-03 completion instruction; one-time authorization consumed",
+  "merge": "NOT AUTHORIZED",
+  "rights": "operator confirmed internal non-commercial research validation basis; recorded rights position is not a rights-holder licence"
+ },
+ "base_branch": "main",
+ "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
+ "blocked_items": [
+  "Independent review of the C-03 evidence and final merge authorization are pending."
  ],
- "tests": [
-  {
-   "name": "REWORK-01 policy adapter + fixture tests",
-   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_policy_adapter.py dimos/navigation/experimental/active_vln/test_fixture_inference.py -q",
-   "environment": "local dimos venv; fake client and actual OpenAI SDK over httpx.MockTransport; no network/model/robot",
-   "exit_code": 0,
-   "result": "58 passed (49 adapter + 9 fixture)",
-   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_adapter_fixture_tests.log",
-   "status": "PASS"
-  },
-  {
-   "name": "existing ActiveVLN + StreamVLN tests",
-   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py -q",
-   "environment": "local dimos venv",
-   "exit_code": 0,
-   "result": "45 passed",
-   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c08_existing_vln_tests.log",
-   "status": "PASS"
-  },
-  {
-   "name": "Isaac Go2 full offline suite",
-   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/simulation/isaac_go2/ -q",
-   "environment": "local dimos venv",
-   "exit_code": 0,
-   "result": "185 passed",
-   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/isaac_go2_suite.log",
-   "status": "PASS"
-  },
-  {
-   "name": "navigation/authorization regressions",
-   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_auth_gate_matrix.py dimos/navigation/experimental/test_execution_adapter.py dimos/navigation/experimental/test_recovery_supervisor.py dimos/navigation/experimental/test_vln_task.py dimos/robot/unitree/go2/test_connection.py -q",
-   "environment": "local dimos venv",
-   "exit_code": 0,
-   "result": "102 passed",
-   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/navigation_regressions.log",
-   "status": "PASS"
-  },
-  {
-   "name": "Ruff (active_vln + isaac_go2)",
-   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/navigation/experimental/active_vln/ dimos/simulation/isaac_go2/",
-   "environment": "local dimos venv",
-   "exit_code": 0,
-   "result": "all checks passed",
-   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/ruff_gate.log",
-   "status": "PASS"
-  },
-  {
-   "name": "C-03 runner offline plan",
-   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m dimos.navigation.experimental.active_vln.c03_fixture_inference --plan",
-   "environment": "local dimos venv; offline loader and identity verification; no client constructed",
-   "exit_code": 0,
-   "result": "PLAN_READY; three cases; no request/response",
-   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_c03_runner_plan.log",
-   "status": "PASS"
-  },
-  {
-   "name": "C-01 .gitattributes non-weight correction",
-   "command": "sha256sum /home/zjf/workspace/dimos_ws/activevln-model/.gitattributes",
-   "environment": "local frozen snapshot (symlinked blob); no full model hash rerun",
-   "exit_code": 0,
-   "result": "34448b82... matches M3-02A; non-weight count 12",
-   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c01_hash_comparison.log",
-   "status": "PASS"
-  },
-  {
-   "name": "real ActiveVLN fixture inference (C-03)",
-   "command": null,
-   "environment": null,
-   "exit_code": null,
-   "result": "NOT_RUN: C-03 not authorized; no request/response record created; runner --execute not invoked",
-   "log": null,
-   "status": "NOT_RUN"
-  },
-  {
-   "name": "execution report schema validation",
-   "command": "python3 scripts/collaboration/validate_report.py artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json",
-   "environment": "local repo at the report commit",
-   "exit_code": 0,
-   "result": "strict schema + git-object/ancestry + evidence + head-consistency valid (run after the report-only commit)",
-   "log": null,
-   "status": "PASS"
-  }
- ],
- "acceptance_checks": [
-  {
-   "id": "C1",
-   "item": "Frozen model identity matches M3-02A",
-   "status": "PASS",
-   "evidence": "model_identity.json: four weight SHA-256 and 12 non-weight files incl. .gitattributes; digest 5d0a42ca... identical; full hash job not rerun"
-  },
-  {
-   "id": "C2",
-   "item": "Rights/weights-use position recorded; no use beyond it",
-   "status": "PASS",
-   "evidence": "model_rights_position.md/json: Apache-2.0 project code, no checkpoint license, qwen-research base, internal non-commercial research only, no redistribution; C-03 remains separate"
-  },
-  {
-   "id": "C3",
-   "item": "Model input from an accepted, traceable ModelObservation",
-   "status": "PASS",
-   "evidence": "fixture_loader.py three frozen schema/1 cases with original identity and schema/2 mapping; real retained RGB; no real inference"
-  },
-  {
-   "id": "C4",
-   "item": "Preprocessing/prompt/history match the ActiveVLN contract",
-   "status": "PASS",
-   "evidence": "existing SYSTEM_PROMPT/PROMPT_TEMPLATE/_image_to_data_url; per-run isolated history; 320x240 RGB"
-  },
-  {
-   "id": "C5",
-   "item": "Real ActiveVLN fixture inference",
-   "status": "NOT_RUN",
-   "evidence": "C-03 not authorized; fixture_manifest requests/responses empty; runner --execute gated and not invoked"
-  },
-  {
-   "id": "C6",
-   "item": "Strict structured Policy Result; STOP vs invalid distinct",
-   "status": "PASS",
-   "evidence": "strict parser incl. STOP budget tests; policy_result_schema.json with response_id/finish_reason/attempted_observation_id"
-  },
-  {
-   "id": "C7",
-   "item": "Timeout/cancel/late/invalid/run-isolation tests",
-   "status": "PASS",
-   "evidence": "paused-A/cancel/attempt-B/late-A success and exception; concurrent step; cancel-vs-commit; actual SDK timeout/no-retry; binder exception release"
-  },
-  {
-   "id": "C8",
-   "item": "Existing ActiveVLN/StreamVLN, navigation auth and observation regressions",
-   "status": "PASS",
-   "evidence": "45 existing VLN, 185 isaac_go2, 102 navigation/auth, Ruff clean"
-  },
-  {
-   "id": "C9",
-   "item": "No motion, no new sim run, no training/RLinf/real robot/V2; frozen resources unchanged",
-   "status": "PASS",
-   "evidence": "no motion/stream/arm calls; no sim started; model and M3-02B evidence unchanged; run/static unchanged"
-  }
- ],
- "revision": {
-  "round": "M3-02C-REWORK-01",
-  "review_comment": "https://github.com/CornerOfSkyline/dimos/pull/30#issuecomment-7411591248",
-  "reviewed_head_sha": "c7d7feae015475a2d30c26bc296fbd808cb360ed",
-  "previous_implementation_sha": "943657bc0f65225ec7b8475751a643af1dedcb1a",
-  "new_implementation_sha": "597e916e5d3a2dc5ab76664e25d2609aa03f52ed",
-  "items": [
+ "branch": "task/m3-02c-rework-02-c03-runner-gate",
+ "c03_execution": {
+  "authorization_id": "42d65e86-8cfe-4f90-8169-15e97af0b27f",
+  "authorization_scope_sha256": "134dafcb84087413b260529de5e5ffd4774472b611863752534e4320c8c17caf",
+  "authorization_sha256": "f9dfa6459bcfefaf2f064d620b9d40bf736442a9aa28aef49172ba27d6de18e6",
+  "authorization_time_note": "The authorization file recorded authorized_at=2026-12-05T08:05:00+08:00, while the ledger claim is 2026-12-05T00:01:21.705653Z (08:01:21+08). The 08:05 value was a metadata filling error made after the file had already been consumed; the operator instruction was received before the run and the actual claim time is authoritative. The original authorization file and ledger records were not modified.",
+  "authorized_at": "2026-12-05T08:05:00+08:00",
+  "authorized_at_recorded": "2026-12-05T08:05:00+08:00",
+  "c03_status": "RUN_COMPLETED",
+  "cases": [
    {
-    "id": "R1",
-    "status": "FIXED",
-    "summary": "per-run generation and immutable request context; single in-flight with refusal until retirement; atomic reserve/cancel/commit/history/release; ordered unique turn ids; late results cannot touch newer state",
-    "tests": [
-     "test_new_run_refused_while_in_flight_late_success_discarded",
-     "test_new_run_refused_while_in_flight_late_exception_discarded",
-     "test_concurrent_step_on_one_run_is_refused",
-     "test_cancel_after_commit_does_not_rewrite_history",
-     "test_adapter_cancel_discards_late_response",
-     "test_turn_id_must_be_the_next_ordered_turn",
-     "test_binder_exception_releases_in_flight_request"
-    ]
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "case_id": "c03-case-0",
+    "finish_reason": "stop",
+    "image": {
+     "input_height": 240,
+     "input_width": 320,
+     "jpeg_bytes": 6907,
+     "jpeg_sha256": "bf61e77480a66d83b5f3920327915b1a95ebb91e6158ba3f994cb778c2a011fc",
+     "max_pixels": 80000,
+     "original_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+     "processed_height": 240,
+     "processed_width": 320
+    },
+    "inference_latency_ms": 850.8729740278795,
+    "observation_capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313147.781710:0.089999998",
+    "observation_envelope_id": "604832cbe51d23725213ea7b8afb7e0ba1605acaf2a7d7b47ab88e06d0d12975",
+    "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+    "response_id": "chatcmpl-a7c1c7cb4612025b",
+    "status": "INFERENCE_COMPLETED",
+    "terminal": false,
+    "turn_id": 1,
+    "usage": {
+     "completion_tokens": 21,
+     "prompt_tokens": 296,
+     "total_tokens": 317
+    }
    },
    {
-    "id": "R2",
-    "status": "FIXED",
-    "summary": "explicit 15s/120s timeouts; max_retries=0; actual openai.APITimeoutError classified TIMEOUT; response.model/finish_reason/tool_calls validated; response id/finish reason/usage/latency recorded; verified digest and matching endpoint/model required by the C-03 entry",
-    "tests": [
-     "test_real_sdk_boundary_offline_success",
-     "test_real_sdk_boundary_offline_timeout_no_retry",
-     "test_adapter_uses_explicit_timeouts_and_no_retries",
-     "test_adapter_classifies_actual_sdk_timeout",
-     "test_adapter_rejects_response_model_mismatch",
-     "test_adapter_rejects_non_stop_finish_and_tool_calls",
-     "test_adapter_records_response_identity_and_usage"
-    ]
+    "actions": [
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "case_id": "c03-case-1",
+    "finish_reason": "stop",
+    "image": {
+     "input_height": 240,
+     "input_width": 320,
+     "jpeg_bytes": 7215,
+     "jpeg_sha256": "e6f8eb018762783cc1b1acd02a8f923c95141a815ba71a9f9ecfdc54602eeaea",
+     "max_pixels": 80000,
+     "original_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+     "processed_height": 240,
+     "processed_width": 320
+    },
+    "inference_latency_ms": 885.3750380221754,
+    "observation_capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313147.939304:0.129999997",
+    "observation_envelope_id": "ec0d466a60944f5657901cd15f9f877f2afb40dac8a9b3471c6f66aa494cead8",
+    "raw_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+    "response_id": "chatcmpl-a96bfe3f756d1a3f",
+    "status": "INFERENCE_COMPLETED",
+    "terminal": false,
+    "turn_id": 1,
+    "usage": {
+     "completion_tokens": 21,
+     "prompt_tokens": 293,
+     "total_tokens": 314
+    }
    },
    {
-    "id": "R3",
-    "status": "FIXED",
-    "summary": "STOP counted in the 3-action total; 2 moves+STOP and 3 moves pass; 3 moves+STOP fails; action after STOP fails; no partial actions; legacy parser untouched",
-    "tests": [
-     "test_parse_strict_valid",
-     "test_parse_strict_invalid"
-    ]
-   },
-   {
-    "id": "R4",
-    "status": "FIXED",
-    "summary": "fixture loader preserves schema/1 original identity, receipt clocks and evidence Git SHA/paths; derives schema/2 with explicit source->derived mapping and replay clock; no invented server id/current time; three cases offline; gated runner reuses loader/adapter; rejection retains attempted id/reason",
-    "tests": [
-     "test_loader_preserves_original_identity_and_maps_derivation",
-     "test_three_cases_offline_loader_binder_adapter",
-     "test_rejection_result_retains_attempted_observation_and_reason",
-     "test_runner_plan_is_offline_and_unauthorized_execute_is_gated"
-    ]
-   },
-   {
-    "id": "C-01-wording",
-    "status": "FIXED",
-    "summary": "12 non-weight files including .gitattributes (34448b82...); full model hash job not rerun",
-    "tests": [
-     "C-01 .gitattributes non-weight correction"
-    ]
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "case_id": "c03-case-2",
+    "finish_reason": "stop",
+    "image": {
+     "input_height": 240,
+     "input_width": 320,
+     "jpeg_bytes": 7082,
+     "jpeg_sha256": "9c43fb8ae449977d02aa20450e00efe586784ad50434eeb6224df21307afc391",
+     "max_pixels": 80000,
+     "original_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+     "processed_height": 240,
+     "processed_width": 320
+    },
+    "inference_latency_ms": 876.4502329868264,
+    "observation_capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313148.109421:0.169999996",
+    "observation_envelope_id": "1998d47bde4f189eee3111a8fd9ba1f4f9ada1b184332356f2a1c3f4e1e405f9",
+    "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+    "response_id": "chatcmpl-8d43dce428bc684e",
+    "status": "INFERENCE_COMPLETED",
+    "terminal": false,
+    "turn_id": 1,
+    "usage": {
+     "completion_tokens": 21,
+     "prompt_tokens": 296,
+     "total_tokens": 317
+    }
    }
   ],
-  "c03_status": "NOT_RUN_NOT_AUTHORIZED"
+  "claimed_at": "2026-12-05T00:01:21.705653+00:00",
+  "completed_cases": 3,
+  "ledger_claim": {
+   "authorization_id": "42d65e86-8cfe-4f90-8169-15e97af0b27f",
+   "authorization_sha256": "f9dfa6459bcfefaf2f064d620b9d40bf736442a9aa28aef49172ba27d6de18e6",
+   "claimed_at": "2026-12-05T00:01:21.705653+00:00",
+   "code_git_sha": "1c48e500063059b78bb1fd13878f1efffdfc07cc",
+   "pid": 2483090,
+   "run_instance_id": "dc6dbf60-4b38-4dfc-bdfc-34a5dc65e7ed",
+   "scope_sha256": "134dafcb84087413b260529de5e5ffd4774472b611863752534e4320c8c17caf"
+  },
+  "note": "All three real requests returned strict-parseable non-terminal turn actions. The model did not emit STOP; no action was executed.",
+  "operator": "zjf",
+  "real_requests_made": 3,
+  "responses_received": 3,
+  "runner_status": "COMPLETED"
  },
- "artifacts": [
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_identity.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.md",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/inference_environment.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_contract.md",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/policy_result_schema.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/fixture_manifest.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/model/nonweight.sha256",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_adapter_fixture_tests.log",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_c03_runner_plan.log",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c08_existing_vln_tests.log",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/isaac_go2_suite.log",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/navigation_regressions.log",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/ruff_gate.log",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/c01_hash_comparison.log",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.md",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/execution_report.json",
-  "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework01_fixture_offline_results.json"
- ],
+ "evidence_head_sha": "b5d0d49c702502184aea06e6ed100b3ba361f75a",
+ "execution_code_head": "1c48e500063059b78bb1fd13878f1efffdfc07cc",
+ "execution_end": "2026-12-05T08:02:00+08:00",
+ "execution_environment": {
+  "gpu": "GPU 1 GPU-90119126-a468-d681-b47b-0c74d08a8228",
+  "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
+  "python": "3.12.10"
+ },
+ "execution_start": "2026-12-05T07:54:00+08:00",
+ "execution_status": "REVIEW_READY",
+ "executor": "claude-code",
+ "head_sha": "cbb1394204d6b9e24d34192825138aa9bb8c9295",
+ "implementation_sha": "afeb3a87aad7c0ed208ad330cd1873c93751d0eb",
+ "issue_number": 29,
+ "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/29",
  "known_issues": [
-  "REWORK-01 addresses the four reviewed defects; PR #30 still requires independent re-review at the new head and is not accepted or merged.",
-  "C-03 real fixture inference is not authorized; C5 is NOT_RUN and M3-02C is not declared accepted.",
-  "Checkpoint weights have no declared license; the base model is qwen-research licensed. The recorded position is an operator engineering position, not rights-holder permission or derivative-weight clearance.",
-  "Service identity is verified from launch args, load log, resolved model root and frozen hashes; loaded weights were not rehashed from GPU memory, and /v1/models is not byte-level weight proof.",
-  "A pre-existing read-only Isaac cockpit smoke stack from the previous operator test was left running; this task did not use or modify it."
+  "The model emitted only non-terminal turn actions in all three cases; no STOP and no action execution. This is recorded as-is, not retried.",
+  "The weight license position remains a research position; operator confirmed the internal non-commercial basis for this run, not a rights-holder licence.",
+  "PR #30/#31 remain open; merge is NOT AUTHORIZED."
  ],
- "blocked_items": [
-  "C-03 real ActiveVLN fixture inference requires separate operator authorization, acceptance of the recorded rights position, and confirmed GPU/service availability."
+ "merge_authorized": false,
+ "pr_number": 31,
+ "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/31",
+ "related_pr_30": "https://github.com/CornerOfSkyline/dimos/pull/30",
+ "schema_version": "1",
+ "service_recovery": {
+  "bind": "PASS",
+  "gpu_after": "worker 2476445 on GPU-90119126-a468-d681-b47b-0c74d08a8228; GPU0 Isaac processes unaffected",
+  "launch_delta": "only --host 127.0.0.1; original model/GPU/params preserved",
+  "model_load": "4/4 shards, 2.65 s loading, 7.16 GiB, dtype torch.bfloat16",
+  "new_listener": "127.0.0.1:8003",
+  "new_pid": 2474857,
+  "new_worker_pid": 2476445,
+  "old_listener": "0.0.0.0:8003",
+  "old_pid": 285680,
+  "stop": "SIGTERM; exited; port released; GPU1 worker gone"
+ },
+ "stacked_base_branch": "task/m3-02c-activevln-policy-integration",
+ "stacked_base_sha": "84163c6739bb8ae4e9135f7adba94a695d2801bf",
+ "task_id": "M3-02C-ACTIVEVLN-POLICY-INTEGRATION",
+ "task_status": "C03_INFERENCE_COMPLETED",
+ "tests": [
+  {
+   "command": "python -m ...c03_fixture_inference --execute --authorization <one-time> --output-dir <fresh>",
+   "environment": "real vLLM loopback service; 3 Chat Completions requests; no action execution",
+   "exit_code": 0,
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/c03_run/c03_execute_20261205.log",
+   "name": "real C-03 fixture inference",
+   "result": "COMPLETED; 3/3 requests/responses; 3/3 strict parses",
+   "status": "PASS"
+  },
+  {
+   "command": "controlled SIGTERM; relaunch with --host 127.0.0.1; run_service_preflight; default_model_integrity_check",
+   "environment": "real local service/GPU, read-only checks",
+   "exit_code": 0,
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/service_recovery/",
+   "name": "service recovery and readiness",
+   "result": "listener 127.0.0.1; preflight PASS; model integrity 16/16 PASS; /v1/models ['activevln']",
+   "status": "PASS"
+  },
+  {
+   "command": "pytest test_c03_runner_gate.py -q",
+   "environment": "offline/fake",
+   "exit_code": 0,
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework03_runner_state_tests.log",
+   "name": "C-03 runner gate offline",
+   "result": "84 passed",
+   "status": "PASS"
+  },
+  {
+   "command": "pytest test_policy_adapter.py test_fixture_inference.py -q",
+   "environment": "offline",
+   "exit_code": 0,
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework03_regression_adapter_fixture.log",
+   "name": "preserved adapter + fixture",
+   "result": "58 passed",
+   "status": "PASS"
+  },
+  {
+   "command": "pytest existing ActiveVLN/StreamVLN, isaac_go2, navigation/auth",
+   "environment": "offline",
+   "exit_code": 0,
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework03_*",
+   "name": "existing VLN + Isaac + navigation regressions",
+   "result": "45 + 185 + 102 passed",
+   "status": "PASS"
+  },
+  {
+   "command": "ruff check active_vln isaac_go2",
+   "environment": "local venv",
+   "exit_code": 0,
+   "log": "artifacts/vln_m3/m3_02c_activevln_policy_integration/logs/rework03_ruff_gate.log",
+   "name": "Ruff",
+   "result": "all checks passed",
+   "status": "PASS"
+  }
  ],
- "execution_status": "PARTIAL",
- "merge_authorized": false
+ "work_package": "M3-02C"
 }

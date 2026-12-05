@@ -1,0 +1,938 @@
+{
+ "actions_executed": false,
+ "authorization_id": "42d65e86-8cfe-4f90-8169-15e97af0b27f",
+ "authorization_scope_sha256": "134dafcb84087413b260529de5e5ffd4774472b611863752534e4320c8c17caf",
+ "authorization_sha256": "f9dfa6459bcfefaf2f064d620b9d40bf736442a9aa28aef49172ba27d6de18e6",
+ "authorized_at": "2026-12-05T08:05:00+08:00",
+ "c03_status": "RUN_COMPLETED",
+ "cases": [
+  {
+   "actions_executed": false,
+   "adapter_model_list_attempts": 1,
+   "adapter_model_list_error": null,
+   "adapter_model_list_ok": true,
+   "authorization_passed": true,
+   "begin_run_status": "RUNNING",
+   "case_id": "c03-case-0",
+   "chat_request_attempted": true,
+   "chat_request_attempts": 1,
+   "error": null,
+   "instruction": "Walk forward toward the far wall and stop.",
+   "mapping": {
+    "derived_capture_identity": {
+     "capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313147.781710:0.089999998",
+     "capture_sim_time_s": 0.08999999798834324,
+     "capture_wall_time_s": 1796313147.7817097,
+     "observation_seq": 0,
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1
+    },
+    "derived_envelope_id": "604832cbe51d23725213ea7b8afb7e0ba1605acaf2a7d7b47ab88e06d0d12975",
+    "derived_image_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+    "derived_receipt_monotonic_ns": 224649218423828,
+    "derived_receipt_wall_time_s": 1796313147.791293,
+    "derived_schema": "m3_02b.observation/2",
+    "evidence_git_sha": "735518e45d279c65af60cd607228da1f522a237a",
+    "evidence_report": "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json",
+    "evidence_report_git_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+    "evidence_static_root": "artifacts/vln_m3/m3_02b_observation_contract/run/static",
+    "loaded_raw_frame_path": "/home/zjf/workspace/dimos_ws-m3-02c-r2/artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000000.rgb",
+    "manifest_sha256": "7dde1d082ce97a675af08bc5f8823b5c2e42ccfbf343f3a231b6bcb437882de9",
+    "replay_clock": {
+     "clock_domain": "replay",
+     "derived_from_original": true,
+     "now_monotonic_ns": 224649219423828,
+     "now_monotonic_source": "source receipt_monotonic_ns + 1,000,000 ns",
+     "now_wall_s": 1796313147.7917097,
+     "now_wall_source": "source capture_wall_time_s + 0.01 s",
+     "uses_current_time": false
+    },
+    "source_armed_run_generation": 0,
+    "source_armed_run_id": null,
+    "source_capture_identity": {
+     "capture_sim_time_s": 0.08999999798834324,
+     "capture_wall_time_s": 1796313147.7817097,
+     "observation_seq": 0,
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1
+    },
+    "source_capture_seq": null,
+    "source_capture_seq_source": "unavailable_on_wire",
+    "source_capture_time_source": "server_observation_wall_time_s(native_camera_capture)",
+    "source_client_publish_wall_time_s": 1796313147.7913322,
+    "source_envelope_id": "38ad9092068b9ef790cb314a664f069f08cebd0fe210b751d439b6c6b19bd316",
+    "source_image_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+    "source_publish_time_source": "unavailable_on_wire",
+    "source_raw_frame_path": "artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000000.rgb",
+    "source_raw_frame_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+    "source_receipt_monotonic_ns": 224649218423828,
+    "source_receipt_wall_time_s": 1796313147.791293,
+    "source_schema": "m3_02b.observation/1",
+    "source_server_publish_wall_time_s": null
+   },
+   "policy_result": {
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "attempted_observation_id": null,
+    "error_detail": null,
+    "finish_reason": "stop",
+    "image": {
+     "input_height": 240,
+     "input_width": 320,
+     "jpeg_bytes": 6907,
+     "jpeg_sha256": "bf61e77480a66d83b5f3920327915b1a95ebb91e6158ba3f994cb778c2a011fc",
+     "max_pixels": 80000,
+     "original_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+     "processed_height": 240,
+     "processed_width": 320
+    },
+    "inference_latency_ms": 850.8729740278795,
+    "model": {
+     "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+     "endpoint": "http://localhost:8003/v1",
+     "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+     "revision": "160987313e3e869705f42400d1b8f28177044518",
+     "served_model": "activevln"
+    },
+    "observation": {
+     "armed_run_generation": 0,
+     "armed_run_id": null,
+     "calibration": {
+      "D": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "K": [
+       274.8747253417969,
+       0.0,
+       160.0,
+       0.0,
+       274.8747253417969,
+       120.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "P": [
+       274.8747253417969,
+       0.0,
+       160.0,
+       0.0,
+       0.0,
+       274.8747253417969,
+       120.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0
+      ],
+      "R": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "distortion_model": "plumb_bob",
+      "height": 240,
+      "width": 320
+     },
+     "capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313147.781710:0.089999998",
+     "capture_sim_time_s": 0.08999999798834324,
+     "capture_wall_time_s": 1796313147.7817097,
+     "envelope_id": "604832cbe51d23725213ea7b8afb7e0ba1605acaf2a7d7b47ab88e06d0d12975",
+     "image_sha256": "f4ad3e7bb0decc21223f74c53300049fa024b07f112569a3ed09795f6e5ee211",
+     "observation_seq": 0,
+     "pose": {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "orientation": [
+       0.006155175622552633,
+       0.0045560733415186405,
+       -0.0002538410190027207,
+       0.9999707341194153
+      ],
+      "position": [
+       -0.0008196663111448288,
+       0.00010453039431013167,
+       0.3912181258201599
+      ],
+      "sim_time_s": 0.08999999798834324
+     },
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1,
+     "tf": [
+      {
+       "child_frame_id": "base_link",
+       "frame_id": "odom",
+       "rotation": [
+        0.006155175622552633,
+        0.0045560733415186405,
+        -0.0002538410190027207,
+        0.9999707341194153
+       ],
+       "translation": [
+        -0.0008196663111448288,
+        0.00010453039431013167,
+        0.3912181258201599
+       ],
+       "ts": 0.08999999798834324
+      },
+      {
+       "child_frame_id": "front_camera_optical",
+       "frame_id": "base_link",
+       "rotation": [
+        -0.5,
+        0.5,
+        -0.5,
+        0.5
+       ],
+       "translation": [
+        0.30000001192092896,
+        0.0,
+        0.09999999403953552
+       ],
+       "ts": 0.08999999798834324
+      }
+     ]
+    },
+    "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+    "reason": null,
+    "request": {
+     "max_completion_tokens": 512,
+     "max_pixels": 80000,
+     "max_retries": 0,
+     "metadata_timeout_s": 15.0,
+     "model": "activevln",
+     "request_timeout_s": 120.0,
+     "temperature": 0.2,
+     "top_p": 0.8
+    },
+    "response_id": "chatcmpl-a7c1c7cb4612025b",
+    "run_id": "8e3fc855-e084-48ee-80ae-66e8767f8cb4",
+    "status": "OK",
+    "terminal": false,
+    "terminal_intent": "CONTINUE",
+    "turn_id": 1,
+    "usage": {
+     "completion_tokens": 21,
+     "prompt_tokens": 296,
+     "total_tokens": 317
+    }
+   },
+   "reason": null,
+   "request_config": {
+    "base_url": "http://localhost:8003/v1",
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "request_phase": "RESPONSE_RECEIVED",
+   "response_parsed": true,
+   "response_received": true,
+   "result_status": "OK",
+   "service_preflight_model_list_passed": true,
+   "service_preflight_passed": true,
+   "status": "INFERENCE_COMPLETED",
+   "strict_actions_parsed": true
+  },
+  {
+   "actions_executed": false,
+   "adapter_model_list_attempts": 1,
+   "adapter_model_list_error": null,
+   "adapter_model_list_ok": true,
+   "authorization_passed": true,
+   "begin_run_status": "RUNNING",
+   "case_id": "c03-case-1",
+   "chat_request_attempted": true,
+   "chat_request_attempts": 1,
+   "error": null,
+   "instruction": "Turn slightly right and stop.",
+   "mapping": {
+    "derived_capture_identity": {
+     "capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313147.939304:0.129999997",
+     "capture_sim_time_s": 0.12999999709427357,
+     "capture_wall_time_s": 1796313147.9393044,
+     "observation_seq": 1,
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1
+    },
+    "derived_envelope_id": "ec0d466a60944f5657901cd15f9f877f2afb40dac8a9b3471c6f66aa494cead8",
+    "derived_image_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+    "derived_receipt_monotonic_ns": 224649379081102,
+    "derived_receipt_wall_time_s": 1796313147.951946,
+    "derived_schema": "m3_02b.observation/2",
+    "evidence_git_sha": "735518e45d279c65af60cd607228da1f522a237a",
+    "evidence_report": "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json",
+    "evidence_report_git_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+    "evidence_static_root": "artifacts/vln_m3/m3_02b_observation_contract/run/static",
+    "loaded_raw_frame_path": "/home/zjf/workspace/dimos_ws-m3-02c-r2/artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000001.rgb",
+    "manifest_sha256": "7dde1d082ce97a675af08bc5f8823b5c2e42ccfbf343f3a231b6bcb437882de9",
+    "replay_clock": {
+     "clock_domain": "replay",
+     "derived_from_original": true,
+     "now_monotonic_ns": 224649380081102,
+     "now_monotonic_source": "source receipt_monotonic_ns + 1,000,000 ns",
+     "now_wall_s": 1796313147.9493043,
+     "now_wall_source": "source capture_wall_time_s + 0.01 s",
+     "uses_current_time": false
+    },
+    "source_armed_run_generation": 0,
+    "source_armed_run_id": null,
+    "source_capture_identity": {
+     "capture_sim_time_s": 0.12999999709427357,
+     "capture_wall_time_s": 1796313147.9393044,
+     "observation_seq": 1,
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1
+    },
+    "source_capture_seq": null,
+    "source_capture_seq_source": "unavailable_on_wire",
+    "source_capture_time_source": "server_observation_wall_time_s(native_camera_capture)",
+    "source_client_publish_wall_time_s": 1796313147.9519954,
+    "source_envelope_id": "c5ff2ad002ad6072527cc10fcd00966f8ecc98ef4bcb46840e5e4e448dc104b6",
+    "source_image_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+    "source_publish_time_source": "unavailable_on_wire",
+    "source_raw_frame_path": "artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000001.rgb",
+    "source_raw_frame_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+    "source_receipt_monotonic_ns": 224649379081102,
+    "source_receipt_wall_time_s": 1796313147.951946,
+    "source_schema": "m3_02b.observation/1",
+    "source_server_publish_wall_time_s": null
+   },
+   "policy_result": {
+    "actions": [
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "attempted_observation_id": null,
+    "error_detail": null,
+    "finish_reason": "stop",
+    "image": {
+     "input_height": 240,
+     "input_width": 320,
+     "jpeg_bytes": 7215,
+     "jpeg_sha256": "e6f8eb018762783cc1b1acd02a8f923c95141a815ba71a9f9ecfdc54602eeaea",
+     "max_pixels": 80000,
+     "original_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+     "processed_height": 240,
+     "processed_width": 320
+    },
+    "inference_latency_ms": 885.3750380221754,
+    "model": {
+     "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+     "endpoint": "http://localhost:8003/v1",
+     "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+     "revision": "160987313e3e869705f42400d1b8f28177044518",
+     "served_model": "activevln"
+    },
+    "observation": {
+     "armed_run_generation": 0,
+     "armed_run_id": null,
+     "calibration": {
+      "D": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "K": [
+       274.8747253417969,
+       0.0,
+       160.0,
+       0.0,
+       274.8747253417969,
+       120.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "P": [
+       274.8747253417969,
+       0.0,
+       160.0,
+       0.0,
+       0.0,
+       274.8747253417969,
+       120.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0
+      ],
+      "R": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "distortion_model": "plumb_bob",
+      "height": 240,
+      "width": 320
+     },
+     "capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313147.939304:0.129999997",
+     "capture_sim_time_s": 0.12999999709427357,
+     "capture_wall_time_s": 1796313147.9393044,
+     "envelope_id": "ec0d466a60944f5657901cd15f9f877f2afb40dac8a9b3471c6f66aa494cead8",
+     "image_sha256": "eee7a6847c464eb85267f862eb11e81b389d03c2b01da292af57768a38732810",
+     "observation_seq": 1,
+     "pose": {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "orientation": [
+       0.008612952195107937,
+       0.010288137011229992,
+       -0.0007400702452287078,
+       0.9999096989631653
+      ],
+      "position": [
+       -0.0018695592880249023,
+       0.00029760305187664926,
+       0.36922162771224976
+      ],
+      "sim_time_s": 0.12999999709427357
+     },
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1,
+     "tf": [
+      {
+       "child_frame_id": "base_link",
+       "frame_id": "odom",
+       "rotation": [
+        0.008612952195107937,
+        0.010288137011229992,
+        -0.0007400702452287078,
+        0.9999096989631653
+       ],
+       "translation": [
+        -0.0018695592880249023,
+        0.00029760305187664926,
+        0.36922162771224976
+       ],
+       "ts": 0.12999999709427357
+      },
+      {
+       "child_frame_id": "front_camera_optical",
+       "frame_id": "base_link",
+       "rotation": [
+        -0.5,
+        0.5,
+        -0.5,
+        0.5
+       ],
+       "translation": [
+        0.30000001192092896,
+        0.0,
+        0.09999999403953552
+       ],
+       "ts": 0.12999999709427357
+      }
+     ]
+    },
+    "raw_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+    "reason": null,
+    "request": {
+     "max_completion_tokens": 512,
+     "max_pixels": 80000,
+     "max_retries": 0,
+     "metadata_timeout_s": 15.0,
+     "model": "activevln",
+     "request_timeout_s": 120.0,
+     "temperature": 0.2,
+     "top_p": 0.8
+    },
+    "response_id": "chatcmpl-a96bfe3f756d1a3f",
+    "run_id": "bed4375d-e7c1-47d0-bcf7-308f10b1b745",
+    "status": "OK",
+    "terminal": false,
+    "terminal_intent": "CONTINUE",
+    "turn_id": 1,
+    "usage": {
+     "completion_tokens": 21,
+     "prompt_tokens": 293,
+     "total_tokens": 314
+    }
+   },
+   "reason": null,
+   "request_config": {
+    "base_url": "http://localhost:8003/v1",
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "request_phase": "RESPONSE_RECEIVED",
+   "response_parsed": true,
+   "response_received": true,
+   "result_status": "OK",
+   "service_preflight_model_list_passed": true,
+   "service_preflight_passed": true,
+   "status": "INFERENCE_COMPLETED",
+   "strict_actions_parsed": true
+  },
+  {
+   "actions_executed": false,
+   "adapter_model_list_attempts": 1,
+   "adapter_model_list_error": null,
+   "adapter_model_list_ok": true,
+   "authorization_passed": true,
+   "begin_run_status": "RUNNING",
+   "case_id": "c03-case-2",
+   "chat_request_attempted": true,
+   "chat_request_attempts": 1,
+   "error": null,
+   "instruction": "Walk forward and stop near the colored markers.",
+   "mapping": {
+    "derived_capture_identity": {
+     "capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313148.109421:0.169999996",
+     "capture_sim_time_s": 0.1699999962002039,
+     "capture_wall_time_s": 1796313148.1094213,
+     "observation_seq": 2,
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1
+    },
+    "derived_envelope_id": "1998d47bde4f189eee3111a8fd9ba1f4f9ada1b184332356f2a1c3f4e1e405f9",
+    "derived_image_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+    "derived_receipt_monotonic_ns": 224649545384761,
+    "derived_receipt_wall_time_s": 1796313148.1182606,
+    "derived_schema": "m3_02b.observation/2",
+    "evidence_git_sha": "735518e45d279c65af60cd607228da1f522a237a",
+    "evidence_report": "artifacts/vln_m3/m3_02b_observation_contract/execution_report.json",
+    "evidence_report_git_sha": "a6fc6fe87fa1608a29bc7e96b8d78dfaaf044a65",
+    "evidence_static_root": "artifacts/vln_m3/m3_02b_observation_contract/run/static",
+    "loaded_raw_frame_path": "/home/zjf/workspace/dimos_ws-m3-02c-r2/artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000002.rgb",
+    "manifest_sha256": "7dde1d082ce97a675af08bc5f8823b5c2e42ccfbf343f3a231b6bcb437882de9",
+    "replay_clock": {
+     "clock_domain": "replay",
+     "derived_from_original": true,
+     "now_monotonic_ns": 224649546384761,
+     "now_monotonic_source": "source receipt_monotonic_ns + 1,000,000 ns",
+     "now_wall_s": 1796313148.1194212,
+     "now_wall_source": "source capture_wall_time_s + 0.01 s",
+     "uses_current_time": false
+    },
+    "source_armed_run_generation": 0,
+    "source_armed_run_id": null,
+    "source_capture_identity": {
+     "capture_sim_time_s": 0.1699999962002039,
+     "capture_wall_time_s": 1796313148.1094213,
+     "observation_seq": 2,
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1
+    },
+    "source_capture_seq": null,
+    "source_capture_seq_source": "unavailable_on_wire",
+    "source_capture_time_source": "server_observation_wall_time_s(native_camera_capture)",
+    "source_client_publish_wall_time_s": 1796313148.118294,
+    "source_envelope_id": "3b42b6f512e805478da181e8553b6014aaa15837de2e41cf01740b62714aa5be",
+    "source_image_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+    "source_publish_time_source": "unavailable_on_wire",
+    "source_raw_frame_path": "artifacts/vln_m3/m3_02b_observation_contract/run/static/client/frames/frame_000002.rgb",
+    "source_raw_frame_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+    "source_receipt_monotonic_ns": 224649545384761,
+    "source_receipt_wall_time_s": 1796313148.1182606,
+    "source_schema": "m3_02b.observation/1",
+    "source_server_publish_wall_time_s": null
+   },
+   "policy_result": {
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "attempted_observation_id": null,
+    "error_detail": null,
+    "finish_reason": "stop",
+    "image": {
+     "input_height": 240,
+     "input_width": 320,
+     "jpeg_bytes": 7082,
+     "jpeg_sha256": "9c43fb8ae449977d02aa20450e00efe586784ad50434eeb6224df21307afc391",
+     "max_pixels": 80000,
+     "original_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+     "processed_height": 240,
+     "processed_width": 320
+    },
+    "inference_latency_ms": 876.4502329868264,
+    "model": {
+     "checkpoint_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+     "endpoint": "http://localhost:8003/v1",
+     "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+     "revision": "160987313e3e869705f42400d1b8f28177044518",
+     "served_model": "activevln"
+    },
+    "observation": {
+     "armed_run_generation": 0,
+     "armed_run_id": null,
+     "calibration": {
+      "D": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "K": [
+       274.8747253417969,
+       0.0,
+       160.0,
+       0.0,
+       274.8747253417969,
+       120.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "P": [
+       274.8747253417969,
+       0.0,
+       160.0,
+       0.0,
+       0.0,
+       274.8747253417969,
+       120.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0
+      ],
+      "R": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "distortion_model": "plumb_bob",
+      "height": 240,
+      "width": 320
+     },
+     "capture_id": "470a4344cdde4a4f9286c397c0d12613:1:1796313148.109421:0.169999996",
+     "capture_sim_time_s": 0.1699999962002039,
+     "capture_wall_time_s": 1796313148.1094213,
+     "envelope_id": "1998d47bde4f189eee3111a8fd9ba1f4f9ada1b184332356f2a1c3f4e1e405f9",
+     "image_sha256": "0db8abe1b3f1f0af6f15c2353ff1131fbc940512331bcab7e60f1c3ba8af110d",
+     "observation_seq": 2,
+     "pose": {
+      "child_frame_id": "base_link",
+      "frame_id": "odom",
+      "orientation": [
+       0.005003687925636768,
+       0.004671947099268436,
+       -0.0030885525047779083,
+       0.9999718070030212
+      ],
+      "position": [
+       -0.004162155091762543,
+       0.001293222769163549,
+       0.3392719626426697
+      ],
+      "sim_time_s": 0.1699999962002039
+     },
+     "server_id": "470a4344cdde4a4f9286c397c0d12613",
+     "session_epoch": 1,
+     "tf": [
+      {
+       "child_frame_id": "base_link",
+       "frame_id": "odom",
+       "rotation": [
+        0.005003687925636768,
+        0.004671947099268436,
+        -0.0030885525047779083,
+        0.9999718070030212
+       ],
+       "translation": [
+        -0.004162155091762543,
+        0.001293222769163549,
+        0.3392719626426697
+       ],
+       "ts": 0.1699999962002039
+      },
+      {
+       "child_frame_id": "front_camera_optical",
+       "frame_id": "base_link",
+       "rotation": [
+        -0.5,
+        0.5,
+        -0.5,
+        0.5
+       ],
+       "translation": [
+        0.30000001192092896,
+        0.0,
+        0.09999999403953552
+       ],
+       "ts": 0.1699999962002039
+      }
+     ]
+    },
+    "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+    "reason": null,
+    "request": {
+     "max_completion_tokens": 512,
+     "max_pixels": 80000,
+     "max_retries": 0,
+     "metadata_timeout_s": 15.0,
+     "model": "activevln",
+     "request_timeout_s": 120.0,
+     "temperature": 0.2,
+     "top_p": 0.8
+    },
+    "response_id": "chatcmpl-8d43dce428bc684e",
+    "run_id": "7c5d79f9-bbdd-4d55-8a0e-ff73861e9c3d",
+    "status": "OK",
+    "terminal": false,
+    "terminal_intent": "CONTINUE",
+    "turn_id": 1,
+    "usage": {
+     "completion_tokens": 21,
+     "prompt_tokens": 296,
+     "total_tokens": 317
+    }
+   },
+   "reason": null,
+   "request_config": {
+    "base_url": "http://localhost:8003/v1",
+    "max_completion_tokens": 512,
+    "max_pixels": 80000,
+    "model": "activevln",
+    "request_timeout_s": 120.0,
+    "temperature": 0.2,
+    "top_p": 0.8
+   },
+   "request_phase": "RESPONSE_RECEIVED",
+   "response_parsed": true,
+   "response_received": true,
+   "result_status": "OK",
+   "service_preflight_model_list_passed": true,
+   "service_preflight_passed": true,
+   "status": "INFERENCE_COMPLETED",
+   "strict_actions_parsed": true
+  }
+ ],
+ "code_state": {
+  "branch": "task/m3-02c-rework-02-c03-runner-gate",
+  "git_sha": "1c48e500063059b78bb1fd13878f1efffdfc07cc",
+  "worktree_clean": true
+ },
+ "completed_cases": 3,
+ "gpu_uuids": [
+  "GPU-90119126-a468-d681-b47b-0c74d08a8228"
+ ],
+ "ledger_claim": {
+  "authorization_id": "42d65e86-8cfe-4f90-8169-15e97af0b27f",
+  "authorization_sha256": "f9dfa6459bcfefaf2f064d620b9d40bf736442a9aa28aef49172ba27d6de18e6",
+  "claimed_at": "2026-12-05T00:01:21.705653+00:00",
+  "code_git_sha": "1c48e500063059b78bb1fd13878f1efffdfc07cc",
+  "pid": 2483090,
+  "run_instance_id": "dc6dbf60-4b38-4dfc-bdfc-34a5dc65e7ed",
+  "scope_sha256": "134dafcb84087413b260529de5e5ffd4774472b611863752534e4320c8c17caf"
+ },
+ "manifest_sha256": "7dde1d082ce97a675af08bc5f8823b5c2e42ccfbf343f3a231b6bcb437882de9",
+ "mode": "execute",
+ "model_identity_sha256": "5e8af008aabebb119e95d1a26d3096dc2a4a3bfe7e7f31b0900c1db22ca0f814",
+ "model_integrity": {
+  "checks": {
+   "file_set": true,
+   "hashes": true
+  },
+  "files": 16,
+  "status": "PASS"
+ },
+ "operator": "zjf",
+ "preflight": {
+  "api": {
+   "models": [
+    "activevln"
+   ],
+   "served_model": "activevln"
+  },
+  "checks": {
+   "api_model_list": true,
+   "authorized_gpus_present": true,
+   "endpoint_local": true,
+   "executable_match": true,
+   "host_arg": true,
+   "listener_found": true,
+   "listener_loopback": true,
+   "listener_single_pid": true,
+   "model_path": true,
+   "port_arg": true,
+   "process_selected": true,
+   "served_model_arg": true,
+   "service_gpu_authorized": true,
+   "vllm_entrypoint": true
+  },
+  "endpoint": "http://localhost:8003/v1",
+  "gpu": {
+   "authorized_gpu_uuids": [
+    "GPU-90119126-a468-d681-b47b-0c74d08a8228"
+   ],
+   "compute_apps": [
+    {
+     "gpu_uuid": "GPU-385e423e-a034-380d-6865-17c838836b06",
+     "pid": 21837,
+     "used_memory_mib": 392
+    },
+    {
+     "gpu_uuid": "GPU-385e423e-a034-380d-6865-17c838836b06",
+     "pid": 3360794,
+     "used_memory_mib": 5763
+    },
+    {
+     "gpu_uuid": "GPU-90119126-a468-d681-b47b-0c74d08a8228",
+     "pid": 2476445,
+     "used_memory_mib": 41462
+    }
+   ],
+   "inventory": [
+    {
+     "index": 0,
+     "memory_total_mib": 49140,
+     "memory_used_mib": 6233,
+     "name": "NVIDIA GeForce RTX 4090",
+     "uuid": "GPU-385e423e-a034-380d-6865-17c838836b06"
+    },
+    {
+     "index": 1,
+     "memory_total_mib": 49140,
+     "memory_used_mib": 41472,
+     "name": "NVIDIA GeForce RTX 4090",
+     "uuid": "GPU-90119126-a468-d681-b47b-0c74d08a8228"
+    }
+   ],
+   "service_apps": [
+    {
+     "gpu_uuid": "GPU-90119126-a468-d681-b47b-0c74d08a8228",
+     "pid": 2476445,
+     "used_memory_mib": 41462
+    }
+   ],
+   "service_gpu_uuids": [
+    "GPU-90119126-a468-d681-b47b-0c74d08a8228"
+   ]
+  },
+  "listeners": [
+   {
+    "address": "127.0.0.1",
+    "family": "ipv4",
+    "inode": "37064721",
+    "pid": 2474857,
+    "port": 8003
+   }
+  ],
+  "reasons": [],
+  "service": {
+   "cmdline": [
+    "/home/zjf/workspace/dimos_ws/activevln-serve/bin/python",
+    "-m",
+    "vllm.entrypoints.openai.api_server",
+    "--model",
+    "/home/zjf/workspace/dimos_ws/activevln-model",
+    "--served-model-name",
+    "activevln",
+    "--trust-remote-code",
+    "--limit-mm-per-prompt",
+    "{\"image\": 200, \"video\": 0}",
+    "--mm-processor-kwargs",
+    "{\"max_pixels\": 80000}",
+    "--max-model-len",
+    "32768",
+    "--enable-prefix-caching",
+    "--enforce-eager",
+    "--gpu-memory-utilization",
+    "0.85",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8003"
+   ],
+   "cwd": "/home/zjf/workspace/dimos_ws/dimos",
+   "executable": "/home/zjf/miniforge3/bin/python3.12",
+   "model_arg": "/home/zjf/workspace/dimos_ws/activevln-model",
+   "model_root_resolved": "/home/zjf/.cache/huggingface/hub/models--Arvil--Qwen2.5-VL-3B_rl_r2r_4000/snapshots/160987313e3e869705f42400d1b8f28177044518",
+   "pid": 2474857
+  },
+  "status": "PASS"
+ },
+ "real_requests_made": 3,
+ "records_path": "/home/zjf/workspace/dimos_ws_readiness/c03_run_20261205/inference_records.jsonl",
+ "responses_received": 3,
+ "rights_position_sha256": "c9f44cf6d39ab939e43b0fd757b230f930f70c8b9e86f74d47573586cd26b813",
+ "status": "COMPLETED",
+ "task": "M3-02C"
+}

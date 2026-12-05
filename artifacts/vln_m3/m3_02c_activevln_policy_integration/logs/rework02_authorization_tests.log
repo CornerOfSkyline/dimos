@@ -1,0 +1,32 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3876489 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws-m3-02c-r2/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 49 items / 21 deselected / 28 selected
+
+dimos/navigation/experimental/active_vln/test_c03_runner_gate.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 25%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                    [100%][0m
+
+============================= slowest 10 durations =============================
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_schema_rejects_bad_documents[<lambda>1]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-manifest]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-request config]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-identity]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_failure_constructs_no_client
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-rights]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-cases0]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-cases2]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_binding_rejects_mismatch[<lambda>-cases1]
+0.01s call     dimos/navigation/experimental/active_vln/test_c03_runner_gate.py::test_authorization_rejects_code_identity[code_state1-worktree]
+[32m====================== [32m[1m28 passed[0m, [33m21 deselected[0m[32m in 1.06s[0m[32m =======================[0m
+
+[rework02] command: pytest test_c03_runner_gate.py -q -k 'authorization or template or schema or unpinned or missing_authorization'
+[rework02] exit_code=0
