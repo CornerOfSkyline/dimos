@@ -31,7 +31,7 @@ and `A_ROOT_CAUSE.json`. P1 was **not re-run**.
 - TURN_LEFT / TURN_RIGHT: pure `angular.z`; `linear.x=linear.y=0`.
 - STOP: zero twist.
 - All commands are pre-validated against `MAX_ABS_VEL=0.5` and the
-  single-axis contract. `max_v=0.25`, `max_w=0.5`; the protocol is never
+  single-axis contract. `max_v=0.25`, `max_w=0.25`; the protocol is never
   widened.
 - Wall clock: bounded per-action safety deadline. Simulation clock (from the
   live connection status) drives progress/stuck decisions. Control update is

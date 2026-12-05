@@ -88,7 +88,7 @@ class IsaacMotionConfig:
     """
 
     max_v: float = 0.25
-    max_w: float = 0.5
+    max_w: float = 0.25
     kp_trans: float = 2.0
     kp_yaw: float = 2.0
     min_v: float = 0.20
