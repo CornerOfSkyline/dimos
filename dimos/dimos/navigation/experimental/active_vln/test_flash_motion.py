@@ -449,3 +449,17 @@ class TestChunkAndPhysicalExecutor:
         ).execute(plan, deadline_monotonic=-1.0)
         assert result.status == "TIMEOUT"
         assert world.commands[-1] == (0.0, 0.0)
+
+
+def test_usd_occupancy_map_uses_full_sweep_contract() -> None:
+    from dimos.simulation.isaac_go2.usd_collision import USDOccupancyMap
+
+    obs = np.zeros((100, 100), dtype=np.uint8)
+    support = np.ones((100, 100), dtype=np.uint8)
+    obs[50, 50] = 1
+    grid = USDOccupancyMap(obs, support, (-2.5, -2.5), 0.05,
+                           (-0.15, 0.15, -0.15, 0.15))
+    assert grid.pose_reason(1.0, 0.0, 0.0) is None
+    assert grid.swept_reason((1.0, 0.0), (-1.0, 0.0), 0.0, 0.0) == \
+        "occupied_footprint"
+    assert grid.pose_reason(10.0, 0.0, 0.0) == "map_out_of_bounds"

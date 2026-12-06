@@ -5,7 +5,7 @@
 - VLN frozen baseline: `708129a291225195f2596483a278020e79ef0580`
 - Original stacked PR: #32 (not merged, not rewritten)
 - M3-04A draft PR: #33 (stacked on PR #32 head; not merged)
-- Status: **OFFLINE CORE IMPLEMENTED / LIVE B/D/E NOT RUN**
+- Status: **OFFLINE CORE IMPLEMENTED / LIVE B BLOCKED BY ISAAC GPU/CAMERA STARTUP / D/E NOT RUN**
 - No ActiveVLN model call, no real robot, no PPO training, no default
   real-robot path change, no V2/RLinf integration, no merge.
 
@@ -49,10 +49,29 @@ Implemented in `dimos/navigation/experimental/active_vln/flash_motion.py`:
 - `ExecutionMode.FLASH_REFERENCE` is isolated by construction; the executor
   rejects `PHYSICAL_*` modes.
 
-The live Isaac reference surface (same M3-03 room, actual Go2 geometry,
-front-camera mount, 320×240 RGB, FOV and initial pose) is **not launched** in
-this round. It requires operator-approved GPU run time and the two-task
-model-call budget. No fixture image is used as a live observation.
+### Live attempt result (2026-12-06)
+
+The reference surface code was started but no reference socket was created in
+any attempt:
+
+- GPU 0 (`CUDA_VISIBLE_DEVICES=0`): the new app stalls in scene setup with the
+  pre-existing cockpit Isaac Server PID `3360794` left untouched. Logs:
+  `artifacts/vln_m3/m3_04a_live/flash_server*.log`.
+- GPU 1 (`CUDA_VISIBLE_DEVICES=1 --device cuda:0`): the app reaches scene
+  creation but the camera/RTX initialization does not produce a socket; the
+  ActiveVLN VLLM process on GPU 1 was not stopped. A first attempt with
+  `--device cuda:1` failed with `cudaErrorInvalidDevice`; logs preserved in
+  `flash_server_gpu1*.log`.
+- The reference mode initially exposed an absent `demo_camera` entity; that
+  was fixed, but the remaining GPU/camera startup block is environmental, not
+  an action or collision result. No model request was made.
+
+Therefore `KINEMATIC_REFERENCE_GOAL_REACHED`,
+`KINEMATIC_REFERENCE_MODEL_STOP`, and
+`KINEMATIC_REFERENCE_NAVIGATION_SUCCESS` are all **NOT_RUN**; no
+`physical_success=true` claim exists. B/D/E live remain blocked until a clean
+Isaac camera-capable GPU/window is available; the existing services must not
+be stopped without operator action.
 
 ## C — action chunk compiler, capability profile, planner, tracker
 

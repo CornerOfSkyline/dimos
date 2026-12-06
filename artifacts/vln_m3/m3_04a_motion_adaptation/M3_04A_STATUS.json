@@ -2,7 +2,7 @@
  "task": "M3-04A-VLN-MOTION-ADAPTATION",
  "base_head": "7b4cdf674aef11279ef57ea15581e4357e3b1007",
  "vln_frozen_head": "708129a291225195f2596483a278020e79ef0580",
- "status": "OFFLINE_CORE_IMPLEMENTED_LIVE_NOT_RUN",
+ "status": "OFFLINE_CORE_IMPLEMENTED_LIVE_B_BLOCKED_GPU_CAMERA",
  "live_model_calls": 0,
  "live_sim_trials": 0,
  "source_verification": {
@@ -25,7 +25,7 @@
  },
  "statuses": {
   "A_reference_review": "COMPLETE",
-  "B_flash_reference": "OFFLINE_IMPLEMENTED_LIVE_NOT_RUN",
+  "B_flash_reference": "BLOCKED_LIVE_GPU_CAMERA_STARTUP",
   "C_compiler_planner_tracker": "OFFLINE_IMPLEMENTED",
   "D_fixed_motion_trials": "NOT_RUN",
   "E_continuous_activevln": "NOT_RUN",
@@ -48,8 +48,17 @@
   "status": "success"
  },
  "tests": {
-  "flash_motion": 32,
+  "flash_motion": 33,
   "active_vln_total": 234
  },
- "head": "eb133408679a258363176c15921ee7a051eeaf7a"
+ "head": "eb133408679a258363176c15921ee7a051eeaf7a",
+ "live_attempt": {
+  "status": "BLOCKED",
+  "model_calls": 0,
+  "reference_socket_created": false,
+  "reason": "Isaac reference app scene/camera setup stalls on both available GPUs; existing services untouched",
+  "logs": [
+   "artifacts/vln_m3/m3_04a_live/flash_server*.log"
+  ]
+ }
 }
