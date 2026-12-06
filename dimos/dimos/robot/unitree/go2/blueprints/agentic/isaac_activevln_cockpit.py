@@ -48,4 +48,4 @@ isaac_activevln_cockpit = autoconnect(
     _skill,
     McpServer.blueprint(),
     cockpit(layout=Video("color_image", title="Isaac Go2 front camera")),
-).global_config(robot_model="unitree_go2")
+).global_config(robot_model="unitree_go2", n_workers=8)

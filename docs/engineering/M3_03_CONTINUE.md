@@ -111,7 +111,10 @@ timed out after 120.0 seconds
 
 The failure is in `ModuleCoordinator._connect_streams` during
 `ModuleCoordinator.build`, after the worker modules are created and before
-the cockpit is served. The previously running cockpit at
+the cockpit is served.  The blueprint previously inherited the global
+default `n_workers=2` while it has four process modules; it now requests
+`n_workers=8`.  That mismatch is a plausible but unverified cause; no live
+cockpit retry was performed in this continuation. The previously running cockpit at
 `https://172.23.53.132:7780` (robot `zjf-4090`) was not modified. Therefore
 there is **no live MCP/Agent task creation, status, live image, decision,
 motion, user-stop or measured-stop evidence** for this continuation. The CLI
