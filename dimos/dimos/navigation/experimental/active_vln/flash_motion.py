@@ -592,7 +592,14 @@ class FlashReferenceExecutor:
                         result.failure_reason = "reference capture was not rendered"
                         result.outcome_reason = "capture_missing"
                         return result
-                    self._last_capture_id = str(capture["capture_id"])
+                    capture_id = str(capture["capture_id"])
+                    if capture_id == self._last_capture_id:
+                        result.status = ExecutionStatus.EXECUTION_ERROR
+                        result.failure_reason = (
+                            "stopped reference capture ID did not change")
+                        result.outcome_reason = "stale_capture"
+                        return result
+                    self._last_capture_id = capture_id
                     result.status = ExecutionStatus.COMPLETED
                     result.outcome_reason = "stop_reference"
                     result.end_pose = start.as_dict()
