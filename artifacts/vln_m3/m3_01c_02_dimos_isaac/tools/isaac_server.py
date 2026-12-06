@@ -203,6 +203,8 @@ def parse_args():
     parser.add_argument("--endpoint", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--allow-run", default="r1")
+    parser.add_argument("--allow-combined-axis", action="store_true",
+                        default=False)
     from isaaclab.app import AppLauncher
 
     AppLauncher.add_app_launcher_args(parser)
@@ -462,7 +464,8 @@ def main() -> int:
     core = IsaacGo2ServerCore(
         backend, rgb_mode=backend.rgb_mode(),
         authority=FixtureRunAuthority((args.allow_run,)),
-        observation_freshness_s=0.5, backend_timeout_s=0.5)
+        observation_freshness_s=0.5, backend_timeout_s=0.5,
+        allow_combined_axis=args.allow_combined_axis)
     observations: list[dict] = []
     _original_observation = core.observation
 
@@ -492,6 +495,7 @@ def main() -> int:
             "seed": 42,
             "device": args.device,
             "protocol_version": protocol.PROTOCOL_VERSION,
+            "allow_combined_axis": bool(args.allow_combined_axis),
             "front_camera": {
                 "prim_path": "{ENV_REGEX_NS}/Robot/base/front_camera",
                 "mount_pos_ros": list(FRONT_CAMERA_POS),

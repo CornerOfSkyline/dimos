@@ -207,9 +207,12 @@ def _env_for_native(heading: bool = False) -> Any:
     # Use the verified local copy of the official Go2 USD layers.  This is
     # byte-identical to the pinned NVIDIA asset and avoids a network resolver
     # wait during a bounded run.
-    local_asset = (Path(__file__).resolve().parents[2] /
+    asset_override = os.environ.get("M3C_ASSET_PATH")
+    local_asset = (Path(asset_override) if asset_override else
+                   Path(__file__).resolve().parents[2] /
                    "m3_03_vln_navigation/simple2/server/assets/go2/go2.usd")
-    if local_asset.is_file():
+    if local_asset.is_file() and os.environ.get(
+            "M3C_REMOTE_ASSET") != "1":
         cfg.scene.robot.spawn = cfg.scene.robot.spawn.replace(
             usd_path=str(local_asset))
     cfg.seed = 42
@@ -287,7 +290,9 @@ def _run_native(group: str, policy_path: Path, out: Path,
     app_launcher = AppLauncher(args)
     simulation_app = app_launcher.app
     try:
+        print("[B] building native env", flush=True)
         env = _env_for_native()
+        print("[B] native env ready", flush=True)
         robot = env.scene["robot"]
         command_term = env.command_manager.get_term("base_velocity")
         action_term = env.action_manager.get_term("joint_pos")
@@ -708,15 +713,17 @@ def _run_backend(policy_path: Path, out: Path,
     import torch
     from isaaclab.app import AppLauncher
 
+    app_launcher = AppLauncher(args)
+    simulation_app = app_launcher.app
+
+    # Import DimOS server/backend only after Kit is alive; importing runtime
+    # modules before AppLauncher can stall native scene initialization.
     from dimos.simulation.isaac_go2.native_backend import NativeIsaacBackend
     from dimos.simulation.isaac_go2.server import (
         FixtureRunAuthority,
         IsaacGo2Server,
         IsaacGo2ServerCore,
     )
-
-    app_launcher = AppLauncher(args)
-    simulation_app = app_launcher.app
     endpoint = f"unix:///tmp/m3c_b_{os.getpid()}.sock"
     client = None
     server = None
@@ -732,15 +739,33 @@ def _run_backend(policy_path: Path, out: Path,
             env, policy, command_term, robot, _NullCamera(),
             rgb_width=320, rgb_height=240, device=args.device)
         backend.reset()
+        print("[B] native backend reset", flush=True)
         run_id = "m3c-b"
         core = IsaacGo2ServerCore(
             backend, rgb_mode=backend.rgb_mode(),
             authority=FixtureRunAuthority((run_id,)),
             observation_freshness_s=0.5, backend_timeout_s=0.5,
             allow_combined_axis=True)
+        print("[B] server core ready", flush=True)
+        original_advance = core.advance_simulation
+
+        def logged_advance(dt: float) -> float:
+            try:
+                value = original_advance(dt)
+            except Exception as exc:
+                print(f"[B] advance error: {type(exc).__name__}: {exc}",
+                      flush=True)
+                raise
+            if int(value * 50) % 25 == 0:
+                print(f"[B] sim step {value:.3f} faulted="
+                      f"{getattr(backend, 'faulted', None)}", flush=True)
+            return value
+
+        core.advance_simulation = logged_advance  # type: ignore[method-assign]
         server = IsaacGo2Server(endpoint, core, tick_s=0.02,
                                 sim_rate_hz=50, observation_hz=10)
         server.start_background(include_simulation=False)
+        print("[B] server accept thread started", flush=True)
 
         def simulation() -> None:
             backend.bind_owner_thread()
@@ -749,18 +774,28 @@ def _run_backend(policy_path: Path, out: Path,
         sim_thread = threading.Thread(target=simulation, daemon=True,
                                       name="m3c-b-native-sim")
         sim_thread.start()
+        print("[B] simulation thread started", flush=True)
         socket_path = Path(endpoint[len("unix://"):])
         ready_deadline = time.monotonic() + 30.0
         while not socket_path.exists() and time.monotonic() < ready_deadline:
             time.sleep(0.05)
+        print(f"[B] socket exists={socket_path.exists()}", flush=True)
         if not socket_path.exists():
             raise RuntimeError("B server socket was not created")
 
         client = _BProtocolClient(endpoint)
+        print("[B] client created", flush=True)
         client.handshake()
+        print("[B] client handshake complete", flush=True)
         if not client.wait_for_observation(60.0):
-            raise RuntimeError("B client received no observations")
+            raise RuntimeError(
+                f"B client received no observations; server_fatal="
+                f"{server.fatal_error!r} backend_fault="
+                f"{getattr(backend, 'faulted', None)!r} "
+                f"backend_error={getattr(backend, 'fault_error', None)!r}")
+        print(f"[B] first observation sim={client.sim_time()}", flush=True)
         client.arm()
+        print("[B] armed", flush=True)
 
         def lease() -> None:
             while not stop_lease.is_set():
@@ -779,10 +814,24 @@ def _run_backend(policy_path: Path, out: Path,
         step_dt = float(env.step_dt)
         for case in CASES:
             settle_start = client.sim_time()
-            while settle_start is None:
+            settle_deadline = time.monotonic() + 15.0
+            while settle_start is None and time.monotonic() < settle_deadline:
                 time.sleep(0.05)
                 settle_start = client.sim_time()
+            if settle_start is None:
+                raise RuntimeError(
+                    "B settle has no sim time; server_fatal="
+                    f"{server.fatal_error!r} client_errors={client.errors!r}")
             while (client.sim_time() or settle_start) - settle_start < args.settle_seconds:
+                if client.errors:
+                    raise RuntimeError(
+                        f"B client error during settle: {client.errors!r}")
+                if time.monotonic() >= settle_deadline:
+                    raise RuntimeError(
+                        "B settle did not advance sim; server_fatal="
+                        f"{server.fatal_error!r} backend_fault="
+                        f"{getattr(backend, 'faulted', None)!r} "
+                        f"backend_error={getattr(backend, 'fault_error', None)!r}")
                 client.send_velocity(0.0, 0.0, 0.0)
                 time.sleep(0.02)
             start_sim = client.sim_time()
