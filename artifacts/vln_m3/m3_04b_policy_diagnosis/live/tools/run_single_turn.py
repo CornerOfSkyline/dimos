@@ -47,6 +47,11 @@ OFFICIAL_PROMPT = (
     "Instruction: {}Decide your next action. "
     "You can take up to 3 actions at a time, separated by ','. "
 )
+SINGLE_ACTION_PROMPT = (
+    "Instruction: {instruction}\n"
+    "Decide your next action. "
+    "Output exactly one action from the available action space."
+)
 FACTOR = 28
 OFFICIAL_MAX_PIXELS = 76800
 OFFICIAL_MIN_PIXELS = 4 * 28 * 28
@@ -276,6 +281,9 @@ def main() -> int:
         elif case["prompt"] == "official":
             system, prompt = OFFICIAL_SYSTEM, OFFICIAL_PROMPT.format(
                 case["instruction"])
+        elif case["prompt"] == "single_action":
+            system, prompt = DIMOS_SYSTEM, SINGLE_ACTION_PROMPT.format(
+                instruction=case["instruction"])
         else:
             raise SystemExit(f"unknown prompt {case['prompt']}")
         messages = [
