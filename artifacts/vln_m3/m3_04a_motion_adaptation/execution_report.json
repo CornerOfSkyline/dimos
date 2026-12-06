@@ -197,33 +197,57 @@
    {
     "run_id": "m3-04a-flash-orange-1",
     "instruction": "Walk to the orange box and stop.",
-    "target": [1.5, 0.45],
+    "target": [
+     1.5,
+     0.45
+    ],
     "calls": 12,
     "terminal": "TURN_BUDGET_EXHAUSTED",
     "final_distance_m": 1.0892,
     "goal_reached": false,
     "model_stop": false,
     "actions": 36,
-    "actions_by_type": {"forward": 12, "left": 6, "right": 18, "stop": 0},
+    "actions_by_type": {
+     "forward": 12,
+     "left": 6,
+     "right": 18,
+     "stop": 0
+    },
     "blocked": 0,
     "path_m": 3.0,
-    "final_pose": {"x": 0.670085, "y": -0.255352, "yaw_deg": -135.0},
+    "final_pose": {
+     "x": 0.670085,
+     "y": -0.255352,
+     "yaw_deg": -135.0
+    },
     "record": "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/run_record.json"
    },
    {
     "run_id": "m3-04a-flash-blue-1",
     "instruction": "Walk to the blue marker and stop.",
-    "target": [3.8, 0.0],
+    "target": [
+     3.8,
+     0.0
+    ],
     "calls": 12,
     "terminal": "TURN_BUDGET_EXHAUSTED",
     "final_distance_m": 4.1168,
     "goal_reached": false,
     "model_stop": false,
     "actions": 36,
-    "actions_by_type": {"forward": 12, "left": 9, "right": 15, "stop": 0},
+    "actions_by_type": {
+     "forward": 12,
+     "left": 9,
+     "right": 15,
+     "stop": 0
+    },
     "blocked": 0,
     "path_m": 3.0,
-    "final_pose": {"x": -0.054062, "y": 1.447189, "yaw_deg": 15.0},
+    "final_pose": {
+     "x": -0.054062,
+     "y": 1.447189,
+     "yaw_deg": 15.0
+    },
     "record": "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/run_record.json"
    }
   ],
@@ -231,12 +255,21 @@
  },
  "artifacts": [
   "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/run_record.json",
-  "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/frames",
+  "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/frames/*.jpg",
   "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/run_record.json",
-  "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames",
-  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a",
-  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b",
-  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c",
+  "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.json",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.jsonl",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.png",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.json",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.jsonl",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.png",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.json",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.jsonl",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.png",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.jpg",
   "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a.log",
   "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b.log",
   "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c.log",
