@@ -3,7 +3,8 @@
 - Branch: `task/m3-04a-vln-motion-adaptation`
 - Base: `7b4cdf674aef11279ef57ea15581e4357e3b1007`
 - VLN frozen baseline: `708129a291225195f2596483a278020e79ef0580`
-- PR: #32 (stacked base; not merged, not rewritten)
+- Original stacked PR: #32 (not merged, not rewritten)
+- M3-04A draft PR: #33 (stacked on PR #32 head; not merged)
 - Status: **OFFLINE CORE IMPLEMENTED / LIVE B/D/E NOT RUN**
 - No ActiveVLN model call, no real robot, no PPO training, no default
   real-robot path change, no V2/RLinf integration, no merge.
@@ -106,8 +107,8 @@ Offline only, no GPU/model:
   merging, pure-turn semantics, translation/rotation sweep, obstacle/unknown/
   out-of-bounds rejection, reference capture identity, mode isolation,
   tracker caps/combined/deadline/stop, physical tracker zero on stop).
-- Combined related suite: **63 passed** (`test_flash_motion` + existing
-  ActiveVLN loop/micro/arc tests).
+- Full ActiveVLN suite: **234 passed**.
+- PR #33 CI `agent-check`: **success** (run 47610429226).
 - Ruff: clean.
 
 ## Evidence
