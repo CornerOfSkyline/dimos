@@ -1,0 +1,44 @@
+{
+ "task": "M3-04A-VLN-MOTION-ADAPTATION",
+ "base_head": "7b4cdf674aef11279ef57ea15581e4357e3b1007",
+ "vln_frozen_head": "708129a291225195f2596483a278020e79ef0580",
+ "status": "OFFLINE_CORE_IMPLEMENTED_LIVE_NOT_RUN",
+ "live_model_calls": 0,
+ "live_sim_trials": 0,
+ "source_verification": {
+  "RLinf_VLNVerse_ActiveVLN": "652eaef044700e1dff66b247afae20fa1fc905ed",
+  "StreamVLN": "e48f6ff7e9201d93aae003e8f64b04c00cec13bc",
+  "NaVILA-Bench": "e9d2db12ce5788c0f987d734c0094100b6bc0d3a",
+  "InternNav": "7a5c62400ac45b313d9b709c740b64191556a242"
+ },
+ "implementation": {
+  "module": "dimos/dimos/navigation/experimental/active_vln/flash_motion.py",
+  "tests": "dimos/dimos/navigation/experimental/active_vln/test_flash_motion.py",
+  "test_count": 32,
+  "modes": [
+   "FLASH_REFERENCE",
+   "PHYSICAL_PRIMITIVE",
+   "PHYSICAL_TRAJECTORY"
+  ],
+  "reference_live_isaac_surface": false,
+  "physical_trajectory_uses_existing_command_path": true
+ },
+ "statuses": {
+  "A_reference_review": "COMPLETE",
+  "B_flash_reference": "OFFLINE_IMPLEMENTED_LIVE_NOT_RUN",
+  "C_compiler_planner_tracker": "OFFLINE_IMPLEMENTED",
+  "D_fixed_motion_trials": "NOT_RUN",
+  "E_continuous_activevln": "NOT_RUN",
+  "F_controller_decision": "PENDING"
+ },
+ "budgets_requested": {
+  "B_flash_model_calls_max": 24,
+  "D_sim_trials_max": 10,
+  "E_model_calls_max": 12,
+  "success_distance_m": 0.75
+ },
+ "no_training": true,
+ "no_real_robot": true,
+ "no_default_path_change": true,
+ "no_merge": true
+}
