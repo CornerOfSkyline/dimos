@@ -415,10 +415,6 @@ def main() -> int:
     cfg = UnitreeGo2FlatEnvCfg_PLAY()
     cfg.seed = 42
     cfg.scene = RoomSceneCfg(num_envs=1, env_spacing=2.5)
-    if getattr(args, "reference_mode", False):
-        # Reference-only runs need the physical front camera only; the
-        # third-person demo camera adds a second RTX render product.
-        cfg.scene.demo_camera = None
     robot_cfg = UNITREE_GO2_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
     if local_asset is not None:
         robot_cfg.spawn = UNITREE_GO2_CFG.spawn.replace(
