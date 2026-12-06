@@ -436,7 +436,6 @@ def main() -> int:
     parser.add_argument("--policy", required=True,
                         help="TorchScript policy for A/B; ONNX for C")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--wall-timeout-s", type=float, default=90.0)
     parser.add_argument("--settle-seconds", type=float, default=1.0)
     from isaaclab.app import AppLauncher

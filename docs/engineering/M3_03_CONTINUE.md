@@ -133,6 +133,17 @@ authorization.
 Collision status remains `COLLISION_FREE: UNVERIFIED`; there is no new
 collision evidence.
 
+## Priority change (2026-12-06)
+
+The operator has reprioritized the work to independent Go2 controller
+validation and selection.  The ActiveVLN results above are frozen; no further
+navigation trial is being run.  The new task is documented in
+`M3_03C_GO2_CONTROLLER_SELECTION.md`: full actor-observation/config audit,
+official Unitree controller survey, and a frozen A/B/C fixed-command matrix.
+That matrix has not been run and still requires operator authorization.  The
+existing MuJoCo Go2 path was found to be a Go1 policy and is not a Go2
+candidate.
+
 ## Operator authorization required before any live work
 
 Proposed bounded budget (for approval; not yet consumed):
