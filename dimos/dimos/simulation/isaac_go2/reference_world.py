@@ -38,6 +38,24 @@ import numpy as np
 from dimos.simulation.isaac_go2 import protocol
 from dimos.simulation.isaac_go2.usd_collision import USDOccupancyMap
 
+#: Known room markers used only for diagnostic projection/evaluation.  They
+#: are never included in the model prompt or request.
+DIAG_TARGETS: dict[str, tuple[float, float, float]] = {
+    "orange": (1.50, 0.45, 0.50),
+    "red": (3.80, -0.90, 0.50),
+    "blue": (3.80, 0.00, 1.10),
+    "magenta": (3.80, -0.50, 1.30),
+}
+
+
+def _quat_xyzw_matrix(quat: list[float]) -> np.ndarray:
+    x, y, z, w = (float(v) for v in quat)
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ])
+
 FORWARD_CM = (25.0, 50.0, 75.0)
 TURN_DEG = (15.0, 30.0, 45.0)
 
@@ -82,10 +100,11 @@ class ReferenceIsaacWorld:
                          1.0 - 2.0 * (y * y + z * z))
         return float(pos[0]), float(pos[1]), float(pos[2]), yaw
 
-    def _set_pose(self, x: float, y: float, yaw: float) -> None:
+    def _set_pose(self, x: float, y: float, yaw: float,
+                  z: float | None = None) -> None:
         import torch
 
-        z = self.initial_z
+        z = self.initial_z if z is None else float(z)
         quat = (math.cos(yaw / 2.0), 0.0, 0.0, math.sin(yaw / 2.0))
         pose = torch.tensor([[x, y, z, *quat]], dtype=torch.float32,
                             device=self.env.device)
@@ -106,6 +125,135 @@ class ReferenceIsaacWorld:
         except Exception:
             pass
         self._sim_time = float(self.env.sim.current_time)
+
+    def _diagnostic_calibration(self, width: int, height: int, fx: float,
+                                fy: float, cx: float, cy: float
+                                ) -> dict[str, Any]:
+        calibration = protocol.make_calibration(
+            width, height, fx=fx, fy=fy, cx=cx, cy=cy)
+        calibration["K"] = [fx, 0.0, cx, 0.0, fy, cy, 0.0, 0.0, 1.0]
+        calibration["P"] = [fx, 0.0, cx, 0.0, 0.0, fy, cy, 0.0,
+                            0.0, 0.0, 1.0, 0.0]
+        calibration["source"] = "diagnostic_usd_focal_length"
+        return calibration
+
+    def _usd_camera_world(self) -> dict[str, Any]:
+        import omni.usd
+        from pxr import UsdGeom
+
+        stage = omni.usd.get_context().get_stage()
+        prim = stage.GetPrimAtPath(f"{self.robot_path}/base/front_camera")
+        if prim is None or not prim.IsValid():
+            raise RuntimeError("front camera prim missing")
+        cache = UsdGeom.XformCache()
+        transform = cache.GetLocalToWorldTransform(prim)
+        translation = transform.ExtractTranslation()
+        quat = transform.ExtractRotationQuat()
+        return {
+            "translation": [float(translation[0]), float(translation[1]),
+                            float(translation[2])],
+            "rotation_wxyz": [float(quat.GetReal()),
+                              *[float(v) for v in quat.GetImaginary()]],
+            "source": "UsdGeom.XformCache camera prim",
+        }
+
+    def _project_target(self, point: tuple[float, float, float],
+                        fx: float, fy: float, cx: float, cy: float
+                        ) -> dict[str, Any]:
+        if self._mount_tf is None:
+            raise RuntimeError("rigid mount not available")
+        base = self._pose()
+        mount_t = np.asarray(self._mount_tf["translation"], dtype=float)
+        mount_r = _quat_xyzw_matrix(self._mount_tf["rotation"])
+        delta = np.asarray(point, dtype=float) - np.asarray(base[:3],
+                                                            dtype=float)
+        c, s = math.cos(-base[3]), math.sin(-base[3])
+        base_frame = np.array([c * delta[0] - s * delta[1],
+                               s * delta[0] + c * delta[1], delta[2]])
+        optical = mount_r.T @ (base_frame - mount_t)
+        if optical[2] <= 1e-9:
+            return {"u": None, "v": None, "depth_m": float(optical[2]),
+                    "bearing_deg": None, "visible": False}
+        u = fx * optical[0] / optical[2] + cx
+        v = fy * optical[1] / optical[2] + cy
+        width, height = int(self.camera.cfg.width), int(self.camera.cfg.height)
+        return {
+            "u": float(u), "v": float(v),
+            "depth_m": float(optical[2]),
+            "bearing_deg": math.degrees(math.atan2(optical[0], optical[2])),
+            "elevation_deg": math.degrees(math.atan2(optical[1], optical[2])),
+            "visible": bool(0.0 <= u < width and 0.0 <= v < height),
+        }
+
+    def diagnostic_capture(self, *, height_m: float, hfov_deg: float,
+                           yaw_deg: float = 0.0) -> dict[str, Any]:
+        """Render a diagnostic view without executing a robot action.
+
+        The camera focal length and the robot base height are changed only
+        in this reference instance.  The published rigid mount is kept; the
+        raw sensor TF, the USD camera world transform, and the fiducial
+        projection are all returned so the caller can check freshness
+        instead of trusting the pinned mount alone.
+        """
+        with self._lock:
+            if self._mount_tf is None:
+                raise RuntimeError("rigid mount not available")
+            import omni.usd
+            from pxr import UsdGeom
+
+            stage = omni.usd.get_context().get_stage()
+            prim = stage.GetPrimAtPath(
+                f"{self.robot_path}/base/front_camera")
+            if prim is None or not prim.IsValid():
+                raise RuntimeError("front camera prim missing")
+            camera_prim = UsdGeom.Camera(prim)
+            aperture = camera_prim.GetHorizontalApertureAttr().Get()
+            aperture = 20.955 if aperture is None else float(aperture)
+            width = float(self.camera.cfg.width)
+            height = float(self.camera.cfg.height)
+            fx = (width / 2.0) / math.tan(math.radians(hfov_deg) / 2.0)
+            focal = fx / width * aperture
+            camera_prim.GetFocalLengthAttr().Set(focal)
+            mount_z = float(self._mount_tf["translation"][2])
+            base_z = float(height_m) - mount_z
+            self._set_pose(0.0, 0.0, math.radians(float(yaw_deg)),
+                           z=base_z)
+            self.env.sim.render()
+            self.camera.update(self.camera.cfg.update_period,
+                               force_recompute=True)
+            fx = focal / aperture * width
+            fy = fx
+            cx = width / 2.0
+            cy = height / 2.0
+            calibration = self._diagnostic_calibration(
+                int(width), int(height), fx, fy, cx, cy)
+            projections = {
+                name: self._project_target(point, fx, fy, cx, cy)
+                for name, point in DIAG_TARGETS.items()
+            }
+            capture = self.capture(calibration=calibration)
+            diagnostics = {
+                "requested": {
+                    "height_m": float(height_m),
+                    "hfov_deg": float(hfov_deg),
+                    "yaw_deg": float(yaw_deg),
+                },
+                "base_z_m": base_z,
+                "mount_z_m": mount_z,
+                "focal_length_mm": focal,
+                "horizontal_aperture_mm": aperture,
+                "intrinsics": {"fx": fx, "fy": fy, "cx": cx, "cy": cy,
+                               "width": int(width), "height": int(height)},
+                "sensor_tf": self._sensor_relative_tf(),
+                "rigid_tf": self._camera_tf()[0],
+                "usd_camera_world": self._usd_camera_world(),
+                "projections": projections,
+                "render_seq": capture["render_seq"],
+                "render_wall_time_s": capture["render_wall_time_s"],
+                "sim_time_s": capture["sim_time_s"],
+                "sim_time_frozen": True,
+            }
+            return {"capture": capture, "diagnostics": diagnostics}
 
     def reset(self) -> dict[str, Any]:
         with self._lock:
@@ -206,7 +354,8 @@ class ReferenceIsaacWorld:
             "ts": self._sim_time,
         }]
 
-    def capture(self) -> dict[str, Any]:
+    def capture(self, calibration: dict[str, Any] | None = None
+                ) -> dict[str, Any]:
         with self._lock:
             # Pull the camera data after rendering the current pose.  The
             # sensor update in _set_pose happens before its render, so without
@@ -245,7 +394,8 @@ class ReferenceIsaacWorld:
                 "render_seq": self._seq,
                 "render_wall_time_s": now_wall,
                 "sim_time_frozen": True,
-                "calibration": self._camera_calibration(),
+                "calibration": (calibration if calibration is not None
+                                else self._camera_calibration()),
                 "collision_map_ready": self._map is not None,
             }
             self._last_capture = capture
@@ -367,6 +517,21 @@ class ReferenceIsaacWorld:
                                 int(request["action_id"]),
                                 float(request["magnitude"]),
                                 str(request["unit"]))}
+                        elif kind == "diag_capture":
+                            try:
+                                response = {"ok": True,
+                                            **self.diagnostic_capture(
+                                                height_m=float(
+                                                    request["height_m"]),
+                                                hfov_deg=float(
+                                                    request["hfov_deg"]),
+                                                yaw_deg=float(
+                                                    request.get("yaw_deg",
+                                                                0.0)))}
+                            except Exception as exc:
+                                response = {
+                                    "ok": False,
+                                    "error": f"{type(exc).__name__}: {exc}"}
                         elif kind == "close":
                             response = {"ok": True}
                             conn.sendall(
