@@ -160,9 +160,12 @@ def main() -> int:
         served_model=args.model, endpoint=args.base_url,
         checkpoint_manifest_sha256=identity_doc["weights_manifest_sha256"])
     client = ReferenceClient(args.endpoint)
+    # The reference surface is an explicit fixture (backend_kind
+    # "flash_reference"); the M3-02B gate supports fixtures only in the
+    # replay clock domain.  The run record marks this explicitly.
     binder = ObservationBinder(
         ObservationGateConfig(expected_width=320, expected_height=240),
-        clock_domain="live")
+        allow_fixture=True, clock_domain="replay")
     policy = ActiveVlnPolicyAdapter(
         base_url=args.base_url, model=args.model, identity=identity,
         require_verified_identity=True, max_pixels=80000,
@@ -171,6 +174,7 @@ def main() -> int:
     compiler = ActionChunkCompiler()
     record = {
         "task": "M3-04A-LIVE-FLASH", "mode": "FLASH_REFERENCE",
+        "reference_only": True, "observation_domain": "replay_fixture",
         "physical_success": False, "instruction": args.instruction,
         "target": {"x": args.target_x, "y": args.target_y},
         "success_distance_m": args.success_distance,
@@ -205,7 +209,7 @@ def main() -> int:
             result = policy.step_from_binder(
                 binder, envelope_id, now_monotonic_ns=time.monotonic_ns(),
                 now_wall_s=time.time(), current_server_id="m3-flash-ref",
-                current_session_epoch=1, require_live_run=True,
+                current_session_epoch=1, require_live_run=False,
                 current_run_generation=1)
             turn_record = {
                 "turn": turn, "status": result.status,
