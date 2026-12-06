@@ -100,7 +100,8 @@ class ReferenceIsaacWorld:
             self.env.sim.forward()
             self.env.scene.update(self.env.physics_dt)
             self.env.sim.render()
-            self.camera.update(self.env.physics_dt, force_recompute=True)
+            self.camera.update(self.camera.cfg.update_period,
+                               force_recompute=True)
         except Exception:
             pass
         self._sim_time = float(self.env.sim.current_time)
@@ -187,7 +188,8 @@ class ReferenceIsaacWorld:
             # this second render+update the RGB frame is one action stale.
             try:
                 self.env.sim.render()
-                self.camera.update(self.env.physics_dt, force_recompute=True)
+                self.camera.update(self.camera.cfg.update_period,
+                               force_recompute=True)
             except Exception:
                 pass
             output = getattr(getattr(self.camera, "data", None), "output", None)
