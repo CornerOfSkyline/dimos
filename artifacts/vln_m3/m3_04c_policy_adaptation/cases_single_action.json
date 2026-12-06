@@ -1,0 +1,87 @@
+{
+ "task": "M3-04C-SINGLE-ACTION",
+ "frozen": {
+  "max_requests": 4,
+  "request_timeout_s": 120,
+  "deadline_s": 600,
+  "temperature": 0.2,
+  "top_p": 0.8,
+  "max_completion_tokens": 512,
+  "seed": null,
+  "fresh_history_per_case": true,
+  "no_automatic_retry": true,
+  "system_prompt": "current DimOS system prompt",
+  "user_prompt": "Instruction: {instruction}\\nDecide your next action. Output exactly one action from the available action space.",
+  "images": "saved M3-04B-LIVE official-preprocessed inputs; no re-render"
+ },
+ "cases": [
+  {
+   "id": "c_center_blue",
+   "group": "C_color_target",
+   "frame_id": "v1_low_narrow",
+   "baseline_case": "d1_v1_low_narrow",
+   "preprocessing": "official",
+   "prompt": "single_action",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "centred blue marker; multi-action baseline 75 deg",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb"
+  },
+  {
+   "id": "c_left_blue",
+   "group": "C_color_target",
+   "frame_id": "d5_left",
+   "baseline_case": "d5_left",
+   "preprocessing": "official",
+   "prompt": "single_action",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "blue marker on image left (+20 deg); baseline 75 deg left",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_left.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_left.rgb"
+  },
+  {
+   "id": "c_right_blue",
+   "group": "C_color_target",
+   "frame_id": "d5_right",
+   "baseline_case": "d5_right",
+   "preprocessing": "official",
+   "prompt": "single_action",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "blue marker on image right (-20 deg); baseline 75 deg right",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_right.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_right.rgb"
+  },
+  {
+   "id": "c_left_orange",
+   "group": "C_color_target",
+   "frame_id": "v1_low_narrow",
+   "baseline_case": "d4_v1_orange",
+   "preprocessing": "official",
+   "prompt": "single_action",
+   "instruction": "Walk to the orange box and stop.",
+   "target": [
+    1.5,
+    0.45
+   ],
+   "target_name": "orange",
+   "note": "orange box on image left (+16.7 deg); baseline 105 deg left",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb"
+  }
+ ]
+}
