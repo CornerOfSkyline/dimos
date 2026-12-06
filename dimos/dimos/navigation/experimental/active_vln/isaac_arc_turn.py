@@ -66,6 +66,8 @@ class IsaacArcTurnConfig:
     stuck_sim_s: float = 1.5
     turn_segment_deg: float = 15.0
     turn_segment_rest_timeout_s: float = 8.0
+    final_rest_timeout_s: float = 5.0
+    require_rest: bool = True
 
     def validate(self) -> None:
         if not (0.0 < self.forward_v <= 0.20):
@@ -76,6 +78,8 @@ class IsaacArcTurnConfig:
             raise ValueError("arc min_w must be <= max_w")
         if self.control_hz <= 0.0 or self.max_wall_timeout_s <= 0.0:
             raise ValueError("arc timing config must be positive")
+        if self.final_rest_timeout_s <= 0.0:
+            raise ValueError("arc final rest timeout must be positive")
         if self.turn_segment_deg <= 0.0:
             raise ValueError("arc turn segment must be positive")
 
@@ -132,6 +136,11 @@ class IsaacArcTurnExecutor:
         except Exception:
             value = None
         return None if value is None else float(value)
+
+    def _rest_confirmed(self) -> bool:
+        status = self._status()
+        return bool(status is not None
+                    and status.get("last_observed_rest") is True)
 
     def _publish(self, vx: float, wz: float,
                  diagnostics: dict[str, Any]) -> None:
@@ -292,22 +301,43 @@ class IsaacArcTurnExecutor:
             if abs(error) <= self._cfg.done_deg:
                 self._surface.tele_cmd_vel.publish(Twist.zero())
                 if segment_index + 1 >= segment_count:
-                    # Finish by measuring the settled pose; a completed yaw
-                    # must not hide out-of-bound attached translation.
+                    # Finish by measuring the settled pose.  A completed yaw
+                    # command is not enough: the final angle must still be
+                    # within tolerance, the translation must stay within the
+                    # predeclared bound, and measured rest must be confirmed.
                     settle_deadline = min(
-                        self._wall_clock() + 3.0, deadline)
+                        self._wall_clock() + self._cfg.final_rest_timeout_s,
+                        deadline)
+                    rest_confirmed = False
                     while self._wall_clock() < settle_deadline:
-                        st = self._status()
-                        if st is not None and st.get(
-                                "last_observed_rest") is True:
+                        if self._rest_confirmed():
+                            rest_confirmed = True
                             break
                         self._sleep(1.0 / self._cfg.control_hz)
                     settled = _pose(getattr(
                         self._surface, "_latest_odom", None)) or pose
+                    final_yaw_error = _wrap(
+                        start.yaw_deg + signed - settled.yaw_deg)
                     final_translation = math.hypot(
                         settled.x - start.x, settled.y - start.y)
+                    diagnostics["final_yaw_error_deg"] = round(
+                        final_yaw_error, 3)
+                    diagnostics["final_rest_confirmed"] = rest_confirmed
                     diagnostics["arc_translation_m"] = round(
                         final_translation, 4)
+                    if self._cfg.require_rest and not rest_confirmed:
+                        result.status = ExecutionStatus.BLOCKED
+                        result.failure_reason = (
+                            "final arc rest was not confirmed")
+                        result.outcome_reason = "rest_not_confirmed"
+                        return
+                    if abs(final_yaw_error) > self._cfg.done_deg:
+                        result.status = ExecutionStatus.BLOCKED
+                        result.failure_reason = (
+                            f"final arc yaw error {final_yaw_error:.2f} deg "
+                            f"exceeds {self._cfg.done_deg:.2f} deg")
+                        result.outcome_reason = "final_yaw_not_confirmed"
+                        return
                     if final_translation > self._cfg.max_translation_m:
                         result.status = ExecutionStatus.BLOCKED
                         result.failure_reason = (
@@ -317,8 +347,7 @@ class IsaacArcTurnExecutor:
                         return
                     result.status = ExecutionStatus.COMPLETED
                     result.outcome_reason = "arc_turn_done"
-                    result.heading_error_deg = round(_wrap(
-                        start.yaw_deg + signed - settled.yaw_deg), 2)
+                    result.heading_error_deg = round(final_yaw_error, 2)
                     result.heading_drift_deg = round(_wrap(
                         settled.yaw_deg - start.yaw_deg), 2)
                     diagnostics["in_place_turn_validated"] = False

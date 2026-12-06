@@ -150,3 +150,45 @@ def test_arc_turn_translation_bound_stops_the_arc() -> None:
     assert result.status == ExecutionStatus.BLOCKED
     assert result.outcome_reason == "arc_translation_exceeded"
     assert (result.diagnostics or {})["arc_translation_m"] > 0.05
+
+
+def test_arc_requires_final_measured_rest() -> None:
+    class _NoRestWorld(_ArcWorld):
+        def get_status(self) -> dict[str, Any]:
+            return {"ack_history": list(self.acks),
+                    "last_observed_rest": False}
+
+    world = _NoRestWorld()
+    executor = IsaacArcTurnExecutor(
+        world, IsaacArcTurnConfig(), wall_clock=world.clock,
+        wall_time=world.clock, sleep=world.sleep)
+    result = executor.execute(VlnActionRequest(
+        run_id="arc-test", turn_id=1, action_id=2, action_index=0,
+        action_magnitude=15.0, action_unit="deg", skill=None))
+    assert result.status == ExecutionStatus.BLOCKED
+    assert result.outcome_reason == "rest_not_confirmed"
+
+
+def test_arc_requires_final_yaw_after_settle() -> None:
+    class _DriftWorld(_ArcWorld):
+        def __init__(self) -> None:
+            super().__init__()
+            self.drifted = False
+
+        def _publish(self, twist: Any) -> None:
+            super()._publish(twist)
+            if (not self.drifted
+                    and abs(float(twist.linear.x)) < 1e-9
+                    and abs(float(twist.angular.z)) < 1e-9):
+                self.yaw_deg += 10.0
+                self.drifted = True
+
+    world = _DriftWorld()
+    executor = IsaacArcTurnExecutor(
+        world, IsaacArcTurnConfig(), wall_clock=world.clock,
+        wall_time=world.clock, sleep=world.sleep)
+    result = executor.execute(VlnActionRequest(
+        run_id="arc-test", turn_id=1, action_id=2, action_index=0,
+        action_magnitude=15.0, action_unit="deg", skill=None))
+    assert result.status == ExecutionStatus.BLOCKED
+    assert result.outcome_reason == "final_yaw_not_confirmed"

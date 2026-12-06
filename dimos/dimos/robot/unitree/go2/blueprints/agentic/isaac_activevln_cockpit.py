@@ -23,8 +23,16 @@ the live front camera stream.
 Example:
 
     dimos --simulation run isaac-activevln-cockpit \
-        --isaacactivevlnskill.endpoint unix:///tmp/dimos_m3_isaac.sock \
+        --isaacgo2connection.endpoint unix:///tmp/dimos_m3_isaac.sock \
+        --isaacgo2connection.allow-run-ids m3-skill \
+        --isaacactivevlnskill.run-id m3-skill \
         --isaacactivevlnskill.identity-path .../model_identity.json
+
+The connection default remains deny-all; the operator must explicitly allow
+the run id on both the Isaac server and the DimOS connection. Combined-axis
+is opt-in on both sides (`--isaacgo2connection.allow-combined-axis` and
+`--isaacactivevlnskill.allow-combined-axis`); otherwise only single-axis
+execution is constructed.
 """
 
 from dimos.agents.mcp.mcp_server import McpServer
@@ -32,10 +40,12 @@ from dimos.core.coordination.blueprints import autoconnect
 from dimos.navigation.experimental.active_vln.isaac_active_vln_skill import (
     isaac_active_vln_skill as _skill,
 )
+from dimos.simulation.isaac_go2.connection import IsaacGo2Connection
 from dimos.web.cockpit import Video, cockpit
 
 isaac_activevln_cockpit = autoconnect(
+    IsaacGo2Connection.blueprint(),
     _skill,
     McpServer.blueprint(),
     cockpit(layout=Video("color_image", title="Isaac Go2 front camera")),
-)
+).global_config(robot_model="unitree_go2")

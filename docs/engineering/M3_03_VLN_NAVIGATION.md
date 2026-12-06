@@ -87,3 +87,12 @@ Skill entry.
 - Ruff
 
 No real robot, V2, training, PPO modification, C-03/P1 rerun, or merge.
+
+## M3-03-CONTINUE status
+
+See `M3_03_CONTINUE.md`. C (saved action-history consistency) is complete;
+the executor/loop/Skill stop/deadline/count fixes are implemented and tested.
+A (ideal kinematic reference), B (fresh native PPO tracking) and D (actual
+MCP/Skill/cockpit task) are not run: the operator budget was not granted and
+the cockpit still fails at `IsaacGo2Connection/set_transport` timeout.
+No live model or simulation run was started in the continuation.

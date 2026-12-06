@@ -301,3 +301,24 @@ def test_p1_legacy_pd_drive_would_emit_an_illegal_turn() -> None:
     assert published
     assert any(abs(float(t.angular.z)) > protocol.MAX_ABS_VEL
                for t in published)
+
+
+def test_external_task_deadline_is_never_extended_by_rtf_recalculation() -> None:
+    """The executor may adjust its own budget, never the task deadline."""
+    world = _FakeWorld()
+    config = IsaacMotionConfig(min_wall_timeout_s=30.0,
+                               max_wall_timeout_s=35.0)
+    executor = IsaacSingleAxisExecutor(
+        world, config, wall_clock=world.clock, wall_time=world.clock,
+        sleep=world.sleep)  # type: ignore[arg-type]
+    start = world.clock()
+    request = _request(1, 75.0, "cm")
+    request.deadline_monotonic = start + 0.35
+    result = executor.execute(request)
+    assert result.status == ExecutionStatus.TIMEOUT
+    attempts = (result.diagnostics or {}).get("attempts", [])
+    assert attempts
+    nonzero = [a for a in attempts
+               if a.get("vx") or a.get("vy") or a.get("yaw_rate")]
+    assert nonzero
+    assert max(a["monotonic_s"] for a in nonzero) <= start + 0.36

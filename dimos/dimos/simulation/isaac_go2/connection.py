@@ -81,6 +81,20 @@ class DenyAllAuthority:
         return False
 
 
+class RunIdAllowList:
+    """Operator-configured allow list for simulation run IDs.
+
+    The list is configuration, never chosen by the Skill/model.  The default
+    connection authority remains deny-all.
+    """
+
+    def __init__(self, run_ids: tuple[str, ...]) -> None:
+        self._run_ids = frozenset(run_ids)
+
+    def authorize(self, run_id: str) -> bool:
+        return run_id in self._run_ids
+
+
 class IsaacGo2ClientCore:
     """Deterministic client state machine (transport-agnostic, thread-safe)."""
 
@@ -559,6 +573,7 @@ class IsaacGo2ConnectionConfig(ModuleConfig):
     connect_timeout_s: float = 3.0
     lease_ttl_s: float = 2.0
     allow_combined_axis: bool = False
+    allow_run_ids: tuple[str, ...] = ()
 
 
 class IsaacGo2Connection(Module):
@@ -584,7 +599,12 @@ class IsaacGo2Connection(Module):
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self.authority = DenyAllAuthority()
+        allowed = self.config.allow_run_ids
+        if isinstance(allowed, str):
+            allowed = (allowed,)
+        self.authority = (RunIdAllowList(tuple(allowed))
+                          if allowed
+                          else DenyAllAuthority())
         self._client: UnixSocketClient | None = None
         self._core: IsaacGo2ClientCore | None = None
         self._thread: threading.Thread | None = None

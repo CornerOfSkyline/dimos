@@ -1,0 +1,55 @@
+{
+ "task": "M3-03-CONTINUE",
+ "branch": "task/m3-02de-isaac-activevln-closed-loop",
+ "base_head": "52ac8975e1c8e6d8f096ad46bf17233f2047e075",
+ "live_runs": 0,
+ "operator_budget_granted": false,
+ "A": {
+  "status": "NOT_RUN_NOT_IMPLEMENTED",
+  "reason": "operator budget and live Isaac session not granted",
+  "planned_budget_model_calls": 24
+ },
+ "B": {
+  "status": "NOT_RUN",
+  "reason": "operator budget and live Isaac session not granted",
+  "historical_runs_repeated": false
+ },
+ "C": {
+  "status": "COMPLETE",
+  "evidence": [
+   "artifacts/vln_m3/m3_03_vln_navigation/C_HISTORY_CONSISTENCY.md",
+   "artifacts/vln_m3/m3_03_vln_navigation/C_HISTORY_CONSISTENCY.json"
+  ],
+  "requested_actions": 57,
+  "attempted": 30,
+  "completed": 12,
+  "skipped": 27
+ },
+ "D": {
+  "status": "BLOCKED",
+  "reason": "IsaacGo2Connection/set_transport RPC timeout during cockpit build",
+  "live_task_evidence": false
+ },
+ "fixes": [
+  "executor deadline capped to external task deadline",
+  "arc completion requires final yaw, translation bound and measured rest",
+  "SDK request/response/error counters separated from loop iterations",
+  "stop request, explicit ACK, watchdog stop and measured rest separated",
+  "skill admission before arm; duplicate start refused",
+  "combined-axis executor only with explicit opt-in and negotiated capability",
+  "operator-configured run-id allow list; default deny-all"
+ ],
+ "tests": {
+  "active_vln": 202,
+  "isaac_go2": 186,
+  "ruff": "clean",
+  "all_blueprints": "pending commit of generated registry"
+ },
+ "decision_matrix": {
+  "activevln_visual_navigation": "NOT_ESTABLISHED",
+  "go2_ppo_velocity_tracking": "PARTIAL_LOW_SPEED_YAW_STALL",
+  "vln_action_semantics": "ACTION_COMPLETION_PARTIAL_IN_PLACE_TURN_NOT_VALIDATED_ARC_TURN_PASS",
+  "dimos_runtime": "BLOCKED"
+ },
+ "collision_status": "UNVERIFIED"
+}

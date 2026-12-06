@@ -315,6 +315,32 @@ class ActiveVlnPolicyAdapter:
         self._running = False
         self._in_flight: _RequestContext | None = None
         self._cancel_event: threading.Event | None = None
+        # Real SDK-call accounting, separate from loop turns and from
+        # policy results that were refused before any HTTP request.
+        self._sdk_lock = threading.Lock()
+        self._sdk_requests = 0
+        self._sdk_responses = 0
+        self._sdk_errors = 0
+
+    def request_stats(self) -> dict[str, int]:
+        with self._sdk_lock:
+            return {
+                "sdk_requests": self._sdk_requests,
+                "sdk_responses": self._sdk_responses,
+                "sdk_errors": self._sdk_errors,
+            }
+
+    def _count_sdk_request(self) -> None:
+        with self._sdk_lock:
+            self._sdk_requests += 1
+
+    def _count_sdk_response(self) -> None:
+        with self._sdk_lock:
+            self._sdk_responses += 1
+
+    def _count_sdk_error(self) -> None:
+        with self._sdk_lock:
+            self._sdk_errors += 1
 
     # -- identity / lifecycle ------------------------------------------------
 
@@ -621,6 +647,7 @@ class ActiveVlnPolicyAdapter:
         started = self._clock()
         try:
             client = self._configured_client(self.request_timeout_s)
+            self._count_sdk_request()
             response = client.chat.completions.create(
                 model=self.model,
                 messages=[*ctx.conversation, user_message],
@@ -629,7 +656,9 @@ class ActiveVlnPolicyAdapter:
                 top_p=self.top_p,
                 timeout=self.request_timeout_s,
             )
+            self._count_sdk_response()
         except Exception as exc:
+            self._count_sdk_error()
             latency = (self._clock() - started) * 1000.0
             if ctx.cancel_event.is_set():
                 self._release(ctx)

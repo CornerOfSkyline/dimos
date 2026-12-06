@@ -270,13 +270,40 @@ def main() -> int:
         record["runtime"] = (runtime_snapshot.as_dict()
                              if runtime_snapshot is not None else None)
         record["status_after_loop"] = status()
-        module.cancel()
-        record["cancel"] = {"requested_at": time.time()}
+        cancel_result = module.cancel()
+        record["cancel"] = cancel_result
         _wait(lambda: status().get("armed") is False, 10.0)
         transport.broadcast(None, Twist.zero())
         record["rest_confirmed_after_stop"] = _wait(
             lambda: status().get("last_observed_rest") is True, 20.0)
         record["status_after_stop"] = status()
+        stop_status = record["status_after_stop"]
+        stop_acks = [
+            ack for ack in (stop_status.get("ack_history") or [])
+            if cancel_result.get("command_id") is not None
+            and ack.get("command_id") == cancel_result.get("command_id")]
+        watchdog = stop_status.get("last_watchdog") or {}
+        record["stop_evidence"] = {
+            "stop_request_sent": bool(cancel_result.get("request_sent")),
+            "stop_command_id": cancel_result.get("command_id"),
+            "stop_acks": stop_acks,
+            "explicit_stop_ack": any(
+                ack.get("status") == "accepted"
+                and ack.get("reason") == "stop" for ack in stop_acks),
+            "already_stopped_ack": any(
+                ack.get("status") == "already_stopped"
+                for ack in stop_acks),
+            "observed_rest_ack": any(
+                ack.get("status") == "observed_rest"
+                for ack in stop_acks),
+            "watchdog_stop": watchdog.get("reason") in (
+                "lease_expired", "backend_failure", "stale_telemetry"),
+            "last_watchdog": watchdog,
+            "measured_rest": bool(
+                stop_status.get("last_observed_rest") is True),
+            "rest_confirmed_after_stop": record[
+                "rest_confirmed_after_stop"],
+        }
         final_pose = latest_odom[0]
         final_eval: dict[str, Any] = {}
         if final_pose is not None:
@@ -296,8 +323,17 @@ def main() -> int:
                         distance <= float(args.success_distance))
         final_eval["model_stop_emitted"] = any(
             p.get("terminal") for p in loop_result.policy_results)
-        final_eval["model_requests"] = len(loop_result.policy_results)
+        stats = loop_result.request_stats or {}
+        final_eval["model_sdk_requests"] = int(stats.get("sdk_requests", 0))
+        final_eval["model_sdk_responses"] = int(stats.get("sdk_responses", 0))
+        final_eval["model_sdk_errors"] = int(stats.get("sdk_errors", 0))
+        final_eval["policy_results_count"] = len(loop_result.policy_results)
         final_eval["loop_iterations"] = loop_result.turns
+        final_eval["evaluation_target"] = {
+            "x": args.target_x,
+            "y": args.target_y,
+            "success_distance_m": args.success_distance,
+        }
         final_eval["completed_actions"] = sum(
             1 for a in loop_result.action_results
             if a.result.status.value == "COMPLETED")

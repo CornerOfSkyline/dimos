@@ -14,34 +14,38 @@
 
 """DimOS `active_vln` Skill for the Isaac Go2 backend.
 
-This is the opt-in DimOS entry point for the same live loop used by the
-diagnostic CLI:
+The topology is a normal DimOS blueprint:
 
-    IsaacGo2Connection streams -> ObservationQueue/Binder
-      -> ActiveVlnPolicyAdapter -> hybrid single-axis/arc actions
-      -> existing tele_cmd_vel/cmd_vel -> Isaac server.
+    IsaacGo2Connection (top-level module)
+      model_observation/odom -> IsaacActiveVlnSkill
+      cmd_vel               <- IsaacActiveVlnSkill
+      color_image           -> cockpit
 
-It exposes the ordinary `@skill` methods `active_vln`, `stop_active_vln` and
-`get_vln_task_status`, and republishes camera/odom/model-observation streams
-so a cockpit or Agent stack can display the run.  It does not create a new
-Agent framework or model service.
+The skill calls the connection's arm/renew/cancel/status RPCs through a
+typed module Spec.  It does not instantiate a nested Module, so the
+connection's lifecycle stays in the normal blueprint.  The current cockpit
+environment still fails in `ModuleCoordinator._connect_streams` with an
+`IsaacGo2Connection/set_transport` timeout; see
+`docs/engineering/M3_03_CONTINUE.md`.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import json
 import threading
 import time
-from typing import Any
+from typing import Any, Protocol
+
+from reactivex.disposable import Disposable
 
 from dimos.agents.annotation import skill
 from dimos.agents.capabilities import CAP_MOVEMENT
 from dimos.core.core import rpc
 from dimos.core.module import Module, ModuleConfig
-from dimos.core.stream import Out
+from dimos.core.stream import In, Out
 from dimos.msgs.geometry_msgs.PoseStamped import PoseStamped
 from dimos.msgs.geometry_msgs.Twist import Twist
-from dimos.msgs.sensor_msgs.Image import Image
 from dimos.navigation.experimental.active_vln.isaac_activevln_loop import (
     CommandVelocitySurface,
     IsaacActiveVlnLoop,
@@ -61,22 +65,22 @@ from dimos.navigation.experimental.active_vln.policy_adapter import (
     ActiveVlnPolicyAdapter,
     PolicyModelIdentity,
 )
-from dimos.navigation.experimental.active_vln.run_p2_motion_check import (
-    _MemoryTransport,
-    _RunAuthority,
-)
-from dimos.navigation.experimental.vln_task import (
-    VlnTaskRuntime,
-)
-from dimos.simulation.isaac_go2.connection import IsaacGo2Connection
+from dimos.navigation.experimental.vln_task import VlnTaskRuntime
 from dimos.simulation.isaac_go2.observation import (
     ModelObservation,
     ObservationBinder,
 )
+from dimos.spec.utils import Spec
+
+
+class IsaacGo2ConnectionSpec(Spec, Protocol):
+    def arm(self, run_id: str) -> dict[str, Any]: ...
+    def cancel(self) -> dict[str, Any]: ...
+    def renew(self) -> dict[str, Any]: ...
+    def status(self) -> dict[str, Any]: ...
 
 
 class IsaacActiveVlnConfig(ModuleConfig):
-    endpoint: str = "unix:///tmp/dimos_m3_isaac.sock"
     run_id: str = "m3-skill"
     base_url: str = "http://localhost:8003/v1"
     model: str = "activevln"
@@ -84,11 +88,12 @@ class IsaacActiveVlnConfig(ModuleConfig):
     max_turns: int = 12
     task_timeout_s: float = 180.0
     observation_timeout_s: float = 20.0
-    allow_combined_axis: bool = True
+    allow_combined_axis: bool = False
     arc_forward_v: float = 0.20
+    stop_rest_timeout_s: float = 10.0
 
 
-def _wait(predicate: Any, timeout: float) -> bool:
+def _wait(predicate: Callable[[], bool], timeout: float) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if predicate():
@@ -100,14 +105,14 @@ def _wait(predicate: Any, timeout: float) -> bool:
 class IsaacActiveVlnSkill(Module):
     config: IsaacActiveVlnConfig
 
-    color_image: Out[Image]
-    odom: Out[PoseStamped]
-    model_observation: Out[ModelObservation]
+    model_observation: In[ModelObservation]
+    odom: In[PoseStamped]
+    cmd_vel: Out[Twist]
+
+    _connection: IsaacGo2ConnectionSpec
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
-        self._connection: IsaacGo2Connection | None = None
-        self._transport = _MemoryTransport()
         self._latest_odom: list[Any] = [None]
         self._binder = ObservationBinder(clock_domain="live")
         self._queue = ObservationQueue(self._binder)
@@ -117,63 +122,92 @@ class IsaacActiveVlnSkill(Module):
     @rpc
     def start(self) -> None:
         super().start()
-        conn = IsaacGo2Connection(
-            endpoint=self.config.endpoint, ttl_s=0.5, freshness_s=0.5,
-            lease_ttl_s=5.0,
-            allow_combined_axis=self.config.allow_combined_axis)
-        conn.cmd_vel.transport = self._transport
-        conn.authority = _RunAuthority(self.config.run_id)
-        conn.color_image.subscribe(self.color_image.publish)
-        conn.odom.subscribe(self._on_odom)
-        conn.model_observation.subscribe(self._on_model_observation)
-        conn.start()
-        self._connection = conn
-        if not _wait(lambda: conn.status().get("ready_for_motion") is True,
-                     60.0):
-            raise RuntimeError("Isaac server has no fresh observation")
+        self.register_disposable(Disposable(
+            self.model_observation.subscribe(self._on_model_observation)))
+        self.register_disposable(Disposable(
+            self.odom.subscribe(self._on_odom)))
 
     def _on_odom(self, message: PoseStamped) -> None:
         self._latest_odom[0] = message
-        self.odom.publish(message)
 
     def _on_model_observation(self, payload: ModelObservation) -> None:
         self._queue.submit(payload)
-        self.model_observation.publish(payload)
-
-    def _connection_or_error(self) -> IsaacGo2Connection | str:
-        if self._connection is None:
-            return "Isaac connection is not started."
-        return self._connection
 
     @rpc
     def stop(self) -> None:
         self._runtime.request_cancel()
         self._lease_stop.set()
-        if self._connection is not None:
-            try:
-                self._connection.cancel()
-            except Exception:
-                pass
-            self._transport.broadcast(None, Twist.zero())
-            try:
-                self._connection.stop()
-            except Exception:
-                pass
-            self._connection = None
+        try:
+            conn = getattr(self, "_connection", None)
+            if conn is not None:
+                conn.cancel()
+        except Exception:
+            pass
+        try:
+            self.cmd_vel.publish(Twist.zero())
+        except Exception:
+            pass
         super().stop()
 
     @skill(uses=[CAP_MOVEMENT])
     def stop_active_vln(self) -> str:
-        """Stop the ActiveVLN run and leave the Isaac Go2 stopped."""
+        """Stop the ActiveVLN run and report stop request vs measured rest.
+
+        Returning from this skill is not itself a physical-stop claim.  The
+        payload distinguishes the explicit stop request/ACK, any watchdog
+        stop, and the backend's measured-rest observation.
+        """
         self._runtime.request_cancel()
         self._lease_stop.set()
-        if self._connection is not None:
-            try:
-                self._connection.cancel()
-            except Exception:
-                pass
-            self._transport.broadcast(None, Twist.zero())
-        return "Stopped active_vln."
+        cancel_result: dict[str, Any] = {}
+        try:
+            conn = getattr(self, "_connection", None)
+            if conn is not None:
+                cancel_result = conn.cancel()
+        except Exception as exc:
+            cancel_result = {"request_sent": False,
+                             "reason": f"{type(exc).__name__}: {exc}"}
+        try:
+            self.cmd_vel.publish(Twist.zero())
+        except Exception:
+            pass
+        rest_confirmed = _wait(
+            lambda: self._connection.status().get(
+                "last_observed_rest") is True,
+            self.config.stop_rest_timeout_s) if getattr(
+                self, "_connection", None) is not None else False
+        status = (self._connection.status()
+                  if getattr(self, "_connection", None) is not None else {})
+        return json.dumps(self._stop_evidence(
+            cancel_result, status, rest_confirmed), sort_keys=True)
+
+    def _stop_evidence(self, cancel_result: dict[str, Any],
+                       status: dict[str, Any],
+                       rest_confirmed: bool) -> dict[str, Any]:
+        command_id = cancel_result.get("command_id")
+        acks = [
+            ack for ack in (status.get("ack_history") or [])
+            if command_id is not None
+            and ack.get("command_id") == command_id]
+        watchdog = status.get("last_watchdog") or {}
+        return {
+            "stop_requested": bool(cancel_result.get("request_sent")),
+            "stop_command_id": command_id,
+            "stop_acks": acks,
+            "explicit_stop_ack": any(
+                ack.get("status") == "accepted"
+                and ack.get("reason") == "stop" for ack in acks),
+            "already_stopped_ack": any(
+                ack.get("status") == "already_stopped" for ack in acks),
+            "watchdog_stop": watchdog.get("reason") in (
+                "lease_expired", "backend_failure", "stale_telemetry"),
+            "last_watchdog": watchdog or None,
+            "measured_rest": bool(
+                status.get("last_observed_rest") is True),
+            "rest_confirmed": bool(rest_confirmed),
+            "note": ("rest_confirmed is the backend's measured-rest "
+                     "observation; it is not a physical-hardware claim"),
+        }
 
     @skill
     def get_vln_task_status(self, run_id: str | None = None) -> str:
@@ -190,11 +224,20 @@ class IsaacActiveVlnSkill(Module):
         Args:
             instruction: the route in natural language.
         """
-        conn = self._connection_or_error()
-        if isinstance(conn, str):
-            return conn
+        if getattr(self, "_connection", None) is None:
+            return "Isaac connection is not started."
         if not self.config.identity_path:
             return "ActiveVLN identity path is not configured."
+        # Admission is before arm: a second invocation cannot arm or move the
+        # robot while the first run still owns the connection.
+        status_before = self._connection.status()
+        if status_before.get("ready_for_motion") is not True:
+            return "Isaac connection is not ready for motion."
+        if self.config.allow_combined_axis:
+            caps = status_before.get("capabilities") or {}
+            if not caps.get("combined_axis"):
+                return ("Combined-axis was requested but the connection/server "
+                        "did not negotiate it; refusing to arm.")
         try:
             identity_doc = json.loads(
                 open(self.config.identity_path, encoding="utf-8").read())
@@ -207,22 +250,34 @@ class IsaacActiveVlnSkill(Module):
                     "weights_manifest_sha256"])
         except Exception as exc:
             return f"ActiveVLN identity load failed: {exc}"
+        handle = self._runtime.begin(
+            instruction, self.config.max_turns,
+            run_id=self.config.run_id or None)
+        if handle is None:
+            return "ActiveVLN is busy: another run is already active."
+        self._runtime.mark_running(handle)
+        run_id = handle.run_id
+        finished = False
         self._lease_stop.clear()
 
         def lease_loop() -> None:
             while not self._lease_stop.is_set():
                 try:
-                    if conn.status().get("armed"):
-                        conn.renew()
+                    if self._connection.status().get("armed"):
+                        self._connection.renew()
                 except Exception:
                     pass
                 self._lease_stop.wait(0.5)
 
         lease = threading.Thread(target=lease_loop, daemon=True)
         try:
-            armed = conn.arm(self.config.run_id)
+            armed = self._connection.arm(run_id)
             if not armed.get("request_sent") or not _wait(
-                    lambda: conn.status().get("armed") is True, 10.0):
+                    lambda: self._connection.status().get("armed") is True,
+                    10.0):
+                handle.finish("FAILED", "EXECUTION_ERROR",
+                              "Isaac server did not confirm arm")
+                finished = True
                 return "Isaac server did not confirm arm."
             self._queue.clear()
             policy = ActiveVlnPolicyAdapter(
@@ -232,16 +287,20 @@ class IsaacActiveVlnSkill(Module):
                 max_completion_tokens=512, request_timeout_s=120.0)
             motion_cfg = IsaacMotionConfig()
             surface = CommandVelocitySurface(
-                publish=lambda twist: self._transport.broadcast(None, twist),
+                publish=self.cmd_vel.publish,
                 get_odom=lambda: self._latest_odom[0], config=motion_cfg,
-                get_sim_time=lambda: conn.status().get("last_sim_time_s"),
-                get_status=conn.status)
+                get_sim_time=lambda: self._connection.status().get(
+                    "last_sim_time_s"),
+                get_status=self._connection.status)
             single = IsaacSingleAxisExecutor(surface, motion_cfg)
-            arc = IsaacArcTurnExecutor(
-                surface, IsaacArcTurnConfig(
-                    forward_v=self.config.arc_forward_v))
-            executor = PolicyActionExecutor(
-                HybridIsaacActionExecutor(single, arc), surface)
+            if self.config.allow_combined_axis:
+                hybrid = HybridIsaacActionExecutor(
+                    single, IsaacArcTurnExecutor(
+                        surface, IsaacArcTurnConfig(
+                            forward_v=self.config.arc_forward_v)))
+                executor = PolicyActionExecutor(hybrid, surface)
+            else:
+                executor = PolicyActionExecutor(single, surface)
             loop = IsaacActiveVlnLoop(
                 policy, self._queue, executor,
                 max_turns=self.config.max_turns,
@@ -249,30 +308,40 @@ class IsaacActiveVlnSkill(Module):
                 task_timeout_s=self.config.task_timeout_s,
                 runtime=self._runtime,
                 identity_provider=lambda: {
-                    "server_id": conn.status().get("server_id"),
-                    "session_epoch": conn.status().get("session_epoch"),
-                    "run_id": conn.status().get("run_id"),
-                    "generation": conn.status().get("run_generation"),
+                    "server_id": self._connection.status().get("server_id"),
+                    "session_epoch": self._connection.status().get(
+                        "session_epoch"),
+                    "run_id": self._connection.status().get("run_id"),
+                    "generation": self._connection.status().get(
+                        "run_generation"),
                 },
-                require_live_run=True, run_id=self.config.run_id,
-                lease_keepalive=lambda: conn.renew()
-                if conn.status().get("armed") else None)
+                require_live_run=True, run_id=run_id,
+                lease_keepalive=lambda: self._connection.renew()
+                if self._connection.status().get("armed") else None)
             lease.start()
-            result = loop.run(instruction)
+            result = loop.run(instruction, admitted_handle=handle)
+            finished = True
             if result.status == "COMPLETED":
                 return "active_vln completed."
             return f"active_vln ended: {result.status} ({result.reason})"
         except Exception as exc:
+            if not finished:
+                handle.finish("FAILED", "EXECUTION_ERROR",
+                              f"{type(exc).__name__}: {exc}")
             return f"active_vln failed: {type(exc).__name__}: {exc}"
         finally:
             self._lease_stop.set()
             try:
-                conn.cancel()
+                self._connection.cancel()
             except Exception:
                 pass
-            self._transport.broadcast(None, Twist.zero())
-            _wait(lambda: conn.status().get("last_observed_rest") is True,
-                  10.0)
+            try:
+                self.cmd_vel.publish(Twist.zero())
+            except Exception:
+                pass
+            _wait(lambda: self._connection.status().get(
+                "last_observed_rest") is True,
+                self.config.stop_rest_timeout_s)
             self._runtime.request_cancel()
 
 

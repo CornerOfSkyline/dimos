@@ -1,0 +1,1044 @@
+{
+ "note": "Raw assistant action lists are committed to history before execution; skipped actions remain in history.",
+ "summary": {
+  "attempted": 30,
+  "completed": 12,
+  "requested": 57,
+  "skipped": 27
+ },
+ "task": "M3-03-C",
+ "trials": {
+  "original1": {
+   "adjacent_repeated_actions": 3,
+   "attempted": 15,
+   "blocked": 8,
+   "completed": 6,
+   "model_turns": 9,
+   "partial_physical": 9,
+   "requested_actions": 27,
+   "rows": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.13948091864585876,
+      "y": -0.013954468071460724,
+      "yaw_deg": 17.401270612022735
+     },
+     "index": 0,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 75cm",
+     "reason": "arc segment rest not confirmed",
+     "start": {
+      "x": -0.02116387151181698,
+      "y": -0.010196581482887268,
+      "yaw_deg": 0.45988372855448223
+     },
+     "status": "BLOCKED",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.21385404467582703,
+      "y": 0.06534858793020248,
+      "yaw_deg": 28.47041534069846
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn left 15 degrees, turn left 15 degrees",
+     "reason": "arc-turn: no measured yaw progress",
+     "start": {
+      "x": 0.13324108719825745,
+      "y": -0.01903599500656128,
+      "yaw_deg": 18.002197232420244
+     },
+     "status": "BLOCKED",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.391655296087265,
+      "y": 0.1614241898059845,
+      "yaw_deg": 28.00788065073042
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.19457373023033142,
+      "y": 0.06107202172279358,
+      "yaw_deg": 27.43245322794299
+     },
+     "status": "COMPLETED",
+     "turn": 3
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.37520986795425415,
+      "y": 0.14107945561408997,
+      "yaw_deg": 41.05665365183485
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.391655296087265,
+      "y": 0.1614241898059845,
+      "yaw_deg": 28.00788065073042
+     },
+     "status": "COMPLETED",
+     "turn": 3
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.367181658744812,
+      "y": 0.14429862797260284,
+      "yaw_deg": 44.6962841305059
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": "isaac single-axis: no measured progress for 1.54s",
+     "start": {
+      "x": 0.37520986795425415,
+      "y": 0.14107945561408997,
+      "yaw_deg": 41.05665365183485
+     },
+     "status": "BLOCKED",
+     "turn": 3
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.5161142945289612,
+      "y": 0.3073097765445709,
+      "yaw_deg": 43.027991681260694
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.3650854229927063,
+      "y": 0.14429154992103577,
+      "yaw_deg": 43.37838160060668
+     },
+     "status": "COMPLETED",
+     "turn": 4
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.49348142743110657,
+      "y": 0.26150086522102356,
+      "yaw_deg": 56.01708564604494
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": "isaac single-axis: no measured progress for 1.52s",
+     "start": {
+      "x": 0.5161142945289612,
+      "y": 0.3073097765445709,
+      "yaw_deg": 43.027991681260694
+     },
+     "status": "BLOCKED",
+     "turn": 4
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.6073818802833557,
+      "y": 0.45215559005737305,
+      "yaw_deg": 53.325168090003764
+     },
+     "index": 0,
+     "next_raw": "turn right 15 degrees, turn right 15 degrees, turn right 15 degrees",
+     "reason": null,
+     "start": {
+      "x": 0.4921269714832306,
+      "y": 0.26103782653808594,
+      "yaw_deg": 55.05673749691883
+     },
+     "status": "COMPLETED",
+     "turn": 5
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.5735271573066711,
+      "y": 0.4079659581184387,
+      "yaw_deg": 63.82184053669838
+     },
+     "index": 1,
+     "next_raw": "turn right 15 degrees, turn right 15 degrees, turn right 15 degrees",
+     "reason": "isaac single-axis: no measured progress for 1.52s",
+     "start": {
+      "x": 0.6073818802833557,
+      "y": 0.45215559005737305,
+      "yaw_deg": 53.325168090003764
+     },
+     "status": "BLOCKED",
+     "turn": 5
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.576076865196228,
+      "y": 0.40728381276130676,
+      "yaw_deg": 49.611165839464064
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.5721564292907715,
+      "y": 0.4068714678287506,
+      "yaw_deg": 62.74356469287609
+     },
+     "status": "COMPLETED",
+     "turn": 6
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.5224373936653137,
+      "y": 0.40734097361564636,
+      "yaw_deg": 36.89670175950579
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+     "reason": "isaac single-axis: no measured progress for 1.52s",
+     "start": {
+      "x": 0.576076865196228,
+      "y": 0.40728381276130676,
+      "yaw_deg": 49.611165839464064
+     },
+     "status": "BLOCKED",
+     "turn": 6
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.6861705780029297,
+      "y": 0.5572096705436707,
+      "yaw_deg": 39.60539740693652
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.5222620368003845,
+      "y": 0.40765663981437683,
+      "yaw_deg": 37.88640084885679
+     },
+     "status": "COMPLETED",
+     "turn": 7
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.6463057994842529,
+      "y": 0.5274030566215515,
+      "yaw_deg": 29.193673911716342
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": "isaac single-axis: no measured progress for 1.54s",
+     "start": {
+      "x": 0.6861705780029297,
+      "y": 0.5572096705436707,
+      "yaw_deg": 39.60539740693652
+     },
+     "status": "BLOCKED",
+     "turn": 7
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.7010502815246582,
+      "y": 0.5391918420791626,
+      "yaw_deg": 49.99990935894987
+     },
+     "index": 0,
+     "next_raw": "turn right 15 degrees, move forward 25cm, turn right 15 degrees",
+     "reason": "isaac wall-clock action timeout",
+     "start": {
+      "x": 0.6459798216819763,
+      "y": 0.5284764766693115,
+      "yaw_deg": 30.567582977280477
+     },
+     "status": "TIMEOUT",
+     "turn": 8
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.6986405253410339,
+      "y": 0.5428957939147949,
+      "yaw_deg": 50.38492947723833
+     },
+     "index": 0,
+     "next_raw": null,
+     "reason": "isaac single-axis: no measured progress for 1.54s",
+     "start": {
+      "x": 0.6991234421730042,
+      "y": 0.5398693680763245,
+      "yaw_deg": 50.162037719653775
+     },
+     "status": "BLOCKED",
+     "turn": 9
+    }
+   ],
+   "skipped": 12,
+   "skipped_rows": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 75cm",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 2,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 75cm",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn left 15 degrees, turn left 15 degrees",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 75.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn left 15 degrees, turn left 15 degrees",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "turn": 4
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "turn right 15 degrees, turn right 15 degrees, turn right 15 degrees",
+     "turn": 5
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+     "turn": 6
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "turn": 7
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "turn right 15 degrees, move forward 25cm, turn right 15 degrees",
+     "turn": 8
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "turn right 15 degrees, move forward 25cm, turn right 15 degrees",
+     "turn": 8
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 1,
+     "next_raw": null,
+     "turn": 9
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 2,
+     "next_raw": null,
+     "turn": 9
+    }
+   ],
+   "timeout": 1
+  },
+  "simple1": {
+   "adjacent_repeated_actions": 3,
+   "attempted": 12,
+   "blocked": 6,
+   "completed": 6,
+   "model_turns": 7,
+   "partial_physical": 6,
+   "requested_actions": 21,
+   "rows": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.144705131649971,
+      "y": -0.013991368003189564,
+      "yaw_deg": 18.060241521222476
+     },
+     "index": 0,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 75cm",
+     "reason": "arc segment rest not confirmed",
+     "start": {
+      "x": -0.021274015307426453,
+      "y": -0.009944871068000793,
+      "yaw_deg": 0.4599227641149034
+     },
+     "status": "BLOCKED",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.21793319284915924,
+      "y": 0.06388185918331146,
+      "yaw_deg": 28.849729032200905
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn left 15 degrees, turn left 15 degrees",
+     "reason": "arc-turn: no measured yaw progress",
+     "start": {
+      "x": 0.13817045092582703,
+      "y": -0.019229751080274582,
+      "yaw_deg": 18.67952936846611
+     },
+     "status": "BLOCKED",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.39704757928848267,
+      "y": 0.16364985704421997,
+      "yaw_deg": 28.389034668885138
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.20125269889831543,
+      "y": 0.06173810362815857,
+      "yaw_deg": 27.83248753051806
+     },
+     "status": "COMPLETED",
+     "turn": 3
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.3799787759780884,
+      "y": 0.14259344339370728,
+      "yaw_deg": 41.75238918701168
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.39704757928848267,
+      "y": 0.16364985704421997,
+      "yaw_deg": 28.389034668885138
+     },
+     "status": "COMPLETED",
+     "turn": 3
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.3721071481704712,
+      "y": 0.1461317092180252,
+      "yaw_deg": 45.14388543447513
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+     "reason": "isaac single-axis: no measured progress for 1.52s",
+     "start": {
+      "x": 0.3799787759780884,
+      "y": 0.14259344339370728,
+      "yaw_deg": 41.75238918701168
+     },
+     "status": "BLOCKED",
+     "turn": 3
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.520129382610321,
+      "y": 0.30760458111763,
+      "yaw_deg": 43.13340019817232
+     },
+     "index": 0,
+     "next_raw": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.37008410692214966,
+      "y": 0.14611051976680756,
+      "yaw_deg": 43.83647367350126
+     },
+     "status": "COMPLETED",
+     "turn": 4
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.4987974762916565,
+      "y": 0.27242985367774963,
+      "yaw_deg": 56.26297237901525
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.520129382610321,
+      "y": 0.30760458111763,
+      "yaw_deg": 43.13340019817232
+     },
+     "status": "COMPLETED",
+     "turn": 4
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.6062473654747009,
+      "y": 0.4684276580810547,
+      "yaw_deg": 52.829511945459465
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.4987974762916565,
+      "y": 0.27242985367774963,
+      "yaw_deg": 56.26297237901525
+     },
+     "status": "COMPLETED",
+     "turn": 4
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "end": {
+      "x": 0.7300822734832764,
+      "y": 0.6483047604560852,
+      "yaw_deg": 55.700615503724684
+     },
+     "index": 0,
+     "next_raw": "turn right 45 degrees, turn right 15 degrees, move forward 25cm",
+     "reason": null,
+     "start": {
+      "x": 0.6082819700241089,
+      "y": 0.46344467997550964,
+      "yaw_deg": 53.186441724711024
+     },
+     "status": "COMPLETED",
+     "turn": 5
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.675916850566864,
+      "y": 0.6163387298583984,
+      "yaw_deg": 42.86709970468678
+     },
+     "index": 1,
+     "next_raw": "turn right 45 degrees, turn right 15 degrees, move forward 25cm",
+     "reason": "isaac single-axis: no measured progress for 1.52s",
+     "start": {
+      "x": 0.7300822734832764,
+      "y": 0.6483047604560852,
+      "yaw_deg": 55.700615503724684
+     },
+     "status": "BLOCKED",
+     "turn": 5
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.7640237212181091,
+      "y": 0.6619290113449097,
+      "yaw_deg": 41.63673339421608
+     },
+     "index": 0,
+     "next_raw": "turn right 15 degrees, move forward 25cm, turn right 15 degrees",
+     "reason": "arc-turn: no measured yaw progress",
+     "start": {
+      "x": 0.6761361956596375,
+      "y": 0.6174307465553284,
+      "yaw_deg": 44.114210410182665
+     },
+     "status": "BLOCKED",
+     "turn": 6
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.6778067350387573,
+      "y": 0.61011803150177,
+      "yaw_deg": 37.8954885404645
+     },
+     "index": 0,
+     "next_raw": null,
+     "reason": "isaac single-axis: no measured progress for 1.54s",
+     "start": {
+      "x": 0.7525765299797058,
+      "y": 0.6569231152534485,
+      "yaw_deg": 42.592074417112975
+     },
+     "status": "BLOCKED",
+     "turn": 7
+    }
+   ],
+   "skipped": 9,
+   "skipped_rows": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 75cm",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "index": 2,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 75cm",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "move forward 25cm, turn left 15 degrees, turn left 15 degrees",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 75.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "move forward 25cm, turn left 15 degrees, turn left 15 degrees",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "turn right 45 degrees, turn right 15 degrees, move forward 25cm",
+     "turn": 5
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "turn right 15 degrees, move forward 25cm, turn right 15 degrees",
+     "turn": 6
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": "turn right 15 degrees, move forward 25cm, turn right 15 degrees",
+     "turn": 6
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 1,
+     "next_raw": null,
+     "turn": 7
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 2,
+     "next_raw": null,
+     "turn": 7
+    }
+   ],
+   "timeout": 0
+  },
+  "simple2": {
+   "adjacent_repeated_actions": 0,
+   "attempted": 3,
+   "blocked": 3,
+   "completed": 0,
+   "model_turns": 3,
+   "partial_physical": 3,
+   "requested_actions": 9,
+   "rows": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.13617588579654694,
+      "y": -0.005955937318503857,
+      "yaw_deg": 15.386349005786158
+     },
+     "index": 0,
+     "next_raw": "turn left 15 degrees, turn left 15 degrees, turn left 15 degrees",
+     "reason": "arc segment rest not confirmed",
+     "start": {
+      "x": -0.02179139479994774,
+      "y": -0.007916109636425972,
+      "yaw_deg": 0.4328012791225741
+     },
+     "status": "BLOCKED",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.11399369686841965,
+      "y": -0.010760998353362083,
+      "yaw_deg": 23.777290199653056
+     },
+     "index": 0,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 25cm",
+     "reason": "isaac single-axis: no measured progress for 1.52s",
+     "start": {
+      "x": 0.1313808411359787,
+      "y": -0.009862028062343597,
+      "yaw_deg": 15.954498855303633
+     },
+     "status": "BLOCKED",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "end": {
+      "x": 0.19501063227653503,
+      "y": 0.05737341567873955,
+      "yaw_deg": 28.055542996567166
+     },
+     "index": 0,
+     "next_raw": null,
+     "reason": "arc-turn: no measured yaw progress",
+     "start": {
+      "x": 0.11177587509155273,
+      "y": -0.010109774768352509,
+      "yaw_deg": 22.427098936225367
+     },
+     "status": "BLOCKED",
+     "turn": 3
+    }
+   ],
+   "skipped": 6,
+   "skipped_rows": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "turn left 15 degrees, turn left 15 degrees, turn left 15 degrees",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 2,
+     "next_raw": "turn left 15 degrees, turn left 15 degrees, turn left 15 degrees",
+     "turn": 1
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 25cm",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 2,
+     "next_raw": "turn left 45 degrees, turn left 15 degrees, move forward 25cm",
+     "turn": 2
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "index": 1,
+     "next_raw": null,
+     "turn": 3
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "index": 2,
+     "next_raw": null,
+     "turn": 3
+    }
+   ],
+   "timeout": 0
+  }
+ }
+}

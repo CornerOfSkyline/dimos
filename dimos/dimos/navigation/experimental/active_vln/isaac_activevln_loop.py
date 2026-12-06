@@ -266,6 +266,7 @@ class LoopResult:
     policy_results: list[dict[str, Any]] = field(default_factory=list)
     action_results: list[ActionRecord] = field(default_factory=list)
     last_capture_id: str | None = None
+    request_stats: dict[str, int] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -276,6 +277,7 @@ class LoopResult:
             "policy_results": self.policy_results,
             "action_results": [a.as_dict() for a in self.action_results],
             "last_capture_id": self.last_capture_id,
+            "request_stats": dict(self.request_stats),
             "actions_executed_by_policy": False,
         }
 
@@ -330,18 +332,41 @@ class IsaacActiveVlnLoop:
             handle.finish(FAILED, reason, error)
 
     def run(self, instruction: str,
-            cancel: threading.Event | None = None) -> LoopResult:
+            cancel: threading.Event | None = None,
+            admitted_handle: Any | None = None) -> LoopResult:
+        result = self._run_impl(instruction, cancel,
+                                admitted_handle=admitted_handle)
+        try:
+            result.request_stats = self.policy.request_stats()
+        except Exception:
+            result.request_stats = {}
+        return result
+
+    def _run_impl(self, instruction: str,
+                  cancel: threading.Event | None = None,
+                  *, admitted_handle: Any | None = None) -> LoopResult:
         cancel = cancel or threading.Event()
         handle = None
-        if self.runtime is not None:
+        run_id_for_run = self.run_id
+        if admitted_handle is not None:
+            if self.runtime is None:
+                return LoopResult(STATUS_EXECUTION_ERROR,
+                                  "admitted_handle_without_runtime")
+            handle = admitted_handle
+            run_id_for_run = handle.run_id
+            # The admitting caller has already marked this handle RUNNING;
+            # the loop must not perform a second RUNNING transition.
+            cancel = handle.cancel
+        elif self.runtime is not None:
             handle = self.runtime.begin(
                 instruction, self.max_turns, run_id=self.run_id)
             if handle is None:
                 return LoopResult(STATUS_BUSY, "run_already_active")
             self.runtime.mark_running(handle)
             cancel = handle.cancel  # the run's own event, never a shared flag
+            run_id_for_run = handle.run_id
 
-        begun = self.policy.begin_run(instruction, run_id=self.run_id)
+        begun = self.policy.begin_run(instruction, run_id=run_id_for_run)
         if begun.get("status") != "RUNNING":
             reason = str(begun.get("reason") or "policy_begin_failed")
             self._finish_runtime(handle, STATUS_POLICY_ERROR, reason)

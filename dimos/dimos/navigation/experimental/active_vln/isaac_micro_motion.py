@@ -441,10 +441,14 @@ class IsaacSingleAxisExecutor:
         start_sim = self._sim_time()
         diagnostics["start_sim_time_s"] = start_sim
         diagnostics["expected_sim_s"] = expected_sim
+        external_deadline = (float(req.deadline_monotonic)
+                             if req.deadline_monotonic is not None else None)
         deadline = start_mono + self._wall_budget(expected_sim,
                                                   self._cfg.expected_rtf)
-        if req.deadline_monotonic is not None:
-            deadline = min(deadline, float(req.deadline_monotonic))
+        if external_deadline is not None:
+            deadline = min(deadline, external_deadline)
+        diagnostics["deadline_monotonic"] = deadline
+        diagnostics["external_deadline_monotonic"] = external_deadline
         sim_deadline = (start_sim + expected_sim *
                         self._cfg.sim_timeout_factor +
                         self._cfg.sim_timeout_margin_s
@@ -497,12 +501,19 @@ class IsaacSingleAxisExecutor:
                 if elapsed_wall > 0.2:
                     rtf = max(0.0, (now_sim - start_sim) / elapsed_wall)
                     if rtf > 0.0:
-                        deadline = max(
-                            deadline,
-                            start_mono + self._wall_budget(expected_sim, rtf))
-                        deadline = min(deadline,
-                                       start_mono +
-                                       self._cfg.max_wall_timeout_s)
+                        recalculated = start_mono + self._wall_budget(
+                            expected_sim, rtf)
+                        recalculated = min(
+                            recalculated,
+                            start_mono + self._cfg.max_wall_timeout_s)
+                        # An RTF recalculation may extend the executor's
+                        # internal budget, but it may never extend the
+                        # external task deadline handed in by the loop.
+                        if external_deadline is not None:
+                            recalculated = min(recalculated,
+                                               external_deadline)
+                        deadline = max(deadline, recalculated)
+                        diagnostics["deadline_monotonic"] = deadline
 
             pose = _pose_snapshot(getattr(self._surface, "_latest_odom", None))
             if pose is None:
