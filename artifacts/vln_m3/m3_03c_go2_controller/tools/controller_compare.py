@@ -201,6 +201,14 @@ def _env_for_native(heading: bool = False) -> Any:
     )
 
     cfg = UnitreeGo2FlatEnvCfg_PLAY()
+    # Use the verified local copy of the official Go2 USD layers.  This is
+    # byte-identical to the pinned NVIDIA asset and avoids a network resolver
+    # wait during a bounded run.
+    local_asset = (Path(__file__).resolve().parents[2] /
+                   "m3_03_vln_navigation/simple2/server/assets/go2/go2.usd")
+    if local_asset.is_file():
+        cfg.scene.robot.spawn = cfg.scene.robot.spawn.replace(
+            usd_path=str(local_asset))
     cfg.seed = 42
     cfg.scene.num_envs = 1
     cfg.scene.env_spacing = 2.5

@@ -180,5 +180,38 @@
  "no_training": true,
  "no_real_robot": true,
  "no_default_path_change": true,
- "no_merge": true
+ "no_merge": true,
+ "candidate_c_static": {
+  "C1_helpforce": {
+   "sha256": "c895c8f1f37ff568bfe7a14c010ef4980dccf02f75d08a8ce3ade95e3dd92dfb",
+   "interface": "48->12",
+   "validation": "HV-2026-0002; forward walk/payload/friction/push/latency/noise; no turn case",
+   "status": "candidate_not_run",
+   "rank": 1
+  },
+  "C2_tatsuya": {
+   "repo_commit": "0af4c8bfd2d049e67ba99886c5e35d3e926a8248",
+   "policy_pt_sha256": "25a3f4b26b386cb943cd68f21fa78216326b961d93c59d09fce76835f5f26d3b",
+   "current_policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+   "different_artifact": true,
+   "env_yaml": "same 48-dim NVIDIA flat task; default pose/PD/action scale/heading settings",
+   "validation": "no validation report; playback video only",
+   "status": "candidate_not_run",
+   "rank": 2
+  },
+  "C3_wty": {
+   "repo_commit": "4f71bf3d7133f3f20f1a4830730d30bb0d63c91e",
+   "branch": "go2",
+   "onnx_example_bytes": 6441082,
+   "onnx_blob_sha1": "df2c21da76412bed35665b273caf82937a4d4085",
+   "obs_history_lengths": [
+    5,
+    10
+   ],
+   "interface": "not 48; requires own adapter; explicit joint_ids_map; default pose 0.1/0.8/-1.5",
+   "validation": "real-robot forward/back/stair/slope demos; no in-place yaw validation",
+   "status": "candidate_not_run",
+   "rank": 3
+  }
+ }
 }

@@ -255,6 +255,18 @@ base contact, no sustained stall, correct direction, and bounded translation
 during in-place turns. Numeric tolerances will be frozen in the approval
 record before the first case.
 
+### 3.4 C-group static candidate check (no model loaded)
+
+| Candidate | Evidence | Interface | In-place yaw evidence | Ranking |
+|---|---|---|---|---|
+| C1 Helpforce Go2 v2 | `policies/helpforce_go2_v2.onnx`, SHA-256 `c895c8f1…92dfb`; HV-2026-0002 | 48→12, standard Isaac Lab flat interface | **No**; certificate covers forward walking, payload, friction, pushes, latency/noise; no turn case | 1 |
+| C2 `tatsuya-ogawa/IsaacSim_pretrained_models` `unitree_go2_flat` | commit `0af4c8bf…`; `policy.pt` 175,468 B, SHA-256 `25a3f4b2…26d3b`; different from current `2a41b2ca…`; `env.yaml` is the same 48-dim flat task/config | 48→12; default pose/PD/action scale/heading config match the current task | No validation report; playback video only; independent artifact is a different export, training provenance not proven | 2 |
+| C3 `wty-yy/unitree_cpp_deploy` | commit `4f71bf3d…` (branch `go2`); five ONNX policies, e.g. 6,441,082 B, Git blob `df2c21da…`; deploy YAML | history length 5/10, not 48; explicit `joint_ids_map`; default pose 0.1/0.8/−1.5; requires its own adapter | Real-robot forward/backward/stair/slope demos; no in-place yaw validation; yaw range ±2/3 rad/s in config only | 3 |
+
+No candidate was loaded or executed. C2's `policy.pt` was downloaded only to hash it
+(not loaded); its ONNX external-data files were not loaded. C3's ONNX files were
+not downloaded; existence/size/blob identity come from the GitHub API.
+
 ## 6. Current blockers
 
 - Operator has not authorized the A/B/C simulation matrix or GPU/session
