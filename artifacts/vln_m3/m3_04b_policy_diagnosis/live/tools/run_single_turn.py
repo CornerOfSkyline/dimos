@@ -272,7 +272,7 @@ def main() -> int:
             raise SystemExit(f"unknown preprocessing {case['preprocessing']}")
         if case["prompt"] == "dimos":
             system, prompt = DIMOS_SYSTEM, DIMOS_PROMPT.format(
-                case["instruction"])
+                instruction=case["instruction"])
         elif case["prompt"] == "official":
             system, prompt = OFFICIAL_SYSTEM, OFFICIAL_PROMPT.format(
                 case["instruction"])
