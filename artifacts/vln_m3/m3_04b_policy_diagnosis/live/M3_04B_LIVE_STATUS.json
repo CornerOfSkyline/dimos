@@ -1,0 +1,124 @@
+{
+ "task": "M3-04B-LIVE",
+ "round_start_head": "0907588fdd4e66c38454f12144bfbaf3f0a99031",
+ "frames_code_head": "5eed288ce18612470d283af8e468b8bfbe035123",
+ "requests_code_head": "afe89bd46069c6bdf4573f25ec81ff966259ce16",
+ "summary_code_head": "43cf5934fe8ca78f022768b52f46120510d15ed9",
+ "budget": {
+  "max_requests": 12,
+  "requests_sent": 12,
+  "request_failures": 0,
+  "max_frames": 6,
+  "frames_collected": 6,
+  "extra_render_attempts": 0,
+  "reference_start_attempts": 1,
+  "deadline_s": 900,
+  "elapsed_s": 11.3,
+  "deadline_hit": false,
+  "request_timeout_s": 120,
+  "seed": null,
+  "seed_note": "not set; vLLM default sampling",
+  "retries": 0
+ },
+ "labels": {
+  "LIVE_INPUT_DOMAIN_MANIPULATIONS": "NO_CLEAR_IMPROVEMENT",
+  "LIVE_TARGET_DIRECTION_GROUNDING": "PARTIAL_SIDE_CORRECT_CENTER_LEFT_BIAS",
+  "LIVE_FORWARD_STOP_SELECTION": "ABSENT",
+  "LIVE_ACTION_CHUNK_PATTERN": "ALWAYS_3_TURNS_ZERO_FORWARD",
+  "LIVE_OVERSHOOT": "12_OF_12",
+  "LIVE_SAMPLING_VARIANCE": "OBSERVED_MAGNITUDE_ONLY",
+  "CAMERA_METADATA_LIVE": "PASS_WITH_USD_STAGE_LIMITATION",
+  "M3_04B_LIVE_BUDGET": "12_OF_12_REQUESTS_6_OF_6_FRAMES"
+ },
+ "aggregate": {
+  "responses": 12,
+  "exactly_three_actions": 12,
+  "forward_responses": 0,
+  "stop_responses": 0,
+  "left_responses": 10,
+  "right_responses": 2,
+  "overshoot_responses": 12,
+  "off_center_cases": 4,
+  "direction_follows_target_side": 4
+ },
+ "groups": {
+  "D1_height_fov": {
+   "v1_low_narrow_deg": 75,
+   "v2_low_wide_deg": 105,
+   "v3_high_narrow_deg": 105,
+   "v4_high_wide_deg": 105,
+   "conclusion": "no clear improvement; screening n=1 per cell"
+  },
+  "D2_preprocessing": {
+   "official_v1_deg": 75,
+   "dimos_v1_deg": 75,
+   "conclusion": "no clear improvement"
+  },
+  "D3_prompt": {
+   "dimos_v1_deg": 75,
+   "official_prompt_v1_deg": 75,
+   "conclusion": "no change"
+  },
+  "D4_instruction": {
+   "orange_left_deg": 105,
+   "red_right_deg": -75,
+   "conclusion": "direction follows target side"
+  },
+  "D5_bearing": {
+   "blue_left_deg": 75,
+   "blue_right_deg": -75,
+   "conclusion": "direction correct, overshoot 55 deg, no forward"
+  },
+  "D6_repeat": {
+   "v1_request_sha_equal": true,
+   "v1_d1_deg": 75,
+   "v1_d6_deg": 105,
+   "v4_request_sha_equal": true,
+   "v4_d1_deg": 105,
+   "v4_d6_deg": 105,
+   "conclusion": "sampling changes magnitude, not the 3-turn/no-forward pattern"
+  }
+ },
+ "camera_live_check": {
+  "sensor_vs_rigid_max_translation_delta_m": 3.5e-08,
+  "sensor_vs_rigid_max_rotation_delta_deg": 0.000023,
+  "requested_fov_projection_max_error_px": 1.05,
+  "alternate_fov_projection_min_error_px": 4.47,
+  "usd_xform_cache_stale": true,
+  "usd_delta_m": {
+   "low_center": 0.00897,
+   "high": 0.75,
+   "yaw_20": 0.104
+  },
+  "sim_time_s": 0.03,
+  "sim_time_frozen": true,
+  "render_seq": [2, 3, 4, 5, 6, 7],
+  "conclusion": "raw sensor TF current; image/FOV validated; USD stage transform does not track the kinematic pose and is reported as a limitation"
+ },
+ "evidence": [
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/live/M3_04B_LIVE_REPORT.md",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/live/results.json",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/live/results_table.md",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/live/runs/",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/live/height_fov_grid.jpg"
+ ],
+ "recommendations": [
+  "Establish the model's training-domain baseline (official R2R/Habitat or an existing VLNVerse real indoor observation) before further camera/PPO changes.",
+  "Run a separately approved action-decision experiment (single-action decoding or bounded chunk constraints) while preserving full raw outputs/history.",
+  "Test a larger or clearly centred target to separate centre-grounding from a general left-turn prior.",
+  "Do not prioritize FOV/height/preprocessing adaptation based on this screening; no clear improvement was observed."
+ ],
+ "constraints": {
+  "complete_navigation": false,
+  "physical_de": false,
+  "ppo_change": false,
+  "real_robot": false,
+  "rlinf": false,
+  "v2": false,
+  "merge": false,
+  "threshold_changed": false,
+  "target_truth_in_model_messages": false,
+  "services_stopped": false
+ }
+}

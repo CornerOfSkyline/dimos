@@ -1,0 +1,209 @@
+{
+ "task": "M3-04B-LIVE",
+ "frozen": {
+  "max_model_requests": 12,
+  "max_diagnostic_frames": 6,
+  "deadline_s": 900,
+  "request_timeout_s": 120,
+  "temperature": 0.2,
+  "top_p": 0.8,
+  "max_completion_tokens": 512,
+  "seed": null,
+  "fresh_history_per_case": true,
+  "no_automatic_retry": true
+ },
+ "cases": [
+  {
+   "id": "d1_v1_low_narrow",
+   "group": "D1_camera_height_fov",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "height 0.49105, HFOV 60.406"
+  },
+  {
+   "id": "d1_v2_low_wide",
+   "group": "D1_camera_height_fov",
+   "frame_id": "v2_low_wide",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v2_low_wide.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v2_low_wide.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "height 0.49105, HFOV 90"
+  },
+  {
+   "id": "d1_v3_high_narrow",
+   "group": "D1_camera_height_fov",
+   "frame_id": "v3_high_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v3_high_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v3_high_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "height 1.25, HFOV 60.406"
+  },
+  {
+   "id": "d1_v4_high_wide",
+   "group": "D1_camera_height_fov",
+   "frame_id": "v4_high_wide",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v4_high_wide.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v4_high_wide.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "height 1.25, HFOV 90"
+  },
+  {
+   "id": "d2_v1_dimos_preproc",
+   "group": "D2_preprocessing",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "dimos",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "same V1 RGB, DimOS JPEG90"
+  },
+  {
+   "id": "d3_v1_official_prompt",
+   "group": "D3_prompt",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "official",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "same V1 RGB, exact upstream prompts"
+  },
+  {
+   "id": "d4_v1_orange",
+   "group": "D4_instruction",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the orange box and stop.",
+   "target": [
+    1.5,
+    0.45
+   ],
+   "target_name": "orange",
+   "note": ""
+  },
+  {
+   "id": "d4_v1_red",
+   "group": "D4_instruction",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the red marker and stop.",
+   "target": [
+    3.8,
+    -0.9
+   ],
+   "target_name": "red",
+   "note": ""
+  },
+  {
+   "id": "d5_left",
+   "group": "D5_bearing",
+   "frame_id": "d5_left",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_left.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_left.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "robot yaw -20 deg; blue on image left"
+  },
+  {
+   "id": "d5_right",
+   "group": "D5_bearing",
+   "frame_id": "d5_right",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_right.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_right.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "robot yaw +20 deg; blue on image right"
+  },
+  {
+   "id": "d6_v1_repeat",
+   "group": "D6_repeat",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "exact repeat of d1_v1"
+  },
+  {
+   "id": "d6_v4_repeat",
+   "group": "D6_repeat",
+   "frame_id": "v4_high_wide",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v4_high_wide.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v4_high_wide.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "note": "exact repeat of d1_v4"
+  }
+ ]
+}

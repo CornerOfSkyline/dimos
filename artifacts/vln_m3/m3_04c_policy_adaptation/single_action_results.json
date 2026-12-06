@@ -1,0 +1,165 @@
+{
+ "task": "M3-04C-SINGLE-ACTION",
+ "baseline_model_calls_reused": 4,
+ "new_model_calls": 4,
+ "budget": {
+  "new_requests": 4,
+  "max_requests": 4,
+  "deadline_hit": false,
+  "elapsed_s": 3.9594202041625977,
+  "seed": null,
+  "no_automatic_retry": true
+ },
+ "aggregate": {
+  "cases": 4,
+  "single_action_compliant": 0,
+  "multi_action_responses": 4,
+  "identical_to_baseline": 4,
+  "forward_responses": 0,
+  "stop_responses": 0,
+  "overshoot_responses": 4,
+  "changed_net_rotation": 0
+ },
+ "rows": [
+  {
+   "case": "c_center_blue",
+   "baseline_case": "d1_v1_low_narrow",
+   "target": "blue",
+   "baseline_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "single_action_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "baseline_action_count": 3,
+   "single_action_count": 3,
+   "single_action_compliant": false,
+   "same_raw_response_as_baseline": true,
+   "baseline_first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "single_first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "baseline_net_rotation_deg": 75.0,
+   "single_net_rotation_deg": 75.0,
+   "baseline_forward_cm": 0.0,
+   "single_forward_cm": 0.0,
+   "baseline_stop": false,
+   "single_stop": false,
+   "baseline_overshoot": true,
+   "single_overshoot": true,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -74.99999999741155,
+   "baseline_request_sha256": "d7b32db4f0d99aaeec0cdc5ec8e7e23ca1b5ab2f81068ae784b3b89b03d05bf0",
+   "single_request_sha256": "e3739960bd83580f99384bc6670a2cf955af6369934dbe2456959cdb713aea0c"
+  },
+  {
+   "case": "c_left_blue",
+   "baseline_case": "d5_left",
+   "target": "blue",
+   "baseline_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "single_action_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "baseline_action_count": 3,
+   "single_action_count": 3,
+   "single_action_compliant": false,
+   "same_raw_response_as_baseline": true,
+   "baseline_first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "single_first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "baseline_net_rotation_deg": 75.0,
+   "single_net_rotation_deg": 75.0,
+   "baseline_forward_cm": 0.0,
+   "single_forward_cm": 0.0,
+   "baseline_stop": false,
+   "single_stop": false,
+   "baseline_overshoot": true,
+   "single_overshoot": true,
+   "target_bearing_before_deg": 20.00000652687124,
+   "target_bearing_after_ideal_deg": -54.999993473128725,
+   "baseline_request_sha256": "6d82095f54038324fc6efdf7254b0dd71efe88b5f16a9fdf1725fe4ecd892c06",
+   "single_request_sha256": "919c822b10b420682c9e62ebaab5ef4caf491188044a664bda0e3b8837e0ac26"
+  },
+  {
+   "case": "c_right_blue",
+   "baseline_case": "d5_right",
+   "target": "blue",
+   "baseline_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+   "single_action_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+   "baseline_action_count": 3,
+   "single_action_count": 3,
+   "single_action_compliant": false,
+   "same_raw_response_as_baseline": true,
+   "baseline_first_action": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "single_first_action": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "baseline_net_rotation_deg": -75.0,
+   "single_net_rotation_deg": -75.0,
+   "baseline_forward_cm": 0.0,
+   "single_forward_cm": 0.0,
+   "baseline_stop": false,
+   "single_stop": false,
+   "baseline_overshoot": true,
+   "single_overshoot": true,
+   "target_bearing_before_deg": -20.000003636350712,
+   "target_bearing_after_ideal_deg": 54.99999636364926,
+   "baseline_request_sha256": "15f5b9cff17d0c53c26149faffa7d3344941a4c67ea4d6a6c341bf9a6590d542",
+   "single_request_sha256": "b95b06f65dfb96c275d8a25b703bcb6f1374ffb5511b4bb5531a25f9867cc380"
+  },
+  {
+   "case": "c_left_orange",
+   "baseline_case": "d4_v1_orange",
+   "target": "orange",
+   "baseline_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "single_action_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "baseline_action_count": 3,
+   "single_action_count": 3,
+   "single_action_compliant": false,
+   "same_raw_response_as_baseline": true,
+   "baseline_first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "single_first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "baseline_net_rotation_deg": 105.0,
+   "single_net_rotation_deg": 105.0,
+   "baseline_forward_cm": 0.0,
+   "single_forward_cm": 0.0,
+   "baseline_stop": false,
+   "single_stop": false,
+   "baseline_overshoot": true,
+   "single_overshoot": true,
+   "target_bearing_before_deg": 16.69924411911232,
+   "target_bearing_after_ideal_deg": -88.30075588088764,
+   "baseline_request_sha256": "2b5b67f891ec4b24daa5360a8db1cc056566f90ace3d27b43d8072f8934ebfd7",
+   "single_request_sha256": "7ed18d477a35d788dcb47bb2350d8ce46160b5efede30f4c91f3c80784913c0d"
+  }
+ ]
+}

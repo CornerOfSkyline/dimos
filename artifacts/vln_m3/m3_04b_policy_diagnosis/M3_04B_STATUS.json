@@ -1,0 +1,222 @@
+{
+ "task": "M3-04B-ACTIVEVLN-INFERENCE-CONSISTENCY",
+ "base_head": "7b4cdf674aef11279ef57ea15581e4357e3b1007",
+ "round_start_head": "de4fd6c03fb5040e6026e7630858dd766c1ebdd7",
+ "official_source": {
+  "repo": "arvillion/ActiveVLN",
+  "commit": "3a0c63b00e4f42c828cc74c3554afce17641da60",
+  "files": [
+   "eval/vlnce/eval_vlnce.py",
+   "examples/vlnce/eval_r2r.sh",
+   "vlnce_server/VLN_CE/vlnce_baselines/config/r2r_baselines/activevln_r2r_test.yaml",
+   "vlnce_server/VLN_CE/habitat_extensions/config/vlnce_task_activevln_r2r_test.yaml"
+  ]
+ },
+ "code_commits": {
+  "camera_metadata_fix": "178813439dfc6b0f6afa46ede3ee36b73503d212",
+  "offline_tools": "4f62157453bfdbedd7900f3487dd417fcd9916a2",
+  "camera_audit_tweak": "8cd47d446dd7f011814483555f320b58549fb99d"
+ },
+ "labels": {
+  "INFERENCE_CONTRACT_PARITY": "DIFFERENCES_FOUND",
+  "CAMERA_RENDER_VALIDATED": "PASS_OFFLINE_LIVE_REVALIDATION_NOT_RUN",
+  "OFFICIAL_POLICY_BASELINE": "NOT_RUN",
+  "CROSS_EMBODIMENT_VISUAL_GAP": "QUANTIFIED",
+  "ACTION_CHUNK_BIAS": "OBSERVED_ROOT_CAUSE_UNKNOWN"
+ },
+ "budget": {
+  "model_calls_used": 0,
+  "gpu_render_frames_used": 0,
+  "d_single_turn_calls_proposed_max": 12,
+  "d_render_frames_proposed_max": 6,
+  "d_approved": false,
+  "official_episode_calls_used": 0
+ },
+ "inference_contract": {
+  "model_match": true,
+  "system_prompt": "minor trailing-space/newline difference",
+  "user_prompt": "official joins instruction directly to 'Decide' and says separated by ','; DimOS inserts newline and says separated by ', '",
+  "history": "same for valid responses",
+  "sampling": {
+   "temperature": 0.2,
+   "top_p": 0.8,
+   "max_tokens": 512,
+   "match": true
+  },
+  "official_image": {
+   "native_wh": [
+    640,
+    480
+   ],
+   "client_resized_wh": [
+    308,
+    224
+   ],
+   "encoding": "PNG bytes, data URL MIME image/jpeg",
+   "visual_grid": [
+    1,
+    16,
+    22
+   ],
+   "visual_tokens_merge2": 88
+  },
+  "dimos_image": {
+   "native_wh": [
+    320,
+    240
+   ],
+   "client_resized_wh": [
+    320,
+    240
+   ],
+   "encoding": "JPEG quality 90",
+   "server_max_pixels": 80000,
+   "server_resized_wh": [
+    308,
+    252
+   ],
+   "visual_grid": [
+    1,
+    18,
+    22
+   ],
+   "visual_tokens_merge2": 99
+  },
+  "offline_pixel_diff": {
+   "frame_reset": {
+    "mae": 0.678,
+    "psnr_db": 45.031
+   },
+   "frame_turn3": {
+    "mae": 0.584,
+    "psnr_db": 48.726
+   }
+  },
+  "execution_semantics": "official queues up to 9 elementary steps; DimOS reference teleports exact actions; parser strict vs permissive",
+  "max_turns": {
+   "official": 120,
+   "dimos": 12
+  },
+  "success_distance_m": {
+   "official": 3.0,
+   "dimos": 0.75
+  }
+ },
+ "camera": {
+  "resolution": [
+   320,
+   240
+  ],
+  "fx": 274.8747,
+  "fy": 274.8747,
+  "cx": 160.0,
+  "cy": 120.0,
+  "hfov_deg": 60.406,
+  "vfov_deg": 47.169,
+  "height_m": 0.49105,
+  "mount_translation_m": [
+   0.29958,
+   -0.0004,
+   0.09105
+  ],
+  "mount_rotation_xyzw": [
+   -0.49904,
+   0.50108,
+   -0.49884,
+   0.50103
+  ],
+  "official": {
+   "resolution": [
+    640,
+    480
+   ],
+   "hfov_deg": 90.0,
+   "vfov_deg": 73.74,
+   "height_m": 1.25
+  },
+  "projection_error_px": {
+   "orange": 4.07,
+   "blue": 1.57
+  },
+  "recorded_tf_drift": {
+   "orange_max_translation_m": 1.33847,
+   "orange_max_rotation_deg": 180.0,
+   "blue_max_translation_m": 1.67988,
+   "blue_max_rotation_deg": 180.0,
+   "implied_camera_world_deviation_m": 0.0
+  },
+  "metadata_root_cause": "IsaacLab CameraCfg.update_latest_camera_pose defaulted to False; camera pos/quat stayed at the initialization pose while the render product updated",
+  "metadata_fix": "set update_latest_camera_pose=True and publish the rigid mount measured at reset; live re-validation not run",
+  "rgb_validation": "known fiducials project onto observed blobs; no mirroring; image current at moved poses"
+ },
+ "official_baseline": {
+  "status": "NOT_RUN",
+  "r2r_dataset_present": false,
+  "matterport3d_present": false,
+  "habitat_env": "habitat_vln_test/env (Python 3.9.23) has HM3D example data; import habitat currently fails",
+  "existing_traces": "gateb_evidence_sim_validation_20261130/runs/activevln are DimOS sim traces, not official R2R"
+ },
+ "action_chunk_bias": {
+  "responses_total": 24,
+  "responses_with_exactly_3_actions": 24,
+  "stop_responses": 0,
+  "first_chunk_rotation_deg": {
+   "orange": 105,
+   "blue": 75
+  },
+  "first_two_chunks_rotation_deg": {
+   "orange": 165,
+   "blue": 165
+  },
+  "observed_result": "both targets leave the view after the first chunk",
+  "root_cause": "UNKNOWN; hypotheses H1 viewpoint/FOV, H2 token grid/aspect, H3 instruction distribution, H4 action-chunk prior, H5 turn budget"
+ },
+ "evidence": [
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/M3_04B_REPORT.md",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/preprocess/preprocess_compare.json",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/preprocess/request_official.json",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/preprocess/request_dimos.json",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/preprocess_turn3/preprocess_compare.json",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/camera_validation_orange.json",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/camera_validation_blue.json",
+  "artifacts/vln_m3/m3_04b_policy_diagnosis/camera_overlay_reset.jpg"
+ ],
+ "not_run": [
+  "D1-D4 single-turn diagnostics (need revised operator budget)",
+  "official R2R reference episodes (no R2R/MP3D data)",
+  "live re-render validation of the camera metadata fix",
+  "full ActiveVLN navigation reruns"
+ ],
+ "constraints": {
+  "real_robot": false,
+  "ppo_training": false,
+  "controller_search": false,
+  "rlinf": false,
+  "v2": false,
+  "auto_merge": false,
+  "success_threshold_changed": false,
+  "historical_results_preserved": true
+ },
+ "ci": {
+  "m3_04a_live_head": "de4fd6c03fb5040e6026e7630858dd766c1ebdd7",
+  "run_id": 47635254657,
+  "status": "success",
+  "note": "agent-check for the M3-04A-LIVE head; the M3-04A execution report's older CI field is preserved as history. M3-04B run pending."
+ },
+ "live_round": {
+  "status": "COMPLETE",
+  "report": "artifacts/vln_m3/m3_04b_policy_diagnosis/live/M3_04B_LIVE_REPORT.md",
+  "requests": 12,
+  "failures": 0,
+  "frames": 6,
+  "labels": {
+   "LIVE_INPUT_DOMAIN_MANIPULATIONS": "NO_CLEAR_IMPROVEMENT",
+   "LIVE_TARGET_DIRECTION_GROUNDING": "PARTIAL_SIDE_CORRECT_CENTER_LEFT_BIAS",
+   "LIVE_FORWARD_STOP_SELECTION": "ABSENT",
+   "LIVE_ACTION_CHUNK_PATTERN": "ALWAYS_3_TURNS_ZERO_FORWARD",
+   "LIVE_OVERSHOOT": "12_OF_12",
+   "LIVE_SAMPLING_VARIANCE": "OBSERVED_MAGNITUDE_ONLY",
+   "CAMERA_METADATA_LIVE": "PASS_WITH_USD_STAGE_LIMITATION"
+  }
+ }
+}

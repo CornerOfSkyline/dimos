@@ -1,0 +1,296 @@
+{
+ "schema_version": "1",
+ "task_id": "M3-04A-LIVE",
+ "issue_number": null,
+ "issue_url": null,
+ "pr_number": 33,
+ "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/33",
+ "base_branch": "task/m3-02de-isaac-activevln-closed-loop",
+ "base_sha": "7b4cdf674aef11279ef57ea15581e4357e3b1007",
+ "head_sha": "299d00156b953c244d9728683281a19d223883e1",
+ "implementation_sha": "06f981b48c19bc91ea4665aa46987c160884604a",
+ "branch": "task/m3-04a-vln-motion-adaptation",
+ "executor": "claude-code",
+ "execution_environment": {
+  "os": "Ubuntu 22.04.5 LTS (Linux 6.8.0-90-generic)",
+  "python": "3.12.10 (project venv); 3.11 (Isaac Sim 5.1 vln_isaac51)",
+  "git": "2.34.1",
+  "gh": "2.4.0",
+  "gpu": "2 x RTX 4090 (GPU0 cockpit Isaac; GPU1 ActiveVLN vLLM)"
+ },
+ "execution_start": "2026-12-06T08:52:00Z",
+ "execution_end": "2026-12-06T09:30:00Z",
+ "modified_files": [
+  "artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/isaac_server.py",
+  "dimos/dimos/simulation/isaac_go2/reference_world.py",
+  "dimos/dimos/simulation/isaac_go2/usd_collision.py",
+  "artifacts/vln_m3/m3_04a_live/tools/flash_reference_runner.py",
+  "docs/engineering/M3_04A_MOTION_ADAPTATION.md",
+  "artifacts/vln_m3/m3_04a_motion_adaptation/M3_04A_STATUS.json"
+ ],
+ "commits": [
+  {
+   "sha": "3fa47dd",
+   "subject": "feat(vln): M3-04A live Isaac reference surface"
+  },
+  {
+   "sha": "3a759ea",
+   "subject": "feat(vln): M3-04A live FLASH reference runner"
+  },
+  {
+   "sha": "0ce11b3",
+   "subject": "docs(vln): record M3-04A live B GPU/camera blocker"
+  },
+  {
+   "sha": "64a6007",
+   "subject": "fix(vln): omit the unused demo camera in reference mode"
+  },
+  {
+   "sha": "10fd13d",
+   "subject": "fix(vln): rasterize USD Cube and Plane geometry for the collision map"
+  },
+  {
+   "sha": "981def4",
+   "subject": "fix(vln): refresh the reference camera after rendering the new pose"
+  },
+  {
+   "sha": "ef4793f",
+   "subject": "fix(vln): force the camera refresh past its update period"
+  },
+  {
+   "sha": "06f981b",
+   "subject": "fix(vln): bind the reference runner as an explicit fixture"
+  },
+  {
+   "sha": "36a7c13",
+   "subject": "docs(vln): M3-04A live FLASH reference results (negative navigation)"
+  }
+ ],
+ "tests": [
+  {
+   "name": "flash_motion offline suite",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/active_vln/test_flash_motion.py -q",
+   "environment": "worktree PYTHONPATH, project venv, CPU only",
+   "exit_code": 0,
+   "result": "33 passed",
+   "log": "artifacts/vln_m3/m3_04a_motion_adaptation/test_run.log",
+   "status": "PASS"
+  },
+  {
+   "name": "ruff changed live files",
+   "command": "cd dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m ruff check dimos/navigation/experimental/active_vln/flash_motion.py dimos/simulation/isaac_go2/usd_collision.py dimos/simulation/isaac_go2/reference_world.py ../artifacts/vln_m3/m3_04a_live/tools/flash_reference_runner.py",
+   "environment": "project venv",
+   "exit_code": 0,
+   "result": "All checks passed",
+   "log": "artifacts/vln_m3/m3_04a_motion_adaptation/test_run.log",
+   "status": "PASS"
+  },
+  {
+   "name": "no-model reference smoke",
+   "command": "python3 smoke_ref.py (reset, forward 25 cm, forward 25 cm, turn 45 deg)",
+   "environment": "Isaac reference instance on GPU0",
+   "exit_code": 0,
+   "result": "map ready (511x511, 3492 obstacle px); both forwards applied exactly; turn applied; four distinct capture SHA-256 values",
+   "log": "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a.log",
+   "status": "PASS"
+  },
+  {
+   "name": "FLASH orange-box reference run",
+   "command": "flash_reference_runner.py --instruction 'Walk to the orange box and stop.' --target-x 1.5 --target-y 0.45 --max-turns 12",
+   "environment": "Isaac reference instance on GPU0; ActiveVLN vLLM on GPU1",
+   "exit_code": 0,
+   "result": "12/12 model requests, 0 errors; 36 actions applied, 0 blocked; TURN_BUDGET_EXHAUSTED; final distance 1.0892 m; goal false; STOP false",
+   "log": "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/run_record.json",
+   "status": "PASS"
+  },
+  {
+   "name": "FLASH blue-marker reference run",
+   "command": "flash_reference_runner.py --instruction 'Walk to the blue marker and stop.' --target-x 3.8 --target-y 0.0 --max-turns 12",
+   "environment": "Isaac reference instance on GPU0; ActiveVLN vLLM on GPU1",
+   "exit_code": 0,
+   "result": "12/12 model requests, 0 errors; 36 actions applied, 0 blocked; TURN_BUDGET_EXHAUSTED; final distance 4.1168 m; goal false; STOP false",
+   "log": "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/run_record.json",
+   "status": "PASS"
+  },
+  {
+   "name": "PR #33 CI after evidence push",
+   "command": "gh pr checks 33 -R CornerOfSkyline/dimos",
+   "environment": "GitHub Actions",
+   "exit_code": null,
+   "result": "not run at report time; previous run 47610486707 predates the live commits",
+   "log": null,
+   "status": "NOT_RUN"
+  }
+ ],
+ "acceptance_checks": [
+  {
+   "id": "B1",
+   "item": "Orange-box FLASH task: 1 trial, <=12 real ActiveVLN calls",
+   "status": "PASS",
+   "evidence": "12 calls in run_record.json"
+  },
+  {
+   "id": "B2",
+   "item": "Blue-marker FLASH task: 1 trial, <=12 real ActiveVLN calls",
+   "status": "PASS",
+   "evidence": "12 calls in run_record.json"
+  },
+  {
+   "id": "B3",
+   "item": "Total FLASH model requests <=24",
+   "status": "PASS",
+   "evidence": "24 sdk_requests total, 0 sdk_errors"
+  },
+  {
+   "id": "B4",
+   "item": "Real first-person images are the model input",
+   "status": "PASS",
+   "evidence": "320x240 front-camera frames saved per turn and per action; fresh SHA per action after the camera fix"
+  },
+  {
+   "id": "B5",
+   "item": "No target truth or collision map is sent to the model",
+   "status": "PASS",
+   "evidence": "runner prompt contains only instruction and image; target/distance used only for evaluation; map lives in the reference executor"
+  },
+  {
+   "id": "B6",
+   "item": "Reference-only execution; physical_success=false; no real robot",
+   "status": "PASS",
+   "evidence": "run records and server records report physical_success=false; no hardware command originated"
+  },
+  {
+   "id": "B7",
+   "item": "Every run has a wall-clock deadline",
+   "status": "PASS",
+   "evidence": "task-timeout 300 s plus outer 420 s; actual run wall time 16 s each"
+  },
+  {
+   "id": "B8",
+   "item": "Existing cockpit, Isaac, ActiveVLN and GPU services are not stopped",
+   "status": "PASS",
+   "evidence": "cockpit PID 3360794 and vLLM PID 2476445 remained running; reference instance ran independently on GPU0"
+  },
+  {
+   "id": "B9",
+   "item": "No PPO training, RLinf, V2, default real-robot path change, or merge",
+   "status": "PASS",
+   "evidence": "diff touches only reference/offline code and evidence; merge_authorized=false"
+  },
+  {
+   "id": "B10",
+   "item": "Navigation success: reach within 0.75 m and emit STOP",
+   "status": "FAIL",
+   "evidence": "orange final distance 1.0892 m, blue 4.1168 m, zero STOP actions; measured negative result, not a harness failure"
+  }
+ ],
+ "results": {
+  "budgets": {
+   "B_model_calls_used": 24,
+   "B_model_calls_max": 24,
+   "D_sim_trials_used": 0,
+   "E_model_calls_used": 0,
+   "total_model_calls_used": 24,
+   "total_model_calls_max": 36
+  },
+  "live_runs": [
+   {
+    "run_id": "m3-04a-flash-orange-1",
+    "instruction": "Walk to the orange box and stop.",
+    "target": [
+     1.5,
+     0.45
+    ],
+    "calls": 12,
+    "terminal": "TURN_BUDGET_EXHAUSTED",
+    "final_distance_m": 1.0892,
+    "goal_reached": false,
+    "model_stop": false,
+    "actions": 36,
+    "actions_by_type": {
+     "forward": 12,
+     "left": 6,
+     "right": 18,
+     "stop": 0
+    },
+    "blocked": 0,
+    "path_m": 3.0,
+    "final_pose": {
+     "x": 0.670085,
+     "y": -0.255352,
+     "yaw_deg": -135.0
+    },
+    "record": "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/run_record.json"
+   },
+   {
+    "run_id": "m3-04a-flash-blue-1",
+    "instruction": "Walk to the blue marker and stop.",
+    "target": [
+     3.8,
+     0.0
+    ],
+    "calls": 12,
+    "terminal": "TURN_BUDGET_EXHAUSTED",
+    "final_distance_m": 4.1168,
+    "goal_reached": false,
+    "model_stop": false,
+    "actions": 36,
+    "actions_by_type": {
+     "forward": 12,
+     "left": 9,
+     "right": 15,
+     "stop": 0
+    },
+    "blocked": 0,
+    "path_m": 3.0,
+    "final_pose": {
+     "x": -0.054062,
+     "y": 1.447189,
+     "yaw_deg": 15.0
+    },
+    "record": "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/run_record.json"
+   }
+  ],
+  "interpretation": "The reference executor applied every action exactly and no action was blocked, so the negative navigation result is attributable to the frozen policy's action selection/visual grounding, not to the low-level motion layer. Both runs opened with large left-turn batches (105 deg and 75 deg) that took the target out of view; neither run emitted STOP."
+ },
+ "artifacts": [
+  "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/run_record.json",
+  "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/frames/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/run_record.json",
+  "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.json",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.jsonl",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.png",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.json",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.jsonl",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.png",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.json",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.jsonl",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.png",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c/*.jpg",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0a.log",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b.log",
+  "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c.log",
+  "artifacts/vln_m3/m3_04a_motion_adaptation/M3_04A_STATUS.json",
+  "artifacts/vln_m3/m3_04a_motion_adaptation/test_run.log",
+  "docs/engineering/M3_04A_MOTION_ADAPTATION.md"
+ ],
+ "known_issues": [
+  "Reference Isaac startup is intermittent: GPU1 stalled in scene construction on several attempts (gpu1b/1d/h); the successful runs used a GPU0 instance. The stalls are preserved in flash_server_gpu1*.log.",
+  "The reference world is kinematic (no physics/PPO); physical_success=false and no controller/tracking claim is made.",
+  "The observation is an explicit fixture (backend_kind=flash_reference) consumed in the M3-02B replay clock domain; the run does not claim a live-native observation binding.",
+  "D fixed-motion trials and E continuous ActiveVLN were not run; their approved budgets (10 trials / 12 calls) are unspent.",
+  "The full ActiveVLN suite (234 passed) was not rerun in this live round; only the 33-test flash_motion suite and Ruff were rerun.",
+  "PR #33 CI must be rerun after this evidence push."
+ ],
+ "blocked_items": [
+  "D requires a native-physics execution instance and a live primitive-vs-trajectory runner distinct from the pre-existing cockpit server.",
+  "E is conditional on the D comparison.",
+  "F controller decision remains pending; the live result does not justify a controller replacement."
+ ],
+ "execution_status": "PARTIAL",
+ "merge_authorized": false,
+ "head_update_note": "The branch head advanced after this report with the M3-04B offline and M3-04B-LIVE diagnostics and the M3-04C VLNVerse audit/single-action experiment. The M3-04A-LIVE run identity is unchanged: implementation_sha 06f981b, the original evidence commit 36a7c13, all run records, and the original report history remain in place. Only this head binding is advanced so the PR-head report gate validates the historical report on the current branch."
+}

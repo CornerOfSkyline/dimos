@@ -1,0 +1,2226 @@
+{
+ "task": "M3-04B-CAMERA-VALIDATION",
+ "run_dir": "artifacts/vln_m3/m3_04a_live/flash_server_gpu0c",
+ "physical_success": false,
+ "image_source": "saved raw RGB (capture_*.rgb), not the saved JPEG92",
+ "sim_time_note": "reference sim_time is frozen; render seq and wall time are the real sequence/time",
+ "camera": {
+  "width": 320,
+  "height": 240,
+  "fx_px": 274.8747,
+  "fy_px": 274.8747,
+  "cx_px": 160.0,
+  "cy_px": 120.0,
+  "hfov_deg": 60.406,
+  "vfov_deg": 47.169,
+  "robot_base_z_m": 0.4,
+  "camera_world_height_m": 0.49105,
+  "mount_translation_m": [
+   0.29958,
+   -0.0004,
+   0.09105
+  ],
+  "mount_rotation_xyzw": [
+   -0.49904,
+   0.50108,
+   -0.49884,
+   0.50103
+  ],
+  "mount_rpy_deg": [
+   -90.015,
+   0.243,
+   -89.991
+  ],
+  "optical_frame": "x right, y down, z forward (ROS)"
+ },
+ "official_r2r": {
+  "resolution": [
+   640,
+   480
+  ],
+  "hfov_deg": 90.0,
+  "camera_height_m": 1.25,
+  "mount": "forward-facing at [0, 1.25, 0]"
+ },
+ "comparison": {
+  "resolution_ratio": [
+   0.5,
+   0.5
+  ],
+  "hfov_delta_deg": -29.594,
+  "height_delta_m": -0.759
+ },
+ "captures": [
+  {
+   "seq": 1,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": -0.0
+   },
+   "recorded_tf_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.0,
+   "mount_rotation_drift_deg": 0.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      230.68,
+      118.93
+     ],
+     "depth_m": 3.5,
+     "visible": true,
+     "observed_px": [
+      230.17,
+      118.47
+     ],
+     "pixels": 126,
+     "error_px": 0.69
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      159.81,
+      72.11
+     ],
+     "depth_m": 3.5,
+     "visible": true,
+     "observed_px": [
+      159.88,
+      72.72
+     ],
+     "pixels": 83,
+     "error_px": 0.62
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      199.01,
+      56.23
+     ],
+     "depth_m": 3.5,
+     "visible": true,
+     "observed_px": [
+      199.5,
+      57.72
+     ],
+     "pixels": 76,
+     "error_px": 1.57
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": 45.0
+   },
+   "recorded_tf_translation": [
+    0.21155,
+    -0.21212,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.22929,
+   "mount_rotation_drift_deg": 44.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      681.83,
+      116.31
+     ],
+     "depth_m": 1.751,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      469.14,
+      48.49
+     ],
+     "depth_m": 2.387,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      570.58,
+      8.82
+     ],
+     "depth_m": 2.033,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": 60.0
+   },
+   "recorded_tf_translation": [
+    0.14944,
+    -0.25964,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.29958,
+   "mount_rotation_drift_deg": 59.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      1413.25,
+      111.61
+     ],
+     "depth_m": 0.82,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      724.98,
+      12.9
+     ],
+     "depth_m": 1.6,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      993.4,
+      -74.21
+     ],
+     "depth_m": 1.167,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": 75.0
+   },
+   "recorded_tf_translation": [
+    0.07715,
+    -0.28947,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.36474,
+   "mount_rotation_drift_deg": 75.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -5607.45,
+      157.63
+     ],
+     "depth_m": -0.186,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      1635.6,
+      -131.34
+     ],
+     "depth_m": 0.683,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      5372.85,
+      -1013.07
+     ],
+     "depth_m": 0.2,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": 120.0
+   },
+   "recorded_tf_translation": [
+    -0.15014,
+    -0.25924,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.51889,
+   "mount_rotation_drift_deg": 120.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -102.01,
+      121.87
+     ],
+     "depth_m": -2.979,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -250.71,
+      197.75
+     ],
+     "depth_m": -2.2,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -156.98,
+      205.72
+     ],
+     "depth_m": -2.633,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": 150.0
+   },
+   "recorded_tf_translation": [
+    -0.25964,
+    -0.14944,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.57874,
+   "mount_rotation_drift_deg": 150.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      83.84,
+      120.86
+     ],
+     "depth_m": -4.041,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      14.83,
+      167.16
+     ],
+     "depth_m": -3.591,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      55.33,
+      178.27
+     ],
+     "depth_m": -3.841,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 7,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": 165.0
+   },
+   "recorded_tf_translation": [
+    -0.28947,
+    -0.07715,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.59403,
+   "mount_rotation_drift_deg": 165.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      152.6,
+      120.55
+     ],
+     "depth_m": -4.203,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      92.16,
+      162.38
+     ],
+     "depth_m": -3.97,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      126.74,
+      174.31
+     ],
+     "depth_m": -4.1,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 8,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": -150.0
+   },
+   "recorded_tf_translation": [
+    -0.25924,
+    0.15014,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.57874,
+   "mount_rotation_drift_deg": 149.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      394.63,
+      119.72
+     ],
+     "depth_m": -3.14,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      305.73,
+      165.93
+     ],
+     "depth_m": -3.59,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      352.34,
+      185.68
+     ],
+     "depth_m": -3.34,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 9,
+   "pose": {
+    "position": [
+     -0.0,
+     -0.0,
+     0.4
+    ],
+    "yaw_deg": -135.0
+   },
+   "recorded_tf_translation": [
+    -0.21155,
+    0.21212,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.55355,
+   "mount_rotation_drift_deg": 134.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      548.88,
+      119.33
+     ],
+     "depth_m": -2.35,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      407.64,
+      174.93
+     ],
+     "depth_m": -2.986,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      477.89,
+      203.04
+     ],
+     "depth_m": -2.633,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 10,
+   "pose": {
+    "position": [
+     -0.17678,
+     -0.17678,
+     0.4
+    ],
+    "yaw_deg": -135.0
+   },
+   "recorded_tf_translation": [
+    -0.46155,
+    0.21212,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.79024,
+   "mount_rotation_drift_deg": 134.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      511.48,
+      119.39
+     ],
+     "depth_m": -2.6,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      388.51,
+      170.68
+     ],
+     "depth_m": -3.236,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      450.33,
+      195.83
+     ],
+     "depth_m": -2.883,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 11,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": -135.0
+   },
+   "recorded_tf_translation": [
+    -0.71155,
+    0.21212,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.03322,
+   "mount_rotation_drift_deg": 134.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      480.65,
+      119.43
+     ],
+     "depth_m": -2.85,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      372.13,
+      167.04
+     ],
+     "depth_m": -3.486,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      427.16,
+      189.78
+     ],
+     "depth_m": -3.133,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 12,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": -150.0
+   },
+   "recorded_tf_translation": [
+    -0.74221,
+    0.02073,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.042,
+   "mount_rotation_drift_deg": 150.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      353.54,
+      119.79
+     ],
+     "depth_m": -3.623,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      279.73,
+      160.52
+     ],
+     "depth_m": -4.073,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      318.74,
+      177.42
+     ],
+     "depth_m": -3.823,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 13,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": -165.0
+   },
+   "recorded_tf_translation": [
+    -0.72228,
+    -0.17208,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.03618,
+   "mount_rotation_drift_deg": 165.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      265.73,
+      120.07
+     ],
+     "depth_m": -4.17,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      206.02,
+      157.75
+     ],
+     "depth_m": -4.403,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      238.53,
+      171.63
+     ],
+     "depth_m": -4.274,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 14,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": -180.0
+   },
+   "recorded_tf_translation": [
+    -0.65313,
+    -0.35315,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.01592,
+   "mount_rotation_drift_deg": 180.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      193.8,
+      120.34
+     ],
+     "depth_m": -4.453,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      138.4,
+      157.61
+     ],
+     "depth_m": -4.453,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      169.32,
+      169.82
+     ],
+     "depth_m": -4.453,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 15,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": 165.0
+   },
+   "recorded_tf_translation": [
+    -0.53947,
+    -0.51016,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.98177,
+   "mount_rotation_drift_deg": 165.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      126.29,
+      120.63
+     ],
+     "depth_m": -4.453,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      67.98,
+      159.98
+     ],
+     "depth_m": -4.22,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      101.29,
+      171.3
+     ],
+     "depth_m": -4.35,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 16,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": 150.0
+   },
+   "recorded_tf_translation": [
+    -0.38905,
+    -0.63241,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.93469,
+   "mount_rotation_drift_deg": 150.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      54.38,
+      120.97
+     ],
+     "depth_m": -4.17,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -15.8,
+      165.67
+     ],
+     "depth_m": -3.72,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      25.31,
+      176.51
+     ],
+     "depth_m": -3.97,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 17,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": 135.0
+   },
+   "recorded_tf_translation": [
+    -0.21212,
+    -0.71155,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.87611,
+   "mount_rotation_drift_deg": 135.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -33.42,
+      121.43
+     ],
+     "depth_m": -3.623,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -132.94,
+      177.21
+     ],
+     "depth_m": -2.987,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -72.77,
+      187.48
+     ],
+     "depth_m": -3.341,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 18,
+   "pose": {
+    "position": [
+     -0.35355,
+     -0.35355,
+     0.4
+    ],
+    "yaw_deg": 120.0
+   },
+   "recorded_tf_translation": [
+    -0.02073,
+    -0.74221,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.808,
+   "mount_rotation_drift_deg": 120.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -160.48,
+      122.15
+     ],
+     "depth_m": -2.85,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -340.47,
+      202.88
+     ],
+     "depth_m": -2.071,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -226.37,
+      210.37
+     ],
+     "depth_m": -2.504,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 19,
+   "pose": {
+    "position": [
+     -0.47855,
+     -0.13705,
+     0.4
+    ],
+    "yaw_deg": 120.0
+   },
+   "recorded_tf_translation": [
+    -0.27073,
+    -0.74221,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 0.93569,
+   "mount_rotation_drift_deg": 120.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -134.63,
+      121.97
+     ],
+     "depth_m": -3.1,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -286.55,
+      193.95
+     ],
+     "depth_m": -2.321,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -191.29,
+      202.16
+     ],
+     "depth_m": -2.754,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 20,
+   "pose": {
+    "position": [
+     -0.60355,
+     0.07946,
+     0.4
+    ],
+    "yaw_deg": 120.0
+   },
+   "recorded_tf_translation": [
+    -0.52073,
+    -0.74221,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.10597,
+   "mount_rotation_drift_deg": 120.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -112.64,
+      121.82
+     ],
+     "depth_m": -3.35,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -243.12,
+      186.75
+     ],
+     "depth_m": -2.571,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -162.05,
+      195.32
+     ],
+     "depth_m": -3.004,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 21,
+   "pose": {
+    "position": [
+     -0.60355,
+     0.07946,
+     0.4
+    ],
+    "yaw_deg": 135.0
+   },
+   "recorded_tf_translation": [
+    -0.69508,
+    -0.58214,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.15229,
+   "mount_rotation_drift_deg": 135.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -2.0,
+      121.22
+     ],
+     "depth_m": -4.106,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -81.91,
+      169.19
+     ],
+     "depth_m": -3.47,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -34.06,
+      178.91
+     ],
+     "depth_m": -3.824,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 22,
+   "pose": {
+    "position": [
+     -0.78033,
+     0.25624,
+     0.4
+    ],
+    "yaw_deg": 135.0
+   },
+   "recorded_tf_translation": [
+    -0.94508,
+    -0.58214,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.3739,
+   "mount_rotation_drift_deg": 135.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      7.3,
+      121.14
+     ],
+     "depth_m": -4.356,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -65.65,
+      165.88
+     ],
+     "depth_m": -3.72,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -22.15,
+      175.29
+     ],
+     "depth_m": -4.074,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 23,
+   "pose": {
+    "position": [
+     -0.78033,
+     0.25624,
+     0.4
+    ],
+    "yaw_deg": 120.0
+   },
+   "recorded_tf_translation": [
+    -0.76221,
+    -0.80691,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.33336,
+   "mount_rotation_drift_deg": 120.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -99.26,
+      121.72
+     ],
+     "depth_m": -3.592,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -214.83,
+      181.04
+     ],
+     "depth_m": -2.812,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -143.57,
+      189.73
+     ],
+     "depth_m": -3.245,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 24,
+   "pose": {
+    "position": [
+     -0.90533,
+     0.47274,
+     0.4
+    ],
+    "yaw_deg": 120.0
+   },
+   "recorded_tf_translation": [
+    -1.01221,
+    -0.80691,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.53988,
+   "mount_rotation_drift_deg": 120.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -82.38,
+      121.6
+     ],
+     "depth_m": -3.842,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -184.23,
+      176.05
+     ],
+     "depth_m": -3.062,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -121.85,
+      184.74
+     ],
+     "depth_m": -3.495,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 25,
+   "pose": {
+    "position": [
+     -0.90533,
+     0.47274,
+     0.4
+    ],
+    "yaw_deg": 105.0
+   },
+   "recorded_tf_translation": [
+    -0.76888,
+    -1.04139,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.49173,
+   "mount_rotation_drift_deg": 105.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -244.84,
+      122.51
+     ],
+     "depth_m": -2.844,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -455.1,
+      207.3
+     ],
+     "depth_m": -1.975,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -319.65,
+      212.43
+     ],
+     "depth_m": -2.458,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 26,
+   "pose": {
+    "position": [
+     -0.97004,
+     0.71422,
+     0.4
+    ],
+    "yaw_deg": 105.0
+   },
+   "recorded_tf_translation": [
+    -1.01888,
+    -1.04139,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.67988,
+   "mount_rotation_drift_deg": 105.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -212.13,
+      122.3
+     ],
+     "depth_m": -3.094,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -385.98,
+      197.48
+     ],
+     "depth_m": -2.225,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -275.37,
+      203.89
+     ],
+     "depth_m": -2.708,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 27,
+   "pose": {
+    "position": [
+     -0.97004,
+     0.71422,
+     0.4
+    ],
+    "yaw_deg": 90.0
+   },
+   "recorded_tf_translation": [
+    -0.71463,
+    -1.26961,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.62466,
+   "mount_rotation_drift_deg": 90.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -524.73,
+      124.12
+     ],
+     "depth_m": -1.915,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -1131.29,
+      290.37
+     ],
+     "depth_m": -1.015,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -704.84,
+      270.4
+     ],
+     "depth_m": -1.515,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 28,
+   "pose": {
+    "position": [
+     -0.97004,
+     0.71422,
+     0.4
+    ],
+    "yaw_deg": 75.0
+   },
+   "recorded_tf_translation": [
+    -0.36168,
+    -1.41131,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.55818,
+   "mount_rotation_drift_deg": 75.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -2049.8,
+      133.24
+     ],
+     "depth_m": -0.625,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      5551.03,
+      -588.41
+     ],
+     "depth_m": 0.244,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -5499.9,
+      1074.97
+     ],
+     "depth_m": -0.239,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 29,
+   "pose": {
+    "position": [
+     -0.90533,
+     0.9557,
+     0.4
+    ],
+    "yaw_deg": 75.0
+   },
+   "recorded_tf_translation": [
+    -0.61168,
+    -1.41131,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.6796,
+   "mount_rotation_drift_deg": 75.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      -1418.43,
+      129.44
+     ],
+     "depth_m": -0.875,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      -226655.63,
+      29921.78
+     ],
+     "depth_m": -0.006,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      -2605.29,
+      586.54
+     ],
+     "depth_m": -0.489,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 30,
+   "pose": {
+    "position": [
+     -0.90533,
+     0.9557,
+     0.4
+    ],
+    "yaw_deg": 60.0
+   },
+   "recorded_tf_translation": [
+    -0.22556,
+    -1.52153,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.60923,
+   "mount_rotation_drift_deg": 60.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      3248.54,
+      101.3
+     ],
+     "depth_m": 0.445,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      1181.33,
+      -21.1
+     ],
+     "depth_m": 1.225,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      1826.75,
+      -168.1
+     ],
+     "depth_m": 0.791,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 31,
+   "pose": {
+    "position": [
+     -0.90533,
+     0.9557,
+     0.4
+    ],
+    "yaw_deg": 45.0
+   },
+   "recorded_tf_translation": [
+    0.17593,
+    -1.52807,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.53266,
+   "mount_rotation_drift_deg": 45.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      903.69,
+      115.34
+     ],
+     "depth_m": 1.715,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      627.71,
+      46.75
+     ],
+     "depth_m": 2.351,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      759.05,
+      6.06
+     ],
+     "depth_m": 1.997,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 32,
+   "pose": {
+    "position": [
+     -0.72856,
+     1.13248,
+     0.4
+    ],
+    "yaw_deg": 45.0
+   },
+   "recorded_tf_translation": [
+    -0.07407,
+    -1.52807,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.5727,
+   "mount_rotation_drift_deg": 45.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      1030.62,
+      114.56
+     ],
+     "depth_m": 1.465,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      683.35,
+      38.04
+     ],
+     "depth_m": 2.101,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      844.75,
+      -10.23
+     ],
+     "depth_m": 1.747,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 33,
+   "pose": {
+    "position": [
+     -0.72856,
+     1.13248,
+     0.4
+    ],
+    "yaw_deg": 30.0
+   },
+   "recorded_tf_translation": [
+    0.32394,
+    -1.49517,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.49497,
+   "mount_rotation_drift_deg": 30.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      584.58,
+      117.18
+     ],
+     "depth_m": 2.605,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      451.71,
+      63.91
+     ],
+     "depth_m": 3.055,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      520.06,
+      39.13
+     ],
+     "depth_m": 2.805,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 34,
+   "pose": {
+    "position": [
+     -0.51205,
+     1.25748,
+     0.4
+    ],
+    "yaw_deg": 30.0
+   },
+   "recorded_tf_translation": [
+    0.07394,
+    -1.49517,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.51171,
+   "mount_rotation_drift_deg": 30.0,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      629.65,
+      116.89
+     ],
+     "depth_m": 2.355,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      477.7,
+      58.91
+     ],
+     "depth_m": 2.805,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      555.29,
+      31.23
+     ],
+     "depth_m": 2.555,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 35,
+   "pose": {
+    "position": [
+     -0.29554,
+     1.38248,
+     0.4
+    ],
+    "yaw_deg": 30.0
+   },
+   "recorded_tf_translation": [
+    -0.17606,
+    -1.49517,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.56862,
+   "mount_rotation_drift_deg": 30.0001,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      685.41,
+      116.53
+     ],
+     "depth_m": 2.105,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      508.78,
+      52.95
+     ],
+     "depth_m": 2.555,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      598.15,
+      21.61
+     ],
+     "depth_m": 2.305,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 36,
+   "pose": {
+    "position": [
+     -0.29554,
+     1.38248,
+     0.4
+    ],
+    "yaw_deg": 15.0
+   },
+   "recorded_tf_translation": [
+    0.21692,
+    -1.48979,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.49168,
+   "mount_rotation_drift_deg": 14.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      452.77,
+      117.88
+     ],
+     "depth_m": 3.065,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      359.43,
+      68.33
+     ],
+     "depth_m": 3.298,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      409.41,
+      48.69
+     ],
+     "depth_m": 3.169,
+     "visible": false
+    }
+   ]
+  },
+  {
+   "seq": 37,
+   "pose": {
+    "position": [
+     -0.05406,
+     1.44719,
+     0.4
+    ],
+    "yaw_deg": 15.0
+   },
+   "recorded_tf_translation": [
+    -0.03308,
+    -1.48979,
+    0.09105
+   ],
+   "mount_translation": [
+    0.29958,
+    -0.0004,
+    0.09105
+   ],
+   "mount_translation_drift_m": 1.52609,
+   "mount_rotation_drift_deg": 14.9999,
+   "implied_camera_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "camera_world_deviation_from_reset_m": 0.0,
+   "markers": [
+    {
+     "marker": "red",
+     "projected_px": [
+      478.77,
+      117.7
+     ],
+     "depth_m": 2.815,
+     "visible": false
+    },
+    {
+     "marker": "blue",
+     "projected_px": [
+      375.79,
+      64.1
+     ],
+     "depth_m": 3.048,
+     "visible": false
+    },
+    {
+     "marker": "magenta",
+     "projected_px": [
+      430.77,
+      42.59
+     ],
+     "depth_m": 2.919,
+     "visible": false
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "max_projection_error_px": 1.57,
+  "max_recorded_mount_drift_m": 1.67988,
+  "max_recorded_mount_rotation_drift_deg": 180.0,
+  "max_implied_camera_world_deviation_m": 0.0,
+  "interpretation": "RGB matches the known fiducials with the current robot pose and the constant mount; the recorded TF is frozen at the reset pose (update_latest_camera_pose was False), so the TF was stale while the image was current."
+ }
+}

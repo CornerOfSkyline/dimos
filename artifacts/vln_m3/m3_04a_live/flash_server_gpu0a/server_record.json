@@ -1,0 +1,69 @@
+{
+  "task_id": "M3-01C-02-DIMOS-ISAAC-INTEGRATION",
+  "rework": "M3-01C-02-REWORK-02",
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "checkpoint_expected": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_expected": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "started_at": "2026-12-06T09:19:10Z",
+  "acceptance_predeclared": {
+    "stop_linear_mps": 0.05,
+    "stop_angular_radps": 0.1,
+    "settle_window_sim_s": 1.0,
+    "settle_window_wall_s": 20.0,
+    "confirm_steps": 5
+  },
+  "asset_verification": {
+    "ok": true,
+    "source": "verified_local_cache",
+    "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/Robots/Unitree/Go2/go2.usd",
+    "cache": {
+      "root_path": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "root_size": 8142,
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd",
+      "meshes_size": 18802187,
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5"
+    },
+    "local_copy": {
+      "source": "verified_cached_asset_local_copy",
+      "usd_path": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/assets/go2/go2.usd",
+      "root_sha256": "ba171c972b987d8c8fb7157ccad2ba9c0c1fed105755d2d8af46bef96cc11c6d",
+      "meshes_path": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/assets/go2/Props/instanceable_meshes.usd",
+      "meshes_sha256": "2902646d0f4c13c9ecae3ac9046e32c7d18902eef9679de9829f642a15c93fb5",
+      "cached_root_source": "/home/zjf/.cache/ov/client/https/f1ee52af0de7caec907cf4a6317543f0b852f5f2a2741d46d3f39dc0a781225c.usd",
+      "cached_meshes_source": "/home/zjf/.cache/ov/client/https/36ab15923f419bf6d2dc0bd005ef89272dc8990e631f1a4fc7bf8c223ab7579b.usd"
+    }
+  },
+  "reference_mode": true,
+  "policy_loaded": false,
+  "reference_world": {
+    "initial_pose": {
+      "frame_id": "odom",
+      "child_frame_id": "base_link",
+      "position": [
+        -1.1175870895385742e-08,
+        -1.1039233763221468e-12,
+        0.4000000059604645
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        -2.2443147247423256e-11,
+        1.0
+      ],
+      "sim_time_s": 0.029999999329447746
+    },
+    "collision_map_ready": true,
+    "footprint": [
+      -0.35,
+      0.35,
+      -0.2,
+      0.2
+    ],
+    "physical_success": false
+  },
+  "ended_at": "2026-12-06T09:24:04Z",
+  "captures": 4,
+  "collision_map_ready": true
+}

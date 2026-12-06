@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+from pathlib import Path
 import shutil
 import signal
 import threading
@@ -205,6 +206,9 @@ def parse_args():
     parser.add_argument("--allow-run", default="r1")
     parser.add_argument("--allow-combined-axis", action="store_true",
                         default=False)
+    parser.add_argument("--reference-mode", action="store_true",
+                        default=False,
+                        help="run the kinematic FLASH reference surface; no PPO")
     from isaaclab.app import AppLauncher
 
     AppLauncher.add_app_launcher_args(parser)
@@ -245,7 +249,6 @@ def main() -> int:
     app_launcher = AppLauncher(args)
     simulation_app = app_launcher.app
 
-    import torch
     from isaaclab.assets import AssetBaseCfg
     from isaaclab.envs import ManagerBasedRLEnv
     from isaaclab.sensors import CameraCfg
@@ -253,6 +256,13 @@ def main() -> int:
     from isaaclab.sim import PinholeCameraCfg
     from isaaclab.utils import configclass
     from isaaclab_assets.robots.unitree import UNITREE_GO2_CFG
+    from isaaclab_tasks.manager_based.locomotion.velocity.config.go2.flat_env_cfg import (
+        UnitreeGo2FlatEnvCfg_PLAY,
+    )
+    from isaaclab_tasks.manager_based.locomotion.velocity.velocity_env_cfg import (
+        MySceneCfg,
+    )
+    import torch
 
     from dimos.simulation.isaac_go2 import protocol
     from dimos.simulation.isaac_go2.native_backend import NativeIsaacBackend
@@ -260,12 +270,6 @@ def main() -> int:
         FixtureRunAuthority,
         IsaacGo2Server,
         IsaacGo2ServerCore,
-    )
-    from isaaclab_tasks.manager_based.locomotion.velocity.config.go2.flat_env_cfg import (
-        UnitreeGo2FlatEnvCfg_PLAY,
-    )
-    from isaaclab_tasks.manager_based.locomotion.velocity.velocity_env_cfg import (
-        MySceneCfg,
     )
 
     verification = verify_go2_asset()
@@ -288,6 +292,10 @@ def main() -> int:
         camera: CameraCfg = CameraCfg(
             prim_path="{ENV_REGEX_NS}/Robot/base/front_camera",
             update_period=0.02,
+            # IsaacLab defaults to False, which freezes pos_w/quat_w_ros at
+            # the initialization pose while the RGB render product keeps
+            # updating.  The reference TF must follow the rendered pose.
+            update_latest_camera_pose=True,
             height=front_height,
             width=front_width,
             data_types=["rgb"],
@@ -411,6 +419,10 @@ def main() -> int:
     cfg = UnitreeGo2FlatEnvCfg_PLAY()
     cfg.seed = 42
     cfg.scene = RoomSceneCfg(num_envs=1, env_spacing=2.5)
+    if getattr(args, "reference_mode", False):
+        # Reference-only runs need the physical front camera only; the
+        # third-person demo camera adds a second RTX render product.
+        cfg.scene.demo_camera = None
     robot_cfg = UNITREE_GO2_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
     if local_asset is not None:
         robot_cfg.spawn = UNITREE_GO2_CFG.spawn.replace(
@@ -437,7 +449,47 @@ def main() -> int:
     env = ManagerBasedRLEnv(cfg=cfg)
     robot = env.scene["robot"]
     front_camera = env.scene["camera"]
-    demo_camera = env.scene["demo_camera"]
+    demo_camera = (None if getattr(args, "reference_mode", False)
+                   else env.scene["demo_camera"])
+
+    if args.reference_mode:
+        from dimos.simulation.isaac_go2.reference_world import ReferenceIsaacWorld
+
+        record["reference_mode"] = True
+        record["policy_loaded"] = False
+        world = ReferenceIsaacWorld(
+            env, robot, front_camera,
+            robot_path="/World/envs/env_0/Robot",
+            output=Path(args.out))
+        record["reference_world"] = {
+            "initial_pose": world._pose_dict(),
+            "collision_map_ready": world._map is not None,
+            "footprint": list(world.footprint),
+            "physical_success": False,
+        }
+        stop_event = threading.Event()
+
+        def _stop_reference(signum, frame):
+            stop_event.set()
+
+        signal.signal(signal.SIGINT, _stop_reference)
+        signal.signal(signal.SIGTERM, _stop_reference)
+        print("[isaac_reference] ready", flush=True)
+        try:
+            world.serve(args.endpoint, stop_event)
+        finally:
+            record["ended_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                               time.gmtime())
+            record["captures"] = world._seq
+            record["collision_map_ready"] = world._map is not None
+            with open(os.path.join(args.out, "server_record.json"), "w",
+                      encoding="utf-8") as handle:
+                json.dump(record, handle, indent=2)
+            env.close()
+            simulation_app.close()
+        print("REFERENCE_CLEANUP_OK", flush=True)
+        return 0
+
     policy = torch.jit.load(args.policy, map_location=env.device)
     policy.eval()
 
@@ -469,7 +521,7 @@ def main() -> int:
     observations: list[dict] = []
     _original_observation = core.observation
 
-    def observation_logged(wall_time=None):  # noqa: ANN001
+    def observation_logged(wall_time=None):
         frame = _original_observation(wall_time)
         observations.append({
             "seq": frame["seq"],
@@ -529,7 +581,7 @@ def main() -> int:
     server.start_background(include_simulation=False)
     backend.bind_owner_thread()
 
-    def _request_stop(signum, frame):  # noqa: ANN001, ARG001
+    def _request_stop(signum, frame):
         server._stop.set()
 
     signal.signal(signal.SIGINT, _request_stop)
