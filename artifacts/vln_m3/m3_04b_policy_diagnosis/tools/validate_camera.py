@@ -124,8 +124,10 @@ def main() -> int:
             (run_dir / "captures.jsonl").read_text().splitlines() if line]
     if len(rows) < 2:
         raise SystemExit("need at least the construction + reset captures")
-
-    reset = rows[1]
+    # rows[0] is the construction-time capture; rows[1] is the reset capture
+    # written by ReferenceIsaacWorld.reset().  Analyse the rendered sequence.
+    rows = rows[1:]
+    reset = rows[0]
     mount_t = np.asarray(reset["tf"][0]["translation"], dtype=float)
     mount_q = reset["tf"][0]["rotation"]
     mount_r = quat_xyzw_to_matrix(mount_q)
