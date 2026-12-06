@@ -1,0 +1,1706 @@
+{
+ "task": "M3-04B-LIVE",
+ "model_identity": [
+  {
+   "id": "activevln",
+   "created": 1796571194,
+   "object": "model",
+   "owned_by": "vllm",
+   "root": "/home/zjf/workspace/dimos_ws/activevln-model",
+   "parent": null,
+   "max_model_len": 32768,
+   "permission": [
+    {
+     "id": "modelperm-bb370e4d1173994b",
+     "object": "model_permission",
+     "created": 1796571194,
+     "allow_create_engine": false,
+     "allow_sampling": true,
+     "allow_logprobs": true,
+     "allow_search_indices": false,
+     "allow_view": true,
+     "allow_fine_tuning": false,
+     "organization": "*",
+     "group": null,
+     "is_blocking": false
+    }
+   ]
+  }
+ ],
+ "budget": {
+  "requests_sent": 12,
+  "max_requests": 12,
+  "deadline_hit": false,
+  "elapsed_s": 11.274136781692505,
+  "diagnostic_frames": 6,
+  "request_timeout_s": 120,
+  "undeclared_retries": 0
+ },
+ "results": [
+  {
+   "id": "d1_v1_low_narrow",
+   "group": "D1_camera_height_fov",
+   "frame": "v1_low_narrow",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": -0.039994021445710196,
+   "target_projection_px": [
+    159.8081301055552,
+    72.10973173819738
+   ],
+   "request_sha256": "d7b32db4f0d99aaeec0cdc5ec8e7e23ca1b5ab2f81068ae784b3b89b03d05bf0",
+   "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 75.0,
+   "cumulative_abs_rotation_deg": 75.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -74.99999999741155,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.9237086772918701,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d1_v2_low_wide",
+   "group": "D1_camera_height_fov",
+   "frame": "v2_low_wide",
+   "height_m": 0.49105,
+   "hfov_deg": 90.0,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": -0.039994021445710196,
+   "target_projection_px": [
+    159.88831560500634,
+    92.12384124992455
+   ],
+   "request_sha256": "07d015bce11978fc41c5c2a2d1d90d0d87289462cf2ea0678de36463ce759b71",
+   "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 105.0,
+   "cumulative_abs_rotation_deg": 105.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -104.99999999741152,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8749077320098877,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d1_v3_high_narrow",
+   "group": "D1_camera_height_fov",
+   "frame": "v3_high_narrow",
+   "height_m": 1.25,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": 0.012721828349012757,
+   "target_projection_px": [
+    160.06103250980786,
+    131.70856880087277
+   ],
+   "request_sha256": "3b76791cfd32a86c819827cd60b3126e213f9008dbf2d7b47b5401cbd44a50d2",
+   "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 105.0,
+   "cumulative_abs_rotation_deg": 105.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -104.99999999741152,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8854794502258301,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d1_v4_high_wide",
+   "group": "D1_camera_height_fov",
+   "frame": "v4_high_wide",
+   "height_m": 1.25,
+   "hfov_deg": 90.0,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": 0.012721828349012757,
+   "target_projection_px": [
+    160.03552604723404,
+    126.8153705225669
+   ],
+   "request_sha256": "0444f072d75d2c253f1ad18d182f497e08ff0d2a323c26c970df40dacc46f782",
+   "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 105.0,
+   "cumulative_abs_rotation_deg": 105.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -104.99999999741152,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8711223602294922,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d2_v1_dimos_preproc",
+   "group": "D2_preprocessing",
+   "frame": "v1_low_narrow",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0,
+   "preprocessing": "dimos",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": -0.039994021445710196,
+   "target_projection_px": [
+    159.8081301055552,
+    72.10973173819738
+   ],
+   "request_sha256": "89c1bc4e55f6eeb76455335cc7df9fd211b2df69216c90388bc0d35e3108fa1b",
+   "raw_response": "turn left 15 degrees, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 75.0,
+   "cumulative_abs_rotation_deg": 75.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -74.99999999741155,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8773107528686523,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d3_v1_official_prompt",
+   "group": "D3_prompt",
+   "frame": "v1_low_narrow",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "official",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": -0.039994021445710196,
+   "target_projection_px": [
+    159.8081301055552,
+    72.10973173819738
+   ],
+   "request_sha256": "9e8935bf00e1817971afde7162318e8ff2d2048d6c7520fbe3be67ea46273750",
+   "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 75.0,
+   "cumulative_abs_rotation_deg": 75.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -74.99999999741155,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8300848007202148,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d4_v1_orange",
+   "group": "D4_instruction",
+   "frame": "v1_low_narrow",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the orange box and stop.",
+   "target": "orange",
+   "target_visible": true,
+   "target_bearing_image_deg": -20.558767638131627,
+   "target_projection_px": [
+    56.90719549281391,
+    118.31807832019378
+   ],
+   "request_sha256": "2b5b67f891ec4b24daa5360a8db1cc056566f90ace3d27b43d8072f8934ebfd7",
+   "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 105.0,
+   "cumulative_abs_rotation_deg": 105.0,
+   "target_bearing_before_deg": 16.69924411911232,
+   "target_bearing_after_ideal_deg": -88.30075588088764,
+   "target_distance_before_m": 1.5660459870414427,
+   "target_distance_after_ideal_m": 1.5660459870414427,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8368997573852539,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d4_v1_red",
+   "group": "D4_instruction",
+   "frame": "v1_low_narrow",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the red marker and stop.",
+   "target": "red",
+   "target_visible": true,
+   "target_bearing_image_deg": 14.421124867395015,
+   "target_projection_px": [
+    230.68379232766142,
+    118.92717508323922
+   ],
+   "request_sha256": "5e660f810c4fc823539ba0607e121d0d9748c71417db38de3744457d3bf007fd",
+   "raw_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": -75.0,
+   "cumulative_abs_rotation_deg": 75.0,
+   "target_bearing_before_deg": -13.324531221513249,
+   "target_bearing_after_ideal_deg": 61.67546877848676,
+   "target_distance_before_m": 3.905124848828092,
+   "target_distance_after_ideal_m": 3.905124848828092,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8292324542999268,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d5_left",
+   "group": "D5_bearing",
+   "frame": "d5_left",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": -20.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": -21.705069150303274,
+   "target_projection_px": [
+    50.586012353817736,
+    69.22607207861188
+   ],
+   "request_sha256": "6d82095f54038324fc6efdf7254b0dd71efe88b5f16a9fdf1725fe4ecd892c06",
+   "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 75.0,
+   "cumulative_abs_rotation_deg": 75.0,
+   "target_bearing_before_deg": 20.00000652687124,
+   "target_bearing_after_ideal_deg": -54.999993473128725,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.879450798034668,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d5_right",
+   "group": "D5_bearing",
+   "frame": "d5_right",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 20.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": 21.6325091088401,
+   "target_projection_px": [
+    269.0109312759848,
+    68.2929377227257
+   ],
+   "request_sha256": "15f5b9cff17d0c53c26149faffa7d3344941a4c67ea4d6a6c341bf9a6590d542",
+   "raw_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": -75.0,
+   "cumulative_abs_rotation_deg": 75.0,
+   "target_bearing_before_deg": -20.000003636350712,
+   "target_bearing_after_ideal_deg": 54.99999636364926,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8587651252746582,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d6_v1_repeat",
+   "group": "D6_repeat",
+   "frame": "v1_low_narrow",
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": -0.039994021445710196,
+   "target_projection_px": [
+    159.8081301055552,
+    72.10973173819738
+   ],
+   "request_sha256": "d7b32db4f0d99aaeec0cdc5ec8e7e23ca1b5ab2f81068ae784b3b89b03d05bf0",
+   "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 105.0,
+   "cumulative_abs_rotation_deg": 105.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -104.99999999741152,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8277771472930908,
+   "status": "OK",
+   "error": null
+  },
+  {
+   "id": "d6_v4_repeat",
+   "group": "D6_repeat",
+   "frame": "v4_high_wide",
+   "height_m": 1.25,
+   "hfov_deg": 90.0,
+   "yaw_deg": 0.0,
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "target_visible": true,
+   "target_bearing_image_deg": 0.012721828349012757,
+   "target_projection_px": [
+    160.03552604723404,
+    126.8153705225669
+   ],
+   "request_sha256": "0444f072d75d2c253f1ad18d182f497e08ff0d2a323c26c970df40dacc46f782",
+   "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "used_parser": "strict",
+   "strict_parse_error": null,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "first_action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   "action_count": 3,
+   "stop_emitted": false,
+   "forward_distance_cm": 0.0,
+   "net_rotation_deg": 105.0,
+   "cumulative_abs_rotation_deg": 105.0,
+   "target_bearing_before_deg": 2.588440008899973e-09,
+   "target_bearing_after_ideal_deg": -104.99999999741152,
+   "target_distance_before_m": 3.8000000111758707,
+   "target_distance_after_ideal_m": 3.8000000111758707,
+   "distance_delta_m": 0.0,
+   "overshoot": true,
+   "compile_error": null,
+   "latency_s": 0.8304905891418457,
+   "status": "OK",
+   "error": null
+  }
+ ],
+ "camera_live_check": [
+  {
+   "frame": "v1_low_narrow",
+   "requested": {
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": 0.0
+   },
+   "base_z_m": 0.40000435198951934,
+   "camera_world_height_m": 0.49105000511001373,
+   "focal_length_mm": 17.999979422731982,
+   "hfov_deg": 60.40599999999999,
+   "sensor_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "rigid_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "sensor_vs_rigid_translation_delta_m": 0.0,
+   "sensor_vs_rigid_rotation_delta_deg": 0.0,
+   "usd_camera_world": {
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.5000000074505806
+    ],
+    "rotation_wxyz": [
+     -0.4999999999999999,
+     -0.5000000000000001,
+     0.5000000000000001,
+     0.5000000000000001
+    ],
+    "source": "UsdGeom.XformCache camera prim"
+   },
+   "usd_expected_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "usd_vs_expected_delta_m": 0.00897,
+   "blue_projection_error_px": 0.59,
+   "blue_alternate_fov_error_px": 19.44,
+   "fov_pass": true,
+   "blue_visible": true,
+   "render_seq": 2,
+   "render_wall_time_s": 1796571132.8885078,
+   "sim_time_s": 0.029999999329447746,
+   "sim_time_frozen": true
+  },
+  {
+   "frame": "v2_low_wide",
+   "requested": {
+    "height_m": 0.49105,
+    "hfov_deg": 90.0,
+    "yaw_deg": 0.0
+   },
+   "base_z_m": 0.40000435198951934,
+   "camera_world_height_m": 0.49105000511001373,
+   "focal_length_mm": 10.47749996185303,
+   "hfov_deg": 89.99999999999999,
+   "sensor_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "rigid_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "sensor_vs_rigid_translation_delta_m": 0.0,
+   "sensor_vs_rigid_rotation_delta_deg": 0.0,
+   "usd_camera_world": {
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.5000000074505806
+    ],
+    "rotation_wxyz": [
+     -0.4999999999999999,
+     -0.5000000000000001,
+     0.5000000000000001,
+     0.5000000000000001
+    ],
+    "source": "UsdGeom.XformCache camera prim"
+   },
+   "usd_expected_world": [
+    0.29958,
+    -0.0004,
+    0.49105
+   ],
+   "usd_vs_expected_delta_m": 0.00897,
+   "blue_projection_error_px": 0.36,
+   "blue_alternate_fov_error_px": 20.22,
+   "fov_pass": true,
+   "blue_visible": true,
+   "render_seq": 3,
+   "render_wall_time_s": 1796571133.0232422,
+   "sim_time_s": 0.029999999329447746,
+   "sim_time_frozen": true
+  },
+  {
+   "frame": "v3_high_narrow",
+   "requested": {
+    "height_m": 1.25,
+    "hfov_deg": 60.406,
+    "yaw_deg": 0.0
+   },
+   "base_z_m": 1.1589543519895193,
+   "camera_world_height_m": 1.2500000299532297,
+   "focal_length_mm": 17.999979422731982,
+   "hfov_deg": 60.40599999999999,
+   "sensor_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556314,
+     0.09104561820815829
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "rigid_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "sensor_vs_rigid_translation_delta_m": 3e-08,
+   "sensor_vs_rigid_rotation_delta_deg": 0.0,
+   "usd_camera_world": {
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.5000000074505806
+    ],
+    "rotation_wxyz": [
+     -0.4999999999999999,
+     -0.5000000000000001,
+     0.5000000000000001,
+     0.5000000000000001
+    ],
+    "source": "UsdGeom.XformCache camera prim"
+   },
+   "usd_expected_world": [
+    0.29958,
+    -0.0004,
+    1.25
+   ],
+   "usd_vs_expected_delta_m": 0.75,
+   "blue_projection_error_px": 1.05,
+   "blue_alternate_fov_error_px": 5.95,
+   "fov_pass": true,
+   "blue_visible": true,
+   "render_seq": 4,
+   "render_wall_time_s": 1796571133.1181045,
+   "sim_time_s": 0.029999999329447746,
+   "sim_time_frozen": true
+  },
+  {
+   "frame": "v4_high_wide",
+   "requested": {
+    "height_m": 1.25,
+    "hfov_deg": 90.0,
+    "yaw_deg": 0.0
+   },
+   "base_z_m": 1.1589543519895193,
+   "camera_world_height_m": 1.2500000299532297,
+   "focal_length_mm": 10.47749996185303,
+   "hfov_deg": 89.99999999999999,
+   "sensor_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556314,
+     0.09104561820815829
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "rigid_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "sensor_vs_rigid_translation_delta_m": 3e-08,
+   "sensor_vs_rigid_rotation_delta_deg": 0.0,
+   "usd_camera_world": {
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.5000000074505806
+    ],
+    "rotation_wxyz": [
+     -0.4999999999999999,
+     -0.5000000000000001,
+     0.5000000000000001,
+     0.5000000000000001
+    ],
+    "source": "UsdGeom.XformCache camera prim"
+   },
+   "usd_expected_world": [
+    0.29958,
+    -0.0004,
+    1.25
+   ],
+   "usd_vs_expected_delta_m": 0.75,
+   "blue_projection_error_px": 0.44,
+   "blue_alternate_fov_error_px": 4.47,
+   "fov_pass": true,
+   "blue_visible": true,
+   "render_seq": 5,
+   "render_wall_time_s": 1796571133.2001302,
+   "sim_time_s": 0.029999999329447746,
+   "sim_time_frozen": true
+  },
+  {
+   "frame": "d5_left",
+   "requested": {
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": -20.0
+   },
+   "base_z_m": 0.40000435198951934,
+   "camera_world_height_m": 0.49105000511001373,
+   "focal_length_mm": 17.999979422731982,
+   "hfov_deg": 60.40599999999999,
+   "sensor_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.2995783431054349,
+     -0.0004002919695686169,
+     0.09104564801941502
+    ],
+    "rotation": [
+     -0.4990406625841655,
+     0.5010848771693289,
+     -0.4988354039025936,
+     0.5010347847736011
+    ],
+    "ts": 0.029999999329447746
+   },
+   "rigid_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "sensor_vs_rigid_translation_delta_m": 3.5e-08,
+   "sensor_vs_rigid_rotation_delta_deg": 2.3e-05,
+   "usd_camera_world": {
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.5000000074505806
+    ],
+    "rotation_wxyz": [
+     -0.4999999999999999,
+     -0.5000000000000001,
+     0.5000000000000001,
+     0.5000000000000001
+    ],
+    "source": "UsdGeom.XformCache camera prim"
+   },
+   "usd_expected_world": [
+    0.28137,
+    -0.10284,
+    0.49105
+   ],
+   "usd_vs_expected_delta_m": 0.10489,
+   "blue_projection_error_px": 0.84,
+   "blue_alternate_fov_error_px": 50.03,
+   "fov_pass": true,
+   "blue_visible": true,
+   "render_seq": 6,
+   "render_wall_time_s": 1796571133.2924423,
+   "sim_time_s": 0.029999999329447746,
+   "sim_time_frozen": true
+  },
+  {
+   "frame": "d5_right",
+   "requested": {
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": 20.0
+   },
+   "base_z_m": 0.40000435198951934,
+   "camera_world_height_m": 0.49105000511001373,
+   "focal_length_mm": 17.999979422731982,
+   "hfov_deg": 60.40599999999999,
+   "sensor_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957831605542645,
+     -0.0004002807730113106,
+     0.09104564817183294
+    ],
+    "rotation": [
+     -0.49904076704768674,
+     0.5010846762815441,
+     -0.49883538356530427,
+     0.5010348530836539
+    ],
+    "ts": 0.029999999329447746
+   },
+   "rigid_tf": {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   },
+   "sensor_vs_rigid_translation_delta_m": 9e-09,
+   "sensor_vs_rigid_rotation_delta_deg": 1.1e-05,
+   "usd_camera_world": {
+    "translation": [
+     0.30000001192092896,
+     0.0,
+     0.5000000074505806
+    ],
+    "rotation_wxyz": [
+     -0.4999999999999999,
+     -0.5000000000000001,
+     0.5000000000000001,
+     0.5000000000000001
+    ],
+    "source": "UsdGeom.XformCache camera prim"
+   },
+   "usd_expected_world": [
+    0.28165,
+    0.10209,
+    0.49105
+   ],
+   "usd_vs_expected_delta_m": 0.10411,
+   "blue_projection_error_px": 0.42,
+   "blue_alternate_fov_error_px": 50.62,
+   "fov_pass": true,
+   "blue_visible": true,
+   "render_seq": 7,
+   "render_wall_time_s": 1796571133.3953063,
+   "sim_time_s": 0.029999999329447746,
+   "sim_time_frozen": true
+  }
+ ],
+ "groups": {
+  "d1_height_fov": [
+   {
+    "id": "d1_v1_low_narrow",
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "net_rotation_deg": 75.0,
+    "forward_distance_cm": 0.0,
+    "stop": false
+   },
+   {
+    "id": "d1_v2_low_wide",
+    "height_m": 0.49105,
+    "hfov_deg": 90.0,
+    "net_rotation_deg": 105.0,
+    "forward_distance_cm": 0.0,
+    "stop": false
+   },
+   {
+    "id": "d1_v3_high_narrow",
+    "height_m": 1.25,
+    "hfov_deg": 60.406,
+    "net_rotation_deg": 105.0,
+    "forward_distance_cm": 0.0,
+    "stop": false
+   },
+   {
+    "id": "d1_v4_high_wide",
+    "height_m": 1.25,
+    "hfov_deg": 90.0,
+    "net_rotation_deg": 105.0,
+    "forward_distance_cm": 0.0,
+    "stop": false
+   }
+  ],
+  "d2_preprocessing": [
+   {
+    "id": "d2_v1_dimos_preproc",
+    "group": "D2_preprocessing",
+    "frame": "v1_low_narrow",
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": 0.0,
+    "preprocessing": "dimos",
+    "prompt": "dimos",
+    "instruction": "Walk to the blue marker and stop.",
+    "target": "blue",
+    "target_visible": true,
+    "target_bearing_image_deg": -0.039994021445710196,
+    "target_projection_px": [
+     159.8081301055552,
+     72.10973173819738
+    ],
+    "request_sha256": "89c1bc4e55f6eeb76455335cc7df9fd211b2df69216c90388bc0d35e3108fa1b",
+    "raw_response": "turn left 15 degrees, turn left 45 degrees, turn left 15 degrees",
+    "finish_reason": "stop",
+    "used_parser": "strict",
+    "strict_parse_error": null,
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 0.0,
+    "net_rotation_deg": 75.0,
+    "cumulative_abs_rotation_deg": 75.0,
+    "target_bearing_before_deg": 2.588440008899973e-09,
+    "target_bearing_after_ideal_deg": -74.99999999741155,
+    "target_distance_before_m": 3.8000000111758707,
+    "target_distance_after_ideal_m": 3.8000000111758707,
+    "distance_delta_m": 0.0,
+    "overshoot": true,
+    "compile_error": null,
+    "latency_s": 0.8773107528686523,
+    "status": "OK",
+    "error": null
+   }
+  ],
+  "d3_prompt": [
+   {
+    "id": "d3_v1_official_prompt",
+    "group": "D3_prompt",
+    "frame": "v1_low_narrow",
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": 0.0,
+    "preprocessing": "official",
+    "prompt": "official",
+    "instruction": "Walk to the blue marker and stop.",
+    "target": "blue",
+    "target_visible": true,
+    "target_bearing_image_deg": -0.039994021445710196,
+    "target_projection_px": [
+     159.8081301055552,
+     72.10973173819738
+    ],
+    "request_sha256": "9e8935bf00e1817971afde7162318e8ff2d2048d6c7520fbe3be67ea46273750",
+    "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+    "finish_reason": "stop",
+    "used_parser": "strict",
+    "strict_parse_error": null,
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 0.0,
+    "net_rotation_deg": 75.0,
+    "cumulative_abs_rotation_deg": 75.0,
+    "target_bearing_before_deg": 2.588440008899973e-09,
+    "target_bearing_after_ideal_deg": -74.99999999741155,
+    "target_distance_before_m": 3.8000000111758707,
+    "target_distance_after_ideal_m": 3.8000000111758707,
+    "distance_delta_m": 0.0,
+    "overshoot": true,
+    "compile_error": null,
+    "latency_s": 0.8300848007202148,
+    "status": "OK",
+    "error": null
+   }
+  ],
+  "d4_instruction": [
+   {
+    "id": "d4_v1_orange",
+    "group": "D4_instruction",
+    "frame": "v1_low_narrow",
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": 0.0,
+    "preprocessing": "official",
+    "prompt": "dimos",
+    "instruction": "Walk to the orange box and stop.",
+    "target": "orange",
+    "target_visible": true,
+    "target_bearing_image_deg": -20.558767638131627,
+    "target_projection_px": [
+     56.90719549281391,
+     118.31807832019378
+    ],
+    "request_sha256": "2b5b67f891ec4b24daa5360a8db1cc056566f90ace3d27b43d8072f8934ebfd7",
+    "raw_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+    "finish_reason": "stop",
+    "used_parser": "strict",
+    "strict_parse_error": null,
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 0.0,
+    "net_rotation_deg": 105.0,
+    "cumulative_abs_rotation_deg": 105.0,
+    "target_bearing_before_deg": 16.69924411911232,
+    "target_bearing_after_ideal_deg": -88.30075588088764,
+    "target_distance_before_m": 1.5660459870414427,
+    "target_distance_after_ideal_m": 1.5660459870414427,
+    "distance_delta_m": 0.0,
+    "overshoot": true,
+    "compile_error": null,
+    "latency_s": 0.8368997573852539,
+    "status": "OK",
+    "error": null
+   },
+   {
+    "id": "d4_v1_red",
+    "group": "D4_instruction",
+    "frame": "v1_low_narrow",
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": 0.0,
+    "preprocessing": "official",
+    "prompt": "dimos",
+    "instruction": "Walk to the red marker and stop.",
+    "target": "red",
+    "target_visible": true,
+    "target_bearing_image_deg": 14.421124867395015,
+    "target_projection_px": [
+     230.68379232766142,
+     118.92717508323922
+    ],
+    "request_sha256": "5e660f810c4fc823539ba0607e121d0d9748c71417db38de3744457d3bf007fd",
+    "raw_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+    "finish_reason": "stop",
+    "used_parser": "strict",
+    "strict_parse_error": null,
+    "actions": [
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 0.0,
+    "net_rotation_deg": -75.0,
+    "cumulative_abs_rotation_deg": 75.0,
+    "target_bearing_before_deg": -13.324531221513249,
+    "target_bearing_after_ideal_deg": 61.67546877848676,
+    "target_distance_before_m": 3.905124848828092,
+    "target_distance_after_ideal_m": 3.905124848828092,
+    "distance_delta_m": 0.0,
+    "overshoot": true,
+    "compile_error": null,
+    "latency_s": 0.8292324542999268,
+    "status": "OK",
+    "error": null
+   }
+  ],
+  "d5_bearing": [
+   {
+    "id": "d5_left",
+    "group": "D5_bearing",
+    "frame": "d5_left",
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": -20.0,
+    "preprocessing": "official",
+    "prompt": "dimos",
+    "instruction": "Walk to the blue marker and stop.",
+    "target": "blue",
+    "target_visible": true,
+    "target_bearing_image_deg": -21.705069150303274,
+    "target_projection_px": [
+     50.586012353817736,
+     69.22607207861188
+    ],
+    "request_sha256": "6d82095f54038324fc6efdf7254b0dd71efe88b5f16a9fdf1725fe4ecd892c06",
+    "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+    "finish_reason": "stop",
+    "used_parser": "strict",
+    "strict_parse_error": null,
+    "actions": [
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 0.0,
+    "net_rotation_deg": 75.0,
+    "cumulative_abs_rotation_deg": 75.0,
+    "target_bearing_before_deg": 20.00000652687124,
+    "target_bearing_after_ideal_deg": -54.999993473128725,
+    "target_distance_before_m": 3.8000000111758707,
+    "target_distance_after_ideal_m": 3.8000000111758707,
+    "distance_delta_m": 0.0,
+    "overshoot": true,
+    "compile_error": null,
+    "latency_s": 0.879450798034668,
+    "status": "OK",
+    "error": null
+   },
+   {
+    "id": "d5_right",
+    "group": "D5_bearing",
+    "frame": "d5_right",
+    "height_m": 0.49105,
+    "hfov_deg": 60.406,
+    "yaw_deg": 20.0,
+    "preprocessing": "official",
+    "prompt": "dimos",
+    "instruction": "Walk to the blue marker and stop.",
+    "target": "blue",
+    "target_visible": true,
+    "target_bearing_image_deg": 21.6325091088401,
+    "target_projection_px": [
+     269.0109312759848,
+     68.2929377227257
+    ],
+    "request_sha256": "15f5b9cff17d0c53c26149faffa7d3344941a4c67ea4d6a6c341bf9a6590d542",
+    "raw_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+    "finish_reason": "stop",
+    "used_parser": "strict",
+    "strict_parse_error": null,
+    "actions": [
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 0.0,
+    "net_rotation_deg": -75.0,
+    "cumulative_abs_rotation_deg": 75.0,
+    "target_bearing_before_deg": -20.000003636350712,
+    "target_bearing_after_ideal_deg": 54.99999636364926,
+    "target_distance_before_m": 3.8000000111758707,
+    "target_distance_after_ideal_m": 3.8000000111758707,
+    "distance_delta_m": 0.0,
+    "overshoot": true,
+    "compile_error": null,
+    "latency_s": 0.8587651252746582,
+    "status": "OK",
+    "error": null
+   }
+  ],
+  "d6_repeat": {
+   "d6_v1_vs_d1_v1": {
+    "request_sha_equal": true,
+    "d1_net_rotation_deg": 75.0,
+    "d6_net_rotation_deg": 105.0
+   },
+   "d6_v4_vs_d1_v4": {
+    "request_sha_equal": true,
+    "d1_net_rotation_deg": 105.0,
+    "d6_net_rotation_deg": 105.0
+   }
+  }
+ },
+ "aggregate": {
+  "responses": 12,
+  "exactly_three_actions": 12,
+  "forward_responses": 0,
+  "stop_responses": 0,
+  "left_responses": 10,
+  "right_responses": 2,
+  "overshoot_responses": 12,
+  "direction_follows_target_side": 4,
+  "off_center_cases": 4
+ }
+}

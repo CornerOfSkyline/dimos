@@ -250,6 +250,17 @@ later head `de4fd6c` passed `agent-check` run 47635254657. The M3-04B
 commits are pushed on the same branch; their CI run is reported in the
 final handoff.
 
+## M3-04B-LIVE update (executed)
+
+The frozen 12-case single-turn experiment has now run on the current
+service.  Results: 12/12 real requests, 0 failures; all 12 responses are
+exactly three pure turns, 0 forward, 0 STOP, 12/12 overshoot; the turn
+direction follows the target side for all four clearly off-centre
+targets, while the centred blue marker still yields a left-turn bias.
+Height/FOV, official preprocessing and the exact upstream prompt showed
+no clear improvement.  See
+`artifacts/vln_m3/m3_04b_policy_diagnosis/live/M3_04B_LIVE_REPORT.md`.
+
 ## Files and reproducibility
 
 - Tools (committed before execution):

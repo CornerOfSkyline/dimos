@@ -30,9 +30,22 @@ evaluation: 320×240 JPEG90 vs 640×480 PNG, camera height 0.491 m vs
 1.25 m, HFOV 60.4° vs 90°, server `max_pixels=80000` producing an 18×22
 visual grid (99 tokens) vs the official 16×22 (88), short object-goal
 instructions vs R2R route instructions, and a 12-turn vs 120-turn budget.
-The exact cause of the +165° left-turn opening remains **UNKNOWN**; D1–D4
-paired single-turn tests are specified but **not run** because no revised
-GPU/model budget has been approved.
+D1–D4 have now been executed in M3-04B-LIVE; the result points to an
+action-chunk/decision prior (always three pure turns, no forward/STOP),
+not to the camera or preprocessing variants (see below).
+
+## M3-04B-LIVE result (executed)
+
+12/12 real single-turn requests (fresh history, no retries) and 6/6
+diagnostic frames.  Every response was exactly three pure turns: 0
+forward, 0 STOP, 12/12 overshoot.  Direction followed the target side in
+all four clearly off-centre cases; the centred blue marker retained a
+left-turn bias.  Height/FOV, preprocessing and prompt-format variants
+showed no clear improvement.  Camera metadata was live-checked: the raw
+sensor TF equals the rigid mount at both heights and yaw ±20°, and the
+blue projection matches within 1.05 px; the USD XformCache transform is
+stale and is reported as a limitation.  Full evidence:
+`artifacts/vln_m3/m3_04b_policy_diagnosis/live/`.
 
 ## Work-package status
 
@@ -41,7 +54,9 @@ GPU/model budget has been approved.
   JPEG92 frames are not claimed as request bytes).
 - **B** — camera mount, intrinsics, FOV, height, and RGB orientation
   validated from the saved captures; metadata staleness reproduced and
-  fixed in code; live re-render validation not run.
+  fixed in code; live re-render validation completed in M3-04B-LIVE
+  (raw sensor TF matched the rigid mount; the USD XformCache transform
+  remained stale and is reported as a limitation).
 - **C** — no R2R_VLNCE v1-3 data and no Matterport3D scenes in the
   workspace; the local Habitat env has only HM3D example data and does not
   currently import `habitat`. Official baseline NOT_RUN.

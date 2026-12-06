@@ -1,0 +1,83 @@
+{
+ "id": "d5_right",
+ "status": "OK",
+ "error": null,
+ "sent": true,
+ "group": "D5_bearing",
+ "frame": "d5_right",
+ "request_sha256": "15f5b9cff17d0c53c26149faffa7d3344941a4c67ea4d6a6c341bf9a6590d542",
+ "response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+ "finish_reason": "stop",
+ "strict_parse_error": null,
+ "strict_terminal": false,
+ "official_actions": [
+  {
+   "action_id": 3,
+   "action_type": "right",
+   "magnitude": 45.0,
+   "unit": "deg"
+  },
+  {
+   "action_id": 3,
+   "action_type": "right",
+   "magnitude": 15.0,
+   "unit": "deg"
+  },
+  {
+   "action_id": 3,
+   "action_type": "right",
+   "magnitude": 15.0,
+   "unit": "deg"
+  }
+ ],
+ "used_parser": "strict",
+ "evaluation": {
+  "strict_parse_ok": true,
+  "actions": [
+   {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 45.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   }
+  ],
+  "first_action": {
+   "action_id": 3,
+   "action_type": "right",
+   "magnitude": 45.0,
+   "unit": "deg"
+  },
+  "action_count": 3,
+  "stop_emitted": false,
+  "forward_distance_cm": 0.0,
+  "net_rotation_deg": -75.0,
+  "cumulative_abs_rotation_deg": 75.0,
+  "target_bearing_before_deg": -20.000003636350712,
+  "target_distance_before_m": 3.8000000111758707,
+  "ideal_final_pose": {
+   "x": -0.0,
+   "y": -0.0,
+   "yaw_deg": -55.0
+  },
+  "target_bearing_after_ideal_deg": 54.99999636364926,
+  "target_distance_after_ideal_m": 3.8000000111758707,
+  "distance_delta_m": 0.0,
+  "overshoot": true,
+  "compile_error": null,
+  "raw_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees"
+ },
+ "latency_s": 0.8587651252746582,
+ "sent_index": 10
+}
