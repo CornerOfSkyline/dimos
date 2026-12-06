@@ -244,7 +244,10 @@ def main() -> int:
         client = OpenAI(api_key="EMPTY", base_url=args.base_url,
                         max_retries=0, timeout=10.0)
         identity = [m.model_dump() for m in client.models.list().data]
-        client.close()
+        try:
+            client.close()
+        except Exception:
+            pass
     except Exception as exc:
         identity = {"error": f"{type(exc).__name__}: {exc}"}
     for case in cases:
@@ -325,7 +328,10 @@ def main() -> int:
                             max_retries=0,
                             timeout=args.request_timeout_s)
             response = client.chat.completions.create(**request_body)
-            client.close()
+            try:
+                client.close()
+            except Exception:
+                pass
         except Exception as exc:
             error = f"{type(exc).__name__}: {exc}"
         latency = time.time() - attempt_started
