@@ -1,0 +1,217 @@
+{
+ "task": "M3-03C-GO2-CONTROLLER-SELECTION",
+ "status": "CONFIG_AUDIT_COMPLETE_OFFICIAL_WEIGHTS_NOT_FOUND_LIVE_NOT_RUN",
+ "vln_frozen_head": "708129a291225195f2596483a278020e79ef0580",
+ "live_runs": 0,
+ "model_calls": 0,
+ "current_controller": {
+  "publisher": "NVIDIA Isaac Lab",
+  "unitree_official": false,
+  "task": "Isaac-Velocity-Flat-Unitree-Go2-v0",
+  "checkpoint_format": "rsl_rl",
+  "checkpoint_iter": 299,
+  "checkpoint_sha256": "47ccb2046ec3064257997f879c62d64217b937713c30d827883b2c2f40c50439",
+  "policy_path": "/home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt",
+  "policy_sha256": "2a41b2ca75ac0ce93a3a97d79d7f5b0b058194f89bbad14e37b1386fd31a6cda",
+  "obs_dim": 48,
+  "action_dim": 12,
+  "actor_hidden_dims": [
+   128,
+   128,
+   128
+  ],
+  "actor_normalization": false
+ },
+ "observation_terms": [
+  [
+   "base_lin_vel",
+   3
+  ],
+  [
+   "base_ang_vel",
+   3
+  ],
+  [
+   "projected_gravity",
+   3
+  ],
+  [
+   "velocity_commands",
+   3
+  ],
+  [
+   "joint_pos",
+   12
+  ],
+  [
+   "joint_vel",
+   12
+  ],
+  [
+   "actions",
+   12
+  ]
+ ],
+ "scales": "all 1.0; no normalization module",
+ "default_joint_pos": {
+  "L_hip": 0.1,
+  "R_hip": -0.1,
+  "front_thigh": 0.8,
+  "rear_thigh": 1.0,
+  "calf": -1.5
+ },
+ "joint_order": [
+  "FL_hip_joint",
+  "FR_hip_joint",
+  "RL_hip_joint",
+  "RR_hip_joint",
+  "FL_thigh_joint",
+  "FR_thigh_joint",
+  "RL_thigh_joint",
+  "RR_thigh_joint",
+  "FL_calf_joint",
+  "FR_calf_joint",
+  "RL_calf_joint",
+  "RR_calf_joint"
+ ],
+ "action": {
+  "term": "JointPositionAction",
+  "scale": 0.25,
+  "use_default_offset": true
+ },
+ "pd": {
+  "stiffness": 25.0,
+  "damping": 0.5,
+  "effort_limit": 23.5,
+  "velocity_limit": 30.0,
+  "friction": 0.0
+ },
+ "control": {
+  "sim_dt_s": 0.005,
+  "decimation": 4,
+  "policy_dt_s": 0.02,
+  "policy_rate_hz": 50.0,
+  "server_sim_rate_hz": 50,
+  "server_observation_hz": 10
+ },
+ "deployment_overrides": {
+  "command_resampling": "disabled (1e9,1e9)",
+  "rel_standing_envs": 0.0,
+  "heading_command": false,
+  "rel_heading_envs": 0.0,
+  "episode_length_s": 1000000.0,
+  "base_contact_termination": false,
+  "reset_pose": "fixed zero",
+  "push_event": "disabled by PLAY"
+ },
+ "official_unitree": {
+  "unitree_rl_lab": {
+   "commit": "4960b84732b0c2ec593dccbfe963fda1bcd7b1e3",
+   "go2_weights": false,
+   "note": "deploy config points to local training logs; Go2 actor is 45-dim"
+  },
+  "unitree_rl_gym": {
+   "commit": "276801e46c5d433564f24658bac64f254b7d2d4b",
+   "go2_weights": false,
+   "note": "deploy/pre_train only g1/h1/h1_2"
+  },
+  "unitree_rl_mjlab": {
+   "commit": "f954f6e28d214153a340e43e475853cbcc16df88",
+   "go2_weights": false,
+   "note": "deploy policy dir has only deploy.yaml; README requires user policy.onnx"
+  },
+  "unitree_sim_isaaclab": {
+   "commit": "bd3c1c4ec20128c6f8de85f74e8fbe05307aea12",
+   "go2_weights": false
+  },
+  "releases": "empty for the three RL repositories",
+  "huggingface": "unreachable from workstation; no official HF artifact claimed"
+ },
+ "dimos_mujoco_go2_path": {
+  "actual_robot": "unitree_go1",
+  "policy": "/home/zjf/workspace/dimos_ws/dimos/data/mujoco_sim/unitree_go1_policy.onnx",
+  "policy_sha256": "386cde6a1eac679e2f2a313ade2b395d9f26905b151ee3b019c2c4163d49b6f2",
+  "go2_candidate": false,
+  "note": "unitree_go2 is mapped to unitree_go1; Go1OnnxController observation order differs"
+ },
+ "candidate_c": {
+  "name": "Helpforce Go2 v2 ONNX",
+  "repo": "Helpforce-AI/policy-crosscheck",
+  "src": "policies/helpforce_go2_v2.onnx",
+  "sha256": "c895c8f1f37ff568bfe7a14c010ef4980dccf02f75d08a8ce3ade95e3dd92dfb",
+  "input_shape": [
+   1,
+   48
+  ],
+  "output_shape": [
+   1,
+   12
+  ],
+  "license": "Apache-2.0",
+  "unitree_official": false,
+  "author_reported_validation": "MuJoCo/Genesis crosscheck; not DimOS/Isaac live here; not physical",
+  "status": "candidate_only_operator_approval_required"
+ },
+ "matrix": {
+  "groups": [
+   "A_native_current",
+   "B_native_backend_current",
+   "C_candidate_native"
+  ],
+  "cases": [
+   [
+    "forward_0.25",
+    5.0
+   ],
+   [
+    "yaw_left_0.15",
+    5.0
+   ],
+   [
+    "yaw_right_0.15",
+    5.0
+   ],
+   [
+    "yaw_left_0.25",
+    5.0
+   ],
+   [
+    "yaw_right_0.25",
+    5.0
+   ],
+   [
+    "yaw_left_0.50",
+    5.0
+   ],
+   [
+    "yaw_right_0.50",
+    5.0
+   ],
+   [
+    "combined_fwd_yaw",
+    5.0
+   ],
+   [
+    "stop_restart_turn",
+    5.0
+   ],
+   [
+    "stop_restart_forward",
+    5.0
+   ]
+  ],
+  "case_count": 10,
+  "command_sim_s": 150.0,
+  "settle_s": 30.0,
+  "wall_timeout_per_case_s": 90.0,
+  "wall_cap_per_group_s": 2700.0,
+  "wall_cap_total_s": 7200.0,
+  "startup_attempts_per_group": 2
+ },
+ "harness": "artifacts/vln_m3/m3_03c_go2_controller/tools/controller_compare.py",
+ "live_status": "NOT_RUN_AWAITING_OPERATOR_AUTHORIZATION",
+ "no_training": true,
+ "no_real_robot": true,
+ "no_default_path_change": true,
+ "no_merge": true
+}

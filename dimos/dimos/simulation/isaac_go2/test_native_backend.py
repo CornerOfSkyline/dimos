@@ -293,6 +293,9 @@ class TestTelemetry:
         assert len(record["joint_positions"]) == 12
         assert record["sim_time_s"] == pytest.approx(0.02)
         assert record["camera_sha256"]
+        assert record["policy_observation_dim"] == 48
+        assert record["policy_observation"] == pytest.approx(
+            [0.0] * 48)
         assert record["new_commit"] is True
         assert record["commit_event"]["status"] == "applied"
         assert record["commit_command_id"] == "cmd-1"

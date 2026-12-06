@@ -187,6 +187,7 @@ class NativeIsaacBackend:
         # observation is generated from, plus the policy action. Additive
         # telemetry only; no control path reads these fields.
         self._last_policy_commands: list[float] | None = None
+        self._last_policy_observation: list[float] | None = None
         self._last_policy_actions: list[float] | None = None
         self._last_command_time_left_s: float | None = None
         self._last_command_standing: bool | None = None
@@ -232,6 +233,7 @@ class NativeIsaacBackend:
             self._step_commit_event = None
             self._step_new_commit = False
             self._obs = obs
+            self._last_policy_observation = None
             self._update_state()
             self._refresh_calibration()
             self._update_camera_tf()
@@ -329,6 +331,16 @@ class NativeIsaacBackend:
             # Refresh the observation so the committed command is seen by this
             # policy step (no one-step command lag).
             self._obs = self.env.observation_manager.compute()
+            # Record the complete actor observation exactly as the policy
+            # receives it.  This is additive telemetry; it lets the native
+            # and DimOS runs compare the full 48-value vector instead of only
+            # the velocity_commands slice.
+            try:
+                policy_obs = self._obs.get("policy")
+                self._last_policy_observation = (
+                    _row(policy_obs) if policy_obs is not None else None)
+            except Exception:
+                self._last_policy_observation = None
             # Record the command term the policy observation is generated
             # from, before the policy acts.  This distinguishes the actual
             # policy input from an ACK or a backend target.
@@ -712,6 +724,18 @@ class NativeIsaacBackend:
                 self._rest_since_sim = self.sim_time_s
         self._update_camera_tf()
 
+    def _body_contact(self, body_name: str) -> bool | None:
+        """Measured contact flag for one body, if the asset exposes it."""
+        names = list(getattr(self.robot, "body_names", []) or [])
+        forces = _vector(self.robot.data, "net_contact_forces")
+        if body_name not in names or forces is None:
+            return None
+        index = names.index(body_name)
+        if len(forces) < (index + 1) * 3:
+            return None
+        vector = forces[index * 3:(index + 1) * 3]
+        return math.sqrt(sum(value * value for value in vector)) > 1.0
+
     def _append_step_record(self) -> None:
         joints = _vector(self.robot.data, "joint_pos")
         joint_vel = _vector(self.robot.data, "joint_vel")
@@ -755,6 +779,10 @@ class NativeIsaacBackend:
             "camera_capture_sim_s": self._capture_sim_s,
             "camera_sha256": self._rgb_sha256,
             "policy_velocity_commands": self._last_policy_commands,
+            "policy_observation": self._last_policy_observation,
+            "policy_observation_dim": (
+                len(self._last_policy_observation)
+                if self._last_policy_observation is not None else None),
             "backend_command_target": list(self.command_target),
             "command_term_time_left_s": self._last_command_time_left_s,
             "command_term_standing": self._last_command_standing,
@@ -762,6 +790,7 @@ class NativeIsaacBackend:
             "foot_contact_forces": (
                 _vector(self.robot.data, "net_contact_forces")
                 or _vector(self.robot.data, "contact_forces")),
+            "base_contact": self._body_contact("base"),
         })
         self.step_index += 1
         self._step_commit_event = None
