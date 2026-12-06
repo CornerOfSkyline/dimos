@@ -275,7 +275,13 @@ not downloaded; existence/size/blob identity come from the GitHub API.
   C), because no Unitree-official ready Go2 weights were found.
 - The frozen harness has been syntax/lint checked and its 250-step case
   expansion tested offline, but it has **not** been run in Isaac.
-- No live A/B/C result exists yet; no controller selection is made.
+- A1/A2 main results are now available: native fixed-yaw and native heading
+  both stall in place at about 28–30°; see `M3_03C_RUN_REPORT.md`.
+- B did not produce a performance case: the existing server/backend/protocol
+  reached arm but the sim thread stopped before the first case; the external
+  server scene setup also stalled.  B remains an infrastructure result, not a
+  controller result.
+- No controller selection is made yet; C1/C2/C3 are static candidates only.
 - A/B collect 22 cases total (A1 10 + A2 2 + B 10); C remains static only.
 - A/B use one environment per group and sequential cases; the same case
   sequence and zero settle are used for both groups.  This avoids a hidden

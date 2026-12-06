@@ -176,7 +176,7 @@
   "case_status": "NOT_RUN_AWAITING_OPERATOR_RUN_WINDOW"
  },
  "harness": "artifacts/vln_m3/m3_03c_go2_controller/tools/controller_compare.py",
- "live_status": "AUTHORIZED_BY_USER_FOR_A1_B_AND_A2_22_CASES_PENDING_RUN",
+ "live_status": "A1_A2_COMPLETE_B_BLOCKED_C_STATIC_ONLY",
  "no_training": true,
  "no_real_robot": true,
  "no_default_path_change": true,
@@ -212,6 +212,35 @@
    "validation": "real-robot forward/back/stair/slope demos; no in-place yaw validation",
    "status": "candidate_not_run",
    "rank": 3
+  }
+ },
+ "results": {
+  "A1": {
+   "cases": 10,
+   "native_fixed_command": true,
+   "pure_yaw_stall": true,
+   "combined_fwd_yaw_yaw_deg": 55.83,
+   "no_falls": true
+  },
+  "A2": {
+   "cases": 2,
+   "native_heading": true,
+   "left_final_error_deg": 60.115,
+   "right_final_error_deg": -62.665,
+   "reached": false
+  },
+  "B": {
+   "cases": 0,
+   "status": "BLOCKED_ISAAC_SIM_THREAD_STALL_AFTER_ARM",
+   "performance_claim": false
+  },
+  "C": {
+   "status": "NOT_RUN_STATIC_ONLY",
+   "ranking": [
+    "C1_helpforce_v2",
+    "C2_tatsuya_go2_flat",
+    "C3_wty_unitree_cpp_deploy"
+   ]
   }
  }
 }
