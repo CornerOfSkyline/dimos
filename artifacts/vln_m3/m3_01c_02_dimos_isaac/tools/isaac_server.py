@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+from pathlib import Path
 import shutil
 import signal
 import threading
@@ -205,6 +206,9 @@ def parse_args():
     parser.add_argument("--allow-run", default="r1")
     parser.add_argument("--allow-combined-axis", action="store_true",
                         default=False)
+    parser.add_argument("--reference-mode", action="store_true",
+                        default=False,
+                        help="run the kinematic FLASH reference surface; no PPO")
     from isaaclab.app import AppLauncher
 
     AppLauncher.add_app_launcher_args(parser)
@@ -438,6 +442,45 @@ def main() -> int:
     robot = env.scene["robot"]
     front_camera = env.scene["camera"]
     demo_camera = env.scene["demo_camera"]
+
+    if args.reference_mode:
+        from dimos.simulation.isaac_go2.reference_world import ReferenceIsaacWorld
+
+        record["reference_mode"] = True
+        record["policy_loaded"] = False
+        world = ReferenceIsaacWorld(
+            env, robot, front_camera,
+            robot_path="/World/envs/env_0/Robot",
+            output=Path(args.out))
+        record["reference_world"] = {
+            "initial_pose": world._pose_dict(),
+            "collision_map_ready": world._map is not None,
+            "footprint": list(world.footprint),
+            "physical_success": False,
+        }
+        stop_event = threading.Event()
+
+        def _stop_reference(signum, frame):  # noqa: ANN001, ARG001
+            stop_event.set()
+
+        signal.signal(signal.SIGINT, _stop_reference)
+        signal.signal(signal.SIGTERM, _stop_reference)
+        print("[isaac_reference] ready", flush=True)
+        try:
+            world.serve(args.endpoint, stop_event)
+        finally:
+            record["ended_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                                               time.gmtime())
+            record["captures"] = world._seq
+            record["collision_map_ready"] = world._map is not None
+            with open(os.path.join(args.out, "server_record.json"), "w",
+                      encoding="utf-8") as handle:
+                json.dump(record, handle, indent=2)
+            env.close()
+            simulation_app.close()
+        print("REFERENCE_CLEANUP_OK", flush=True)
+        return 0
+
     policy = torch.jit.load(args.policy, map_location=env.device)
     policy.eval()
 
