@@ -360,11 +360,16 @@ def _run_native(group: str, policy_path: Path, out: Path,
             })
             print(f"[{group}] {case['id']}: {records[-1]['summary']}",
                   flush=True)
-        return {"group": group, "cases": records,
-                "policy_sha256": sha256(policy_path),
-                "step_dt_s": step_dt,
-                "sim_dt_s": float(env.cfg.sim.dt),
-                "decimation": int(env.cfg.decimation)}
+        result = {"group": group, "cases": records,
+                  "policy_sha256": sha256(policy_path),
+                  "step_dt_s": step_dt,
+                  "sim_dt_s": float(env.cfg.sim.dt),
+                  "decimation": int(env.cfg.decimation)}
+        # Persist before app shutdown: Kit close can be slow, and the case
+        # evidence must survive an infrastructure hang.
+        (out / "controller_compare.json").write_text(
+            json.dumps(result, indent=1, sort_keys=True) + "\n")
+        return result
     finally:
         simulation_app.close()
 
@@ -508,11 +513,14 @@ def _run_heading(policy_path: Path, out: Path,
             print(f"[A2] {case['id']}: reached={reached} "
                   f"final_error={records[-1]['final_heading_error_deg']} "
                   f"summary={records[-1]['summary']}", flush=True)
-        return {"group": "A2", "cases": records,
-                "policy_sha256": sha256(policy_path),
-                "step_dt_s": step_dt,
-                "sim_dt_s": float(env.cfg.sim.dt),
-                "decimation": int(env.cfg.decimation)}
+        result = {"group": "A2", "cases": records,
+                  "policy_sha256": sha256(policy_path),
+                  "step_dt_s": step_dt,
+                  "sim_dt_s": float(env.cfg.sim.dt),
+                  "decimation": int(env.cfg.decimation)}
+        (out / "controller_compare.json").write_text(
+            json.dumps(result, indent=1, sort_keys=True) + "\n")
+        return result
     finally:
         simulation_app.close()
 
@@ -712,14 +720,17 @@ def _run_backend(policy_path: Path, out: Path,
             print(f"[B] {case['id']}: {records[-1]['summary']}",
                   flush=True)
         backend.write_step_records(str(out / "server_steps.jsonl"))
-        return {"group": "B", "cases": records,
-                "policy_sha256": sha256(policy_path),
-                "step_dt_s": step_dt,
-                "sim_dt_s": float(env.cfg.sim.dt),
-                "decimation": int(env.cfg.decimation),
-                "server_endpoint": endpoint,
-                "stable": server.fatal_error is None,
-                "link_failures": server.link_failures}
+        result = {"group": "B", "cases": records,
+                  "policy_sha256": sha256(policy_path),
+                  "step_dt_s": step_dt,
+                  "sim_dt_s": float(env.cfg.sim.dt),
+                  "decimation": int(env.cfg.decimation),
+                  "server_endpoint": endpoint,
+                  "stable": server.fatal_error is None,
+                  "link_failures": server.link_failures}
+        (out / "controller_compare.json").write_text(
+            json.dumps(result, indent=1, sort_keys=True) + "\n")
+        return result
     finally:
         stop_lease.set()
         try:
