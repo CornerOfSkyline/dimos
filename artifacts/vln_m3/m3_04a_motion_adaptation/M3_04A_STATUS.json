@@ -2,9 +2,10 @@
  "task": "M3-04A-VLN-MOTION-ADAPTATION",
  "base_head": "7b4cdf674aef11279ef57ea15581e4357e3b1007",
  "vln_frozen_head": "708129a291225195f2596483a278020e79ef0580",
- "status": "OFFLINE_CORE_IMPLEMENTED_LIVE_B_BLOCKED_GPU_CAMERA",
- "live_model_calls": 0,
+ "status": "LIVE_B_RUN_NEGATIVE_D_E_NOT_RUN",
+ "live_model_calls": 24,
  "live_sim_trials": 0,
+ "live_reference_trials": 2,
  "source_verification": {
   "RLinf_VLNVerse_ActiveVLN": "652eaef044700e1dff66b247afae20fa1fc905ed",
   "StreamVLN": "e48f6ff7e9201d93aae003e8f64b04c00cec13bc",
@@ -14,18 +15,40 @@
  "implementation": {
   "module": "dimos/dimos/navigation/experimental/active_vln/flash_motion.py",
   "tests": "dimos/dimos/navigation/experimental/active_vln/test_flash_motion.py",
-  "test_count": 32,
+  "test_count": 33,
   "modes": [
    "FLASH_REFERENCE",
    "PHYSICAL_PRIMITIVE",
    "PHYSICAL_TRAJECTORY"
   ],
-  "reference_live_isaac_surface": false,
-  "physical_trajectory_uses_existing_command_path": true
+  "reference_live_isaac_surface": true,
+  "physical_trajectory_uses_existing_command_path": true,
+  "live_fixes": [
+   {
+    "sha": "64a6007",
+    "change": "reference mode omits the unused demo camera (second RTX render product stalled scene construction)"
+   },
+   {
+    "sha": "10fd13d",
+    "change": "rasterize UsdGeom.Cube/Plane in the USD occupancy map"
+   },
+   {
+    "sha": "981def4",
+    "change": "render before pulling camera data in the reference world"
+   },
+   {
+    "sha": "ef4793f",
+    "change": "advance the camera by its own update period to avoid stale frames"
+   },
+   {
+    "sha": "06f981b",
+    "change": "bind the reference runner as an explicit replay-domain fixture"
+   }
+  ]
  },
  "statuses": {
   "A_reference_review": "COMPLETE",
-  "B_flash_reference": "BLOCKED_LIVE_GPU_CAMERA_STARTUP",
+  "B_flash_reference": "RUN_NEGATIVE_POLICY_NAVIGATION",
   "C_compiler_planner_tracker": "OFFLINE_IMPLEMENTED",
   "D_fixed_motion_trials": "NOT_RUN",
   "E_continuous_activevln": "NOT_RUN",
@@ -37,6 +60,82 @@
   "E_model_calls_max": 12,
   "success_distance_m": 0.75
  },
+ "budgets_consumed": {
+  "B_flash_model_calls": 24,
+  "D_sim_trials": 0,
+  "E_model_calls": 0,
+  "total_model_calls": 24
+ },
+ "live_runs": [
+  {
+   "run_id": "m3-04a-flash-orange-1",
+   "task": "orange_box",
+   "instruction": "Walk to the orange box and stop.",
+   "target": [1.5, 0.45],
+   "success_distance_m": 0.75,
+   "calls": 12,
+   "sdk_errors": 0,
+   "terminal": "TURN_BUDGET_EXHAUSTED",
+   "actions": 36,
+   "actions_by_type": {"forward": 12, "left": 6, "right": 18, "stop": 0},
+   "blocked": 0,
+   "path_m": 3.0,
+   "initial_distance_m": 1.566,
+   "final_distance_m": 1.0892,
+   "final_pose": {"x": 0.670085, "y": -0.255352, "yaw_deg": -135.0},
+   "goal_reached": false,
+   "model_stop": false,
+   "physical_success": false,
+   "record": "artifacts/vln_m3/m3_04a_live/run/flash_orange_1/run_record.json"
+  },
+  {
+   "run_id": "m3-04a-flash-blue-1",
+   "task": "blue_marker",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [3.8, 0.0],
+   "success_distance_m": 0.75,
+   "calls": 12,
+   "sdk_errors": 0,
+   "terminal": "TURN_BUDGET_EXHAUSTED",
+   "actions": 36,
+   "actions_by_type": {"forward": 12, "left": 9, "right": 15, "stop": 0},
+   "blocked": 0,
+   "path_m": 3.0,
+   "initial_distance_m": 3.8,
+   "final_distance_m": 4.1168,
+   "final_pose": {"x": -0.054062, "y": 1.447189, "yaw_deg": 15.0},
+   "goal_reached": false,
+   "model_stop": false,
+   "physical_success": false,
+   "record": "artifacts/vln_m3/m3_04a_live/run/flash_blue_1/run_record.json"
+  }
+ ],
+ "live_reference_surface": {
+  "mode": "FLASH_REFERENCE",
+  "observation_domain": "replay_fixture",
+  "backend_kind": "flash_reference",
+  "physical_success": false,
+  "camera": "front 320x240 RGB",
+  "collision_map": {
+   "shape_yx": [511, 511],
+   "origin_xy": [-5.1, -5.1],
+   "resolution_m": 0.02,
+   "mesh_count": 1,
+   "cube_count": 6,
+   "plane_count": 1,
+   "triangles": 76,
+   "obstacle_pixels": 3492,
+   "support_pixels": 261121,
+   "hash": "71b52e63fe7cde8db8dbdfe01e735f32d88d9058e92c042e3b287c2e34382628"
+  }
+ },
+ "model": {
+  "repo": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000",
+  "revision": "160987313e3e869705f42400d1b8f28177044518",
+  "weights_manifest_sha256": "5d0a42ca346c1e4601268e891a20b96b15769be07e8c56c8034d8fdb0ca3bb41",
+  "served_model": "activevln",
+  "endpoint": "http://localhost:8003/v1"
+ },
  "no_training": true,
  "no_real_robot": true,
  "no_default_path_change": true,
@@ -45,20 +144,17 @@
  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/33",
  "ci": {
   "run_id": 47610486707,
-  "status": "success"
+  "status": "success",
+  "note": "predates the live commits; a new run is required after the evidence push"
  },
  "tests": {
   "flash_motion": 33,
-  "active_vln_total": 234
+  "active_vln_total": 234,
+  "active_vln_total_note": "previous head; full suite not rerun in the live round"
  },
- "head": "eb133408679a258363176c15921ee7a051eeaf7a",
+ "head": "06f981b48c19bc91ea4665aa46987c160884604a",
  "live_attempt": {
-  "status": "BLOCKED",
-  "model_calls": 0,
-  "reference_socket_created": false,
-  "reason": "Isaac reference app scene/camera setup stalls on both available GPUs; existing services untouched",
-  "logs": [
-   "artifacts/vln_m3/m3_04a_live/flash_server*.log"
-  ]
+  "status": "SUPERSEDED",
+  "reason": "GPU1 startup stalls were worked around with a GPU0 reference instance; the earlier blocked record is preserved in flash_server_gpu1*.log"
  }
 }

@@ -5,9 +5,13 @@
 - VLN frozen baseline: `708129a291225195f2596483a278020e79ef0580`
 - Original stacked PR: #32 (not merged, not rewritten)
 - M3-04A draft PR: #33 (stacked on PR #32 head; not merged)
-- Status: **OFFLINE CORE IMPLEMENTED / LIVE B BLOCKED BY ISAAC GPU/CAMERA STARTUP / D/E NOT RUN**
-- No ActiveVLN model call, no real robot, no PPO training, no default
-  real-robot path change, no V2/RLinf integration, no merge.
+- Status: **LIVE FLASH REFERENCE RUN — NEGATIVE NAVIGATION RESULT /
+  D/E NOT RUN (BUDGETS UNSPENT)**
+- Live B: 24 real ActiveVLN model calls across two reference-only tasks;
+  no goal and no model STOP.  The reference executor applied every action;
+  the failure is in the policy's action selection, not in motion execution.
+- No real robot, no PPO training, no default real-robot path change, no
+  V2/RLinf integration, no merge.
 
 ## A — reference source verification
 
@@ -102,39 +106,112 @@ Implemented in the same module:
 poses/path, actual poses, per-action status, final pose, stop/rest flags and
 failure reason.
 
+## Live FLASH reference runs (2026-12-06)
+
+A reference-only Isaac instance ran on GPU0 (independent of the pre-existing
+cockpit app and the ActiveVLN service, neither of which was stopped).  Code
+head used for both runs: `06f981b48c19bc91ea4665aa46987c160884604a`.
+The kinematic reference world executed every action against a occupancy map
+rasterized from the actual USD stage; no physics/PPO controller was used and
+`physical_success=false` in every record.
+
+Model: `Arvil/Qwen2.5-VL-3B_rl_r2r_4000` revision
+`160987313e3e869705f42400d1b8f28177044518`, weights manifest
+`5d0a42ca…`, served as `activevln` at `http://localhost:8003/v1`.
+The prompt contained only the task instruction and the first-person RGB
+image (320×240); target coordinates and the collision map were never sent
+to the model.
+
+| Run | Instruction | Target (x, y) | Calls | Terminal | Final distance | Goal | STOP | Actions F/L/R/S | Blocked |
+|---|---|---|---|---|---|---|---|---|---|
+| `flash_orange_1` | "Walk to the orange box and stop." | (1.50, 0.45) | 12 | `TURN_BUDGET_EXHAUSTED` | 1.0892 m | no | no | 12/6/18/0 | 0 |
+| `flash_blue_1` | "Walk to the blue marker and stop." | (3.80, 0.00) | 12 | `TURN_BUDGET_EXHAUSTED` | 4.1168 m | no | no | 12/9/15/0 | 0 |
+
+- Orange: initial distance 1.566 m → final 1.0892 m (0.477 m closer);
+  36 applied actions, 3.0 m path, final pose (0.670, −0.255, −135°).
+  The first response was three left turns (105°); the box left the view.
+- Blue: initial distance 3.80 m → final 4.1168 m (0.317 m farther);
+  36 applied actions, 3.0 m path, final pose (−0.054, 1.447, 15°).
+  The first response was 75° of left turns although the blue marker was
+  only slightly left of the image centre; the marker left the view.
+- All 72 actions were applied by the reference executor with zero
+  collisions and zero blocked actions; no turn emitted `stop`.  Because
+  execution was exact, the negative result isolates the failure to the
+  frozen policy's action selection/visual grounding under the strict
+  discrete action space, not to the low-level motion or collision layer.
+
+Live-surface fixes required to obtain this data (all committed before the
+runs):
+
+- `64a6007` — reference mode omits the unused demo camera; the second RTX
+  render product stalled scene construction on GPU1.
+- `10fd13d` — rasterize `UsdGeom.Cube` and `UsdGeom.Plane` in addition to
+  `UsdGeom.Mesh`; the room walls/boxes are Cube prims and the map had
+  failed with `missing support/obstacle geometry`.  Both run maps:
+  511×511 @ 0.02 m, origin (−5.1, −5.1), 1 mesh + 6 cubes + 1 plane,
+  76 triangles, 3492 obstacle / 261121 support pixels, hash
+  `71b52e63…`.
+- `981def4`, `ef4793f` — render before pulling camera data and advance the
+  camera update by its own period; earlier captures repeated the previous
+  action's frame.  A no-model smoke verified 25→50 cm forward, 45° turn,
+  and four distinct capture hashes.
+- `06f981b` — the reference observation is an explicit fixture
+  (`backend_kind="flash_reference"`); the M3-02B gate supports fixtures in
+  the replay clock domain.  The run records state
+  `observation_domain="replay_fixture"` and `reference_only=true`; no
+  live-native observation claim is made.
+
 ## D/E/F and live budget
 
-- D independent motion trials: **NOT_RUN**; needs operator approval. Frozen
-  D1–D5 blocks and one trial per block/executor are documented in the task.
-- E continuous ActiveVLN navigation: **NOT_RUN**; needs a separate operator
-  budget of one orange-box task, ≤12 real model calls, 0.75 m unchanged.
+- D independent motion trials: **NOT_RUN**.  The ≤10-trial budget is
+  approved but unspent; D needs a native-physics execution instance and a
+  live primitive-vs-trajectory runner distinct from the pre-existing
+  cockpit server, which was not built in this round.
+- E continuous ActiveVLN navigation: **NOT_RUN**.  The ≤12-call budget is
+  unspent; E was conditional on the D comparison.
 - F controller decision: **PENDING**; no PPO replacement and no training.
-  Current PPO is used only behind the conservative capability profile.
+  The live B result points at the policy's action selection, not at the
+  low-level controller, so it does not justify a controller replacement.
 
-Proposed budgets (not consumed):
-- B FLASH reference: 2 tasks × 1 trial × ≤12 calls = ≤24 model calls.
-- D fixed motion: ≤10 actual simulator trials; each time/path bound frozen
-  before execution.
-- E continuous ActiveVLN: 1 task × ≤12 calls, 0.75 m success distance.
+Budget consumption:
+
+| Group | Approved | Used |
+|---|---|---|
+| B FLASH reference | ≤24 model requests | **24** (12 + 12) |
+| D fixed motion | ≤10 simulator trials | 0 |
+| E continuous ActiveVLN | ≤12 model requests | 0 |
+| Total | ≤36 model requests | **24** |
 
 ## Tests
 
-Offline only, no GPU/model:
-
 - `dimos/navigation/experimental/active_vln/test_flash_motion.py`:
-  **32 passed** (SE(2) conversion, empty/STOP/after-STOP, ±π wrap, forward
-  merging, pure-turn semantics, translation/rotation sweep, obstacle/unknown/
-  out-of-bounds rejection, reference capture identity, mode isolation,
-  tracker caps/combined/deadline/stop, physical tracker zero on stop).
-- Full ActiveVLN suite: **234 passed**.
-- PR #33 CI `agent-check`: **success** (run 47610486707).
-- Ruff: clean.
+  **33 passed** at this head (adds the USD occupancy sweep contract to the
+  32 offline cases).
+- No-model reference smoke: occupancy map ready (511×511), forward
+  25 cm → 50 cm, turn 45°, four distinct capture hashes; exit 0.
+- Live runs: 24 SDK requests / 24 responses / 0 errors; 72 actions applied;
+  0 blocked; per-turn input images and per-action images saved.
+- Ruff: clean on the changed live modules and runner.
+- Full ActiveVLN suite was not rerun in this live round; the previous
+  `234 passed` result belongs to the earlier head.
+- PR #33 CI: pending after the evidence push (run 47610486707 predates
+  these live commits).
 
 ## Evidence
 
+- `artifacts/vln_m3/m3_04a_live/run/flash_orange_1/` — `run_record.json`
+  and `frames/` (48 images: 12 turn inputs + 36 action captures).
+- `artifacts/vln_m3/m3_04a_live/run/flash_blue_1/` — same layout.
+- `artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/` and
+  `flash_server_gpu0c/` — collision map (`collision_map_1.json/.npz/.png`),
+  `reference_server.json`, `server_record.json`, `captures.jsonl`, and the
+  raw front-camera captures for the two runs.
+- `artifacts/vln_m3/m3_04a_live/flash_server_gpu0a/` — no-model smoke.
+- Logs: `flash_server_gpu0a/b/c.log`, plus the preserved failed/stalled
+  GPU1 attempts (`flash_server_gpu1*.log`) and `flash_server.log`.
 - `artifacts/vln_m3/m3_04a_motion_adaptation/reference/` (read-only source
-  extracts and hashes; not vendored into the package)
-- `dimos/dimos/navigation/experimental/active_vln/flash_motion.py`
-- `dimos/dimos/navigation/experimental/active_vln/test_flash_motion.py`
-
-No actual FLASH images, no model calls, no D/E evidence yet.
+  extracts and hashes; not vendored into the package).
+- Code: `dimos/dimos/navigation/experimental/active_vln/flash_motion.py`,
+  `dimos/dimos/simulation/isaac_go2/reference_world.py`,
+  `dimos/dimos/simulation/isaac_go2/usd_collision.py`,
+  `artifacts/vln_m3/m3_04a_live/tools/flash_reference_runner.py`.
