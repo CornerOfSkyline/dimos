@@ -99,11 +99,8 @@ class ReferenceIsaacWorld:
         try:
             self.env.sim.forward()
             self.env.scene.update(self.env.physics_dt)
-            self.camera.update(self.env.physics_dt)
-        except Exception:
-            pass
-        try:
             self.env.sim.render()
+            self.camera.update(self.env.physics_dt, force_recompute=True)
         except Exception:
             pass
         self._sim_time = float(self.env.sim.current_time)
@@ -185,6 +182,14 @@ class ReferenceIsaacWorld:
 
     def capture(self) -> dict[str, Any]:
         with self._lock:
+            # Pull the camera data after rendering the current pose.  The
+            # sensor update in _set_pose happens before its render, so without
+            # this second render+update the RGB frame is one action stale.
+            try:
+                self.env.sim.render()
+                self.camera.update(self.env.physics_dt, force_recompute=True)
+            except Exception:
+                pass
             output = getattr(getattr(self.camera, "data", None), "output", None)
             rgb = output.get("rgb") if isinstance(output, dict) else None
             if rgb is None:
