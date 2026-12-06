@@ -42,6 +42,78 @@ def _clip_height(poly: np.ndarray, height: float, above: bool) -> np.ndarray:
     return np.asarray(result)
 
 
+def _world_points(points: Any, prim: Any, cache: Any) -> np.ndarray:
+    transform = np.array(cache.GetLocalToWorldTransform(prim))
+    return np.asarray(points, dtype=float) @ transform[:3, :3] \
+        + transform[3, :3]
+
+
+def _mesh_triangles(prim: Any, cache: Any) -> np.ndarray | None:
+    from pxr import UsdGeom
+
+    mesh = UsdGeom.Mesh(prim)
+    pts = np.asarray(mesh.GetPointsAttr().Get(), dtype=float)
+    if not len(pts):
+        return None
+    faces = np.asarray(mesh.GetFaceVertexIndicesAttr().Get())
+    counts = np.asarray(mesh.GetFaceVertexCountsAttr().Get())
+    if not len(counts) or counts.max() < 3:
+        return None
+    offsets = np.r_[0, np.cumsum(counts)[:-1]]
+    tri = []
+    for k in range(1, int(counts.max()) - 1):
+        starts = offsets[counts > k + 1]
+        tri.append(np.stack([faces[starts], faces[starts + k],
+                             faces[starts + k + 1]], axis=1))
+    if not tri:
+        return None
+    pts = _world_points(pts, prim, cache)
+    return pts[np.concatenate(tri)]
+
+
+def _cube_triangles(prim: Any, cache: Any) -> np.ndarray:
+    from pxr import UsdGeom
+
+    cube = UsdGeom.Cube(prim)
+    size = cube.GetSizeAttr().Get()
+    half = 0.5 * (2.0 if size is None else float(size))
+    corners = np.array([
+        [-half, -half, -half], [half, -half, -half],
+        [half, half, -half], [-half, half, -half],
+        [-half, -half, half], [half, -half, half],
+        [half, half, half], [-half, half, half],
+    ], dtype=float)
+    quads = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
+             (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
+    faces = []
+    for a, b, c, d in quads:
+        faces.append([a, b, c])
+        faces.append([a, c, d])
+    world = _world_points(corners, prim, cache)
+    return world[np.asarray(faces)]
+
+
+def _plane_triangles(prim: Any, cache: Any) -> np.ndarray:
+    from pxr import UsdGeom
+
+    plane = UsdGeom.Plane(prim)
+    axis = str(plane.GetAxisAttr().Get() or "Z")
+    width = float(plane.GetWidthAttr().Get() or 2.0)
+    length = float(plane.GetLengthAttr().Get() or 2.0)
+    half_w, half_l = 0.5 * width, 0.5 * length
+    if axis == "X":
+        quad = [(0.0, -half_w, -half_l), (0.0, half_w, -half_l),
+                (0.0, half_w, half_l), (0.0, -half_w, half_l)]
+    elif axis == "Y":
+        quad = [(-half_w, 0.0, -half_l), (half_w, 0.0, -half_l),
+                (half_w, 0.0, half_l), (-half_w, 0.0, half_l)]
+    else:
+        quad = [(-half_w, -half_l, 0.0), (half_w, -half_l, 0.0),
+                (half_w, half_l, 0.0), (-half_w, half_l, 0.0)]
+    world = _world_points(np.asarray(quad), prim, cache)
+    return world[np.asarray([[0, 1, 2], [0, 2, 3]])]
+
+
 class USDOccupancyMap:
     """[y,x] obstacle/support grid with oriented rectangular footprint checks."""
 
@@ -67,34 +139,32 @@ class USDOccupancyMap:
         cache = UsdGeom.XformCache(Usd.TimeCode.Default())
         obstacles: list[np.ndarray] = []
         floors: list[np.ndarray] = []
-        meshes = 0
+        type_counts: dict[str, int] = {}
+        meshes = cubes = planes = 0
         triangles = 0
         for prim in stage.Traverse():
-            if str(prim.GetPath()).startswith(robot_path) or not prim.IsA(
-                    UsdGeom.Mesh):
+            if str(prim.GetPath()).startswith(robot_path):
                 continue
-            mesh = UsdGeom.Mesh(prim)
-            if mesh.ComputeVisibility() == UsdGeom.Tokens.invisible:
+            type_name = prim.GetTypeName()
+            if type_name:
+                type_counts[type_name] = type_counts.get(type_name, 0) + 1
+            if not (prim.IsA(UsdGeom.Mesh) or prim.IsA(UsdGeom.Cube)
+                    or prim.IsA(UsdGeom.Plane)):
                 continue
-            pts = np.asarray(mesh.GetPointsAttr().Get(), dtype=float)
-            if not len(pts):
+            if UsdGeom.Imageable(prim).ComputeVisibility() == \
+                    UsdGeom.Tokens.invisible:
                 continue
-            transform = np.array(cache.GetLocalToWorldTransform(prim))
-            pts = pts @ transform[:3, :3] + transform[3, :3]
-            faces = np.asarray(mesh.GetFaceVertexIndicesAttr().Get())
-            counts = np.asarray(mesh.GetFaceVertexCountsAttr().Get())
-            if not len(counts) or counts.max() < 3:
+            if prim.IsA(UsdGeom.Mesh):
+                tri = _mesh_triangles(prim, cache)
+                meshes += int(tri is not None)
+            elif prim.IsA(UsdGeom.Cube):
+                tri = _cube_triangles(prim, cache)
+                cubes += 1
+            else:
+                tri = _plane_triangles(prim, cache)
+                planes += 1
+            if tri is None or not len(tri):
                 continue
-            offsets = np.r_[0, np.cumsum(counts)[:-1]]
-            tri = []
-            for k in range(1, int(counts.max()) - 1):
-                starts = offsets[counts > k + 1]
-                tri.append(np.stack([faces[starts], faces[starts + k],
-                                     faces[starts + k + 1]], axis=1))
-            if not tri:
-                continue
-            tri = pts[np.concatenate(tri)]
-            meshes += 1
             triangles += len(tri)
             for target, lo, hi in (
                     (obstacles, floor_z + 0.06, floor_z + body_top + 0.05),
@@ -115,10 +185,20 @@ class USDOccupancyMap:
                     if len(p) >= 3:
                         target.append(p[:, :2])
         if not floors or not obstacles:
+            output.mkdir(parents=True, exist_ok=True)
+            (output / f"collision_map_{generation}_geometry.json").write_text(
+                json.dumps({
+                    "robot_path": robot_path,
+                    "support_polygons": len(floors),
+                    "obstacle_polygons": len(obstacles),
+                    "mesh_prims": meshes, "cube_prims": cubes,
+                    "plane_prims": planes, "triangles": triangles,
+                    "prim_types": dict(sorted(type_counts.items())),
+                }, indent=2) + "\n")
             raise RuntimeError("missing support/obstacle geometry")
-        bounds = np.concatenate(floors)
-        origin = np.floor((bounds.min(0) - 0.5) / resolution) * resolution
-        shape = np.ceil((bounds.max(0) + 0.5 - origin) / resolution
+        bounds = np.concatenate(obstacles)
+        origin = np.floor((bounds.min(0) - 1.0) / resolution) * resolution
+        shape = np.ceil((bounds.max(0) + 1.0 - origin) / resolution
                         ).astype(int)[::-1] + 1
         if np.prod(shape) > 16_000_000:
             raise RuntimeError(f"unexpected map extent {shape}")
@@ -143,7 +223,8 @@ class USDOccupancyMap:
             "height_obstacle": [floor_z + 0.06, floor_z + body_top + 0.05],
             "height_support": [floor_z - 0.08, floor_z + 0.04],
             "self_excluded": robot_path,
-            "mesh_count": meshes, "triangles": triangles,
+            "mesh_count": meshes, "cube_count": cubes,
+            "plane_count": planes, "triangles": triangles,
             "obstacle_pixels": int(obs.sum()),
             "support_pixels": int(support.sum()),
             "hash": hashlib.sha256(obs.tobytes() + support.tobytes()).hexdigest(),
