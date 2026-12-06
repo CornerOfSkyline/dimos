@@ -272,7 +272,6 @@ def _run_native(group: str, policy_path: Path, out: Path,
                 args: argparse.Namespace) -> dict[str, Any]:
     import torch
     from isaaclab.app import AppLauncher
-    from isaaclab.sim import SimulationCfg  # noqa: F401  (import after Kit)
 
     app_launcher = AppLauncher(args)
     simulation_app = app_launcher.app
