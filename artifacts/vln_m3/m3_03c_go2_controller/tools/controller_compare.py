@@ -38,8 +38,11 @@ import json
 import math
 import os
 from pathlib import Path
+import threading
 import time
 from typing import Any
+
+from dimos.simulation.isaac_go2 import protocol
 
 # Frozen matrix.  A negative yaw is right, positive yaw is left.
 CASES: tuple[dict[str, Any], ...] = (
@@ -533,24 +536,178 @@ def _run_heading(policy_path: Path, out: Path,
         simulation_app.close()
 
 
+class _BProtocolClient:
+    """Minimal client for the existing DimOS Isaac protocol.
+
+    The bounded B run uses the same server core, Native Backend, TTL,
+    watchdog and lease as the DimOS connection, without importing the DimOS
+    runtime (the Isaac-only environment does not carry its UI/RPC extras).
+    """
+
+    def __init__(self, endpoint: str) -> None:
+        from dimos.simulation.isaac_go2.transport import UnixSocketClient
+
+        self._wire = UnixSocketClient(endpoint, connect_timeout_s=5.0)
+        self._send_lock = threading.Lock()
+        self._cond = threading.Condition()
+        self._stop = threading.Event()
+        self._reader: threading.Thread | None = None
+        self.session_epoch: int | None = None
+        self.server_id: str | None = None
+        self.capabilities: dict[str, bool] = {}
+        self.armed = False
+        self.generation: int | None = None
+        self.run_id = "m3c-b"
+        self.last_sim: float | None = None
+        self.last_watchdog: dict[str, Any] | None = None
+        self.errors: list[dict[str, Any]] = []
+        self._seq = 0
+
+    def handshake(self) -> None:
+        self._wire.send(protocol.hello("m3c-b"))
+        frame = self._wire.recv(5.0)
+        if frame is None:
+            raise RuntimeError("B server did not send welcome")
+        welcome = protocol.validate_welcome(frame)
+        self.session_epoch = welcome["session_epoch"]
+        self.server_id = welcome["server_id"]
+        self.capabilities = welcome["capabilities"]
+        self._reader = threading.Thread(target=self._read, daemon=True,
+                                        name="m3c-b-reader")
+        self._reader.start()
+
+    def arm(self) -> None:
+        payload = protocol.arm(
+            session_epoch=self._session(), run_id=self.run_id,
+            lease_ttl_s=5.0, server_id=self._server())
+        with self._send_lock:
+            self._wire.send(payload)
+        deadline = time.monotonic() + 10.0
+        with self._cond:
+            while not self.armed and time.monotonic() < deadline:
+                self._cond.wait(timeout=0.1)
+        if not self.armed:
+            raise RuntimeError("B server did not confirm arm")
+
+    def renew(self) -> None:
+        if self.generation is None:
+            return
+        payload = protocol.renew(
+            session_epoch=self._session(), run_id=self.run_id,
+            generation=self.generation, server_id=self._server())
+        with self._send_lock:
+            self._wire.send(payload)
+
+    def send_velocity(self, vx: float, vy: float, yaw_rate: float,
+                      ttl_s: float = 0.5) -> None:
+        with self._send_lock:
+            self._seq += 1
+            payload = protocol.command(
+                session_epoch=self._session(),
+                command_id=f"m3c-b-{self._seq}", seq=self._seq,
+                vx=vx, vy=vy, yaw_rate=yaw_rate, ttl_s=ttl_s,
+                run_id=self.run_id, generation=self._generation(),
+                server_id=self._server())
+            self._wire.send(payload)
+
+    def stop(self) -> None:
+        with self._send_lock:
+            self._seq += 1
+            self._wire.send(protocol.stop_command(
+                session_epoch=self._session(),
+                command_id=f"m3c-stop-{self._seq}", seq=self._seq))
+
+    def close(self) -> None:
+        self._stop.set()
+        self._wire.close()
+        if self._reader is not None:
+            self._reader.join(timeout=2.0)
+
+    def sim_time(self) -> float | None:
+        with self._cond:
+            return self.last_sim
+
+    def wait_for_observation(self, timeout: float) -> bool:
+        deadline = time.monotonic() + timeout
+        with self._cond:
+            while self.last_sim is None and time.monotonic() < deadline:
+                self._cond.wait(timeout=0.1)
+            return self.last_sim is not None
+
+    def _read(self) -> None:
+        while not self._stop.is_set():
+            try:
+                frame = self._wire.recv(0.2)
+            except Exception as exc:
+                with self._cond:
+                    self.errors.append({"reason": "reader", "detail": str(exc)})
+                    self._cond.notify_all()
+                return
+            if frame is None:
+                continue
+            kind = frame.get("type")
+            with self._cond:
+                if kind == "armed":
+                    try:
+                        armed = protocol.validate_armed(frame)
+                    except Exception as exc:
+                        self.errors.append({"reason": "armed", "detail": str(exc)})
+                    else:
+                        self.armed = True
+                        self.generation = int(armed["generation"])
+                elif kind == "renewed":
+                    try:
+                        renewed = protocol.validate_renewed(frame)
+                    except Exception as exc:
+                        self.errors.append({"reason": "renewed", "detail": str(exc)})
+                    else:
+                        self.generation = int(renewed["generation"])
+                elif kind == "watchdog":
+                    self.last_watchdog = frame
+                    if frame.get("reason") in ("lease_expired", "backend_failure",
+                                               "stale_telemetry"):
+                        self.armed = False
+                elif kind == "ack":
+                    if (frame.get("status") == "rejected"
+                            and str(frame.get("reason", "")).startswith(
+                                ("terminal_latched", "not_armed",
+                                 "lease_expired", "faulted"))):
+                        self.armed = False
+                elif kind == "observation":
+                    self.last_sim = float(frame.get("sim_time_s", 0.0))
+                elif kind == "error":
+                    self.errors.append(frame)
+                self._cond.notify_all()
+
+    def _session(self) -> int:
+        if self.session_epoch is None:
+            raise RuntimeError("B session is not established")
+        return self.session_epoch
+
+    def _server(self) -> str:
+        if self.server_id is None:
+            raise RuntimeError("B server identity is not established")
+        return self.server_id
+
+    def _generation(self) -> int:
+        if self.generation is None:
+            raise RuntimeError("B run generation is not established")
+        return self.generation
+
+
 def _run_backend(policy_path: Path, out: Path,
                  args: argparse.Namespace) -> dict[str, Any]:
-    """B: fixed commands through the existing server/connection authority.
+    """B: fixed commands through the existing server/Native Backend authority.
 
-    This intentionally uses NativeIsaacBackend behind IsaacGo2ServerCore and
-    IsaacGo2Connection, so TTL, watchdog, lease, generation and the
-    simulator-only combined-axis opt-in remain active.  No VLN executor or PD
-    controller is used.
+    The bounded client below speaks the existing DimOS Isaac protocol, so the
+    server core still enforces TTL, watchdog, lease, generation and the
+    simulator-only combined-axis opt-in.  It avoids importing the full DimOS
+    runtime into the Isaac-only environment; no VLN executor or PD controller
+    is used.
     """
-    import threading
     import torch
     from isaaclab.app import AppLauncher
 
-    from dimos.navigation.experimental.active_vln.run_p2_motion_check import (
-        _MemoryTransport,
-        _RunAuthority,
-    )
-    from dimos.simulation.isaac_go2.connection import IsaacGo2Connection
     from dimos.simulation.isaac_go2.native_backend import NativeIsaacBackend
     from dimos.simulation.isaac_go2.server import (
         FixtureRunAuthority,
@@ -561,7 +718,7 @@ def _run_backend(policy_path: Path, out: Path,
     app_launcher = AppLauncher(args)
     simulation_app = app_launcher.app
     endpoint = f"unix:///tmp/m3c_b_{os.getpid()}.sock"
-    connection = None
+    client = None
     server = None
     sim_thread = None
     stop_lease = threading.Event()
@@ -599,69 +756,36 @@ def _run_backend(policy_path: Path, out: Path,
         if not socket_path.exists():
             raise RuntimeError("B server socket was not created")
 
-        connection = IsaacGo2Connection(
-            endpoint=endpoint, ttl_s=0.5, freshness_s=0.5,
-            lease_ttl_s=5.0, allow_combined_axis=True)
-        transport = _MemoryTransport()
-        connection.cmd_vel.transport = transport
-        connection.authority = _RunAuthority(run_id)
-        connection.start()
-
-        def status() -> dict[str, Any]:
-            return connection.status() if connection is not None else {}
-
-        def wait_for(predicate: Any, timeout: float) -> bool:
-            deadline = time.monotonic() + timeout
-            while time.monotonic() < deadline:
-                if predicate():
-                    return True
-                time.sleep(0.05)
-            return False
-
-        if not wait_for(lambda: status().get("observations", 0) > 0, 60.0):
-            raise RuntimeError("B connection received no observations")
-        armed = connection.arm(run_id)
-        if not armed.get("request_sent") or not wait_for(
-                lambda: status().get("armed") is True, 10.0):
-            raise RuntimeError("B server did not confirm arm")
+        client = _BProtocolClient(endpoint)
+        client.handshake()
+        if not client.wait_for_observation(60.0):
+            raise RuntimeError("B client received no observations")
+        client.arm()
 
         def lease() -> None:
             while not stop_lease.is_set():
                 try:
-                    if status().get("armed"):
-                        connection.renew()
+                    if client is not None and client.armed:
+                        client.renew()
                 except Exception:
                     pass
-                stop_lease.wait(0.5)
+                stop_lease.wait(1.0)
 
         lease_thread = threading.Thread(target=lease, daemon=True,
                                         name="m3c-b-lease")
         lease_thread.start()
 
-        def sim_time() -> float | None:
-            value = status().get("last_sim_time_s")
-            return None if value is None else float(value)
-
-        def send(target: tuple[float, float, float]) -> None:
-            if connection is None:
-                raise RuntimeError("B connection is not started")
-            connection.send_velocity_once(
-                target[0], target[1], target[2], ttl_s=0.5)
-
         records: list[dict[str, Any]] = []
         step_dt = float(env.step_dt)
         for case in CASES:
-            # Settle with a zero command; no reset is possible from this
-            # thread, so both A and B use one environment and sequential
-            # cases with the same 1 s zero settle.
-            settle_start = sim_time()
+            settle_start = client.sim_time()
             while settle_start is None:
                 time.sleep(0.05)
-                settle_start = sim_time()
-            while (sim_time() or settle_start) - settle_start < args.settle_seconds:
-                send((0.0, 0.0, 0.0))
+                settle_start = client.sim_time()
+            while (client.sim_time() or settle_start) - settle_start < args.settle_seconds:
+                client.send_velocity(0.0, 0.0, 0.0)
                 time.sleep(0.02)
-            start_sim = sim_time()
+            start_sim = client.sim_time()
             start_record = backend.step_records[-1] if backend.step_records else {}
             start_pos = (float(start_record.get("position", [0, 0, 0])[0]),
                          float(start_record.get("position", [0, 0, 0])[1]))
@@ -672,16 +796,16 @@ def _run_backend(policy_path: Path, out: Path,
             timeout = False
             sent = 0
             while True:
-                elapsed = (sim_time() or start_sim) - start_sim
+                elapsed = (client.sim_time() or start_sim) - start_sim
                 if elapsed >= 5.0:
                     break
                 if time.monotonic() >= deadline:
                     timeout = True
                     break
                 index = min(int(round(elapsed / step_dt)), len(commands) - 1)
-                send(commands[index])
+                client.send_velocity(*commands[index])
                 sent += 1
-                if not status().get("armed"):
+                if not client.armed:
                     raise RuntimeError("B lease/arm was lost during a case")
                 time.sleep(0.02)
             end_index = len(backend.step_records)
@@ -735,16 +859,17 @@ def _run_backend(policy_path: Path, out: Path,
                   "decimation": int(env.cfg.decimation),
                   "server_endpoint": endpoint,
                   "stable": server.fatal_error is None,
-                  "link_failures": server.link_failures}
+                  "link_failures": server.link_failures,
+                  "client_errors": list(client.errors)}
         (out / "controller_compare.json").write_text(
             json.dumps(result, indent=1, sort_keys=True) + "\n")
         return result
     finally:
         stop_lease.set()
         try:
-            if connection is not None:
-                connection.cancel()
-                connection.stop()
+            if client is not None:
+                client.stop()
+                client.close()
         except Exception:
             pass
         try:
