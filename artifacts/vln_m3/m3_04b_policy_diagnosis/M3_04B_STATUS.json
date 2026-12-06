@@ -37,33 +37,76 @@
   "system_prompt": "minor trailing-space/newline difference",
   "user_prompt": "official joins instruction directly to 'Decide' and says separated by ','; DimOS inserts newline and says separated by ', '",
   "history": "same for valid responses",
-  "sampling": {"temperature": 0.2, "top_p": 0.8, "max_tokens": 512, "match": true},
+  "sampling": {
+   "temperature": 0.2,
+   "top_p": 0.8,
+   "max_tokens": 512,
+   "match": true
+  },
   "official_image": {
-   "native_wh": [640, 480],
-   "client_resized_wh": [308, 224],
+   "native_wh": [
+    640,
+    480
+   ],
+   "client_resized_wh": [
+    308,
+    224
+   ],
    "encoding": "PNG bytes, data URL MIME image/jpeg",
-   "visual_grid": [1, 16, 22],
+   "visual_grid": [
+    1,
+    16,
+    22
+   ],
    "visual_tokens_merge2": 88
   },
   "dimos_image": {
-   "native_wh": [320, 240],
-   "client_resized_wh": [320, 240],
+   "native_wh": [
+    320,
+    240
+   ],
+   "client_resized_wh": [
+    320,
+    240
+   ],
    "encoding": "JPEG quality 90",
    "server_max_pixels": 80000,
-   "server_resized_wh": [308, 252],
-   "visual_grid": [1, 18, 22],
+   "server_resized_wh": [
+    308,
+    252
+   ],
+   "visual_grid": [
+    1,
+    18,
+    22
+   ],
    "visual_tokens_merge2": 99
   },
   "offline_pixel_diff": {
-   "frame_reset": {"mae": 0.678, "psnr_db": 45.031},
-   "frame_turn3": {"mae": 0.584, "psnr_db": 48.726}
+   "frame_reset": {
+    "mae": 0.678,
+    "psnr_db": 45.031
+   },
+   "frame_turn3": {
+    "mae": 0.584,
+    "psnr_db": 48.726
+   }
   },
   "execution_semantics": "official queues up to 9 elementary steps; DimOS reference teleports exact actions; parser strict vs permissive",
-  "max_turns": {"official": 120, "dimos": 12},
-  "success_distance_m": {"official": 3.0, "dimos": 0.75}
+  "max_turns": {
+   "official": 120,
+   "dimos": 12
+  },
+  "success_distance_m": {
+   "official": 3.0,
+   "dimos": 0.75
+  }
  },
  "camera": {
-  "resolution": [320, 240],
+  "resolution": [
+   320,
+   240
+  ],
   "fx": 274.8747,
   "fy": 274.8747,
   "cx": 160.0,
@@ -71,15 +114,30 @@
   "hfov_deg": 60.406,
   "vfov_deg": 47.169,
   "height_m": 0.49105,
-  "mount_translation_m": [0.29958, -0.0004, 0.09105],
-  "mount_rotation_xyzw": [-0.49904, 0.50108, -0.49884, 0.50103],
+  "mount_translation_m": [
+   0.29958,
+   -0.0004,
+   0.09105
+  ],
+  "mount_rotation_xyzw": [
+   -0.49904,
+   0.50108,
+   -0.49884,
+   0.50103
+  ],
   "official": {
-   "resolution": [640, 480],
+   "resolution": [
+    640,
+    480
+   ],
    "hfov_deg": 90.0,
    "vfov_deg": 73.74,
    "height_m": 1.25
   },
-  "projection_error_px": {"orange": 4.07, "blue": 1.57},
+  "projection_error_px": {
+   "orange": 4.07,
+   "blue": 1.57
+  },
   "recorded_tf_drift": {
    "orange_max_translation_m": 1.33847,
    "orange_max_rotation_deg": 180.0,
@@ -102,8 +160,14 @@
   "responses_total": 24,
   "responses_with_exactly_3_actions": 24,
   "stop_responses": 0,
-  "first_chunk_rotation_deg": {"orange": 105, "blue": 75},
-  "first_two_chunks_rotation_deg": {"orange": 165, "blue": 165},
+  "first_chunk_rotation_deg": {
+   "orange": 105,
+   "blue": 75
+  },
+  "first_two_chunks_rotation_deg": {
+   "orange": 165,
+   "blue": 165
+  },
   "observed_result": "both targets leave the view after the first chunk",
   "root_cause": "UNKNOWN; hypotheses H1 viewpoint/FOV, H2 token grid/aspect, H3 instruction distribution, H4 action-chunk prior, H5 turn budget"
  },
@@ -132,5 +196,11 @@
   "auto_merge": false,
   "success_threshold_changed": false,
   "historical_results_preserved": true
+ },
+ "ci": {
+  "m3_04a_live_head": "de4fd6c03fb5040e6026e7630858dd766c1ebdd7",
+  "run_id": 47635254657,
+  "status": "success",
+  "note": "agent-check for the M3-04A-LIVE head; the M3-04A execution report's older CI field is preserved as history. M3-04B run pending."
  }
 }

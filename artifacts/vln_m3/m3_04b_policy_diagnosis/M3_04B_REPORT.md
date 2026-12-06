@@ -242,6 +242,14 @@ The root cause remains **UNKNOWN** until D1–D4 are run. The current
 evidence does not prove a weight defect and does not exonerate the model;
 it quantifies the input-domain gap.
 
+## CI and historical fields
+
+The M3-04A-LIVE execution report's `ci` field records run 47610486707
+(historical; preserved unchanged to keep the original run identity). The
+later head `de4fd6c` passed `agent-check` run 47635254657. The M3-04B
+commits are pushed on the same branch; their CI run is reported in the
+final handoff.
+
 ## Files and reproducibility
 
 - Tools (committed before execution):
