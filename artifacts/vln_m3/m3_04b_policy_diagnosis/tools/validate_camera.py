@@ -97,7 +97,7 @@ def centroids(rgb: np.ndarray) -> dict[str, tuple[float, float, int]]:
     for name, mask in marker_masks(rgb).items():
         ys, xs = np.nonzero(mask)
         if len(xs) >= 20:
-            found[name] = (float(xs.mean()), float(ys.mean()), int(len(xs)))
+            found[name] = (float(xs.mean()), float(ys.mean()), len(xs))
     return found
 
 
