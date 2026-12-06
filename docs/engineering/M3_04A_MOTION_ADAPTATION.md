@@ -108,7 +108,7 @@ Offline only, no GPU/model:
   out-of-bounds rejection, reference capture identity, mode isolation,
   tracker caps/combined/deadline/stop, physical tracker zero on stop).
 - Full ActiveVLN suite: **234 passed**.
-- PR #33 CI `agent-check`: **success** (run 47610429226).
+- PR #33 CI `agent-check`: **success** (run 47610486707).
 - Ruff: clean.
 
 ## Evidence
