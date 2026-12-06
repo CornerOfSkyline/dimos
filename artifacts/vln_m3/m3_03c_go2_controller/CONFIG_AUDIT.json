@@ -155,61 +155,28 @@
  "matrix": {
   "groups": [
    "A_native_current",
-   "B_native_backend_current",
-   "C_candidate_native"
+   "A2_native_heading",
+   "B_server_connection_current",
+   "C_candidate_static_only"
   ],
-  "cases": [
-   [
-    "forward_0.25",
-    5.0
-   ],
-   [
-    "yaw_left_0.15",
-    5.0
-   ],
-   [
-    "yaw_right_0.15",
-    5.0
-   ],
-   [
-    "yaw_left_0.25",
-    5.0
-   ],
-   [
-    "yaw_right_0.25",
-    5.0
-   ],
-   [
-    "yaw_left_0.50",
-    5.0
-   ],
-   [
-    "yaw_right_0.50",
-    5.0
-   ],
-   [
-    "combined_fwd_yaw",
-    5.0
-   ],
-   [
-    "stop_restart_turn",
-    5.0
-   ],
-   [
-    "stop_restart_forward",
-    5.0
-   ]
-  ],
-  "case_count": 10,
-  "command_sim_s": 150.0,
-  "settle_s": 30.0,
+  "fixed_cases": 10,
+  "heading_cases": 2,
+  "total_cases": 22,
+  "fixed_case_sim_s": 5.0,
+  "heading_case_max_sim_s": 10.0,
+  "total_command_sim_s": 120.0,
+  "settle_s_per_case": 1.0,
   "wall_timeout_per_case_s": 90.0,
-  "wall_cap_per_group_s": 2700.0,
-  "wall_cap_total_s": 7200.0,
-  "startup_attempts_per_group": 2
+  "wall_cap_group_s": 2700.0,
+  "ab_total_wall_cap_s": 5400.0,
+  "a2_heading_targets_deg": [
+   90.0,
+   -90.0
+  ],
+  "case_status": "NOT_RUN_AWAITING_OPERATOR_RUN_WINDOW"
  },
  "harness": "artifacts/vln_m3/m3_03c_go2_controller/tools/controller_compare.py",
- "live_status": "NOT_RUN_AWAITING_OPERATOR_AUTHORIZATION",
+ "live_status": "AUTHORIZED_BY_USER_FOR_A1_B_AND_A2_22_CASES_PENDING_RUN",
  "no_training": true,
  "no_real_robot": true,
  "no_default_path_change": true,

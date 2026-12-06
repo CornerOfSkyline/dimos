@@ -186,12 +186,15 @@ Groups:
 
 - **A**: current TorchScript checkpoint in a native Isaac Lab
   `UnitreeGo2FlatEnvCfg_PLAY` environment (no DimOS backend).
-- **B**: current TorchScript checkpoint through `NativeIsaacBackend` with the
-  same environment and fixed command writes.
+- **B**: current TorchScript checkpoint through the existing
+  `IsaacGo2ServerCore`/`IsaacGo2Server` + `IsaacGo2Connection` path (which
+  uses `NativeIsaacBackend`), with fixed command writes and the existing
+  TTL/watchdog/lease/generation authority.
 - **C**: the operator-approved ONNX policy (currently the Helpforce v2
   candidate) in the same native environment.
 
-Ten frozen cases per group:
+Ten frozen fixed-command cases per A/B group, plus two A2 native-heading
+cases:
 
 | # | Case | Command |
 |---:|---|---|
@@ -202,15 +205,22 @@ Ten frozen cases per group:
 | 8 | `combined_fwd_yaw` | `vx=+0.25`, `wz=+0.25` for 5 s |
 | 9 | `stop_restart_turn` | forward 1.0 s → zero 1.0 s → yaw +0.25 for 1.5 s → zero 1.5 s |
 | 10 | `stop_restart_forward` | forward 1.5 s → zero 1.0 s → forward 2.5 s |
+| A2-1 | `heading_left_90` | native heading target +90°, `vx=vy=0`, max 10 s |
+| A2-2 | `heading_right_90` | native heading target −90°, `vx=vy=0`, max 10 s |
+
+A1/B cases run sequentially in one environment with a 1.0 s zero-command
+settle before each case; no per-case reset is used.  A2 builds a heading-mode
+environment and tests the native `UniformVelocityCommand` heading controller;
+it does not use the DimOS micro-action executor.
 
 Frozen resource envelope:
 
-- 3 groups × 10 cases × 5.0 s command time = 150 s command sim time.
-- 1.0 s zero-command settle before each case = 30 s.
-- One reset per case; one Isaac App per group; one GPU; groups run
-  sequentially.
-- Independent wall timeout: 90 s per case; 45 min hard cap per group; 2 h
-  overall.
+- A1 10 + B 10 fixed cases × 5.0 s = 100 s command sim time.
+- A2 2 heading cases × ≤10.0 s = ≤20 s command sim time.
+- Total command sim time = **≤120 s**; 1.0 s zero settle per case.
+- One Isaac App per group; one GPU; groups run sequentially.
+- Independent wall timeout: 90 s per case; 45 min hard cap per group; A/B
+  overall wall budget ≤90 min.
 - Startup: one attempt per group plus one infra-only retry before the first
   case; a failed attempt is preserved, never overwritten.
 - No concurrent Isaac server, no ActiveVLN service, no existing GPU service
@@ -254,3 +264,7 @@ record before the first case.
 - The frozen harness has been syntax/lint checked and its 250-step case
   expansion tested offline, but it has **not** been run in Isaac.
 - No live A/B/C result exists yet; no controller selection is made.
+- A/B collect 22 cases total (A1 10 + A2 2 + B 10); C remains static only.
+- A/B use one environment per group and sequential cases; the same case
+  sequence and zero settle are used for both groups.  This avoids a hidden
+  per-case reset difference and preserves the same policy state transition.

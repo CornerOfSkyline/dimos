@@ -739,6 +739,12 @@ class NativeIsaacBackend:
     def _append_step_record(self) -> None:
         joints = _vector(self.robot.data, "joint_pos")
         joint_vel = _vector(self.robot.data, "joint_vel")
+        try:
+            joint_target = _row(
+                self.env.action_manager.get_term(
+                    "joint_pos").processed_actions)
+        except Exception:
+            joint_target = None
         event = self._step_commit_event
         self.step_records.append({
             "step_index": self.step_index,
@@ -754,6 +760,7 @@ class NativeIsaacBackend:
             "measured_twist_body": list(self.measured_twist_body),
             "measured_velocity_planar": list(self.velocity),
             "joint_positions": joints,
+            "joint_position_target": joint_target,
             "joint_velocities": joint_vel,
             "joint_names": list(getattr(self.robot, "joint_names", []) or []),
             "requested_command": list(self._last_requested),

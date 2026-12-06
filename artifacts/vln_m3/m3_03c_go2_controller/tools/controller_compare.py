@@ -36,6 +36,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import time
 from typing import Any
@@ -67,6 +68,11 @@ CASES: tuple[dict[str, Any], ...] = (
             (2.5, (0.25, 0.0, 0.0)),
         ),
     },
+)
+
+A2_CASES: tuple[dict[str, Any], ...] = (
+    {"id": "heading_left_90", "target_yaw_deg": 90.0},
+    {"id": "heading_right_90", "target_yaw_deg": -90.0},
 )
 
 
@@ -188,7 +194,7 @@ class _OnnxPolicy:
         return torch.from_numpy(result).to(obs.device)
 
 
-def _env_for_native() -> Any:
+def _env_for_native(heading: bool = False) -> Any:
     from isaaclab.envs import ManagerBasedRLEnv
     from isaaclab_tasks.manager_based.locomotion.velocity.config.go2.flat_env_cfg import (
         UnitreeGo2FlatEnvCfg_PLAY,
@@ -203,8 +209,13 @@ def _env_for_native() -> Any:
     cfg.terminations.base_contact = None
     cfg.commands.base_velocity.resampling_time_range = (1.0e9, 1.0e9)
     cfg.commands.base_velocity.rel_standing_envs = 0.0
-    cfg.commands.base_velocity.rel_heading_envs = 0.0
-    cfg.commands.base_velocity.heading_command = False
+    if heading:
+        cfg.commands.base_velocity.heading_command = True
+        cfg.commands.base_velocity.rel_heading_envs = 1.0
+        cfg.commands.base_velocity.heading_control_stiffness = 0.5
+    else:
+        cfg.commands.base_velocity.heading_command = False
+        cfg.commands.base_velocity.rel_heading_envs = 0.0
     cfg.events.reset_base.params["pose_range"] = {
         "x": (0.0, 0.0), "y": (0.0, 0.0), "yaw": (0.0, 0.0)}
     cfg.events.reset_base.params["velocity_range"] = {
@@ -269,6 +280,7 @@ def _run_native(group: str, policy_path: Path, out: Path,
         env = _env_for_native()
         robot = env.scene["robot"]
         command_term = env.command_manager.get_term("base_velocity")
+        action_term = env.action_manager.get_term("joint_pos")
         if group == "C":
             policy: Any = _OnnxPolicy(policy_path)
         else:
@@ -276,9 +288,11 @@ def _run_native(group: str, policy_path: Path, out: Path,
             policy.eval()
         step_dt = float(env.step_dt)
         records: list[dict[str, Any]] = []
+        obs, _ = env.reset()
         for case in CASES:
-            obs, _ = env.reset()
-            # Settle to a quiet stance with zero command.
+            # Cases run sequentially in one environment; settle to a quiet
+            # stance with zero command before each case.  No per-case reset
+            # is used, so A and B share the same single-environment policy.
             for _ in range(max(1, round(args.settle_seconds / step_dt))):
                 command_term.vel_command_b[0, :] = 0.0
                 obs = env.observation_manager.compute()
@@ -319,16 +333,23 @@ def _run_native(group: str, policy_path: Path, out: Path,
                     "yaw": _yaw_from_quat(quat),
                     "roll": roll, "pitch": pitch,
                     "base_contact": _base_contact(env),
+                    "actor_velocity_commands": [
+                        float(v) for v in obs["policy"][0, 9:12].tolist()],
                     "policy_observation": [
                         float(v) for v in obs["policy"][0].tolist()],
                     "policy_actions": [
                         float(v) for v in action[0].tolist()],
+                    "joint_position_target": [
+                        float(v) for v in
+                        action_term.processed_actions[0].tolist()],
                     "joint_positions": [
                         float(v) for v in robot.data.joint_pos[0].tolist()],
                     "joint_velocities": [
                         float(v) for v in robot.data.joint_vel[0].tolist()],
                     "contact_forces": _contact_norms(env),
                     "foot_contacts": _foot_contacts(env),
+                    "wall_time_s": time.time(),
+                    "wall_monotonic_s": time.monotonic(),
                 })
             records.append({
                 "case": case["id"],
@@ -349,79 +370,146 @@ def _run_native(group: str, policy_path: Path, out: Path,
         simulation_app.close()
 
 
-def _run_backend(policy_path: Path, out: Path,
+def _run_heading(policy_path: Path, out: Path,
                  args: argparse.Namespace) -> dict[str, Any]:
+    """A2: native UniformVelocityCommand heading control, no VLN controller."""
     import torch
     from isaaclab.app import AppLauncher
 
     app_launcher = AppLauncher(args)
     simulation_app = app_launcher.app
     try:
-        from dimos.simulation.isaac_go2.native_backend import NativeIsaacBackend
-
-        env = _env_for_native()
+        env = _env_for_native(heading=True)
         robot = env.scene["robot"]
         command_term = env.command_manager.get_term("base_velocity")
         policy = torch.jit.load(str(policy_path), map_location=env.device)
         policy.eval()
-        backend = NativeIsaacBackend(
-            env, policy, command_term, robot, _NullCamera(),
-            rgb_width=320, rgb_height=240, device=args.device)
-        backend.bind_owner_thread()
-        backend.reset()
-        records: list[dict[str, Any]] = []
         step_dt = float(env.step_dt)
-        for case in CASES:
-            backend.reset()
+        records: list[dict[str, Any]] = []
+        for case in A2_CASES:
+            obs, _ = env.reset()
+            # Quiet stance, explicitly standing and not heading-controlled.
+            command_term.is_standing_env[0] = True
+            command_term.is_heading_env[0] = False
             for _ in range(max(1, round(args.settle_seconds / step_dt))):
-                backend.apply(0.0, 0.0, 0.0, command_id="settle", seq=0,
-                              session_epoch=1, generation=1)
-                backend.advance(step_dt)
-            start = backend.step_records[-1]
-            start_pos = (float(start["position"][0]),
-                         float(start["position"][1]))
-            start_yaw = float(start["yaw"])
-            commands = case_steps(case, step_dt)
+                command_term.vel_command_b[0, :] = 0.0
+                env.command_manager.compute(step_dt)
+                obs = env.observation_manager.compute()
+                with torch.inference_mode():
+                    action = policy(obs["policy"])
+                obs, *_ = env.step(action)
+            start_pos = (float(robot.data.root_pos_w[0, 0]),
+                         float(robot.data.root_pos_w[0, 1]))
+            start_yaw = _yaw_from_quat(robot.data.root_quat_w[0])
+            target_yaw = _wrap(start_yaw + math.radians(
+                float(case["target_yaw_deg"])))
+            command_term.is_standing_env[0] = False
+            command_term.is_heading_env[0] = True
+            command_term.heading_target[0] = target_yaw
             case_rows: list[dict[str, Any]] = []
             timeout = False
+            reached = False
             deadline = time.monotonic() + args.wall_timeout_s
-            for index, target in enumerate(commands):
+            max_steps = max(1, round(10.0 / step_dt))
+            for _ in range(max_steps):
                 if time.monotonic() >= deadline:
                     timeout = True
                     break
-                backend.apply(*target, command_id=f"{case['id']}-{index}",
-                              seq=index + 1, session_epoch=1, generation=1)
-                backend.advance(step_dt)
-                record = backend.step_records[-1]
+                command_term.vel_command_b[0, 0:2] = 0.0
+                env.command_manager.compute(step_dt)
+                computed_yaw = float(command_term.command[0, 2])
+                obs = env.observation_manager.compute()
+                with torch.inference_mode():
+                    action = policy(obs["policy"])
+                obs, _reward, terminated, truncated, _extra = env.step(action)
+                if bool(terminated.any()) or bool(truncated.any()):
+                    raise RuntimeError("heading env terminated/truncated")
+                pos = robot.data.root_pos_w[0]
+                quat = robot.data.root_quat_w[0]
+                heading = _yaw_from_quat(quat)
+                error = _wrap(target_yaw - heading)
+                roll, pitch = _roll_pitch(quat)
+                lin = robot.data.root_lin_vel_b[0]
+                ang = robot.data.root_ang_vel_b[0]
                 case_rows.append({
-                    "sim_time_s": record["sim_time_s"],
-                    "target": list(target),
-                    "vx": record["measured_velocity_planar"][0],
-                    "vy": record["measured_velocity_planar"][1],
-                    "wz": record["measured_velocity_planar"][2],
-                    "x": record["position"][0], "y": record["position"][1],
-                    "height": record["position"][2],
-                    "yaw": record["yaw"],
-                    "roll": record["roll_rad"], "pitch": record["pitch_rad"],
-                    "base_contact": record.get("base_contact"),
-                    "policy_observation": record["policy_observation"],
-                    "policy_actions": record["policy_actions"],
-                    "joint_positions": record["joint_positions"],
-                    "joint_velocities": record["joint_velocities"],
-                    "contact_forces": record["foot_contact_forces"],
-                    "foot_contacts": [],
+                    "sim_time_s": float(env.sim.current_time),
+                    "heading_target_rad": target_yaw,
+                    "heading_target_deg": round(math.degrees(target_yaw), 3),
+                    "heading_rad": heading,
+                    "heading_deg": round(math.degrees(heading), 3),
+                    "heading_error_deg": round(math.degrees(error), 3),
+                    "computed_yaw_rate": computed_yaw,
+                    "actor_velocity_commands": [
+                        float(v) for v in obs["policy"][0, 9:12].tolist()],
+                    "vx": float(lin[0]), "vy": float(lin[1]),
+                    "wz": float(ang[2]),
+                    "x": float(pos[0]), "y": float(pos[1]),
+                    "height": float(pos[2]),
+                    "roll": roll, "pitch": pitch,
+                    "base_contact": _base_contact(env),
+                    "policy_observation": [
+                        float(v) for v in obs["policy"][0].tolist()],
+                    "policy_actions": [
+                        float(v) for v in action[0].tolist()],
+                    "joint_positions": [
+                        float(v) for v in robot.data.joint_pos[0].tolist()],
+                    "joint_velocities": [
+                        float(v) for v in robot.data.joint_vel[0].tolist()],
+                    "contact_forces": _contact_norms(env),
+                    "wall_time_s": time.time(),
+                    "wall_monotonic_s": time.monotonic(),
                 })
+                if abs(error) <= math.radians(2.0):
+                    reached = True
+                    break
+            final = case_rows[-1] if case_rows else None
+            dx = (float(final["x"]) - start_pos[0]) if final else 0.0
+            dy = (float(final["y"]) - start_pos[1]) if final else 0.0
             records.append({
                 "case": case["id"],
-                "group": "B",
+                "group": "A2",
                 "timeout": timeout,
-                "summary": _summary(case_rows, start_pos, start_yaw,
-                                    commands, step_dt),
+                "target_yaw_deg": float(case["target_yaw_deg"]),
+                "start_yaw_deg": round(math.degrees(start_yaw), 3),
+                "target_heading_deg": round(math.degrees(target_yaw), 3),
+                "reached": reached,
+                "final_heading_error_deg": (
+                    round(float(final["heading_error_deg"]), 3)
+                    if final else None),
+                "summary": {
+                    "samples": len(case_rows),
+                    "sim_time_s": (
+                        float(case_rows[-1]["sim_time_s"]) if case_rows else 0.0),
+                    "total_yaw_change_deg": (
+                        round(math.degrees(_wrap(
+                            float(final["heading_rad"]) - start_yaw)), 2)
+                        if final else 0.0),
+                    "net_translation_m": round(math.hypot(dx, dy), 4),
+                    "min_height_m": (
+                        round(min(float(r["height"]) for r in case_rows), 4)
+                        if case_rows else None),
+                    "max_abs_roll_deg": (
+                        round(math.degrees(max(abs(float(r["roll"]))
+                                               for r in case_rows)), 2)
+                        if case_rows else None),
+                    "max_abs_pitch_deg": (
+                        round(math.degrees(max(abs(float(r["pitch"]))
+                                               for r in case_rows)), 2)
+                        if case_rows else None),
+                    "base_contact_samples": sum(
+                        1 for r in case_rows
+                        if r.get("base_contact") is True),
+                    "stalled": (
+                        len(case_rows) >= 50
+                        and all(abs(float(r["wz"])) < 0.02
+                                for r in case_rows[-50:])),
+                },
                 "rows": case_rows,
             })
-            print(f"[B] {case['id']}: {records[-1]['summary']}",
-                  flush=True)
-        return {"group": "B", "cases": records,
+            print(f"[A2] {case['id']}: reached={reached} "
+                  f"final_error={records[-1]['final_heading_error_deg']} "
+                  f"summary={records[-1]['summary']}", flush=True)
+        return {"group": "A2", "cases": records,
                 "policy_sha256": sha256(policy_path),
                 "step_dt_s": step_dt,
                 "sim_dt_s": float(env.cfg.sim.dt),
@@ -430,9 +518,234 @@ def _run_backend(policy_path: Path, out: Path,
         simulation_app.close()
 
 
+def _run_backend(policy_path: Path, out: Path,
+                 args: argparse.Namespace) -> dict[str, Any]:
+    """B: fixed commands through the existing server/connection authority.
+
+    This intentionally uses NativeIsaacBackend behind IsaacGo2ServerCore and
+    IsaacGo2Connection, so TTL, watchdog, lease, generation and the
+    simulator-only combined-axis opt-in remain active.  No VLN executor or PD
+    controller is used.
+    """
+    import threading
+    import torch
+    from isaaclab.app import AppLauncher
+
+    from dimos.navigation.experimental.active_vln.run_p2_motion_check import (
+        _MemoryTransport,
+        _RunAuthority,
+    )
+    from dimos.simulation.isaac_go2.connection import IsaacGo2Connection
+    from dimos.simulation.isaac_go2.native_backend import NativeIsaacBackend
+    from dimos.simulation.isaac_go2.server import (
+        FixtureRunAuthority,
+        IsaacGo2Server,
+        IsaacGo2ServerCore,
+    )
+
+    app_launcher = AppLauncher(args)
+    simulation_app = app_launcher.app
+    endpoint = f"unix:///tmp/m3c_b_{os.getpid()}.sock"
+    connection = None
+    server = None
+    sim_thread = None
+    stop_lease = threading.Event()
+    try:
+        env = _env_for_native()
+        robot = env.scene["robot"]
+        command_term = env.command_manager.get_term("base_velocity")
+        policy = torch.jit.load(str(policy_path), map_location=env.device)
+        policy.eval()
+        backend = NativeIsaacBackend(
+            env, policy, command_term, robot, _NullCamera(),
+            rgb_width=320, rgb_height=240, device=args.device)
+        backend.reset()
+        run_id = "m3c-b"
+        core = IsaacGo2ServerCore(
+            backend, rgb_mode=backend.rgb_mode(),
+            authority=FixtureRunAuthority((run_id,)),
+            observation_freshness_s=0.5, backend_timeout_s=0.5,
+            allow_combined_axis=True)
+        server = IsaacGo2Server(endpoint, core, tick_s=0.02,
+                                sim_rate_hz=50, observation_hz=10)
+        server.start_background(include_simulation=False)
+
+        def simulation() -> None:
+            backend.bind_owner_thread()
+            server.simulation_loop()
+
+        sim_thread = threading.Thread(target=simulation, daemon=True,
+                                      name="m3c-b-native-sim")
+        sim_thread.start()
+        socket_path = Path(endpoint[len("unix://"):])
+        ready_deadline = time.monotonic() + 30.0
+        while not socket_path.exists() and time.monotonic() < ready_deadline:
+            time.sleep(0.05)
+        if not socket_path.exists():
+            raise RuntimeError("B server socket was not created")
+
+        connection = IsaacGo2Connection(
+            endpoint=endpoint, ttl_s=0.5, freshness_s=0.5,
+            lease_ttl_s=5.0, allow_combined_axis=True)
+        transport = _MemoryTransport()
+        connection.cmd_vel.transport = transport
+        connection.authority = _RunAuthority(run_id)
+        connection.start()
+
+        def status() -> dict[str, Any]:
+            return connection.status() if connection is not None else {}
+
+        def wait_for(predicate: Any, timeout: float) -> bool:
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                if predicate():
+                    return True
+                time.sleep(0.05)
+            return False
+
+        if not wait_for(lambda: status().get("observations", 0) > 0, 60.0):
+            raise RuntimeError("B connection received no observations")
+        armed = connection.arm(run_id)
+        if not armed.get("request_sent") or not wait_for(
+                lambda: status().get("armed") is True, 10.0):
+            raise RuntimeError("B server did not confirm arm")
+
+        def lease() -> None:
+            while not stop_lease.is_set():
+                try:
+                    if status().get("armed"):
+                        connection.renew()
+                except Exception:
+                    pass
+                stop_lease.wait(0.5)
+
+        lease_thread = threading.Thread(target=lease, daemon=True,
+                                        name="m3c-b-lease")
+        lease_thread.start()
+
+        def sim_time() -> float | None:
+            value = status().get("last_sim_time_s")
+            return None if value is None else float(value)
+
+        def send(target: tuple[float, float, float]) -> None:
+            if connection is None:
+                raise RuntimeError("B connection is not started")
+            connection.send_velocity_once(
+                target[0], target[1], target[2], ttl_s=0.5)
+
+        records: list[dict[str, Any]] = []
+        step_dt = float(env.step_dt)
+        for case in CASES:
+            # Settle with a zero command; no reset is possible from this
+            # thread, so both A and B use one environment and sequential
+            # cases with the same 1 s zero settle.
+            settle_start = sim_time()
+            while settle_start is None:
+                time.sleep(0.05)
+                settle_start = sim_time()
+            while (sim_time() or settle_start) - settle_start < args.settle_seconds:
+                send((0.0, 0.0, 0.0))
+                time.sleep(0.02)
+            start_sim = sim_time()
+            start_record = backend.step_records[-1] if backend.step_records else {}
+            start_pos = (float(start_record.get("position", [0, 0, 0])[0]),
+                         float(start_record.get("position", [0, 0, 0])[1]))
+            start_yaw = float(start_record.get("yaw", 0.0))
+            start_index = len(backend.step_records)
+            commands = case_steps(case, step_dt)
+            deadline = time.monotonic() + args.wall_timeout_s
+            timeout = False
+            sent = 0
+            while True:
+                elapsed = (sim_time() or start_sim) - start_sim
+                if elapsed >= 5.0:
+                    break
+                if time.monotonic() >= deadline:
+                    timeout = True
+                    break
+                index = min(int(round(elapsed / step_dt)), len(commands) - 1)
+                send(commands[index])
+                sent += 1
+                if not status().get("armed"):
+                    raise RuntimeError("B lease/arm was lost during a case")
+                time.sleep(0.02)
+            end_index = len(backend.step_records)
+            case_rows: list[dict[str, Any]] = []
+            for record in backend.step_records[start_index:end_index]:
+                if float(record["sim_time_s"]) < float(start_sim or 0.0):
+                    continue
+                obs = record.get("policy_observation")
+                case_rows.append({
+                    "sim_time_s": record["sim_time_s"],
+                    "target": record["requested_command"],
+                    "requested_command": record["requested_command"],
+                    "applied_command": record["applied_command"],
+                    "actor_velocity_commands": (
+                        obs[9:12] if obs else None),
+                    "policy_observation": obs,
+                    "policy_actions": record["policy_actions"],
+                    "joint_position_target": record.get(
+                        "joint_position_target"),
+                    "joint_positions": record["joint_positions"],
+                    "joint_velocities": record["joint_velocities"],
+                    "vx": record["measured_velocity_planar"][0],
+                    "vy": record["measured_velocity_planar"][1],
+                    "wz": record["measured_velocity_planar"][2],
+                    "x": record["position"][0], "y": record["position"][1],
+                    "height": record["position"][2],
+                    "yaw": record["yaw"],
+                    "roll": record["roll_rad"], "pitch": record["pitch_rad"],
+                    "base_contact": record.get("base_contact"),
+                    "contact_forces": record["foot_contact_forces"],
+                    "wall_time_s": record["wall_time_s"],
+                    "wall_monotonic_s": record["wall_monotonic_s"],
+                })
+            records.append({
+                "case": case["id"],
+                "group": "B",
+                "timeout": timeout,
+                "commands_sent": sent,
+                "summary": _summary(
+                    case_rows, start_pos, start_yaw,
+                    [tuple(r["target"]) for r in case_rows], step_dt),
+                "rows": case_rows,
+            })
+            print(f"[B] {case['id']}: {records[-1]['summary']}",
+                  flush=True)
+        backend.write_step_records(str(out / "server_steps.jsonl"))
+        return {"group": "B", "cases": records,
+                "policy_sha256": sha256(policy_path),
+                "step_dt_s": step_dt,
+                "sim_dt_s": float(env.cfg.sim.dt),
+                "decimation": int(env.cfg.decimation),
+                "server_endpoint": endpoint,
+                "stable": server.fatal_error is None,
+                "link_failures": server.link_failures}
+    finally:
+        stop_lease.set()
+        try:
+            if connection is not None:
+                connection.cancel()
+                connection.stop()
+        except Exception:
+            pass
+        try:
+            if server is not None:
+                server._stop.set()
+                server.shutdown()
+        except Exception:
+            pass
+        try:
+            if sim_thread is not None:
+                sim_thread.join(timeout=5.0)
+        except Exception:
+            pass
+        simulation_app.close()
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--group", choices=("A", "B", "C"), required=True)
+    parser.add_argument("--group", choices=("A", "A2", "B", "C"),
+                        required=True)
     parser.add_argument("--policy", required=True,
                         help="TorchScript policy for A/B; ONNX for C")
     parser.add_argument("--out", required=True)
@@ -449,12 +762,17 @@ def main() -> int:
     policy_path = Path(args.policy)
     if not policy_path.is_file():
         raise SystemExit(f"policy not found: {policy_path}")
-    result = (_run_backend(policy_path, out, args) if args.group == "B"
-              else _run_native(args.group, policy_path, out, args))
+    if args.group == "B":
+        result = _run_backend(policy_path, out, args)
+    elif args.group == "A2":
+        result = _run_heading(policy_path, out, args)
+    else:
+        result = _run_native(args.group, policy_path, out, args)
     result["started_at"] = time.strftime(
         "%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     result["policy_path"] = str(policy_path)
-    result["case_plan"] = [case["id"] for case in CASES]
+    result["case_plan"] = [case["id"] for case in (
+        A2_CASES if args.group == "A2" else CASES)]
     result["sim_seconds_per_case"] = 5.0
     result["settle_seconds"] = args.settle_seconds
     result["wall_timeout_s"] = args.wall_timeout_s
