@@ -1,0 +1,40 @@
+{
+ "sources": {
+  "RLinf_VLNVerse_ActiveVLN": {
+   "commit": "652eaef044700e1dff66b247afae20fa1fc905ed",
+   "files": [
+    "dog_flash_controller.py",
+    "dog_collision_map.py",
+    "aliengo_flash.py",
+    "flash_camera.py"
+   ],
+   "use": "algorithm reference only; no source vendored"
+  },
+  "StreamVLN": {
+   "commit": "e48f6ff7e9201d93aae003e8f64b04c00cec13bc",
+   "files": [
+    "realworld/go2_vln_client.py",
+    "realworld/pid_controller.py"
+   ],
+   "use": "incremental goal/PID idea; not thread/STOP semantics"
+  },
+  "NaVILA-Bench": {
+   "commit": "e9d2db12ce5788c0f987d734c0094100b6bc0d3a",
+   "files": [
+    "scripts/demo_planner.py",
+    "scripts/navila_eval.py"
+   ],
+   "use": "path tracking concept; expert path never fed to ActiveVLN"
+  },
+  "InternNav": {
+   "commit": "7a5c62400ac45b313d9b709c740b64191556a242",
+   "files": [
+    "h1_vln_move_by_flash_controller.py",
+    "vln_move_by_flash_with_collision_controller.py",
+    "http_internvla_client.py"
+   ],
+   "use": "target-only collision limitation noted; full sweep used"
+  }
+ },
+ "license_note": "Source extracts remain external; DimOS implementation is an independent reimplementation."
+}
