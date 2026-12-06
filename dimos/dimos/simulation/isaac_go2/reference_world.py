@@ -67,6 +67,7 @@ class ReferenceIsaacWorld:
         self._lock = threading.RLock()
         self._last_capture: dict[str, Any] | None = None
         self._map: USDOccupancyMap | None = None
+        self._mount_tf: dict[str, list[float]] | None = None
         self._sim_time = 0.0
         self.reset()
 
@@ -118,6 +119,15 @@ class ReferenceIsaacWorld:
             except Exception:
                 pass
             self._set_pose(0.0, 0.0, 0.0)
+            self._mount_tf = None
+            try:
+                raw_mount = self._sensor_relative_tf()
+                self._mount_tf = {
+                    "translation": list(raw_mount["translation"]),
+                    "rotation": list(raw_mount["rotation"]),
+                }
+            except Exception:
+                self._mount_tf = None
             try:
                 stage = __import__("omni.usd", fromlist=["get_context"]
                                    ).get_context().get_stage()
@@ -145,7 +155,7 @@ class ReferenceIsaacWorld:
                             0.0, 0.0, 1.0, 0.0]
         return calibration
 
-    def _camera_tf(self) -> list[dict[str, Any]]:
+    def _sensor_relative_tf(self) -> dict[str, Any]:
         cam_pos = self.camera.data.pos_w[0].detach().cpu().numpy()
         cam_quat = self.camera.data.quat_w_ros[0].detach().cpu().numpy()
         base_pos = self.robot.data.root_pos_w[0].detach().cpu().numpy()
@@ -173,11 +183,26 @@ class ReferenceIsaacWorld:
         inv_base = qinv(tuple(float(v) for v in base_quat))
         offset = qrot(inv_base, tuple(float(v) for v in cam_pos - base_pos))
         rel = qmul(inv_base, tuple(float(v) for v in cam_quat))
-        return [{
+        return {
             "frame_id": "base_link", "child_frame_id": "front_camera_optical",
             "translation": [float(v) for v in offset],
             "rotation": [float(rel[1]), float(rel[2]), float(rel[3]),
                          float(rel[0])],
+            "ts": self._sim_time,
+        }
+
+    def _camera_tf(self) -> list[dict[str, Any]]:
+        # The camera is rigidly mounted to Robot/base.  IsaacLab's camera
+        # pose buffer is only updated when update_latest_camera_pose=True;
+        # the reference server now sets it, but the published extrinsic is
+        # also pinned to the mount measured at the reset pose so a stale
+        # sensor buffer can never rotate/translate the reported TF.
+        if self._mount_tf is None:
+            return [self._sensor_relative_tf()]
+        return [{
+            "frame_id": "base_link", "child_frame_id": "front_camera_optical",
+            "translation": list(self._mount_tf["translation"]),
+            "rotation": list(self._mount_tf["rotation"]),
             "ts": self._sim_time,
         }]
 
@@ -215,6 +240,11 @@ class ReferenceIsaacWorld:
                 "image_b64": base64.b64encode(raw).decode("ascii"),
                 "pose": self._pose_dict(),
                 "tf": self._camera_tf(),
+                "tf_source": "rigid_mount_reset",
+                "sensor_tf": self._sensor_relative_tf(),
+                "render_seq": self._seq,
+                "render_wall_time_s": now_wall,
+                "sim_time_frozen": True,
                 "calibration": self._camera_calibration(),
                 "collision_map_ready": self._map is not None,
             }
