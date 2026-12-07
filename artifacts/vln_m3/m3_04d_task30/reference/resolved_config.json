@@ -1,0 +1,232 @@
+{
+  "defaults": [
+    {
+      "override hydra/job_logging": "stdout"
+    }
+  ],
+  "hydra": {
+    "run": {
+      "dir": "."
+    },
+    "output_subdir": null
+  },
+  "cluster": {
+    "num_nodes": 1,
+    "component_placement": {
+      "rollout,reward": {
+        "node_group": "a800",
+        "placement": "0-3"
+      }
+    },
+    "node_groups": [
+      {
+        "label": "a800",
+        "node_ranks": "0",
+        "env_configs": [
+          {
+            "node_ranks": "0",
+            "python_interpreter_path": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/.venv-task14/bin/python",
+            "env_vars": [
+              {
+                "PYTHONPATH": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN:/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/RLinf"
+              },
+              {
+                "SGLANG_IS_FLASHINFER_AVAILABLE": "false"
+              },
+              {
+                "OMP_NUM_THREADS": "1"
+              },
+              {
+                "MKL_NUM_THREADS": "1"
+              },
+              {
+                "OPENBLAS_NUM_THREADS": "1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tracer": {
+      "enable": false
+    }
+  },
+  "runner": {
+    "task_type": "reasoning_eval",
+    "logger": {
+      "log_path": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/evaluations/step_0500",
+      "project_name": "rlinf",
+      "experiment_name": "step_0500",
+      "logger_backends": [
+        "tensorboard"
+      ]
+    },
+    "max_epochs": 1,
+    "max_steps": -1,
+    "seq_length": 28672,
+    "reserve_response_end_token": true,
+    "resume_dir": null,
+    "experiment_name": "step_0500",
+    "output_dir": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/evaluations",
+    "evaluation_manifest": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task27/inputs/unseen/manifest.json",
+    "evaluation_split_file": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task27/inputs/unseen/conditions.json.gz",
+    "expected_model_sha256": "1a74a8f0160d90e9fd642afaecbd6aa3cfb651275f90c5b3579d4fc3fb1db79e",
+    "expected_scene_revision": null,
+    "infrastructure_retries": 2,
+    "scene_asset_preflight": null,
+    "environment_rss_limit_bytes": null,
+    "environment_max_episodes": null,
+    "navigation_scoring": true,
+    "max_simultaneous_starts": 16,
+    "session_start_stagger_seconds": 0,
+    "scene_affinity_dispatch": true,
+    "exclusive_scene_dispatch": true,
+    "retry_budget_per_launch": true,
+    "native_scene_lifecycle": true,
+    "per_worker_log": false,
+    "per_worker_log_path": null
+  },
+  "algorithm": {
+    "group_size": 1,
+    "sampling_params": {
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_k": -1,
+      "top_p": 1.0,
+      "repetition_penalty": 1.0,
+      "max_new_tokens": 64,
+      "min_new_tokens": 0
+    }
+  },
+  "data": {
+    "type": "vln",
+    "max_prompt_length": 512,
+    "val_rollout_batch_size": 1,
+    "num_workers": 0,
+    "prompt_key": "prompt",
+    "answer_key": "extra_info",
+    "apply_chat_template": false,
+    "validation_shuffle": false,
+    "seed": 42,
+    "val_data_paths": [
+      "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task27/inputs/unseen/index.parquet"
+    ]
+  },
+  "agentloop": {
+    "group_name": "Task30EvalAgent",
+    "fixed_rollout_replica": true,
+    "toolcall_parser": null,
+    "print_outputs": false,
+    "is_dynamic_rollout_batch": false,
+    "vln": {
+      "timeout": 1200,
+      "max_turn_budget": 500,
+      "max_step_budget": 500,
+      "max_actions_per_step": 3,
+      "action_sep": ",",
+      "prompt_format": "no_think_no_tag",
+      "single_response_max_tokens": 64,
+      "max_pixels": 65536,
+      "min_pixels": 3136,
+      "experiment_name": "step_0500",
+      "save_as_video": false,
+      "unmask_gt_actions": false,
+      "enable_dynamic_sampling": false,
+      "max_sample_attempts": 2,
+      "speculative_resampling": false,
+      "reward": {
+        "reward_type": "weighted_success_ndtw",
+        "success_reward_base": 15.0,
+        "ndtw_reward_base": 0.0,
+        "format_reward": 0.0
+      },
+      "gt_prefix": {
+        "warmup_ratio": 0.0,
+        "prob_from_scratch": 0.0,
+        "gen_length_tolerance": 2.0,
+        "smooth_alpha": 2.0,
+        "min_gen_actions": 2,
+        "random_drop": false
+      },
+      "env_name": "vlnverse",
+      "max_concurrent_episodes": 1,
+      "transport": "worker",
+      "environment_group": "Task30EvalIsaac",
+      "environment_node_rank": 0,
+      "resources_path": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/eval_resources.json",
+      "indexed_episodes": true,
+      "history_mode": "full",
+      "evaluation_history_turns": null,
+      "generation_timeout": 180,
+      "environment_sessions": 16
+    }
+  },
+  "rollout": {
+    "group_name": "Task30EvalRollout",
+    "gpu_memory_utilization": 0.35,
+    "model": {
+      "model_path": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/models/step_0500",
+      "model_type": "qwen2.5_vl",
+      "precision": "bf16",
+      "trust_remote_code": true
+    },
+    "enforce_eager": false,
+    "distributed_executor_backend": "mp",
+    "disable_log_stats": false,
+    "detokenize": false,
+    "padding": null,
+    "eos": null,
+    "return_logprobs": false,
+    "rollout_backend": "sglang",
+    "sglang": {
+      "attention_backend": "triton",
+      "decode_log_interval": 500000,
+      "use_torch_compile": false,
+      "torch_compile_max_bs": 128,
+      "random_seed": 42,
+      "max_total_tokens": 32768,
+      "context_length": 28672
+    },
+    "vllm": {
+      "attention_backend": "FLASH_ATTN",
+      "enable_chunked_prefill": true,
+      "enable_prefix_caching": true,
+      "enable_flash_infer_sampler": true,
+      "max_num_batched_tokens": null,
+      "torch_profiler_dir": null
+    },
+    "tensor_parallel_size": 1,
+    "pipeline_parallel_size": 1,
+    "max_running_requests": 8,
+    "cuda_graph_max_bs": 2,
+    "validate_weight_first_sync": false,
+    "validate_weight": false,
+    "validate_save_dir": null,
+    "print_outputs": false,
+    "collect_meta_stats": false,
+    "embodiinfer": {
+      "workspace_tokens": 4096,
+      "cuda_graph": true,
+      "fused_ops": true,
+      "split_attention": true,
+      "attention_kernel": "gqa",
+      "kv_pool_tokens": 32768,
+      "packed_prefill": true,
+      "skip_padded_queries": true,
+      "vision_kernel": "fused",
+      "decode_linear": true,
+      "gpu_preprocess": true,
+      "incremental_kv_commit": true,
+      "grammar_tree_budget": 31
+    }
+  },
+  "reward": {
+    "group_name": "RewardGroup",
+    "use_reward_model": false,
+    "reward_type": null,
+    "reward_scale": 1.0
+  },
+  "actor": {
+    "seed": 42
+  }
+}

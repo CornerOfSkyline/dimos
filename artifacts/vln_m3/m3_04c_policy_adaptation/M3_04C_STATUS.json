@@ -1,0 +1,110 @@
+{
+ "task": "M3-04C-VLN-BASELINE-AND-SINGLE-ACTION",
+ "round_start_head": "cd3e9176f040fc9772ffc798121cbf272f39d36c",
+ "single_action_code_head": "e91c713a41645ad018c7f981714409177f1ac5d1",
+ "comparison_code_head": "5787ebe7ac5f8911e61b7cd42b2d5bf2d20c1d72",
+ "work_packages": {
+  "A_vlnverse_tasks08_audit": "COMPLETE_SUMMARY_ONLY",
+  "B_real_indoor_states": "BLOCKED_NO_RAW_OBSERVATIONS",
+  "C1_baseline_reuse": "COMPLETE",
+  "C2_C3_single_action_color": "COMPLETE_NO_EFFECT",
+  "C3_single_action_real_indoor": "BLOCKED_NO_RAW_OBSERVATIONS",
+  "D_flash_closed_loop": "NOT_RUN_CONDITION_NOT_MET"
+ },
+ "labels": {
+  "VLNVERSE_REFERENCE": "REALISTIC_INDOOR_REFERENCE_SUMMARY_ONLY",
+  "OFFICIAL_R2R_BASELINE": "NOT_RUN",
+  "REAL_INDOOR_STATE_DIAGNOSIS": "BLOCKED_NO_RAW_OBSERVATIONS",
+  "SINGLE_ACTION_PROMPT": "NO_EFFECT_0_OF_4_COMPLIANT",
+  "SINGLE_ACTION_RESPONSES": "4_OF_4_IDENTICAL_TO_BASELINE",
+  "OVERSHOOT": "UNCHANGED_4_OF_4",
+  "FORWARD_STOP_SELECTION": "ABSENT_0_OF_4",
+  "D_CLOSED_LOOP": "NOT_RUN"
+ },
+ "budget": {
+  "B_requests_max": 6,
+  "B_requests_used": 0,
+  "C_real_requests_max": 6,
+  "C_real_requests_used": 0,
+  "C_color_requests_max": 4,
+  "C_color_requests_used": 4,
+  "D_requests_max": 24,
+  "D_requests_used": 0,
+  "total_requests_max": 40,
+  "total_requests_used": 4,
+  "request_failures": 0,
+  "retries": 0,
+  "seed": null,
+  "gpu_instances": 0
+ },
+ "task08_reference": {
+  "repo": "CornerOfSkyline/RLinf_VLNVerse_ActiveVLN",
+  "commit": "652eaef044700e1dff66b247afae20fa1fc905ed",
+  "camera": {
+   "resolution": [640, 480],
+   "hfov_deg": 90,
+   "height_m": 0.502819
+  },
+  "max_turns": 120,
+  "max_step": 500,
+  "max_pixels": 76800,
+  "camera_base": {
+   "runs": 12,
+   "native_success": 8,
+   "stop": 10,
+   "strict_valid_complete": 0,
+   "inference_or_parse_errors": 1,
+   "budget_truncated": 1
+  },
+  "camera_sft_adapter_context": {
+   "runs": 12,
+   "native_success_csv": 9,
+   "native_success_history_table": 10,
+   "strict_valid_complete": 4,
+   "note": "adapter not loaded in the current service"
+  },
+  "raw_images_history_trajectories_present": false,
+  "label": "REALISTIC_INDOOR_REFERENCE_SUMMARY_ONLY"
+ },
+ "single_action": {
+  "prompt": "Instruction: {instruction}\\nDecide your next action. Output exactly one action from the available action space.",
+  "system_prompt": "current DimOS system prompt (still says multiple actions are allowed)",
+  "cases": 4,
+  "compliant": 0,
+  "multi_action": 4,
+  "identical_to_baseline": 4,
+  "forward": 0,
+  "stop": 0,
+  "overshoot": 4,
+  "changed_net_rotation": 0,
+  "elapsed_s": 3.96,
+  "conclusion": "the prompt-level single-action restriction is ignored; no reduction in action count or overshoot"
+ },
+ "evidence": [
+  "artifacts/vln_m3/m3_04c_policy_adaptation/M3_04C_REPORT.md",
+  "artifacts/vln_m3/m3_04c_policy_adaptation/VLNVERSE_BASELINE_AUDIT.md",
+  "artifacts/vln_m3/m3_04c_policy_adaptation/REAL_INDOOR_STATE_BLOCKER.md",
+  "artifacts/vln_m3/m3_04c_policy_adaptation/single_action_results.json",
+  "artifacts/vln_m3/m3_04c_policy_adaptation/single_action_results.md",
+  "artifacts/vln_m3/m3_04c_policy_adaptation/runs_single_action/",
+  "artifacts/vln_m3/m3_04c_policy_adaptation/reference/"
+ ],
+ "next_steps": [
+  "Obtain read-only original VLNVerse run outputs (images + chronological history + trajectories) or a runnable kujiale environment; then run B and C-real.",
+  "Do not use prompt-only single-action restriction as the adaptation; if continuing, use an explicitly constrained decoding/action-space experiment under separate approval.",
+  "If the real-indoor baseline is normal and the color task still fails, prioritize task/domain adaptation or a separately authorized StreamVLN real-world checkpoint comparison, not more prompt sweeps.",
+  "No PPO/VLN training, no real robot, no RLinf/V2, no merge."
+ ],
+ "constraints": {
+  "physical_de": false,
+  "ppo_or_vln_training": false,
+  "controller_search": false,
+  "real_robot": false,
+  "rlinf": false,
+  "v2": false,
+  "merge": false,
+  "threshold_changed": false,
+  "target_truth_in_model_messages": false,
+  "services_stopped": false
+ }
+}

@@ -1,0 +1,2842 @@
+{
+  "state": "completed",
+  "identity_sha256": "7af67a53f2a98ada64e95126ddde23f578d699e559a696015606ea8b221a133c",
+  "split": "mixed_val_unseen",
+  "episode_id": "fine__kujiale_0047_6_1",
+  "episode_index": 421,
+  "attempt": 1,
+  "started": 1796519305.9567819,
+  "finished": 1796519345.7631412,
+  "rollout": {
+    "episode_id": 421,
+    "data_source": "vlnverse",
+    "trace": [
+      {
+        "decision": 1,
+        "response": "move forward 75cm, move forward 25cm, turn right 15 degrees",
+        "response_token_ids": [
+          3397,
+          4637,
+          220,
+          22,
+          20,
+          6226,
+          11,
+          3271,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          11,
+          2484,
+          1290,
+          220,
+          16,
+          20,
+          12348,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0
+          ],
+          "image_count": 1,
+          "engine_tokens": 245,
+          "expanded_tokens": 325,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "aa04112b4b146428e03efcbbf04cb8fc4eaae88171e64629d6ab9f198f729318",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 1,
+          "env_steps": 5,
+          "actions": [
+            1,
+            1,
+            1,
+            1,
+            3
+          ],
+          "task_success": false,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "",
+          "reward": 0.0,
+          "distance_to_goal": 3.6878397311293445,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            1.9209688901901245,
+            1.895825982093811,
+            0.0
+          ],
+          "orientation": [
+            0.03961082175374031,
+            0.0,
+            0.0,
+            0.9992151856422424
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "trajectory": [
+            {
+              "env_steps": 0,
+              "action": null,
+              "position": [
+                2.904351234436035,
+                2.0773706436157227,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 1,
+              "action": 1,
+              "position": [
+                2.65850567817688,
+                2.031984567642212,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 2,
+              "action": 1,
+              "position": [
+                2.4126601219177246,
+                1.9865983724594116,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 3,
+              "action": 1,
+              "position": [
+                2.1668145656585693,
+                1.9412121772766113,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 4,
+              "action": 1,
+              "position": [
+                1.9209688901901245,
+                1.895825982093811,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 5,
+              "action": 3,
+              "position": [
+                1.9209688901901245,
+                1.895825982093811,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            }
+          ],
+          "parsed_actions": [
+            1,
+            1,
+            1,
+            1,
+            3
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 3.8363576103001833,
+          "native_timing": {
+            "replicator_wait_seconds": 0.22336487378925085,
+            "sensor_read_seconds": 0.0011382820084691048,
+            "rgb_depth_total_seconds": 0.22463028877973557,
+            "rgb_depth_assembly_seconds": 0.00012713298201560974,
+            "observation_total_seconds": 0.22533081285655499,
+            "action_apply_seconds": 0.0017690667882561684
+          }
+        },
+        "generation_seconds": 0.24816772527992725,
+        "prompt_tokens": 325,
+        "cached_tokens": 157,
+        "completion_tokens": 21,
+        "finish_reason": "stop",
+        "engine_request_id": "12dbdbcff4144044ac823749104ece33",
+        "engine_e2e_seconds": 0.24000096321105957,
+        "rollout_rank": 1
+      },
+      {
+        "decision": 2,
+        "response": "move forward 75cm, move forward 75cm, turn left 15 degrees",
+        "response_token_ids": [
+          3397,
+          4637,
+          220,
+          22,
+          20,
+          6226,
+          11,
+          3271,
+          4637,
+          220,
+          22,
+          20,
+          6226,
+          11,
+          2484,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0,
+            1
+          ],
+          "image_count": 2,
+          "engine_tokens": 366,
+          "expanded_tokens": 526,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "6a04462c113cc29898bab137e9df0a01fdc445341d3dac2faf73418562d325e9",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+            "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 2,
+          "env_steps": 12,
+          "actions": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "task_success": false,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "",
+          "reward": 0.0,
+          "distance_to_goal": 2.258885868995247,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            0.42567598819732666,
+            2.0145649909973145,
+            0.0
+          ],
+          "orientation": [
+            -0.09115181118249893,
+            0.0,
+            0.0,
+            0.9958370327949524
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "trajectory": [
+            {
+              "env_steps": 5,
+              "action": null,
+              "position": [
+                1.9209688901901245,
+                1.895825982093811,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            },
+            {
+              "env_steps": 6,
+              "action": 1,
+              "position": [
+                1.6717534065246582,
+                1.9156157970428467,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            },
+            {
+              "env_steps": 7,
+              "action": 1,
+              "position": [
+                1.422537922859192,
+                1.9354056119918823,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            },
+            {
+              "env_steps": 8,
+              "action": 1,
+              "position": [
+                1.1733224391937256,
+                1.955195426940918,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            },
+            {
+              "env_steps": 9,
+              "action": 1,
+              "position": [
+                0.9241069555282593,
+                1.9749852418899536,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            },
+            {
+              "env_steps": 10,
+              "action": 1,
+              "position": [
+                0.674891471862793,
+                1.9947750568389893,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            },
+            {
+              "env_steps": 11,
+              "action": 1,
+              "position": [
+                0.42567598819732666,
+                2.0145649909973145,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.03961082175374031,
+                0.0,
+                0.0,
+                0.9992151856422424
+              ]
+            },
+            {
+              "env_steps": 12,
+              "action": 2,
+              "position": [
+                0.42567598819732666,
+                2.0145649909973145,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            }
+          ],
+          "parsed_actions": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 6.850537589751184,
+          "native_timing": {
+            "replicator_wait_seconds": 0.9050864931195974,
+            "sensor_read_seconds": 0.001263064332306385,
+            "rgb_depth_total_seconds": 0.906503046862781,
+            "rgb_depth_assembly_seconds": 0.00015348941087722778,
+            "observation_total_seconds": 0.907714307308197,
+            "action_apply_seconds": 0.001824788749217987
+          }
+        },
+        "generation_seconds": 0.4668568819761276,
+        "prompt_tokens": 526,
+        "cached_tokens": 157,
+        "completion_tokens": 21,
+        "finish_reason": "stop",
+        "engine_request_id": "7e30f7aa3c1b40d1a0a9e73275473d51",
+        "engine_e2e_seconds": 0.458620548248291,
+        "rollout_rank": 1
+      },
+      {
+        "decision": 3,
+        "response": "move forward 75cm, turn left 15 degrees, move forward 25cm",
+        "response_token_ids": [
+          3397,
+          4637,
+          220,
+          22,
+          20,
+          6226,
+          11,
+          2484,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          11,
+          3271,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0,
+            1,
+            2
+          ],
+          "image_count": 3,
+          "engine_tokens": 487,
+          "expanded_tokens": 727,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "3435c9744bb25d7437ec62b542aa477c188ba7c56d7a0f7b61c2cc1e308bee97",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+            "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7",
+            "daa693aadd918e04c0699462ace3f736a4018d1f46d7f64450bc92ae24833a78"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 3,
+          "env_steps": 17,
+          "actions": [
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "task_success": false,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "",
+          "reward": 0.0,
+          "distance_to_goal": 1.269731116025679,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            -0.5375829339027405,
+            1.770937204360962,
+            0.0
+          ],
+          "orientation": [
+            -0.2203548103570938,
+            0.0,
+            0.0,
+            0.9754197597503662
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "trajectory": [
+            {
+              "env_steps": 12,
+              "action": null,
+              "position": [
+                0.42567598819732666,
+                2.0145649909973145,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 13,
+              "action": 1,
+              "position": [
+                0.17983031272888184,
+                1.9691787958145142,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 14,
+              "action": 1,
+              "position": [
+                -0.06601536273956299,
+                1.9237926006317139,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 15,
+              "action": 1,
+              "position": [
+                -0.3118610382080078,
+                1.8784064054489136,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181118249893,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 16,
+              "action": 2,
+              "position": [
+                -0.3118610382080078,
+                1.8784064054489136,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.2203548103570938,
+                0.0,
+                0.0,
+                0.9754197597503662
+              ]
+            },
+            {
+              "env_steps": 17,
+              "action": 1,
+              "position": [
+                -0.5375829339027405,
+                1.770937204360962,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.2203548103570938,
+                0.0,
+                0.0,
+                0.9754197597503662
+              ]
+            }
+          ],
+          "parsed_actions": [
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 5.023147663101554,
+          "native_timing": {
+            "replicator_wait_seconds": 1.0003513870760798,
+            "sensor_read_seconds": 0.001282447949051857,
+            "rgb_depth_total_seconds": 1.0017715729773045,
+            "rgb_depth_assembly_seconds": 0.0001377379521727562,
+            "observation_total_seconds": 1.0025182301178575,
+            "action_apply_seconds": 0.0018741767853498459
+          }
+        },
+        "generation_seconds": 0.21598528046160936,
+        "prompt_tokens": 727,
+        "cached_tokens": 157,
+        "completion_tokens": 21,
+        "finish_reason": "stop",
+        "engine_request_id": "bf476c8fdc78467986ec6a6ab8677769",
+        "engine_e2e_seconds": 0.2073667049407959,
+        "rollout_rank": 1
+      },
+      {
+        "decision": 4,
+        "response": "turn right 15 degrees, move forward 25cm, turn left 15 degrees",
+        "response_token_ids": [
+          412,
+          1290,
+          220,
+          16,
+          20,
+          12348,
+          11,
+          3271,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          11,
+          2484,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "image_count": 4,
+          "engine_tokens": 608,
+          "expanded_tokens": 928,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "56cfa3ff5a88f611f5d04520a058e921f338e4506f4cf5abf510023e3853c539",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+            "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7",
+            "daa693aadd918e04c0699462ace3f736a4018d1f46d7f64450bc92ae24833a78",
+            "f01b9b41a1dbd0ee57daf23b13786b76e2a881320b25928223f0b6eae4ac62da"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 4,
+          "env_steps": 20,
+          "actions": [
+            3,
+            1,
+            2
+          ],
+          "task_success": false,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "",
+          "reward": 0.0,
+          "distance_to_goal": 1.02539683809417,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            -0.7834286093711853,
+            1.7255510091781616,
+            0.0
+          ],
+          "orientation": [
+            -0.2203548103570938,
+            0.0,
+            0.0,
+            0.9754197597503662
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "trajectory": [
+            {
+              "env_steps": 17,
+              "action": null,
+              "position": [
+                -0.5375829339027405,
+                1.770937204360962,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.2203548103570938,
+                0.0,
+                0.0,
+                0.9754197597503662
+              ]
+            },
+            {
+              "env_steps": 18,
+              "action": 3,
+              "position": [
+                -0.5375829339027405,
+                1.770937204360962,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181863307953,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 19,
+              "action": 1,
+              "position": [
+                -0.7834286093711853,
+                1.7255510091781616,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.09115181863307953,
+                0.0,
+                0.0,
+                0.9958370327949524
+              ]
+            },
+            {
+              "env_steps": 20,
+              "action": 2,
+              "position": [
+                -0.7834286093711853,
+                1.7255510091781616,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.2203548103570938,
+                0.0,
+                0.0,
+                0.9754197597503662
+              ]
+            }
+          ],
+          "parsed_actions": [
+            3,
+            1,
+            2
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 2.921059343032539,
+          "native_timing": {
+            "replicator_wait_seconds": 1.0322370938956738,
+            "sensor_read_seconds": 0.0009971549734473228,
+            "rgb_depth_total_seconds": 1.0333499237895012,
+            "rgb_depth_assembly_seconds": 0.00011567492038011551,
+            "observation_total_seconds": 1.0343011524528265,
+            "action_apply_seconds": 0.0017272867262363434
+          }
+        },
+        "generation_seconds": 0.23154117818921804,
+        "prompt_tokens": 928,
+        "cached_tokens": 157,
+        "completion_tokens": 21,
+        "finish_reason": "stop",
+        "engine_request_id": "4540152d4473460e891419c253a57233",
+        "engine_e2e_seconds": 0.22272992134094238,
+        "rollout_rank": 1
+      },
+      {
+        "decision": 5,
+        "response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+        "response_token_ids": [
+          3397,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          11,
+          2484,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          11,
+          3271,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "image_count": 5,
+          "engine_tokens": 729,
+          "expanded_tokens": 1129,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "ae15a15c380a3b7bd85fa8549ff4caf823ec4ca8c863a88ecfb3341783020073",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+            "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7",
+            "daa693aadd918e04c0699462ace3f736a4018d1f46d7f64450bc92ae24833a78",
+            "f01b9b41a1dbd0ee57daf23b13786b76e2a881320b25928223f0b6eae4ac62da",
+            "f2a4ec5b405832c702ef1255276a45506744b14daf0c161996faa4909ad86407"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 5,
+          "env_steps": 23,
+          "actions": [
+            1,
+            2,
+            1
+          ],
+          "task_success": false,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "",
+          "reward": 0.0,
+          "distance_to_goal": 0.5410521217912603,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            -1.1993659734725952,
+            1.4558533430099487,
+            0.0
+          ],
+          "orientation": [
+            -0.3457874655723572,
+            0.0,
+            0.0,
+            0.9383128881454468
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "trajectory": [
+            {
+              "env_steps": 20,
+              "action": null,
+              "position": [
+                -0.7834286093711853,
+                1.7255510091781616,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.2203548103570938,
+                0.0,
+                0.0,
+                0.9754197597503662
+              ]
+            },
+            {
+              "env_steps": 21,
+              "action": 1,
+              "position": [
+                -1.009150505065918,
+                1.61808180809021,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.2203548103570938,
+                0.0,
+                0.0,
+                0.9754197597503662
+              ]
+            },
+            {
+              "env_steps": 22,
+              "action": 2,
+              "position": [
+                -1.009150505065918,
+                1.61808180809021,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.3457874655723572,
+                0.0,
+                0.0,
+                0.9383128881454468
+              ]
+            },
+            {
+              "env_steps": 23,
+              "action": 1,
+              "position": [
+                -1.1993659734725952,
+                1.4558533430099487,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.3457874655723572,
+                0.0,
+                0.0,
+                0.9383128881454468
+              ]
+            }
+          ],
+          "parsed_actions": [
+            1,
+            2,
+            1
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 2.717110786587,
+          "native_timing": {
+            "replicator_wait_seconds": 0.8958004508167505,
+            "sensor_read_seconds": 0.0010990304872393608,
+            "rgb_depth_total_seconds": 0.8970265472307801,
+            "rgb_depth_assembly_seconds": 0.00012706592679023743,
+            "observation_total_seconds": 0.8977276757359505,
+            "action_apply_seconds": 0.001903722994029522
+          }
+        },
+        "generation_seconds": 0.2554273847490549,
+        "prompt_tokens": 1129,
+        "cached_tokens": 157,
+        "completion_tokens": 21,
+        "finish_reason": "stop",
+        "engine_request_id": "bbe312df4fa1427e8d5c58cbbacbab69",
+        "engine_e2e_seconds": 0.24649405479431152,
+        "rollout_rank": 1
+      },
+      {
+        "decision": 6,
+        "response": "turn left 15 degrees, move forward 50cm, turn left 15 degrees",
+        "response_token_ids": [
+          412,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          11,
+          3271,
+          4637,
+          220,
+          20,
+          15,
+          6226,
+          11,
+          2484,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "image_count": 6,
+          "engine_tokens": 850,
+          "expanded_tokens": 1330,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "66da76a2694be4dc59fc0763331e4575f47160a7fca9891dc965e7f34141a81e",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+            "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7",
+            "daa693aadd918e04c0699462ace3f736a4018d1f46d7f64450bc92ae24833a78",
+            "f01b9b41a1dbd0ee57daf23b13786b76e2a881320b25928223f0b6eae4ac62da",
+            "f2a4ec5b405832c702ef1255276a45506744b14daf0c161996faa4909ad86407",
+            "d8fa8f58f0533bf2354b75f40ced7bfb972efe6267d9b44da9a5be81a7ecf043"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 6,
+          "env_steps": 27,
+          "actions": [
+            2,
+            1,
+            1,
+            2
+          ],
+          "task_success": false,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "",
+          "reward": 0.0,
+          "distance_to_goal": 0.3539775497846426,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            -1.4828585386276245,
+            1.0439893007278442,
+            0.0
+          ],
+          "orientation": [
+            -0.5768582820892334,
+            0.0,
+            0.0,
+            0.8168442249298096
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "trajectory": [
+            {
+              "env_steps": 23,
+              "action": null,
+              "position": [
+                -1.1993659734725952,
+                1.4558533430099487,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.3457874655723572,
+                0.0,
+                0.0,
+                0.9383128881454468
+              ]
+            },
+            {
+              "env_steps": 24,
+              "action": 2,
+              "position": [
+                -1.1993659734725952,
+                1.4558533430099487,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.46530359983444214,
+                0.0,
+                0.0,
+                0.8851511478424072
+              ]
+            },
+            {
+              "env_steps": 25,
+              "action": 1,
+              "position": [
+                -1.3411122560501099,
+                1.2499213218688965,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.46530359983444214,
+                0.0,
+                0.0,
+                0.8851511478424072
+              ]
+            },
+            {
+              "env_steps": 26,
+              "action": 1,
+              "position": [
+                -1.4828585386276245,
+                1.0439893007278442,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.46530359983444214,
+                0.0,
+                0.0,
+                0.8851511478424072
+              ]
+            },
+            {
+              "env_steps": 27,
+              "action": 2,
+              "position": [
+                -1.4828585386276245,
+                1.0439893007278442,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.5768582820892334,
+                0.0,
+                0.0,
+                0.8168442249298096
+              ]
+            }
+          ],
+          "parsed_actions": [
+            2,
+            1,
+            1,
+            2
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 3.6565856654196978,
+          "native_timing": {
+            "replicator_wait_seconds": 0.9909805152565241,
+            "sensor_read_seconds": 0.001137787476181984,
+            "rgb_depth_total_seconds": 0.992262814193964,
+            "rgb_depth_assembly_seconds": 0.00014451146125793457,
+            "observation_total_seconds": 0.9930125754326582,
+            "action_apply_seconds": 0.0017315344884991646
+          }
+        },
+        "generation_seconds": 0.38914037309587,
+        "prompt_tokens": 1330,
+        "cached_tokens": 157,
+        "completion_tokens": 21,
+        "finish_reason": "stop",
+        "engine_request_id": "2b681dfaa374492e9cccf19ad525924c",
+        "engine_e2e_seconds": 0.3790888786315918,
+        "rollout_rank": 1
+      },
+      {
+        "decision": 7,
+        "response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+        "response_token_ids": [
+          3397,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          11,
+          2484,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          11,
+          3271,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "image_count": 7,
+          "engine_tokens": 971,
+          "expanded_tokens": 1531,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "9b29b23923b27bcb3f0120f4554db5e17ef1f007e40700bf04c5105ff8901ffc",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+            "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7",
+            "daa693aadd918e04c0699462ace3f736a4018d1f46d7f64450bc92ae24833a78",
+            "f01b9b41a1dbd0ee57daf23b13786b76e2a881320b25928223f0b6eae4ac62da",
+            "f2a4ec5b405832c702ef1255276a45506744b14daf0c161996faa4909ad86407",
+            "d8fa8f58f0533bf2354b75f40ced7bfb972efe6267d9b44da9a5be81a7ecf043",
+            "43c11fc9e79fac1bf4a2e0005586c3045af82dbd776110c4ef3c5d8583d17f82"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 7,
+          "env_steps": 30,
+          "actions": [
+            1,
+            2,
+            1
+          ],
+          "task_success": false,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "",
+          "reward": 0.0,
+          "distance_to_goal": 0.7597792169192626,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            -1.5862655639648438,
+            0.5591721534729004,
+            0.0
+          ],
+          "orientation": [
+            -0.6785427331924438,
+            0.0,
+            0.0,
+            0.7345609068870544
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "trajectory": [
+            {
+              "env_steps": 27,
+              "action": null,
+              "position": [
+                -1.4828585386276245,
+                1.0439893007278442,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.5768582820892334,
+                0.0,
+                0.0,
+                0.8168442249298096
+              ]
+            },
+            {
+              "env_steps": 28,
+              "action": 1,
+              "position": [
+                -1.566475749015808,
+                0.8083876371383667,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.5768582820892334,
+                0.0,
+                0.0,
+                0.8168442249298096
+              ]
+            },
+            {
+              "env_steps": 29,
+              "action": 2,
+              "position": [
+                -1.566475749015808,
+                0.8083876371383667,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.6785427331924438,
+                0.0,
+                0.0,
+                0.7345609068870544
+              ]
+            },
+            {
+              "env_steps": 30,
+              "action": 1,
+              "position": [
+                -1.5862655639648438,
+                0.5591721534729004,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.6785427331924438,
+                0.0,
+                0.0,
+                0.7345609068870544
+              ]
+            }
+          ],
+          "parsed_actions": [
+            1,
+            2,
+            1
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 2.8725541746243834,
+          "native_timing": {
+            "replicator_wait_seconds": 0.9538799347355962,
+            "sensor_read_seconds": 0.0010822974145412445,
+            "rgb_depth_total_seconds": 0.9550816426053643,
+            "rgb_depth_assembly_seconds": 0.0001194104552268982,
+            "observation_total_seconds": 0.9559274725615978,
+            "action_apply_seconds": 0.0018053343519568443
+          }
+        },
+        "generation_seconds": 0.28729511611163616,
+        "prompt_tokens": 1531,
+        "cached_tokens": 157,
+        "completion_tokens": 21,
+        "finish_reason": "stop",
+        "engine_request_id": "e7248581c5cf4116aa429f55ff8dbf94",
+        "engine_e2e_seconds": 0.2771458625793457,
+        "rollout_rank": 1
+      },
+      {
+        "decision": 8,
+        "response": "turn left 15 degrees, move forward 25cm, stop",
+        "response_token_ids": [
+          412,
+          2115,
+          220,
+          16,
+          20,
+          12348,
+          11,
+          3271,
+          4637,
+          220,
+          17,
+          20,
+          6226,
+          11,
+          2936,
+          151645
+        ],
+        "input": {
+          "history_decisions": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "image_count": 8,
+          "engine_tokens": 1092,
+          "expanded_tokens": 1732,
+          "image_grid_thw": [
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ],
+            [
+              1,
+              18,
+              18
+            ]
+          ],
+          "prompt_sha256": "beb2a2d91ffb9bd71f89de9ee7edbc82301749811b7488ff7923bd5b456355c3",
+          "image_sha256": [
+            "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+            "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7",
+            "daa693aadd918e04c0699462ace3f736a4018d1f46d7f64450bc92ae24833a78",
+            "f01b9b41a1dbd0ee57daf23b13786b76e2a881320b25928223f0b6eae4ac62da",
+            "f2a4ec5b405832c702ef1255276a45506744b14daf0c161996faa4909ad86407",
+            "d8fa8f58f0533bf2354b75f40ced7bfb972efe6267d9b44da9a5be81a7ecf043",
+            "43c11fc9e79fac1bf4a2e0005586c3045af82dbd776110c4ef3c5d8583d17f82",
+            "35914f3581816f40ab7ee4aee60224fc5f362a6ac35bd6db8f087d34adaab059"
+          ]
+        },
+        "info": {
+          "episode_id": 421,
+          "task_id": "fine__kujiale_0047_6_1",
+          "generation": 713,
+          "turn": 8,
+          "env_steps": 33,
+          "actions": [
+            2,
+            1,
+            0
+          ],
+          "task_success": true,
+          "scoring_available": true,
+          "truncated": false,
+          "end_reason": "successfully reached the goal.",
+          "reward": 9.951121799130044,
+          "distance_to_goal": 1.009775640173991,
+          "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+          "position": [
+            -1.5408793687820435,
+            0.31332647800445557,
+            0.0
+          ],
+          "orientation": [
+            0.7686171531677246,
+            0.0,
+            0.0,
+            -0.6397090554237366
+          ],
+          "image_size": [
+            256,
+            256
+          ],
+          "asset_audit": {
+            "scene": "kujiale_0047",
+            "references": 8539,
+            "missing_unreal_metadata": 1844,
+            "missing_renderer_assets": 0,
+            "reference_errors": 0,
+            "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+          },
+          "native_navigation_metrics": {
+            "shortest_path_length": 4.999999999999998,
+            "NE": 1.009775640173991,
+            "success": 1.0,
+            "osr": 1.0,
+            "spl": 0.9090909745309818,
+            "ndtw": 0.9088223405178714,
+            "legacy_nearest_path_score": 0.9918411867825591,
+            "metric_version": "activevln_ndtw_v1_exact_3d",
+            "ndtw_backend": "exact",
+            "ndtw_success_distance": 3.0,
+            "ndtw_coordinate_contract": "world XYZ meters, Z-up robot navigation root; no camera height or projection",
+            "ndtw_reference_source": "official episode reference_path; never repaired supervision",
+            "ndtw_sampling": "every environment position update including initial observation; exact consecutive duplicates removed",
+            "ndtw_pred_path": [
+              [
+                2.904351234436035,
+                2.0773706436157227,
+                0.0
+              ],
+              [
+                2.65850567817688,
+                2.031984567642212,
+                0.0
+              ],
+              [
+                2.4126601219177246,
+                1.9865983724594116,
+                0.0
+              ],
+              [
+                2.1668145656585693,
+                1.9412121772766113,
+                0.0
+              ],
+              [
+                1.9209688901901245,
+                1.895825982093811,
+                0.0
+              ],
+              [
+                1.6717534065246582,
+                1.9156157970428467,
+                0.0
+              ],
+              [
+                1.422537922859192,
+                1.9354056119918823,
+                0.0
+              ],
+              [
+                1.1733224391937256,
+                1.955195426940918,
+                0.0
+              ],
+              [
+                0.9241069555282593,
+                1.9749852418899536,
+                0.0
+              ],
+              [
+                0.674891471862793,
+                1.9947750568389893,
+                0.0
+              ],
+              [
+                0.42567598819732666,
+                2.0145649909973145,
+                0.0
+              ],
+              [
+                0.17983031272888184,
+                1.9691787958145142,
+                0.0
+              ],
+              [
+                -0.06601536273956299,
+                1.9237926006317139,
+                0.0
+              ],
+              [
+                -0.3118610382080078,
+                1.8784064054489136,
+                0.0
+              ],
+              [
+                -0.5375829339027405,
+                1.770937204360962,
+                0.0
+              ],
+              [
+                -0.7834286093711853,
+                1.7255510091781616,
+                0.0
+              ],
+              [
+                -1.009150505065918,
+                1.61808180809021,
+                0.0
+              ],
+              [
+                -1.1993659734725952,
+                1.4558533430099487,
+                0.0
+              ],
+              [
+                -1.3411122560501099,
+                1.2499213218688965,
+                0.0
+              ],
+              [
+                -1.4828585386276245,
+                1.0439893007278442,
+                0.0
+              ],
+              [
+                -1.566475749015808,
+                0.8083876371383667,
+                0.0
+              ],
+              [
+                -1.5862655639648438,
+                0.5591721534729004,
+                0.0
+              ],
+              [
+                -1.5408793687820435,
+                0.31332647800445557,
+                0.0
+              ]
+            ],
+            "TL": 5.499999604087587,
+            "steps": 41,
+            "episode_id": "fine__kujiale_0047_6_1",
+            "trajectory_id": "kujiale_0047_6_1",
+            "fail_reason": "success",
+            "reference_path": [
+              [
+                2.904351175343505,
+                2.077370567587711,
+                0.0
+              ],
+              [
+                2.6585055017665784,
+                2.031984393663188,
+                0.0
+              ],
+              [
+                2.4126598281896516,
+                1.9865982197386647,
+                0.0
+              ],
+              [
+                2.4126598281896516,
+                1.9865982197386647,
+                0.0
+              ],
+              [
+                2.1634443366042637,
+                2.0063880846662867,
+                0.0
+              ],
+              [
+                1.914228845018876,
+                2.0261779495939085,
+                0.0
+              ],
+              [
+                1.6650133534334883,
+                2.0459678145215303,
+                0.0
+              ],
+              [
+                1.4157978618481006,
+                2.065757679449152,
+                0.0
+              ],
+              [
+                1.166582370262713,
+                2.085547544376774,
+                0.0
+              ],
+              [
+                0.9173668786773252,
+                2.1053374093043957,
+                0.0
+              ],
+              [
+                0.6681513870919376,
+                2.1251272742320175,
+                0.0
+              ],
+              [
+                0.4189358955065498,
+                2.1449171391596393,
+                0.0
+              ],
+              [
+                0.16972040392116206,
+                2.164707004087261,
+                0.0
+              ],
+              [
+                -0.0794950876642257,
+                2.184496869014883,
+                0.0
+              ],
+              [
+                -0.0794950876642257,
+                2.184496869014883,
+                0.0
+              ],
+              [
+                -0.3253407612411527,
+                2.1391106950903596,
+                0.0
+              ],
+              [
+                -0.5711864348180797,
+                2.093724521165836,
+                0.0
+              ],
+              [
+                -0.5711864348180797,
+                2.093724521165836,
+                0.0
+              ],
+              [
+                -0.7969083140114634,
+                1.9862553011379256,
+                0.0
+              ],
+              [
+                -1.0226301932048472,
+                1.878786081110015,
+                0.0
+              ],
+              [
+                -1.2483520723982309,
+                1.7713168610821044,
+                0.0
+              ],
+              [
+                -1.4740739515916146,
+                1.6638476410541938,
+                0.0
+              ],
+              [
+                -1.6997958307849983,
+                1.5563784210262832,
+                0.0
+              ],
+              [
+                -1.6997958307849983,
+                1.5563784210262832,
+                0.0
+              ],
+              [
+                -1.6997958307849983,
+                1.5563784210262832,
+                0.0
+              ],
+              [
+                -1.6997958307849983,
+                1.5563784210262832,
+                0.0
+              ],
+              [
+                -1.6997958307849983,
+                1.5563784210262832,
+                0.0
+              ],
+              [
+                -1.71958569571262,
+                1.3071629294408955,
+                0.0
+              ]
+            ],
+            "pred_path": [
+              [
+                2.904351234436035,
+                2.0773706436157227,
+                0.0
+              ],
+              [
+                2.904351234436035,
+                2.0773706436157227,
+                0.0
+              ],
+              [
+                2.65850567817688,
+                2.031984567642212,
+                0.0
+              ],
+              [
+                2.4126601219177246,
+                1.9865983724594116,
+                0.0
+              ],
+              [
+                2.1668145656585693,
+                1.9412121772766113,
+                0.0
+              ],
+              [
+                1.9209688901901245,
+                1.895825982093811,
+                0.0
+              ],
+              [
+                1.9209688901901245,
+                1.895825982093811,
+                0.0
+              ],
+              [
+                1.6717534065246582,
+                1.9156157970428467,
+                0.0
+              ],
+              [
+                1.422537922859192,
+                1.9354056119918823,
+                0.0
+              ],
+              [
+                1.1733224391937256,
+                1.955195426940918,
+                0.0
+              ],
+              [
+                0.9241069555282593,
+                1.9749852418899536,
+                0.0
+              ],
+              [
+                0.674891471862793,
+                1.9947750568389893,
+                0.0
+              ],
+              [
+                0.42567598819732666,
+                2.0145649909973145,
+                0.0
+              ],
+              [
+                0.42567598819732666,
+                2.0145649909973145,
+                0.0
+              ],
+              [
+                0.17983031272888184,
+                1.9691787958145142,
+                0.0
+              ],
+              [
+                -0.06601536273956299,
+                1.9237926006317139,
+                0.0
+              ],
+              [
+                -0.3118610382080078,
+                1.8784064054489136,
+                0.0
+              ],
+              [
+                -0.3118610382080078,
+                1.8784064054489136,
+                0.0
+              ],
+              [
+                -0.5375829339027405,
+                1.770937204360962,
+                0.0
+              ],
+              [
+                -0.5375829339027405,
+                1.770937204360962,
+                0.0
+              ],
+              [
+                -0.7834286093711853,
+                1.7255510091781616,
+                0.0
+              ],
+              [
+                -0.7834286093711853,
+                1.7255510091781616,
+                0.0
+              ],
+              [
+                -1.009150505065918,
+                1.61808180809021,
+                0.0
+              ],
+              [
+                -1.009150505065918,
+                1.61808180809021,
+                0.0
+              ],
+              [
+                -1.1993659734725952,
+                1.4558533430099487,
+                0.0
+              ],
+              [
+                -1.1993659734725952,
+                1.4558533430099487,
+                0.0
+              ],
+              [
+                -1.3411122560501099,
+                1.2499213218688965,
+                0.0
+              ],
+              [
+                -1.4828585386276245,
+                1.0439893007278442,
+                0.0
+              ],
+              [
+                -1.4828585386276245,
+                1.0439893007278442,
+                0.0
+              ],
+              [
+                -1.566475749015808,
+                0.8083876371383667,
+                0.0
+              ],
+              [
+                -1.566475749015808,
+                0.8083876371383667,
+                0.0
+              ],
+              [
+                -1.5862655639648438,
+                0.5591721534729004,
+                0.0
+              ],
+              [
+                -1.5862655639648438,
+                0.5591721534729004,
+                0.0
+              ],
+              [
+                -1.5408793687820435,
+                0.31332647800445557,
+                0.0
+              ],
+              [
+                -1.5408793687820435,
+                0.31332647800445557,
+                0.0
+              ]
+            ],
+            "success_distance": 3.0
+          },
+          "trajectory": [
+            {
+              "env_steps": 30,
+              "action": null,
+              "position": [
+                -1.5862655639648438,
+                0.5591721534729004,
+                0.0
+              ],
+              "orientation_wxyz": [
+                -0.6785427331924438,
+                0.0,
+                0.0,
+                0.7345609068870544
+              ]
+            },
+            {
+              "env_steps": 31,
+              "action": 2,
+              "position": [
+                -1.5862655639648438,
+                0.5591721534729004,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.7686171531677246,
+                0.0,
+                0.0,
+                -0.6397090554237366
+              ]
+            },
+            {
+              "env_steps": 32,
+              "action": 1,
+              "position": [
+                -1.5408793687820435,
+                0.31332647800445557,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.7686171531677246,
+                0.0,
+                0.0,
+                -0.6397090554237366
+              ]
+            },
+            {
+              "env_steps": 33,
+              "action": 0,
+              "position": [
+                -1.5408793687820435,
+                0.31332647800445557,
+                0.0
+              ],
+              "orientation_wxyz": [
+                0.7686171531677246,
+                0.0,
+                0.0,
+                -0.6397090554237366
+              ]
+            }
+          ],
+          "parsed_actions": [
+            2,
+            1,
+            0
+          ],
+          "format_valid": true,
+          "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+          "action_render_seconds": 1.7950889617204666,
+          "native_timing": {
+            "observation_total_seconds": 0.0022551938891410828,
+            "action_apply_seconds": 1.218169927597046e-06
+          }
+        },
+        "generation_seconds": 0.2671226244419813,
+        "prompt_tokens": 1732,
+        "cached_tokens": 157,
+        "completion_tokens": 16,
+        "finish_reason": "stop",
+        "engine_request_id": "6290becb5c094b70826f91e09c9298b5",
+        "engine_e2e_seconds": 0.25783324241638184,
+        "rollout_rank": 1
+      }
+    ],
+    "final_info": {
+      "episode_id": 421,
+      "task_id": "fine__kujiale_0047_6_1",
+      "generation": 713,
+      "turn": 8,
+      "env_steps": 33,
+      "actions": [
+        2,
+        1,
+        0
+      ],
+      "task_success": true,
+      "scoring_available": true,
+      "truncated": false,
+      "end_reason": "successfully reached the goal.",
+      "reward": 9.951121799130044,
+      "distance_to_goal": 1.009775640173991,
+      "distance_definition": "horizontal Euclidean world metres; not Habitat geodesic",
+      "position": [
+        -1.5408793687820435,
+        0.31332647800445557,
+        0.0
+      ],
+      "orientation": [
+        0.7686171531677246,
+        0.0,
+        0.0,
+        -0.6397090554237366
+      ],
+      "image_size": [
+        256,
+        256
+      ],
+      "asset_audit": {
+        "scene": "kujiale_0047",
+        "references": 8539,
+        "missing_unreal_metadata": 1844,
+        "missing_renderer_assets": 0,
+        "reference_errors": 0,
+        "report": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task30/sim/eval/slot06/scene_audit_kujiale_0047.json"
+      },
+      "native_navigation_metrics": {
+        "shortest_path_length": 4.999999999999998,
+        "NE": 1.009775640173991,
+        "success": 1.0,
+        "osr": 1.0,
+        "spl": 0.9090909745309818,
+        "ndtw": 0.9088223405178714,
+        "legacy_nearest_path_score": 0.9918411867825591,
+        "metric_version": "activevln_ndtw_v1_exact_3d",
+        "ndtw_backend": "exact",
+        "ndtw_success_distance": 3.0,
+        "ndtw_coordinate_contract": "world XYZ meters, Z-up robot navigation root; no camera height or projection",
+        "ndtw_reference_source": "official episode reference_path; never repaired supervision",
+        "ndtw_sampling": "every environment position update including initial observation; exact consecutive duplicates removed",
+        "ndtw_pred_path": [
+          [
+            2.904351234436035,
+            2.0773706436157227,
+            0.0
+          ],
+          [
+            2.65850567817688,
+            2.031984567642212,
+            0.0
+          ],
+          [
+            2.4126601219177246,
+            1.9865983724594116,
+            0.0
+          ],
+          [
+            2.1668145656585693,
+            1.9412121772766113,
+            0.0
+          ],
+          [
+            1.9209688901901245,
+            1.895825982093811,
+            0.0
+          ],
+          [
+            1.6717534065246582,
+            1.9156157970428467,
+            0.0
+          ],
+          [
+            1.422537922859192,
+            1.9354056119918823,
+            0.0
+          ],
+          [
+            1.1733224391937256,
+            1.955195426940918,
+            0.0
+          ],
+          [
+            0.9241069555282593,
+            1.9749852418899536,
+            0.0
+          ],
+          [
+            0.674891471862793,
+            1.9947750568389893,
+            0.0
+          ],
+          [
+            0.42567598819732666,
+            2.0145649909973145,
+            0.0
+          ],
+          [
+            0.17983031272888184,
+            1.9691787958145142,
+            0.0
+          ],
+          [
+            -0.06601536273956299,
+            1.9237926006317139,
+            0.0
+          ],
+          [
+            -0.3118610382080078,
+            1.8784064054489136,
+            0.0
+          ],
+          [
+            -0.5375829339027405,
+            1.770937204360962,
+            0.0
+          ],
+          [
+            -0.7834286093711853,
+            1.7255510091781616,
+            0.0
+          ],
+          [
+            -1.009150505065918,
+            1.61808180809021,
+            0.0
+          ],
+          [
+            -1.1993659734725952,
+            1.4558533430099487,
+            0.0
+          ],
+          [
+            -1.3411122560501099,
+            1.2499213218688965,
+            0.0
+          ],
+          [
+            -1.4828585386276245,
+            1.0439893007278442,
+            0.0
+          ],
+          [
+            -1.566475749015808,
+            0.8083876371383667,
+            0.0
+          ],
+          [
+            -1.5862655639648438,
+            0.5591721534729004,
+            0.0
+          ],
+          [
+            -1.5408793687820435,
+            0.31332647800445557,
+            0.0
+          ]
+        ],
+        "TL": 5.499999604087587,
+        "steps": 41,
+        "episode_id": "fine__kujiale_0047_6_1",
+        "trajectory_id": "kujiale_0047_6_1",
+        "fail_reason": "success",
+        "reference_path": [
+          [
+            2.904351175343505,
+            2.077370567587711,
+            0.0
+          ],
+          [
+            2.6585055017665784,
+            2.031984393663188,
+            0.0
+          ],
+          [
+            2.4126598281896516,
+            1.9865982197386647,
+            0.0
+          ],
+          [
+            2.4126598281896516,
+            1.9865982197386647,
+            0.0
+          ],
+          [
+            2.1634443366042637,
+            2.0063880846662867,
+            0.0
+          ],
+          [
+            1.914228845018876,
+            2.0261779495939085,
+            0.0
+          ],
+          [
+            1.6650133534334883,
+            2.0459678145215303,
+            0.0
+          ],
+          [
+            1.4157978618481006,
+            2.065757679449152,
+            0.0
+          ],
+          [
+            1.166582370262713,
+            2.085547544376774,
+            0.0
+          ],
+          [
+            0.9173668786773252,
+            2.1053374093043957,
+            0.0
+          ],
+          [
+            0.6681513870919376,
+            2.1251272742320175,
+            0.0
+          ],
+          [
+            0.4189358955065498,
+            2.1449171391596393,
+            0.0
+          ],
+          [
+            0.16972040392116206,
+            2.164707004087261,
+            0.0
+          ],
+          [
+            -0.0794950876642257,
+            2.184496869014883,
+            0.0
+          ],
+          [
+            -0.0794950876642257,
+            2.184496869014883,
+            0.0
+          ],
+          [
+            -0.3253407612411527,
+            2.1391106950903596,
+            0.0
+          ],
+          [
+            -0.5711864348180797,
+            2.093724521165836,
+            0.0
+          ],
+          [
+            -0.5711864348180797,
+            2.093724521165836,
+            0.0
+          ],
+          [
+            -0.7969083140114634,
+            1.9862553011379256,
+            0.0
+          ],
+          [
+            -1.0226301932048472,
+            1.878786081110015,
+            0.0
+          ],
+          [
+            -1.2483520723982309,
+            1.7713168610821044,
+            0.0
+          ],
+          [
+            -1.4740739515916146,
+            1.6638476410541938,
+            0.0
+          ],
+          [
+            -1.6997958307849983,
+            1.5563784210262832,
+            0.0
+          ],
+          [
+            -1.6997958307849983,
+            1.5563784210262832,
+            0.0
+          ],
+          [
+            -1.6997958307849983,
+            1.5563784210262832,
+            0.0
+          ],
+          [
+            -1.6997958307849983,
+            1.5563784210262832,
+            0.0
+          ],
+          [
+            -1.6997958307849983,
+            1.5563784210262832,
+            0.0
+          ],
+          [
+            -1.71958569571262,
+            1.3071629294408955,
+            0.0
+          ]
+        ],
+        "pred_path": [
+          [
+            2.904351234436035,
+            2.0773706436157227,
+            0.0
+          ],
+          [
+            2.904351234436035,
+            2.0773706436157227,
+            0.0
+          ],
+          [
+            2.65850567817688,
+            2.031984567642212,
+            0.0
+          ],
+          [
+            2.4126601219177246,
+            1.9865983724594116,
+            0.0
+          ],
+          [
+            2.1668145656585693,
+            1.9412121772766113,
+            0.0
+          ],
+          [
+            1.9209688901901245,
+            1.895825982093811,
+            0.0
+          ],
+          [
+            1.9209688901901245,
+            1.895825982093811,
+            0.0
+          ],
+          [
+            1.6717534065246582,
+            1.9156157970428467,
+            0.0
+          ],
+          [
+            1.422537922859192,
+            1.9354056119918823,
+            0.0
+          ],
+          [
+            1.1733224391937256,
+            1.955195426940918,
+            0.0
+          ],
+          [
+            0.9241069555282593,
+            1.9749852418899536,
+            0.0
+          ],
+          [
+            0.674891471862793,
+            1.9947750568389893,
+            0.0
+          ],
+          [
+            0.42567598819732666,
+            2.0145649909973145,
+            0.0
+          ],
+          [
+            0.42567598819732666,
+            2.0145649909973145,
+            0.0
+          ],
+          [
+            0.17983031272888184,
+            1.9691787958145142,
+            0.0
+          ],
+          [
+            -0.06601536273956299,
+            1.9237926006317139,
+            0.0
+          ],
+          [
+            -0.3118610382080078,
+            1.8784064054489136,
+            0.0
+          ],
+          [
+            -0.3118610382080078,
+            1.8784064054489136,
+            0.0
+          ],
+          [
+            -0.5375829339027405,
+            1.770937204360962,
+            0.0
+          ],
+          [
+            -0.5375829339027405,
+            1.770937204360962,
+            0.0
+          ],
+          [
+            -0.7834286093711853,
+            1.7255510091781616,
+            0.0
+          ],
+          [
+            -0.7834286093711853,
+            1.7255510091781616,
+            0.0
+          ],
+          [
+            -1.009150505065918,
+            1.61808180809021,
+            0.0
+          ],
+          [
+            -1.009150505065918,
+            1.61808180809021,
+            0.0
+          ],
+          [
+            -1.1993659734725952,
+            1.4558533430099487,
+            0.0
+          ],
+          [
+            -1.1993659734725952,
+            1.4558533430099487,
+            0.0
+          ],
+          [
+            -1.3411122560501099,
+            1.2499213218688965,
+            0.0
+          ],
+          [
+            -1.4828585386276245,
+            1.0439893007278442,
+            0.0
+          ],
+          [
+            -1.4828585386276245,
+            1.0439893007278442,
+            0.0
+          ],
+          [
+            -1.566475749015808,
+            0.8083876371383667,
+            0.0
+          ],
+          [
+            -1.566475749015808,
+            0.8083876371383667,
+            0.0
+          ],
+          [
+            -1.5862655639648438,
+            0.5591721534729004,
+            0.0
+          ],
+          [
+            -1.5862655639648438,
+            0.5591721534729004,
+            0.0
+          ],
+          [
+            -1.5408793687820435,
+            0.31332647800445557,
+            0.0
+          ],
+          [
+            -1.5408793687820435,
+            0.31332647800445557,
+            0.0
+          ]
+        ],
+        "success_distance": 3.0
+      },
+      "trajectory": [
+        {
+          "env_steps": 30,
+          "action": null,
+          "position": [
+            -1.5862655639648438,
+            0.5591721534729004,
+            0.0
+          ],
+          "orientation_wxyz": [
+            -0.6785427331924438,
+            0.0,
+            0.0,
+            0.7345609068870544
+          ]
+        },
+        {
+          "env_steps": 31,
+          "action": 2,
+          "position": [
+            -1.5862655639648438,
+            0.5591721534729004,
+            0.0
+          ],
+          "orientation_wxyz": [
+            0.7686171531677246,
+            0.0,
+            0.0,
+            -0.6397090554237366
+          ]
+        },
+        {
+          "env_steps": 32,
+          "action": 1,
+          "position": [
+            -1.5408793687820435,
+            0.31332647800445557,
+            0.0
+          ],
+          "orientation_wxyz": [
+            0.7686171531677246,
+            0.0,
+            0.0,
+            -0.6397090554237366
+          ]
+        },
+        {
+          "env_steps": 33,
+          "action": 0,
+          "position": [
+            -1.5408793687820435,
+            0.31332647800445557,
+            0.0
+          ],
+          "orientation_wxyz": [
+            0.7686171531677246,
+            0.0,
+            0.0,
+            -0.6397090554237366
+          ]
+        }
+      ],
+      "parsed_actions": [
+        2,
+        1,
+        0
+      ],
+      "format_valid": true,
+      "action_protocol": "merged3_chunk3_full_history_fine_coarse_v1",
+      "action_render_seconds": 1.7950889617204666,
+      "native_timing": {
+        "observation_total_seconds": 0.0022551938891410828,
+        "action_apply_seconds": 1.218169927597046e-06
+      }
+    },
+    "truncated": false,
+    "task_success": true,
+    "cost": {
+      "prompt_tokens": 8228,
+      "cached_tokens": 1256,
+      "gen_time": 2.361278349533677,
+      "env_time": 30.458681235089898,
+      "image_encoding_time": 0.24805474374443293,
+      "open_time": 6.359092446044087,
+      "episode_time": 32.83047064486891
+    },
+    "environment_state": {
+      "transport": "rlinf_worker_rpc",
+      "worker_pid": 2776409,
+      "worker_name": "Task30EvalIsaac_6:0",
+      "cuda_visible_devices": "0,1,2,3,4,5,6,7",
+      "active_request": null,
+      "closing": false,
+      "simulator_pid": 2783450,
+      "simulator_rss_bytes": 6115594240,
+      "simulator_process_tree": [
+        {
+          "pid": 2783450,
+          "rss_bytes": 3596288
+        },
+        {
+          "pid": 2783462,
+          "rss_bytes": 6111997952
+        },
+        {
+          "pid": 2790216,
+          "rss_bytes": 0
+        }
+      ],
+      "simulator_sdk_pids": [
+        2783462
+      ],
+      "simulator_gpu_mib": 0,
+      "simulator_gpu_allocations": {}
+    },
+    "elapsed_seconds": 39.80504512786865,
+    "slot": 6
+  },
+  "scene": "kujiale_0047",
+  "scoring_available": true,
+  "navigation_metrics": {
+    "available": true,
+    "version": "vlnverse_flash_offline_v1",
+    "NE": 1.009775640173991,
+    "SR": 1.0,
+    "STOP-SR": 1.0,
+    "OSR": 1.0,
+    "SPL": 0.9090909745309819,
+    "nDTW": 0.9088223405178714,
+    "TL": 5.499999604087586,
+    "natural_stop": true,
+    "primitive_actions": 33,
+    "model_calls": 8,
+    "shortest_path_length": 4.999999999999998,
+    "spl_length_source": "reference_path_3d_length",
+    "ndtw_version": "activevln_ndtw_v1_exact_3d",
+    "success_radius": 3.0,
+    "success_comparison": "strict XY distance < radius; STOP reported separately",
+    "sampling": "initial and every primitive pose; nDTW removes predicted consecutive duplicates only"
+  }
+}

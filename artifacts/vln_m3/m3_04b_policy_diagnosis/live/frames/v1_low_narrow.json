@@ -1,0 +1,249 @@
+{
+ "id": "v1_low_narrow",
+ "ok": true,
+ "requested": {
+  "height_m": 0.49105,
+  "hfov_deg": 60.406,
+  "yaw_deg": 0.0
+ },
+ "capture": {
+  "seq": 2,
+  "capture_id": "flash-2-1796571132.888508-3b21a7b8ecd96075",
+  "wall_time_s": 1796571132.8885078,
+  "sim_time_s": 0.029999999329447746,
+  "width": 320,
+  "height": 240,
+  "channels": 3,
+  "image_sha256": "3b21a7b8ecd96075e4def443867b821c6b00e5d207f791fdb1a5e8249095214a",
+  "pose": {
+   "frame_id": "odom",
+   "child_frame_id": "base_link",
+   "position": [
+    -1.1175870895385742e-08,
+    -1.1039233763221468e-12,
+    0.4000043570995331
+   ],
+   "orientation": [
+    0.0,
+    0.0,
+    -2.2443147247423256e-11,
+    1.0
+   ],
+   "sim_time_s": 0.029999999329447746
+  },
+  "tf": [
+   {
+    "frame_id": "base_link",
+    "child_frame_id": "front_camera_optical",
+    "translation": [
+     0.29957830901329163,
+     -0.00040028627587556477,
+     0.09104564801048068
+    ],
+    "rotation": [
+     -0.4990407822089749,
+     0.5010847449359862,
+     -0.4988354444121217,
+     0.5010348561172002
+    ],
+    "ts": 0.029999999329447746
+   }
+  ],
+  "tf_source": "rigid_mount_reset",
+  "sensor_tf": {
+   "frame_id": "base_link",
+   "child_frame_id": "front_camera_optical",
+   "translation": [
+    0.29957830901329163,
+    -0.00040028627587556477,
+    0.09104564801048068
+   ],
+   "rotation": [
+    -0.4990407822089749,
+    0.5010847449359862,
+    -0.4988354444121217,
+    0.5010348561172002
+   ],
+   "ts": 0.029999999329447746
+  },
+  "render_seq": 2,
+  "render_wall_time_s": 1796571132.8885078,
+  "sim_time_frozen": true,
+  "calibration": {
+   "width": 320,
+   "height": 240,
+   "distortion_model": "plumb_bob",
+   "D": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "K": [
+    274.87441833669715,
+    0.0,
+    160.0,
+    0.0,
+    274.87441833669715,
+    120.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "R": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "P": [
+    274.87441833669715,
+    0.0,
+    160.0,
+    0.0,
+    0.0,
+    274.87441833669715,
+    120.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "source": "diagnostic_usd_focal_length"
+  },
+  "collision_map_ready": true,
+  "frame": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/server/capture_0002.jpg"
+ },
+ "diagnostics": {
+  "requested": {
+   "height_m": 0.49105,
+   "hfov_deg": 60.406,
+   "yaw_deg": 0.0
+  },
+  "base_z_m": 0.40000435198951934,
+  "mount_z_m": 0.09104564801048068,
+  "focal_length_mm": 17.999979422731982,
+  "horizontal_aperture_mm": 20.954999923706055,
+  "intrinsics": {
+   "fx": 274.87441833669715,
+   "fy": 274.87441833669715,
+   "cx": 160.0,
+   "cy": 120.0,
+   "width": 320,
+   "height": 240
+  },
+  "sensor_tf": {
+   "frame_id": "base_link",
+   "child_frame_id": "front_camera_optical",
+   "translation": [
+    0.29957830901329163,
+    -0.00040028627587556477,
+    0.09104564801048068
+   ],
+   "rotation": [
+    -0.4990407822089749,
+    0.5010847449359862,
+    -0.4988354444121217,
+    0.5010348561172002
+   ],
+   "ts": 0.029999999329447746
+  },
+  "rigid_tf": {
+   "frame_id": "base_link",
+   "child_frame_id": "front_camera_optical",
+   "translation": [
+    0.29957830901329163,
+    -0.00040028627587556477,
+    0.09104564801048068
+   ],
+   "rotation": [
+    -0.4990407822089749,
+    0.5010847449359862,
+    -0.4988354444121217,
+    0.5010348561172002
+   ],
+   "ts": 0.029999999329447746
+  },
+  "usd_camera_world": {
+   "translation": [
+    0.30000001192092896,
+    0.0,
+    0.5000000074505806
+   ],
+   "rotation_wxyz": [
+    -0.4999999999999999,
+    -0.5000000000000001,
+    0.5000000000000001,
+    0.5000000000000001
+   ],
+   "source": "UsdGeom.XformCache camera prim"
+  },
+  "projections": {
+   "orange": {
+    "u": 56.90719549281391,
+    "v": 118.31807832019378,
+    "depth_m": 1.2004900441107587,
+    "bearing_deg": -20.558767638131627,
+    "elevation_deg": -0.35058122780116735,
+    "visible": true
+   },
+   "red": {
+    "u": 230.68379232766142,
+    "v": 118.92717508323922,
+    "depth_m": 3.5002801633396174,
+    "bearing_deg": 14.421124867395015,
+    "elevation_deg": -0.22362222044281987,
+    "visible": true
+   },
+   "blue": {
+    "u": 159.8081301055552,
+    "v": 72.10973173819738,
+    "depth_m": 3.5002674057491916,
+    "bearing_deg": -0.039994021445710196,
+    "elevation_deg": -9.883210259318506,
+    "visible": true
+   },
+   "magenta": {
+    "u": 199.00735594393478,
+    "v": 56.23500743118344,
+    "depth_m": 3.5001383611230996,
+    "bearing_deg": 8.076898506624824,
+    "elevation_deg": -13.060389516490124,
+    "visible": true
+   }
+  },
+  "render_seq": 2,
+  "render_wall_time_s": 1796571132.8885078,
+  "sim_time_s": 0.029999999329447746,
+  "sim_time_frozen": true
+ },
+ "validation": {
+  "blue_visible": true,
+  "blue_observed_px": [
+   159.94117647058823,
+   72.68235294117648
+  ],
+  "blue_projected_requested_px": [
+   159.81,
+   72.11
+  ],
+  "blue_projected_alternate_px": [
+   159.89,
+   92.12
+  ],
+  "error_requested_px": 0.59,
+  "error_alternate_px": 19.44,
+  "requested_fx": 274.874,
+  "alternate_fx": 160.0,
+  "fov_pass": true,
+  "capture_started_wall_s": 1796571132.805307,
+  "capture_finished_wall_s": 1796571132.9435055
+ }
+}

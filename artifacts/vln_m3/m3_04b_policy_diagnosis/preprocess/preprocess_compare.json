@@ -1,0 +1,118 @@
+{
+ "task": "M3-04B-PREPROCESS-COMPARE",
+ "input": {
+  "raw": "artifacts/vln_m3/m3_04a_live/flash_server_gpu0b/capture_0001.rgb",
+  "source_width": 320,
+  "source_height": 240,
+  "source_sha256": "ac0d1bc444539033ad0cfbbe42ba60e279515d60b78ad23c6ed3a5a31d69d15b",
+  "note": "raw RGB, not the saved JPEG92 evidence frame; the saved JPEG92 was not the bytes sent to the model"
+ },
+ "instruction": "Walk to the orange box and stop.",
+ "official_client": {
+  "smart_resize_factor": 28,
+  "max_pixels": 76800,
+  "min_pixels": 3136,
+  "resized_wh": [
+   308,
+   224
+  ],
+  "resize_filter": "PIL default (BICUBIC)",
+  "encoded_format": "PNG",
+  "data_url_mime": "image/jpeg",
+  "encoded_bytes": 30396,
+  "encoded_sha256": "179d89dbfc3de6934cf0abc6dfd2e8fcbbf4db5399e9f0fce5ab89dc311ef736",
+  "actual_png_magic": "89504e470d0a1a0a"
+ },
+ "dimos_client": {
+  "conditional_resize_scale": 1.020621,
+  "resized_wh": [
+   320,
+   240
+  ],
+  "encoded_format": "JPEG",
+  "jpeg_quality": 90,
+  "data_url_mime": "image/jpeg",
+  "encoded_bytes": 6745,
+  "encoded_sha256": "07095ca13eb98638aed0fbe7f6013cb9d7df4b6244d183157b03449d2446548d",
+  "jpeg_magic": "ffd8",
+  "jpeg_vs_source_mae": 0.717,
+  "jpeg_vs_source_psnr_db": 44.37
+ },
+ "server_processor": {
+  "max_pixels_override": 80000,
+  "min_pixels": 1024,
+  "official_input": {
+   "image_grid_thw": [
+    [
+     1,
+     16,
+     22
+    ]
+   ],
+   "patch_tokens": 352,
+   "llm_visual_tokens_merge2": 88,
+   "pixel_values_shape": [
+    352,
+    1176
+   ]
+  },
+  "dimos_input": {
+   "image_grid_thw": [
+    [
+     1,
+     18,
+     22
+    ]
+   ],
+   "patch_tokens": 396,
+   "llm_visual_tokens_merge2": 99,
+   "pixel_values_shape": [
+    396,
+    1176
+   ]
+  },
+  "dimos_input_if_server_76800": {
+   "image_grid_thw": [
+    [
+     1,
+     16,
+     22
+    ]
+   ],
+   "patch_tokens": 352,
+   "llm_visual_tokens_merge2": 88,
+   "pixel_values_shape": [
+    352,
+    1176
+   ]
+  },
+  "note": "vLLM is launched with --mm-processor-kwargs {\"max_pixels\": 80000}; the official client already emitted 224x308 (16x22 grid), so it is unaffected, while the 320x240 DimOS image becomes 252x308 (18x22)."
+ },
+ "common_size_content_diff": {
+  "geometry_wh": [
+   308,
+   224
+  ],
+  "official_png_vs_dimos_jpeg_resized_mae": 0.678,
+  "official_png_vs_dimos_jpeg_resized_psnr_db": 45.031
+ },
+ "prompt_differences": {
+  "system": {
+   "official_trailing": "'ach turn. '",
+   "dimos_trailing": "'ch turn. \\n'"
+  },
+  "user": {
+   "official": "\"Instruction: {}Decide your next action. You can take up to 3 actions at a time, separated by ','. \"",
+   "dimos": "\"Instruction: {}\\nDecide your next action. You can take up to 3 actions at a time, separated by ', '. \"",
+   "instruction_separator": "official: none; dimos: newline",
+   "action_separator_text": "official: \"','\"; dimos: \"', '\""
+  }
+ },
+ "visual_token_delta": {
+  "official_patch_tokens": 352,
+  "dimos_patch_tokens": 396,
+  "official_llm_visual_tokens": 88,
+  "dimos_llm_visual_tokens": 99,
+  "delta_llm_visual_tokens": 11
+ }
+}

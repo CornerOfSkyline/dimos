@@ -1,0 +1,1466 @@
+{
+ "KINEMATIC_REFERENCE_GOAL_REACHED": false,
+ "KINEMATIC_REFERENCE_MODEL_STOP": false,
+ "KINEMATIC_REFERENCE_NAVIGATION_SUCCESS": false,
+ "captures": [
+  "flash-4-1796549266.129446-e2bc7140872a7064",
+  "flash-7-1796549267.319171-ef595d74210757bb",
+  "flash-10-1796549268.534185-db0a8a154974b566",
+  "flash-13-1796549269.699585-f9145b1b4f531253",
+  "flash-16-1796549270.808277-151b72840c8894ca",
+  "flash-19-1796549271.980414-d7b7e87b523bb44a",
+  "flash-22-1796549273.202646-d5c01e8a6d117ac1",
+  "flash-25-1796549274.407148-71778d0d77f18da9",
+  "flash-28-1796549275.646943-ee52eaad452da5c7",
+  "flash-31-1796549276.857687-88e970795adb2cd1",
+  "flash-34-1796549278.126122-0c8b5b70003e36a2",
+  "flash-37-1796549279.319027-0179933cda977847"
+ ],
+ "distance_to_target_m": 4.1168,
+ "final_pose": {
+  "x": -0.054062,
+  "y": 1.447189,
+  "yaw_deg": 15.0002
+ },
+ "finished_at": "2026-12-06T09:27:59Z",
+ "goal_reached": false,
+ "instruction": "Walk to the blue marker and stop.",
+ "max_turns": 12,
+ "mode": "FLASH_REFERENCE",
+ "model_stop_emitted": false,
+ "observation_domain": "replay_fixture",
+ "physical_success": false,
+ "reference_only": true,
+ "request_stats": {
+  "sdk_errors": 0,
+  "sdk_requests": 12,
+  "sdk_responses": 12
+ },
+ "run_id": "m3-04a-flash-blue-1",
+ "started_at": "2026-12-06T09:27:43Z",
+ "success_distance_m": 0.75,
+ "target": {
+  "x": 3.8,
+  "y": 0.0
+ },
+ "task": "M3-04A-LIVE-FLASH",
+ "terminal": "TURN_BUDGET_EXHAUSTED",
+ "turns": [
+  {
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 45.0
+     },
+     "capture_id": "flash-2-1796549265.964557-d3ff2d206e8c8d04",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_01_a0.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 45.0
+     },
+     "requested_pose": {
+      "x": -1.1175870895385742e-08,
+      "y": -1.1039233763221468e-12,
+      "yaw": 0.785398163352562
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 60.0
+     },
+     "capture_id": "flash-3-1796549266.051366-f97845c26c7b62c0",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_01_a1.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 60.0
+     },
+     "requested_pose": {
+      "x": -2.3283064365386963e-08,
+      "y": -6.51925802230835e-09,
+      "yaw": 1.047197760175612
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 75.0
+     },
+     "capture_id": "flash-4-1796549266.129446-e2bc7140872a7064",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_01_a2.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 75.0
+     },
+     "requested_pose": {
+      "x": -2.9802322387695312e-08,
+      "y": -1.1175870895385742e-08,
+      "yaw": 1.3089974255984878
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_01_input.jpg",
+   "raw_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "start_pose": {
+    "x": -0.0,
+    "y": -0.0,
+    "yaw_deg": -0.0
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 1
+  },
+  {
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 30.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 120.0001
+     },
+     "capture_id": "flash-5-1796549267.133045-d667d3d995b8dfb1",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_02_a0.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 120.0
+     },
+     "requested_pose": {
+      "x": -3.771856427192688e-08,
+      "y": -1.862645149230957e-08,
+      "yaw": 2.094395921247898
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 30.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 150.0001
+     },
+     "capture_id": "flash-6-1796549267.244174-8a2bde147c98f59d",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_02_a1.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 150.0001
+     },
+     "requested_pose": {
+      "x": -3.632158041000366e-08,
+      "y": -2.421438694000244e-08,
+      "yaw": 2.6179948422861212
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 165.0001
+     },
+     "capture_id": "flash-7-1796549267.319171-ef595d74210757bb",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_02_a2.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": 165.0001
+     },
+     "requested_pose": {
+      "x": -3.166496753692627e-08,
+      "y": -2.7939677238464355e-08,
+      "yaw": 2.8797943111609596
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_02_input.jpg",
+   "raw_response": "turn left 45 degrees, turn left 30 degrees, turn left 15 degrees",
+   "start_pose": {
+    "x": -0.0,
+    "y": -0.0,
+    "yaw_deg": 75.0
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 2
+  },
+  {
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": -149.9999
+     },
+     "capture_id": "flash-8-1796549268.319599-3f39f4eecb2d3fb6",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_03_a0.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": -149.9999
+     },
+     "requested_pose": {
+      "x": -2.60770320892334e-08,
+      "y": -3.073364496231079e-08,
+      "yaw": -2.6179927650856376
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": -135.0
+     },
+     "capture_id": "flash-9-1796549268.411770-b0e65a51b0e57b00",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_03_a1.jpg",
+     "planned_pose": {
+      "x": -0.0,
+      "y": -0.0,
+      "yaw_deg": -134.9999
+     },
+     "requested_pose": {
+      "x": -2.2351741790771484e-08,
+      "y": -2.7008354663848877e-08,
+      "yaw": -2.356193525172228
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.176777,
+      "y": -0.176777,
+      "yaw_deg": -135.0
+     },
+     "capture_id": "flash-10-1796549268.534185-db0a8a154974b566",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_03_a2.jpg",
+     "planned_pose": {
+      "x": -0.176777,
+      "y": -0.176777,
+      "yaw_deg": -135.0
+     },
+     "requested_pose": {
+      "x": -0.17677656521123583,
+      "y": -0.17677686449746252,
+      "yaw": -2.3561936542197754
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_03_input.jpg",
+   "raw_response": "turn left 45 degrees, turn left 15 degrees, move forward 25cm",
+   "start_pose": {
+    "x": -0.0,
+    "y": -0.0,
+    "yaw_deg": 165.0001
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 3
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -135.0
+     },
+     "capture_id": "flash-11-1796549269.550255-90d19de561c3ca46",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_04_a0.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -135.0
+     },
+     "requested_pose": {
+      "x": -0.3535531412751103,
+      "y": -0.3535536636628799,
+      "yaw": -2.356193855593578
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -150.0
+     },
+     "capture_id": "flash-12-1796549269.628675-e1790d5312be7453",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_04_a1.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -150.0
+     },
+     "requested_pose": {
+      "x": -0.3535531461238861,
+      "y": -0.3535536527633667,
+      "yaw": -2.617993360208439
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -165.0
+     },
+     "capture_id": "flash-13-1796549269.699585-f9145b1b4f531253",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_04_a2.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -165.0
+     },
+     "requested_pose": {
+      "x": -0.3535531461238861,
+      "y": -0.3535536527633667,
+      "yaw": -2.8797928878000474
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_04_input.jpg",
+   "raw_response": "move forward 25cm, turn right 15 degrees, turn right 15 degrees",
+   "start_pose": {
+    "x": -0.176777,
+    "y": -0.176777,
+    "yaw_deg": -135.0
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 4
+  },
+  {
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -180.0
+     },
+     "capture_id": "flash-14-1796549270.666020-f2c6794f02399ff6",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_05_a0.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": -180.0
+     },
+     "requested_pose": {
+      "x": -0.3535531461238861,
+      "y": -0.3535536527633667,
+      "yaw": -3.14159237894035
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 165.0
+     },
+     "capture_id": "flash-15-1796549270.736600-55e9f0ee31ebcb4c",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_05_a1.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 165.0
+     },
+     "requested_pose": {
+      "x": -0.3535531461238861,
+      "y": -0.3535536527633667,
+      "yaw": 2.879793540458542
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 150.0
+     },
+     "capture_id": "flash-16-1796549270.808277-151b72840c8894ca",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_05_a2.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 150.0
+     },
+     "requested_pose": {
+      "x": -0.3535531461238861,
+      "y": -0.3535536527633667,
+      "yaw": 2.61799423123405
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_05_input.jpg",
+   "raw_response": "turn right 15 degrees, turn right 15 degrees, turn right 15 degrees",
+   "start_pose": {
+    "x": -0.353553,
+    "y": -0.353554,
+    "yaw_deg": -165.0
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 5
+  },
+  {
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 135.0
+     },
+     "capture_id": "flash-17-1796549271.793179-88d649e925233ed2",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_06_a0.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 135.0
+     },
+     "requested_pose": {
+      "x": -0.3535531163215637,
+      "y": -0.3535536527633667,
+      "yaw": 2.356194948532714
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 120.0
+     },
+     "capture_id": "flash-18-1796549271.870507-28b83b30e7810835",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_06_a1.jpg",
+     "planned_pose": {
+      "x": -0.353553,
+      "y": -0.353554,
+      "yaw_deg": 120.0
+     },
+     "requested_pose": {
+      "x": -0.35355308651924133,
+      "y": -0.3535536527633667,
+      "yaw": 2.094395655994793
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.478553,
+      "y": -0.137047,
+      "yaw_deg": 120.0
+     },
+     "capture_id": "flash-19-1796549271.980414-d7b7e87b523bb44a",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_06_a2.jpg",
+     "planned_pose": {
+      "x": -0.478553,
+      "y": -0.137047,
+      "yaw_deg": 120.0
+     },
+     "requested_pose": {
+      "x": -0.4785532406814095,
+      "y": -0.13704739082289952,
+      "yaw": 2.0943958144378962
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_06_input.jpg",
+   "raw_response": "turn right 15 degrees, turn right 15 degrees, move forward 25cm",
+   "start_pose": {
+    "x": -0.353553,
+    "y": -0.353554,
+    "yaw_deg": 150.0
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 6
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.603553,
+      "y": 0.079459,
+      "yaw_deg": 120.0
+     },
+     "capture_id": "flash-20-1796549273.002736-27583c87bc7a058b",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_07_a0.jpg",
+     "planned_pose": {
+      "x": -0.603553,
+      "y": 0.079459,
+      "yaw_deg": 120.0
+     },
+     "requested_pose": {
+      "x": -0.6035534008689019,
+      "y": 0.07945884547676715,
+      "yaw": 2.0943958660570985
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.603553,
+      "y": 0.079459,
+      "yaw_deg": 135.0
+     },
+     "capture_id": "flash-21-1796549273.081686-2eed911950e3c1b6",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_07_a1.jpg",
+     "planned_pose": {
+      "x": -0.603553,
+      "y": 0.079459,
+      "yaw_deg": 135.0
+     },
+     "requested_pose": {
+      "x": -0.6035533547401428,
+      "y": 0.07945884019136429,
+      "yaw": 2.3561953054754596
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.78033,
+      "y": 0.256235,
+      "yaw_deg": 135.0001
+     },
+     "capture_id": "flash-22-1796549273.202646-d5c01e8a6d117ac1",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_07_a2.jpg",
+     "planned_pose": {
+      "x": -0.78033,
+      "y": 0.256235,
+      "yaw_deg": 135.0
+     },
+     "requested_pose": {
+      "x": -0.7803302041491,
+      "y": 0.25623537392496587,
+      "yaw": 2.356195361983659
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_07_input.jpg",
+   "raw_response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+   "start_pose": {
+    "x": -0.478553,
+    "y": -0.137047,
+    "yaw_deg": 120.0
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 7
+  },
+  {
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.78033,
+      "y": 0.256235,
+      "yaw_deg": 120.0001
+     },
+     "capture_id": "flash-23-1796549274.221732-1f074d4a4e80b421",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_08_a0.jpg",
+     "planned_pose": {
+      "x": -0.78033,
+      "y": 0.256235,
+      "yaw_deg": 120.0001
+     },
+     "requested_pose": {
+      "x": -0.7803301811218262,
+      "y": 0.25623536109924316,
+      "yaw": 2.0943960131231556
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.90533,
+      "y": 0.472742,
+      "yaw_deg": 120.0001
+     },
+     "capture_id": "flash-24-1796549274.334970-b5b18a74a0393aed",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_08_a1.jpg",
+     "planned_pose": {
+      "x": -0.90533,
+      "y": 0.472742,
+      "yaw_deg": 120.0001
+     },
+     "requested_pose": {
+      "x": -0.9053304010735636,
+      "y": 0.47274158505600905,
+      "yaw": 2.094396118307052
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.90533,
+      "y": 0.472742,
+      "yaw_deg": 105.0001
+     },
+     "capture_id": "flash-25-1796549274.407148-71778d0d77f18da9",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_08_a2.jpg",
+     "planned_pose": {
+      "x": -0.90533,
+      "y": 0.472742,
+      "yaw_deg": 105.0001
+     },
+     "requested_pose": {
+      "x": -0.9053304195404053,
+      "y": 0.47274157404899597,
+      "yaw": 1.8325969311386379
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_08_input.jpg",
+   "raw_response": "turn right 15 degrees, move forward 25cm, turn right 15 degrees",
+   "start_pose": {
+    "x": -0.78033,
+    "y": 0.256235,
+    "yaw_deg": 135.0001
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 8
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.970036,
+      "y": 0.714223,
+      "yaw_deg": 105.0001
+     },
+     "capture_id": "flash-26-1796549275.507560-e4e5b307eab16360",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_09_a0.jpg",
+     "planned_pose": {
+      "x": -0.970036,
+      "y": 0.714223,
+      "yaw_deg": 105.0001
+     },
+     "requested_pose": {
+      "x": -0.9700355584345408,
+      "y": 0.7142229294383731,
+      "yaw": 1.832597278352149
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.970036,
+      "y": 0.714223,
+      "yaw_deg": 90.0001
+     },
+     "capture_id": "flash-27-1796549275.573687-0030009cade50310",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_09_a1.jpg",
+     "planned_pose": {
+      "x": -0.970036,
+      "y": 0.714223,
+      "yaw_deg": 90.0001
+     },
+     "requested_pose": {
+      "x": -0.9700355529785156,
+      "y": 0.7142229080200195,
+      "yaw": 1.5707981034313878
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.970036,
+      "y": 0.714223,
+      "yaw_deg": 75.0001
+     },
+     "capture_id": "flash-28-1796549275.646943-ee52eaad452da5c7",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_09_a2.jpg",
+     "planned_pose": {
+      "x": -0.970036,
+      "y": 0.714223,
+      "yaw_deg": 75.0001
+     },
+     "requested_pose": {
+      "x": -0.9700355529785156,
+      "y": 0.7142229080200195,
+      "yaw": 1.3089989278164875
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_09_input.jpg",
+   "raw_response": "move forward 25cm, turn right 15 degrees, turn right 15 degrees",
+   "start_pose": {
+    "x": -0.90533,
+    "y": 0.472742,
+    "yaw_deg": 105.0001
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 9
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.905331,
+      "y": 0.955705,
+      "yaw_deg": 75.0002
+     },
+     "capture_id": "flash-29-1796549276.689098-67ce20036ee8d532",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_10_a0.jpg",
+     "planned_pose": {
+      "x": -0.905331,
+      "y": 0.955705,
+      "yaw_deg": 75.0001
+     },
+     "requested_pose": {
+      "x": -0.9053313508096481,
+      "y": 0.9557045144037984,
+      "yaw": 1.3089992543146836
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.905331,
+      "y": 0.955705,
+      "yaw_deg": 60.0002
+     },
+     "capture_id": "flash-30-1796549276.776999-385fe97b2ab85ae2",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_10_a1.jpg",
+     "planned_pose": {
+      "x": -0.905331,
+      "y": 0.955705,
+      "yaw_deg": 60.0002
+     },
+     "requested_pose": {
+      "x": -0.9053313732147217,
+      "y": 0.9557045102119446,
+      "yaw": 1.0472001770779258
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.905331,
+      "y": 0.955705,
+      "yaw_deg": 45.0002
+     },
+     "capture_id": "flash-31-1796549276.857687-88e970795adb2cd1",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_10_a2.jpg",
+     "planned_pose": {
+      "x": -0.905331,
+      "y": 0.955705,
+      "yaw_deg": 45.0002
+     },
+     "requested_pose": {
+      "x": -0.9053314328193665,
+      "y": 0.9557045102119446,
+      "yaw": 0.785400984554399
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_10_input.jpg",
+   "raw_response": "move forward 25cm, turn right 15 degrees, turn right 15 degrees",
+   "start_pose": {
+    "x": -0.970036,
+    "y": 0.714223,
+    "yaw_deg": 75.0001
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 10
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.728555,
+      "y": 1.132482,
+      "yaw_deg": 45.0002
+     },
+     "capture_id": "flash-32-1796549277.916599-6b30aa7791715986",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_11_a0.jpg",
+     "planned_pose": {
+      "x": -0.728555,
+      "y": 1.132482,
+      "yaw_deg": 45.0002
+     },
+     "requested_pose": {
+      "x": -0.7285552769227297,
+      "y": 1.1324817449069358,
+      "yaw": 0.7854012146999758
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.728555,
+      "y": 1.132482,
+      "yaw_deg": 30.0002
+     },
+     "capture_id": "flash-33-1796549278.014374-0f894f12759b75c4",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_11_a1.jpg",
+     "planned_pose": {
+      "x": -0.728555,
+      "y": 1.132482,
+      "yaw_deg": 30.0002
+     },
+     "requested_pose": {
+      "x": -0.7285552620887756,
+      "y": 1.1324816942214966,
+      "yaw": 0.5236021116867731
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.512049,
+      "y": 1.257482,
+      "yaw_deg": 30.0002
+     },
+     "capture_id": "flash-34-1796549278.126122-0c8b5b70003e36a2",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_11_a2.jpg",
+     "planned_pose": {
+      "x": -0.512049,
+      "y": 1.257482,
+      "yaw_deg": 30.0002
+     },
+     "requested_pose": {
+      "x": -0.5120493502919423,
+      "y": 1.2574824548472698,
+      "yaw": 0.5236022887818212
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_11_input.jpg",
+   "raw_response": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+   "start_pose": {
+    "x": -0.905331,
+    "y": 0.955705,
+    "yaw_deg": 45.0002
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 11
+  },
+  {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "executed": [
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.295543,
+      "y": 1.382483,
+      "yaw_deg": 30.0002
+     },
+     "capture_id": "flash-35-1796549279.158409-685e2c754e9a520c",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_12_a0.jpg",
+     "planned_pose": {
+      "x": -0.295543,
+      "y": 1.382483,
+      "yaw_deg": 30.0002
+     },
+     "requested_pose": {
+      "x": -0.29554348965057037,
+      "y": 1.3824832125081667,
+      "yaw": 0.5236024846432724
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 3,
+      "action_type": "right",
+      "magnitude": 15.0,
+      "unit": "deg"
+     },
+     "actual_pose": {
+      "x": -0.295543,
+      "y": 1.382483,
+      "yaw_deg": 15.0002
+     },
+     "capture_id": "flash-36-1796549279.227481-2d6195860a60a77a",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_12_a1.jpg",
+     "planned_pose": {
+      "x": -0.295543,
+      "y": 1.382483,
+      "yaw_deg": 15.0002
+     },
+     "requested_pose": {
+      "x": -0.29554349184036255,
+      "y": 1.3824832439422607,
+      "yaw": 0.261803265985427
+     },
+     "status": "applied"
+    },
+    {
+     "action": {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     "actual_pose": {
+      "x": -0.054062,
+      "y": 1.447189,
+      "yaw_deg": 15.0002
+     },
+     "capture_id": "flash-37-1796549279.319027-0179933cda977847",
+     "collision": false,
+     "collision_reason": null,
+     "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_12_a2.jpg",
+     "planned_pose": {
+      "x": -0.054062,
+      "y": 1.447189,
+      "yaw_deg": 15.0002
+     },
+     "requested_pose": {
+      "x": -0.05406228880673436,
+      "y": 1.4471889514295577,
+      "yaw": 0.26180330616280734
+     },
+     "status": "applied"
+    }
+   ],
+   "input_image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04a_live/run/flash_blue_1/frames/turn_12_input.jpg",
+   "raw_response": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+   "start_pose": {
+    "x": -0.512049,
+    "y": 1.257482,
+    "yaw_deg": 30.0002
+   },
+   "status": "OK",
+   "terminal": false,
+   "turn": 12
+  }
+ ]
+}

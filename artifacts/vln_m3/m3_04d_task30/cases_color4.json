@@ -1,0 +1,83 @@
+{
+ "task": "M3-04D-TASK30-WEIGHT-TEST",
+ "model": "task30_step500",
+ "frozen": {
+  "cases": 4,
+  "request_timeout_s": 120,
+  "deadline_s": 600,
+  "preprocessing": "official client PNG",
+  "prompt": "current DimOS",
+  "images": "saved M3-04B-LIVE RGB; no re-render",
+  "no_automatic_retry": true
+ },
+ "cases": [
+  {
+   "id": "t30_center_blue",
+   "group": "task30_color_probe",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "baseline_case": "d1_v1_low_narrow",
+   "note": "centred blue; base baseline 75 deg"
+  },
+  {
+   "id": "t30_left_blue",
+   "group": "task30_color_probe",
+   "frame_id": "d5_left",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_left.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_left.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "baseline_case": "d5_left",
+   "note": "blue on image left; base baseline 75 deg left"
+  },
+  {
+   "id": "t30_right_blue",
+   "group": "task30_color_probe",
+   "frame_id": "d5_right",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_right.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/d5_right.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": [
+    3.8,
+    0.0
+   ],
+   "target_name": "blue",
+   "baseline_case": "d5_right",
+   "note": "blue on image right; base baseline 75 deg right"
+  },
+  {
+   "id": "t30_left_orange",
+   "group": "task30_color_probe",
+   "frame_id": "v1_low_narrow",
+   "frame_json": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.json",
+   "frame_rgb": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04b_policy_diagnosis/live/frames/v1_low_narrow.rgb",
+   "preprocessing": "official",
+   "prompt": "dimos",
+   "instruction": "Walk to the orange box and stop.",
+   "target": [
+    1.5,
+    0.45
+   ],
+   "target_name": "orange",
+   "baseline_case": "d4_v1_orange",
+   "note": "orange on image left; base baseline 105 deg left"
+  }
+ ]
+}

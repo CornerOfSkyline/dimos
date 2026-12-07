@@ -1,0 +1,58 @@
+{
+  "frozen_at_utc": "2026-10-22T17:36:14.319568+00:00",
+  "adapters": {
+    "camera": {
+      "path": "runs/task08_20261022_01/camera_sft_v2/final_adapter",
+      "sha256": "80cf625b9b5751245bfef938e8df7cc17fe27e47377220823400297a56b04315",
+      "dataset": "runs/task08_20261022_01/camera_dataset_v2",
+      "dataset_sha256": "c7539d3530b27daff39a68584e095c84344cf581764a851511ec9327d3b2aa8e",
+      "attempt": 2,
+      "optimizer_updates": 120,
+      "actual_training_routes": 3,
+      "samples": 45,
+      "no_more_training": true
+    },
+    "dog": {
+      "path": "runs/task08_20261022_01/dog_sft_v2/final_adapter",
+      "sha256": "d39c99a31bb4a81e4eb409a9af78ae0189010795b2cb1ec5e2b9a58eb7db6777",
+      "dataset": "runs/task08_20261022_01/dog_dataset_v2",
+      "dataset_sha256": "8f2453fc9564d3884ec005b4db6a9d1124920c58c96ad0a13d0e863071f4b5d5",
+      "attempt": 2,
+      "optimizer_updates": 120,
+      "actual_training_routes": 3,
+      "samples": 54,
+      "no_more_training": true
+    }
+  },
+  "base": "Arvil/Qwen2.5-VL-3B_rl_r2r_4000@160987313e3e869705f42400d1b8f28177044518",
+  "formal_manifest_sha256": "f3bc751b8447578c93ac4474515d5f2f6c429d4814c63e7f5376071525f8f62f",
+  "training_check_ids": [
+    "kujiale_0038_26_0",
+    "kujiale_0254_19_3",
+    "kujiale_0265_36_4"
+  ],
+  "holdout_ids": [
+    "kujiale_0038_16_1",
+    "kujiale_0254_1_3",
+    "kujiale_0265_20_2"
+  ],
+  "decisions": 120,
+  "environment_steps": 500,
+  "seeds": [
+    20261020,
+    20261021
+  ],
+  "formal_runs": 48,
+  "no_formal_outcomes_seen": true,
+  "selection": "second fixed-step attempt after train-only data focus; no third attempt or holdout checkpoint selection",
+  "job_order": [
+    "camera_sft_20261020",
+    "dog_sft_20261020",
+    "camera_sft_20261021",
+    "dog_sft_20261021",
+    "camera_baseline_20261020",
+    "dog_baseline_20261020",
+    "camera_baseline_20261021",
+    "dog_baseline_20261021"
+  ]
+}

@@ -1,0 +1,31 @@
+loading /home/zjf/models/task30/full_weights.pt 16263425488 bytes
+state keys: 825 reference keys: 825
+missing vs reference: 824 ['model.embed_tokens.weight', 'model.layers.0.input_layernorm.weight', 'model.layers.0.mlp.down_proj.weight', 'model.layers.0.mlp.gate_proj.weight', 'model.layers.0.mlp.up_proj.weight']
+extra vs reference: 824 ['model.language_model.embed_tokens.weight', 'model.language_model.layers.0.input_layernorm.weight', 'model.language_model.layers.0.mlp.down_proj.weight', 'model.language_model.layers.0.mlp.gate_proj.weight', 'model.language_model.layers.0.mlp.up_proj.weight']
+renaming prefixes (('model.language_model.', 'model.'), ('model.visual.', 'visual.'))
+dtypes in source: ['torch.float32']
+{
+ "source": "/home/zjf/models/task30/full_weights.pt",
+ "source_bytes": 16263425488,
+ "source_sha256": "bab2952c18765e2ebdd5514b2ea58dd416b825ae5a9c8273c1d91c65acf87d59",
+ "export_dir": "/home/zjf/models/task30/step_0500_export",
+ "out_dir": "/home/zjf/models/task30/step_0500_hf",
+ "out_model_bytes": 8131668048,
+ "out_model_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+ "tensors": 825,
+ "source_dtypes": [
+  "torch.float32"
+ ],
+ "target_dtype": "bfloat16",
+ "config_files": [
+  "config.json",
+  "preprocessor_config.json",
+  "tokenizer.json",
+  "tokenizer_config.json",
+  "special_tokens_map.json",
+  "added_tokens.json",
+  "vocab.json",
+  "merges.txt",
+  "chat_template.jinja"
+ ]
+}
