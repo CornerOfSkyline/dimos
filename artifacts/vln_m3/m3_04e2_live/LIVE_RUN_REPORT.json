@@ -1,0 +1,67 @@
+{
+ "task": "M3-04E2-LIVE-AGENT-ASSISTED-VLN",
+ "status": "PRECHECK_BLOCKED",
+ "live_started": false,
+ "blockers": [
+  {
+   "id": "B1_AGENT_ENTRY",
+   "detail": "isaac_agent_supervised_vln is not an Agent entry: it composes isaac_activevln_cockpit (IsaacGo2Connection + IsaacActiveVlnSkill + McpServer + cockpit) with the advice-only supervisor skill; Agent.blueprint() is absent. The only Agent-enabled ActiveVLN blueprint is unitree_go2_agentic_activevln, which uses the existing physical active_vln path, not Stage A reference prefix-safe.",
+   "evidence": [
+    "dimos/dimos/robot/unitree/go2/blueprints/agentic/isaac_agent_supervised_vln.py",
+    "dimos/dimos/robot/unitree/go2/blueprints/agentic/isaac_activevln_cockpit.py",
+    "dimos/dimos/robot/unitree/go2/blueprints/agentic/unitree_go2_agentic_activevln.py"
+   ]
+  },
+  {
+   "id": "B2_PREFIX_SAFE_LIVE_WIRING",
+   "detail": "PrefixSafeReferenceExecutor is only imported by tests; the live IsaacActiveVlnSkill constructs IsaacSingleAxisExecutor/PolicyActionExecutor/IsaacActiveVlnLoop (Native/physical path). SupervisedVlnSession is an offline protocol driver with fake fixtures; no DimOS Skill/Blueprint wires the reference service, task30 model and prefix-safe executor into an Agent loop.",
+   "evidence": [
+    "dimos/dimos/navigation/experimental/active_vln/isaac_active_vln_skill.py:295-304",
+    "dimos/dimos/navigation/experimental/active_vln/prefix_safe_execution.py",
+    "dimos/dimos/navigation/experimental/active_vln/supervised_vln_session.py"
+   ]
+  },
+  {
+   "id": "B3_AGENT_LLM_HARD_BUDGET",
+   "detail": "An independent Agent LLM endpoint is reachable via the local gateway, but no explicit Agent LLM request budget or hard-cap proxy is configured. One provider preflight chat request (max_tokens=1) was made; it is counted. The task forbids starting live without a hard cap; no live Agent was started.",
+   "evidence": [
+    "MODEL_REQUEST_TRACE.json",
+    "RESOURCE_USAGE.json"
+   ]
+  }
+ ],
+ "preflight_checks": {
+  "model_file_present": true,
+  "model_converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+  "model_source_sha256": "bab2952c18765e2ebdd5514b2ea58dd416b825ae5a9c8273c1d91c65acf87d59",
+  "scene_present": true,
+  "gpu0_used_mib": 6234,
+  "gpu0_total_mib": 49140,
+  "port_8004_free": true,
+  "port_8003_unchanged": true,
+  "cockpit_unchanged": true,
+  "task30_requests": 0,
+  "vllm_launches": 0,
+  "isaac_gpu_runs": 0,
+  "agent_provider_preflight_requests": 1,
+  "agent_live_requests": 0,
+  "agent_tool_calls": 0,
+  "episode_started": false
+ },
+ "tests": {
+  "m3_04e2": "18 passed",
+  "activevln_regression": "114 passed",
+  "runtime_isaac_regression": "93 passed"
+ },
+ "declarations": {
+  "Real Robot Connection": "NOT_PERFORMED",
+  "Real Robot Motion": "NOT_PERFORMED",
+  "Model Training": "NOT_PERFORMED",
+  "PPO Modification": "NOT_PERFORMED",
+  "Existing 8003 Service": "UNCHANGED",
+  "Default Policy Path": "UNCHANGED",
+  "V2": "OFF",
+  "PR Merge": "NOT_AUTHORIZED"
+ },
+ "summary": "PRECHECK_BLOCKED before any live Agent/ActiveVLN/Isaac/task30 request. No episode was started and no success metric is claimed."
+}
