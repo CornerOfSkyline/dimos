@@ -66,7 +66,17 @@ def normalize_keys(state: dict[str, torch.Tensor],
     print("extra vs reference:", len(extra), extra[:5])
     if not missing and not extra:
         return state
-    for prefix in ("module.", "_orig_mod.", "model."):
+    # transformers 5.x stores the language model under
+    # ``model.language_model.``; the exported index uses ``model.``.
+    for old, new in (("model.language_model.", "model."),
+                     ("language_model.", "model.")):
+        renamed = {old.replace(old, new) if k.startswith(old) else k: v
+                   for k, v in state.items()}
+        if set(renamed) == set(reference):
+            print(f"renaming prefix {old!r} -> {new!r} for "
+                  f"{sum(1 for k in state if k.startswith(old))} keys")
+            return renamed
+    for prefix in ("module.", "_orig_mod."):
         stripped = {k[len(prefix):]: v for k, v in state.items()
                     if k.startswith(prefix)}
         if stripped and not (set(reference) - set(stripped)):
