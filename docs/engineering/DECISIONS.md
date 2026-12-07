@@ -103,3 +103,52 @@ artifact docs).
   templates land ready-to-use, status flows recorded in PROJECT_STATE.md.
 - **Status**: ACCEPTED (as an environment fact + workaround); user action
   requested (enable Issues in repo settings).
+
+## DEC-010 — agent prompts must be medium-aware, not per-script patches
+
+- **Background**: the default `SYSTEM_PROMPT` tells the model "users hear you
+  through speakers... use `speak` to communicate". On any stack without
+  TTS (every cockpit session on this box) qwen3-vl then puts all tokens in
+  thinking and answers with empty content — the cockpit shows nothing
+  (observed 2026-12-01 on the habitat stack; reproduced directly against the
+  model API). Every working launch script today patches the prompt
+  text-first by hand; a newly composed stack silently inherits the broken
+  default.
+- **Chosen**: treat the prompt as part of the blueprint chain's contract:
+  a cockpit-composed stack carries a text-first prompt (chat panel medium)
+  automatically; a TTS-configured stack may carry the speaker prompt. The
+  ack-turn suppression rule ("reply Observing until the artefact lands")
+  rides the same default. Implementation is a proposed M2-04 item.
+- **Alternatives**: keep per-script overrides (rejected — the habitat stack
+  already demonstrated the failure mode); auto-detect TTS presence
+  (possible refinement, still needs the text-first default for chat).
+- **Basis**: LIVE-DEMO-20261201 §1.4, §3 (defect 2 in the integration list).
+- **Impact**: agent behavior in chat-only mediums; no runtime/skill changes.
+- **Status**: PROPOSED (this is a direction the plan now carries; the
+  implementation task requires the normal issue flow).
+
+## DEC-011 — Habitat is the VLN policy bench; bench wiring stays outside dimos until promoted
+
+- **Background**: the 2026-12-01 control experiment (identical policy,
+  identical serving endpoint, photorealistic HM3D scene instead of MuJoCo)
+  showed the MuJoCo motion pathology (circling, stalls) is a domain gap:
+  the same policy walked a purposeful 6.57 m corridor on HM3D. Semantic
+  arrival still failed in both domains, separating the two layers cleanly
+  (PROJECT_STATE issue #2).
+- **Chosen**: (a) VLN policy evaluation and future semantic-closure work run
+  on Habitat (photorealistic, the R2R training domain); MuJoCo office is a
+  stress domain. (b) The working bench exists today as one-off wiring in
+  `habitat_vln_test/` (bridges + blueprints + sitecustomize injection +
+  conda habitat-sim 0.3.1 + HM3D data) — deliberately outside the dimos
+  package until an official task promotes it (blueprint with the
+  Odometry→PoseStamped bridge, ObserveSkill, click-z fix, embodiment
+  pricing revisit).
+- **Alternatives**: keep evaluating policies on MuJoCo only (rejected —
+  domain gap confounds every policy-level conclusion); promote the bench
+  wiring immediately by hand (rejected — collaboration protocol: changes
+  land through the issue/PR flow with review).
+- **Basis**: `artifacts/vln_m2_02/live_demo_20261201/`,
+  `artifacts/vln_m2_02/habitat_vln_20261201/`, LIVE-DEMO-20261201 §2–§3.
+- **Impact**: where VLN policy work happens; no dimos runtime changes yet.
+- **Status**: PROPOSED (bench selection is a working agreement; promotion
+  to in-tree blueprints requires the normal task flow).

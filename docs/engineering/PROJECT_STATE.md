@@ -60,6 +60,69 @@ see **`docs/engineering/VLN_STATE_REVIEW.md`** (Issue #4).
    situation documented).
 2. Semantic goal confirmation unverified (the served ActiveVLN policy is not a
    VQA model).
+   CONFIRMED BY LIVE EVIDENCE (2026-12-01, cockpit session, run
+   `20261201-123925-c984`): instruction "walk to the right front chair and
+   stop behind it" (中文指令由 agent 译英后传入). 15 policy turns, motion
+   chain itself healthy (every action physically executed; two actions hit
+   obstacles and aborted at the 30 s timeout: `move did not complete: turn
+   right -30` @12:42:18, `move forward 25` @12:42:54). Measured: net rotation
+   ~480° right (~1.3 full circles, only one 45° left), commanded forward
+   total 350 cm, actual path 2.76 m, NET DISPLACEMENT ONLY 0.80 m (29%
+   efficiency) — the robot circled in place. The policy self-issued `stop`
+   at turn 15 (POLICY_STOP) at position (−1.32, 1.80) heading −0.39 rad,
+   i.e. it believed it had arrived; whether it actually stood behind any
+   chair is unverifiable BY DESIGN because nothing closes the loop. Root
+   causes: (a) domain gap — the R2R-RL policy was trained on photorealistic
+   Matterport scans, the MuJoCo office is low-texture synthetic rendering,
+   and small-steps + continuous right-scanning is its lost-search behavior
+   in unfamiliar visuals; (b) egocentric relative directions ("right front
+   chair") are outside the R2R instruction distribution (route descriptions,
+   not robot-relative bearings) — turns 1–2 immediately rotated +150°
+   right, consistent with a literal take on "right front". SECOND RUN, SAME
+   SESSION ("walk past the humman, stop at the desk", 24 turns, POLICY_STOP
+   @12:51:07): motion LOOKED healthy — net displacement 2.39 m, serpentine
+   left-turn corrections turns 11–23 — and was initially mis-assessed as
+   "real navigation" from the motion shape alone. Ground truth via MuJoCo
+   scene load (geom world coords): the robot ended at (0.40, 0.01), 0.32 m
+   from the BLACK SwivlChair, 1.26 m from BigWhiteTable, and **6.16 m from
+   the woodenDesk (the scene's only "desk")** — it stopped beside a chair
+   in the open area, NOT at any desk. This second sample is the stronger
+   evidence: even a plausible-looking trajectory with a POLICY_STOP proves
+   nothing about semantic arrival, and motion-shape analysis (including
+   the engineer's own first-pass read) can be fooled. Hypothesis (b) is
+   hereby REVISED: both robot-relative ("right front chair") AND
+   route-style ("walk past X, stop at the desk") phrasings produced wrong
+   endpoints — no instruction phrasing is verified to reach the named
+   object in this domain. Baseline failure samples for any future
+   semantic verification loop (e.g. policy stop → observe + VLM arrival
+   check → re-issue if not at goal). Durable evidence:
+   `artifacts/vln_m2_02/live_demo_20261201/` (raw turn logs + summary
+   JSON + scene ground-truth object coordinates).
+   DOMAIN-GAP CONTROL EXPERIMENT (2026-12-01, same policy/vllm endpoint,
+   same day): ran the identical ActiveVLN stack on Habitat + HM3D
+   00861-GLAQ4DNUx5U (photorealistic — the R2R TRAINING domain) via a
+   one-off habitat-vln blueprint (Odometry→PoseStamped bridge,
+   NoOpNavigation spec provider, tele_cmd_vel→cmd_vel remap; not part of
+   the dimos package — see artifacts for the wiring files). Instruction
+   "walk to the chair and stop", 12 turns, POLICY_STOP. MOTION
+   QUALITATIVELY AND DECISIVELY DIFFERENT: forward progress from turn 1
+   (25/50/75 cm steps with 15° corrections), zero rotation-only scanning
+   turns, zero stalls/timeouts, straight 6.57 m corridor transit — the
+   MuJoCo motion pathology (circling, obstacle stalls, search behavior)
+   is hereby CONFIRMED to be the domain gap, not a policy or stack
+   defect. HOWEVER semantic arrival STILL failed: the endpoint render
+   shows a long corridor with NO chair (the scene's basis glb carries no
+   semantic annotations, so ground-truth object lookup was not possible;
+   endpoint assessed by rendered view). Two-layer separation now
+   established: (1) DOMAIN GAP drives the motion pathology — fixed by
+   running on photorealistic scenes (Habitat is the correct bench for
+   VLN policy work; MuJoCo office is a stress domain); (2) SEMANTIC
+   CLOSURE is a policy-level defect INDEPENDENT of domain — POLICY_STOP
+   is semantically untrustworthy in BOTH domains, so the observe+VLM
+   arrival-verification loop (issue above) remains the needed fix in
+   both. Durable evidence:
+   `artifacts/vln_m2_02/habitat_vln_20261201/` (start/endpoint renders,
+   12-turn action log, setup-reproducible summary JSON).
 3. Task-level authorization design is DESIGN-ONLY (no cross-turn autonomous
    motion enabled anywhere).
 4. LCM environmental test failures (`dimos/core/` suite) — sandbox lacks UDP
@@ -71,6 +134,30 @@ see **`docs/engineering/VLN_STATE_REVIEW.md`** (Issue #4).
 7. Current-baseline test evidence: focused VLN unit tests 109 passed; collaboration
    suite 126 passed (see `docs/engineering/VLN_STATE_REVIEW.md` §7). Live sim,
    LCM suite and Windows remain NOT_RUN for this read-only review.
+8. `TOOL_RESULT_STALE_AFTER_S` (dimos/agents/mcp/constants.py) is a hardcoded
+   15 s constant with no configuration entry. With a slow remote brain
+   (qwen3-vl:32b over LAN, 15–40 s turn cycles) every observe image queued
+   behind its own reply turn exceeds the threshold and is dropped for the
+   LLM (observed 2026-12-01: ages 38.1 s and 15.4 s, both dropped). The
+   primary call-liveness gate is unaffected. WORKAROUND (uncommitted
+   workspace patch, 2026-12-01): raised to 120.0 in the live stack.
+   ENGINEERING FIX NEEDED: make the threshold configurable (CLI/env) and
+   re-derive the regression tests from the configured value instead of the
+   imported constant.
+9. Observe ack-turn narration: observe is an instant-ack + async-artefact
+   skill, so an ack-text reply turn precedes the image turn. The 32b brain
+   narrates speculative observations on the ack turn (a second, genuine
+   reply follows when the image lands), producing duplicate-looking double
+   answers in the cockpit chat (observed 2026-12-01: ack turn
+   "I see the current environment through the camera..." + image turn
+   "office room with desks, red chairs..."). WORKAROUND (uncommitted
+   launch-script prompt edit, 2026-12-01): run_go2_activevln.sh prompt now
+   instructs the model to reply "Observing" only on ack turns.
+   ENGINEERING FIX NEEDED: handle ack-text turns structurally — either mark
+   ack tool results so the agent loop suppresses the ack-turn model call, or
+   teach the ack-message template to be tool-call-only without narrating.
+   Prompt-only suppression is model-dependent and does not scale to other
+   brains.
 
 ## Live-task status
 
