@@ -19,8 +19,8 @@ from pathlib import Path
 import re
 import time
 
-from PIL import Image
 from openai import OpenAI
+from PIL import Image
 
 SYSTEM = (
     "You are a helpful assistant. "
