@@ -70,7 +70,7 @@ def normalize_keys(state: dict[str, torch.Tensor],
     # ``model.language_model.``; the exported index uses ``model.``.
     for old, new in (("model.language_model.", "model."),
                      ("language_model.", "model.")):
-        renamed = {old.replace(old, new) if k.startswith(old) else k: v
+        renamed = {new + k[len(old):] if k.startswith(old) else k: v
                    for k, v in state.items()}
         if set(renamed) == set(reference):
             print(f"renaming prefix {old!r} -> {new!r} for "
