@@ -138,10 +138,12 @@
   "FULL_NAVIGATION": "NOT_RUN",
   "VLNVERSE_SCENE_FORWARD_ACTION": "PRESENT_2_OF_2",
   "VLNVERSE_SCENE_MATCH_FIRST_TWO": "TRUE",
-  "FULL_CLOSED_LOOP": "STORED_TASK30_EVAL_SR_0.6924"
+  "FULL_CLOSED_LOOP": "STORED_TASK30_EVAL_SR_0.6924",
+  "DIMOS_ISAAC_VLNVERSE_SCENE": "RENDERED_AND_TESTED",
+  "DIMOS_ISAAC_GREEDY_MATCH_STORED": "TRUE"
  },
  "budget": {
-  "model_requests": 10,
+  "model_requests": 12,
   "failures": 0,
   "retries": 0,
   "gpu_instances": 1,
@@ -155,7 +157,10 @@
   "artifacts/vln_m3/m3_04d_task30/task30_02_results.json",
   "artifacts/vln_m3/m3_04d_task30/reference/",
   "artifacts/vln_m3/m3_04d_task30/model_manifest/",
-  "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/"
+  "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/",
+  "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/renders/",
+  "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/runs_dim_isaac_greedy/",
+  "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/runs_dim_isaac_02/"
  ],
  "constraints": {
   "full_navigation": false,
@@ -182,5 +187,38 @@
   "first_two_actions_match_stored": true,
   "model_requests": 2,
   "caveat": "scene-level preflight initial-view probe; not a closed-loop rerun; route 24_0 itself ended at NE 6.97, while stored task30 SR is 0.6924"
+ },
+ "dimos_isaac_vlnverse_scene": {
+  "scene": "kujiale_0047",
+  "scene_usd": "start_result_navigation.usd",
+  "route": "fine__kujiale_0047_24_0",
+  "render": "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/renders/compose_hdr.png",
+  "render_meta": "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/renders/compose_hdr.json",
+  "camera": {
+   "width": 256,
+   "height": 256,
+   "focal_mm": 18,
+   "aperture_mm": 36,
+   "hfov_deg": 90,
+   "height_m": 1.25
+  },
+  "start_position": [
+   0.4786391573556119,
+   1.0675879109299586,
+   0.0
+  ],
+  "start_quat_wxyz": [
+   0.038942512943110116,
+   0.0,
+   0.0,
+   0.9992414526457936
+  ],
+  "stored_first_response": "move forward 25cm, turn left 15 degrees, move forward 75cm",
+  "new_greedy_response": "move forward 25cm, turn left 15 degrees, move forward 75cm",
+  "new_02_response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+  "greedy_exact_match": true,
+  "model_requests": 2,
+  "scene_assets_outside_repo": true,
+  "note": "local Isaac 5.1 render matches the preflight geometry/pose; lighting differs slightly"
  }
 }

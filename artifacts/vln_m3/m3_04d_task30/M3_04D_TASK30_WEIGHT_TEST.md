@@ -79,6 +79,42 @@ forward in every color case.
   navigation metrics SR 1.0), and the full stored task30 evaluation is
   **SR 0.6924 / SPL 0.5956 / nDTW 0.7339 / NE 2.664**.
 
+
+## DimOS + Isaac Sim VLNVerse kujiale scene test (requested)
+
+The kujiale_0047 scene was loaded locally in the DimOS Isaac Sim 5.1
+environment from `start_result_navigation.usd` (scene package 368 MB plus
+the 25 MB HDR environment).  A 256×256 / HFOV 90 camera was placed at the
+route-start camera pose:
+
+- start base position `(0.478639, 1.067588, 0.0)`, base quat wxyz
+  `(0.038943, 0, 0, 0.999241)` (route fine__kujiale_0047_24_0);
+- camera local translate `(0, 0, 1.25)`, local quat wxyz
+  `(0.5, 0.5, -0.5, -0.5)`;
+- focal 18 mm, horizontal aperture 36 mm (HFOV 90°), clipping 0.05–1000.
+
+The rendered view matches the VLNVerse preflight image (same doorway,
+living/dining area, sofa and table geometry); the local render is slightly
+brighter because it is a fresh Isaac 5.1 render with the provided HDR, not
+the exact evaluator lighting.
+
+Model results on this locally rendered scene image with the route
+instruction:
+
+| Sampling | New weights response | Stored route 24_0 first response |
+|---|---|---|
+| greedy 0.0/1.0 | **`move forward 25cm, turn left 15 degrees, move forward 75cm`** | `move forward 25cm, turn left 15 degrees, move forward 75cm` |
+| 0.2/0.8 | `move forward 25cm, turn left 15 degrees, move forward 25cm` | — |
+
+The greedy response is **byte-identical to the stored route-first
+action**; both sampling profiles choose forward+left (three actions, no
+STOP).  This is the requested DimOS+Isaac VLNVerse-scene test; the color
+target frames are no longer used as the primary evaluation.  The full
+stored task30 closed-loop evaluation remains the authoritative navigation
+result (SR 0.6924; sample route 6_1 success), while route 24_0 itself
+ended at NE 6.97.
+
+
 ## Interpretation
 
 - The RL task30 weights clearly change the action prior at the action-type
@@ -99,8 +135,9 @@ forward in every color case.
 
 ## Budget
 
-- 10 single-turn requests (8 color + 2 VLNVerse scene), 0 failures, 0
-  retries, 0 timeouts.
+- 12 single-turn requests (8 earlier color probes + 2 preflight-scene +
+  2 locally rendered DimOS/Isaac scene), 0 failures, 0 retries, 0
+  timeouts.
 - 1 independent vLLM instance on GPU0:8004, stopped after the test.
 - No changes to existing services.
 
