@@ -5,6 +5,8 @@ set -euo pipefail
 MODEL="${MODEL:-/home/zjf/models/task30/step_0500_hf}"
 PORT="${PORT:-8004}"
 export CUDA_VISIBLE_DEVICES=0
+export VLLM_USE_FLASHINFER_SAMPLER=0
+export CUDA_HOME=/home/zjf/workspace/dimos_ws/activevln-serve/lib/python3.12/site-packages/nvidia/cu13
 exec /home/zjf/workspace/dimos_ws/activevln-serve/bin/python \
   -m vllm.entrypoints.openai.api_server \
   --model "$MODEL" \
