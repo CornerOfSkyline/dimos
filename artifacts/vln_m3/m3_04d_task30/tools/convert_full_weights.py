@@ -13,11 +13,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import shutil
 from pathlib import Path
+import shutil
 
-import torch
 from safetensors.torch import save_file
+import torch
 
 CONFIG_FILES = (
     "config.json",
