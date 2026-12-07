@@ -1,0 +1,373 @@
+{
+ "task": "M3-04B-LIVE",
+ "model_identity": [
+  {
+   "id": "task30_step500",
+   "created": 1796619490,
+   "object": "model",
+   "owned_by": "vllm",
+   "root": "/home/zjf/models/task30/step_0500_hf",
+   "parent": null,
+   "max_model_len": 32768,
+   "permission": [
+    {
+     "id": "modelperm-83b72d707554bd32",
+     "object": "model_permission",
+     "created": 1796619490,
+     "allow_create_engine": false,
+     "allow_sampling": true,
+     "allow_logprobs": true,
+     "allow_search_indices": false,
+     "allow_view": true,
+     "allow_fine_tuning": false,
+     "organization": "*",
+     "group": null,
+     "is_blocking": false
+    }
+   ]
+  }
+ ],
+ "base_url": "http://127.0.0.1:8004/v1",
+ "model": "task30_step500",
+ "started_wall_s": 1796619489.9344366,
+ "finished_wall_s": 1796619493.798664,
+ "elapsed_s": 3.8642284870147705,
+ "deadline_s": 600.0,
+ "deadline_hit": false,
+ "max_requests": 4,
+ "requests_sent": 4,
+ "results": [
+  {
+   "id": "t30_center_blue",
+   "status": "OK",
+   "error": null,
+   "sent": true,
+   "group": "task30_color_probe",
+   "frame": "v1_low_narrow",
+   "request_sha256": "fffdbaefe51a7f232de7805845c2a0e77de7578f007ba481e560523f514019ad",
+   "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "strict_parse_error": null,
+   "strict_terminal": false,
+   "official_actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "used_parser": "strict",
+   "evaluation": {
+    "strict_parse_ok": true,
+    "actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 25.0,
+    "net_rotation_deg": 60.0,
+    "cumulative_abs_rotation_deg": 60.0,
+    "target_bearing_before_deg": 2.588440008899973e-09,
+    "target_distance_before_m": 3.8000000111758707,
+    "ideal_final_pose": {
+     "x": 0.25,
+     "y": -0.0,
+     "yaw_deg": 60.0
+    },
+    "target_bearing_after_ideal_deg": -59.99999999722929,
+    "target_distance_after_ideal_m": 3.5500000111758707,
+    "distance_delta_m": 0.25,
+    "overshoot": true,
+    "compile_error": null,
+    "raw_response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees"
+   },
+   "latency_s": 0.7190954685211182,
+   "sent_index": 1
+  },
+  {
+   "id": "t30_left_blue",
+   "status": "OK",
+   "error": null,
+   "sent": true,
+   "group": "task30_color_probe",
+   "frame": "d5_left",
+   "request_sha256": "a9239eb570269a15b25285cbf6c77fb2b9834e4f6c9d6726be5290d1dff743f0",
+   "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "strict_parse_error": null,
+   "strict_terminal": false,
+   "official_actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "used_parser": "strict",
+   "evaluation": {
+    "strict_parse_ok": true,
+    "actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 25.0,
+    "net_rotation_deg": 60.0,
+    "cumulative_abs_rotation_deg": 60.0,
+    "target_bearing_before_deg": 20.00000652687124,
+    "target_distance_before_m": 3.8000000111758707,
+    "ideal_final_pose": {
+     "x": 0.234923,
+     "y": -0.085505,
+     "yaw_deg": 40.0
+    },
+    "target_bearing_after_ideal_deg": -38.626070736820814,
+    "target_distance_after_ideal_m": 3.566102098120446,
+    "distance_delta_m": 0.23389791305542484,
+    "overshoot": true,
+    "compile_error": null,
+    "raw_response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees"
+   },
+   "latency_s": 0.8648545742034912,
+   "sent_index": 2
+  },
+  {
+   "id": "t30_right_blue",
+   "status": "OK",
+   "error": null,
+   "sent": true,
+   "group": "task30_color_probe",
+   "frame": "d5_right",
+   "request_sha256": "8a399ed4a764fe9625d8209d03a1fbfcb85a6b37804dcfa65b931b9791eaef77",
+   "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "strict_parse_error": null,
+   "strict_terminal": false,
+   "official_actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "used_parser": "strict",
+   "evaluation": {
+    "strict_parse_ok": true,
+    "actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 25.0,
+    "net_rotation_deg": 60.0,
+    "cumulative_abs_rotation_deg": 60.0,
+    "target_bearing_before_deg": -20.000003636350712,
+    "target_distance_before_m": 3.8000000111758707,
+    "ideal_final_pose": {
+     "x": 0.234923,
+     "y": 0.085505,
+     "yaw_deg": 80.0
+    },
+    "target_bearing_after_ideal_deg": -81.3739261839571,
+    "target_distance_after_ideal_m": 3.566102093523863,
+    "distance_delta_m": 0.23389791765200751,
+    "overshoot": false,
+    "compile_error": null,
+    "raw_response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees"
+   },
+   "latency_s": 0.922957181930542,
+   "sent_index": 3
+  },
+  {
+   "id": "t30_left_orange",
+   "status": "OK",
+   "error": null,
+   "sent": true,
+   "group": "task30_color_probe",
+   "frame": "v1_low_narrow",
+   "request_sha256": "f12bb6dba5d68fb22cb76e7e76e7fc14cde2414ece585990b358e3695703d329",
+   "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+   "finish_reason": "stop",
+   "strict_parse_error": null,
+   "strict_terminal": false,
+   "official_actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 45.0,
+     "unit": "deg"
+    },
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    }
+   ],
+   "used_parser": "strict",
+   "evaluation": {
+    "strict_parse_ok": true,
+    "actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 45.0,
+      "unit": "deg"
+     },
+     {
+      "action_id": 2,
+      "action_type": "left",
+      "magnitude": 15.0,
+      "unit": "deg"
+     }
+    ],
+    "first_action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "action_count": 3,
+    "stop_emitted": false,
+    "forward_distance_cm": 25.0,
+    "net_rotation_deg": 60.0,
+    "cumulative_abs_rotation_deg": 60.0,
+    "target_bearing_before_deg": 16.69924411911232,
+    "target_distance_before_m": 1.5660459870414427,
+    "ideal_final_pose": {
+     "x": 0.25,
+     "y": -0.0,
+     "yaw_deg": 60.0
+    },
+    "target_bearing_after_ideal_deg": -40.201123805660146,
+    "target_distance_after_ideal_m": 1.3285330360780534,
+    "distance_delta_m": 0.2375129509633893,
+    "overshoot": true,
+    "compile_error": null,
+    "raw_response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees"
+   },
+   "latency_s": 0.8717954158782959,
+   "sent_index": 4
+  }
+ ]
+}

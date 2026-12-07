@@ -1,0 +1,127 @@
+{
+ "task": "M3-04D-TASK30-WEIGHT-TEST",
+ "label": "task30_step500_greedy",
+ "requests_sent": 4,
+ "elapsed_s": 3.86686635017395,
+ "rows": [
+  {
+   "case": "t30_center_blue",
+   "frame": "v1_low_narrow",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "baseline_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "task30_response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+   "same_raw_as_baseline": false,
+   "task30_action_count": 3,
+   "task30_first_action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "task30_net_rotation_deg": 60.0,
+   "task30_forward_cm": 25.0,
+   "task30_stop": false,
+   "task30_overshoot": true,
+   "baseline_net_rotation_deg": 75.0,
+   "request_sha256": "19fdcbb50733f663ea5cde191092de6b94799c27e18f98c51810c3cd5000d762",
+   "status": "OK",
+   "error": null
+  },
+  {
+   "case": "t30_left_blue",
+   "frame": "d5_left",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "baseline_response": "turn left 45 degrees, turn left 15 degrees, turn left 15 degrees",
+   "task30_response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+   "same_raw_as_baseline": false,
+   "task30_action_count": 3,
+   "task30_first_action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "task30_net_rotation_deg": 15.0,
+   "task30_forward_cm": 50.0,
+   "task30_stop": false,
+   "task30_overshoot": false,
+   "baseline_net_rotation_deg": 75.0,
+   "request_sha256": "f74dc80cbc0caa9808dc7453ca5d84b419037351983f27f25c8fae296172f37a",
+   "status": "OK",
+   "error": null
+  },
+  {
+   "case": "t30_right_blue",
+   "frame": "d5_right",
+   "instruction": "Walk to the blue marker and stop.",
+   "target": "blue",
+   "baseline_response": "turn right 45 degrees, turn right 15 degrees, turn right 15 degrees",
+   "task30_response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+   "same_raw_as_baseline": false,
+   "task30_action_count": 3,
+   "task30_first_action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "task30_net_rotation_deg": 60.0,
+   "task30_forward_cm": 25.0,
+   "task30_stop": false,
+   "task30_overshoot": false,
+   "baseline_net_rotation_deg": -75.0,
+   "request_sha256": "d714769b0a1c2474efeaaf4ec194079f65089c3389d225207d0eb9a7d2456323",
+   "status": "OK",
+   "error": null
+  },
+  {
+   "case": "t30_left_orange",
+   "frame": "v1_low_narrow",
+   "instruction": "Walk to the orange box and stop.",
+   "target": "orange",
+   "baseline_response": "turn left 45 degrees, turn left 45 degrees, turn left 15 degrees",
+   "task30_response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+   "same_raw_as_baseline": false,
+   "task30_action_count": 3,
+   "task30_first_action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "task30_net_rotation_deg": 60.0,
+   "task30_forward_cm": 25.0,
+   "task30_stop": false,
+   "task30_overshoot": true,
+   "baseline_net_rotation_deg": 105.0,
+   "request_sha256": "58d7e8595b0b5e947476ac1e2e57e810a72224724321b5555f3ffaa2adaed558",
+   "status": "OK",
+   "error": null
+  }
+ ],
+ "aggregate": {
+  "cases": 4,
+  "forward_responses": 4,
+  "stop_responses": 0,
+  "pure_turn_responses": 0,
+  "identical_to_baseline": 0,
+  "net_rotation_changed": 4
+ },
+ "stored_task30_eval": {
+  "source": "runs/task30/evaluations/step_0500 (read-only)",
+  "step": 500,
+  "SR": 0.6924186203406983,
+  "SPL": 0.5956187364191587,
+  "nDTW": 0.7339073098694169,
+  "NE": 2.664453361078917,
+  "sample_episode": "fine__kujiale_0047_6_1",
+  "sample_turns": 8,
+  "sample_first_response": "move forward 75cm, move forward 25cm, turn right 15 degrees",
+  "sample_last_response": "turn left 15 degrees, move forward 25cm, stop",
+  "sample_last_end_reason": "successfully reached the goal.",
+  "sample_last_success": true,
+  "note": "the stored evaluation is the training run's own evaluation of step500; it is not re-run by this test"
+ }
+}
