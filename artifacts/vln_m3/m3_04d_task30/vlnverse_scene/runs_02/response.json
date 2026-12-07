@@ -1,0 +1,54 @@
+{
+ "status": "OK",
+ "error": null,
+ "response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 21,
+  "prompt_tokens": 335,
+  "total_tokens": 356,
+  "completion_tokens_details": null,
+  "prompt_tokens_details": null
+ },
+ "actions": [
+  {
+   "type": "forward",
+   "magnitude": 25,
+   "unit": "cm"
+  },
+  {
+   "type": "left",
+   "magnitude": 15,
+   "unit": "deg"
+  },
+  {
+   "type": "forward",
+   "magnitude": 25,
+   "unit": "cm"
+  }
+ ],
+ "action_count": 3,
+ "first_action": {
+  "type": "forward",
+  "magnitude": 25,
+  "unit": "cm"
+ },
+ "latency_s": 1.19230318069458,
+ "meta": {
+  "image": "/home/zjf/workspace/dimos_ws-m3-02de/artifacts/vln_m3/m3_04d_task30/vlnverse_scene/preflight_kujiale_0047.png",
+  "image_size_wh": [
+   256,
+   256
+  ],
+  "image_sha256": "f4ff3763239e2416a301629b5016576e30137431d3fd055bc3503385dd7d2572",
+  "instruction": "Walk forward into the open living and dining area, passing the sofa on your left and the dining table with chairs on your right. Continue straight, passing a storage cabinet on your right, then turn right to enter a bedroom. Walk straight towards the window, with the bed on your left, and stop in front of the nightstand.",
+  "tag": "02",
+  "sampling": {
+   "temperature": 0.2,
+   "top_p": 0.8,
+   "max_tokens": 512,
+   "seed": null
+  },
+  "request_sha256": "617449f50adefcf90978806de579f480e05a93838c56c3aee14dabcd713e79ae"
+ }
+}

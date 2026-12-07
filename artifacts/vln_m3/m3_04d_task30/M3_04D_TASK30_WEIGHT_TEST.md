@@ -53,6 +53,32 @@ Aggregate: **8/8 responses contain forward motion; 0/8 are pure turns;
 The base produced 0/12 forward in M3-04B-LIVE; the new weights produce
 forward in every color case.
 
+
+## VLNVerse kujiale scene probe (real indoor)
+
+- Image: `runs/task30/sim/eval/slot06/preflight_kujiale_0047.png`,
+  256×256, captured 2026-12-06 08:51:43 inside the evaluation window of
+  route `fine__kujiale_0047_24_0` (08:50:04–08:53:23).
+- Instruction (route 24_0): “Walk forward into the open living and dining
+  area, passing the sofa on your left and the dining table with chairs on
+  your right. Continue straight, passing a storage cabinet on your right,
+  then turn right to enter a bedroom. Walk straight towards the window,
+  with the bed on your left, and stop in front of the nightstand.”
+- Stored route 24_0 first response: `move forward 25cm, turn left 15
+  degrees, move forward 75cm`.
+- New weights, greedy (0.0/1.0) and 0.2/0.8, both returned:
+  **`move forward 25cm, turn left 15 degrees, move forward 25cm`**.
+  The first two actions match the stored trace exactly; the third forward
+  magnitude is 25 cm vs 75 cm. This is a real VLNVerse kujiale indoor
+  image and the new weights selected forward + left, unlike the
+  cross-domain color frames.
+- Caveat: the preflight image is treated as a scene-level initial-view
+  probe, not a guaranteed exact route-start frame, and this is not a
+  closed-loop rerun. Route 24_0 itself ended at NE 6.97 (not success);
+  the stored sample route `fine__kujiale_0047_6_1` succeeded (stored
+  navigation metrics SR 1.0), and the full stored task30 evaluation is
+  **SR 0.6924 / SPL 0.5956 / nDTW 0.7339 / NE 2.664**.
+
 ## Interpretation
 
 - The RL task30 weights clearly change the action prior at the action-type
@@ -73,7 +99,7 @@ forward in every color case.
 
 ## Budget
 
-- 8 single-turn requests (4 greedy + 4 at 0.2/0.8), 0 failures, 0
+- 10 single-turn requests (8 color + 2 VLNVerse scene), 0 failures, 0
   retries, 0 timeouts.
 - 1 independent vLLM instance on GPU0:8004, stopped after the test.
 - No changes to existing services.

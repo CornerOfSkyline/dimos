@@ -51,8 +51,20 @@
  "local_color_probe": {
   "frames": "same four saved M3-04B-LIVE RGB frames; no re-render",
   "sampling_profiles": [
-   {"name": "greedy", "temperature": 0.0, "top_p": 1.0, "max_tokens": 64, "requests": 4},
-   {"name": "02", "temperature": 0.2, "top_p": 0.8, "max_tokens": 512, "requests": 4}
+   {
+    "name": "greedy",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 64,
+    "requests": 4
+   },
+   {
+    "name": "02",
+    "temperature": 0.2,
+    "top_p": 0.8,
+    "max_tokens": 512,
+    "requests": 4
+   }
   ],
   "aggregate": {
    "responses": 8,
@@ -63,16 +75,58 @@
    "net_rotation_changed": 8
   },
   "greedy_rows": [
-   {"case": "centre_blue", "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees", "forward_cm": 25, "net_rotation_deg": 60},
-   {"case": "left_blue", "response": "move forward 25cm, turn left 15 degrees, move forward 25cm", "forward_cm": 50, "net_rotation_deg": 15},
-   {"case": "right_blue", "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees", "forward_cm": 25, "net_rotation_deg": 60, "direction_note": "wrong side (target right, turn left)"},
-   {"case": "left_orange", "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees", "forward_cm": 25, "net_rotation_deg": 60}
+   {
+    "case": "centre_blue",
+    "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+    "forward_cm": 25,
+    "net_rotation_deg": 60
+   },
+   {
+    "case": "left_blue",
+    "response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+    "forward_cm": 50,
+    "net_rotation_deg": 15
+   },
+   {
+    "case": "right_blue",
+    "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+    "forward_cm": 25,
+    "net_rotation_deg": 60,
+    "direction_note": "wrong side (target right, turn left)"
+   },
+   {
+    "case": "left_orange",
+    "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+    "forward_cm": 25,
+    "net_rotation_deg": 60
+   }
   ],
   "02_rows": [
-   {"case": "centre_blue", "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees", "forward_cm": 25, "net_rotation_deg": 60},
-   {"case": "left_blue", "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees", "forward_cm": 25, "net_rotation_deg": 60},
-   {"case": "right_blue", "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees", "forward_cm": 25, "net_rotation_deg": 60, "direction_note": "wrong side"},
-   {"case": "left_orange", "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees", "forward_cm": 25, "net_rotation_deg": 60}
+   {
+    "case": "centre_blue",
+    "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+    "forward_cm": 25,
+    "net_rotation_deg": 60
+   },
+   {
+    "case": "left_blue",
+    "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+    "forward_cm": 25,
+    "net_rotation_deg": 60
+   },
+   {
+    "case": "right_blue",
+    "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+    "forward_cm": 25,
+    "net_rotation_deg": 60,
+    "direction_note": "wrong side"
+   },
+   {
+    "case": "left_orange",
+    "response": "move forward 25cm, turn left 45 degrees, turn left 15 degrees",
+    "forward_cm": 25,
+    "net_rotation_deg": 60
+   }
   ]
  },
  "labels": {
@@ -81,10 +135,13 @@
   "COLOR_FORWARD_SELECTION": "PRESENT_8_OF_8",
   "COLOR_DIRECTION": "PARTIAL_RIGHT_TARGET_WRONG_SIDE",
   "COLOR_STOP": "ABSENT_0_OF_8",
-  "FULL_NAVIGATION": "NOT_RUN"
+  "FULL_NAVIGATION": "NOT_RUN",
+  "VLNVERSE_SCENE_FORWARD_ACTION": "PRESENT_2_OF_2",
+  "VLNVERSE_SCENE_MATCH_FIRST_TWO": "TRUE",
+  "FULL_CLOSED_LOOP": "STORED_TASK30_EVAL_SR_0.6924"
  },
  "budget": {
-  "model_requests": 8,
+  "model_requests": 10,
   "failures": 0,
   "retries": 0,
   "gpu_instances": 1,
@@ -97,7 +154,8 @@
   "artifacts/vln_m3/m3_04d_task30/task30_greedy_results.json",
   "artifacts/vln_m3/m3_04d_task30/task30_02_results.json",
   "artifacts/vln_m3/m3_04d_task30/reference/",
-  "artifacts/vln_m3/m3_04d_task30/model_manifest/"
+  "artifacts/vln_m3/m3_04d_task30/model_manifest/",
+  "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/"
  ],
  "constraints": {
   "full_navigation": false,
@@ -106,5 +164,23 @@
   "real_robot": false,
   "merge": false,
   "existing_services_stopped": false
+ },
+ "vlnverse_scene_probe": {
+  "scene": "kujiale_0047",
+  "route": "fine__kujiale_0047_24_0",
+  "image": "artifacts/vln_m3/m3_04d_task30/vlnverse_scene/preflight_kujiale_0047.png",
+  "image_size_wh": [
+   256,
+   256
+  ],
+  "preflight_mtime": "2026-12-06T08:51:43+08:00",
+  "route_eval_window": "2026-12-06T08:50:04.549246..08:53:23.500947",
+  "instruction": "Walk forward into the open living and dining area, passing the sofa on your left and the dining table with chairs on your right. Continue straight, passing a storage cabinet on your right, then turn right to enter a bedroom. Walk straight towards the window, with the bed on your left, and stop in front of the nightstand.",
+  "stored_first_response": "move forward 25cm, turn left 15 degrees, move forward 75cm",
+  "new_greedy_response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+  "new_02_response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+  "first_two_actions_match_stored": true,
+  "model_requests": 2,
+  "caveat": "scene-level preflight initial-view probe; not a closed-loop rerun; route 24_0 itself ended at NE 6.97, while stored task30 SR is 0.6924"
  }
 }
