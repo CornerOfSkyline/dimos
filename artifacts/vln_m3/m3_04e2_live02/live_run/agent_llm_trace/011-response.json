@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 2.216454704059288,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:37 GMT",
+    "content-type": "application/json",
+    "content-length": "1348",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-2ae7b926-51af-97e9-a0e4-8151e80197c8",
+    "created": 1796687015,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Recovery rejected for length (not counted as a recovery attempt \u2014 count still 2). Retrying with a concise subgoal.",
+          "reasoning_content": "The subgoal was too long. That recovery attempt was rejected and consumed a recovery? Let's check recovery count. It says recovery_count: 2 unchanged. The rejection didn't count as a recovery (still 2). But we're in REPLANNING state with same_block_streak 2. I should retry with a shorter subgoal. Let me shorten significantly.",
+          "tool_calls": [
+            {
+              "id": "call_81ad85aae85b4a789e93e51d",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "recover_reference_navigation",
+                "arguments": "{\"subgoal\": \"Do not repeat the blocked straight-ahead line. Find an open, traversable alignment through the doorway off to the left, keeping the bathroom entrance and dining table on the right, and continue toward the living room and the L-shaped couch with the television.\", \"task_id\": \"m3-04e2-live02-1c0c4c5354\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 230,
+      "prompt_tokens": 66709,
+      "total_tokens": 66939,
+      "completion_tokens_details": {
+        "reasoning_tokens": 77
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 63360
+      }
+    }
+  }
+}

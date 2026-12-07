@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.4333211249904707,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:05 GMT",
+    "content-type": "application/json",
+    "content-length": "1009",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-c27347ae-5a70-97af-85ca-553e6728976b",
+    "created": 1796686984,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "The user gives a navigation instruction. Per required behavior #1: call start_reference_navigation exactly once with that instruction.",
+          "tool_calls": [
+            {
+              "id": "call_8d3f2dd090e942489923b030",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "start_reference_navigation",
+                "arguments": "{\"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 121,
+      "prompt_tokens": 2460,
+      "total_tokens": 2581,
+      "completion_tokens_details": {
+        "reasoning_tokens": 25
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      }
+    }
+  }
+}

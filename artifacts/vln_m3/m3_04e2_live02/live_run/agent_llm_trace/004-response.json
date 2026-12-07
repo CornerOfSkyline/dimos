@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.3770017150091007,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:11 GMT",
+    "content-type": "application/json",
+    "content-length": "757",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-b171c072-f5aa-9e65-975b-2db506bbb41d",
+    "created": 1796686990,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Turn 1 executed (3 primitives, COMPLETED, no block). Continuing.",
+          "reasoning_content": "Turn 1 completed. next_tool = advance_reference_navigation. Continue.",
+          "tool_calls": [
+            {
+              "id": "call_64e23ca31bc0435aaeb406cc",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-1c0c4c5354\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 95,
+      "prompt_tokens": 17653,
+      "total_tokens": 17748,
+      "completion_tokens_details": {
+        "reasoning_tokens": 17
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 4480
+      }
+    }
+  }
+}

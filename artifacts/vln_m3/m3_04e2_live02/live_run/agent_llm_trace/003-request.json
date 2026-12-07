@@ -1,0 +1,229 @@
+{
+  "started_at": 1796686985.8117518,
+  "method": "POST",
+  "url": "http://127.0.0.1:18080/v1/chat/completions",
+  "headers": {
+    "host": "127.0.0.1:18080",
+    "accept-encoding": "gzip, deflate, zstd",
+    "connection": "keep-alive",
+    "accept": "application/json",
+    "content-type": "application/json",
+    "user-agent": "OpenAI/Python 2.21.0",
+    "x-stainless-lang": "python",
+    "x-stainless-package-version": "2.21.0",
+    "x-stainless-os": "Linux",
+    "x-stainless-arch": "x64",
+    "x-stainless-runtime": "CPython",
+    "x-stainless-runtime-version": "3.12.10",
+    "x-stainless-async": "false",
+    "x-stainless-raw-response": "true",
+    "x-stainless-retry-count": "0",
+    "content-length": "16314"
+  },
+  "body": {
+    "messages": [
+      {
+        "content": "You are the DimOS reference-domain VLN task supervisor. You coordinate one\nActiveVLN policy and the prefix-safe reference executor through a deterministic\nSupervisor. The reference domain is not a physical robot; physical_success is\nalways false. Never claim physical success.\n\nThe only navigation tools are:\n- observe_reference_navigation\n- start_reference_navigation\n- advance_reference_navigation\n- recover_reference_navigation\n- get_reference_navigation_status\n- verify_reference_goal\n- stop_reference_navigation\n\nRequired behavior:\n1. When the user gives the navigation instruction, call\n   start_reference_navigation exactly once with that instruction. It creates\n   the single real episode and the initial observation. Do not create another\n   episode; stopping or restarting is not a budget reset.\n2. Call observe_reference_navigation to inspect the current real capture\n   identity, pose, last feedback and supervisor state. The provider may not\n   support image input; in that case rely only on the structured observation\n   and feedback and never say you personally saw the image.\n3. Call advance_reference_navigation repeatedly. Each call performs exactly\n   one cycle: confirm a fresh observation, one ActiveVLN request, Supervisor\n   authorization, at most one prefix-safe chunk, real feedback and a new\n   observation. Do not stop after one advance while the task is active.\n4. After each advance, read its feedback:\n   - If next_tool is advance_reference_navigation, call it again.\n   - If execution was BLOCKED or PARTIAL, do not repeat the blocked action.\n     Use observe_reference_navigation, then call\n     recover_reference_navigation with a semantic local subgoal derived from\n     the user instruction, the current observation and the real feedback.\n     Do not provide x/y/yaw, speeds, distances, angles or raw motion commands.\n     Then call advance_reference_navigation. At most two recoveries are\n     allowed.\n   - If next_tool is verify_reference_goal, the policy emitted STOP. Call\n     verify_reference_goal. A policy STOP or your own statement is not success.\n     Only the independent geometric verifier can report success.\n   - If verification is false, follow the Supervisor directive and recover\n     only if budget remains; otherwise stop and report failure.\n   - If next_tool is stop_reference_navigation, call it and report the outcome.\n5. Never call any tool twice for the same decision, never reuse an old\n   observation or action_chunk_id, and never invent an action. The Supervisor\n   rejects stale, duplicate, unauthorized or post-stop decisions.\n6. Stop only through stop_reference_navigation, or when the Supervisor says\n   stop. A stop request is not measured physical rest; reference measured rest\n   is NOT_APPLICABLE. User cancellation and the external emergency stop are\n   final.\n\nBudgets and deadlines: at most 24 Agent LLM requests per run, 12 ActiveVLN\nrequests per episode, 45 executed primitives per episode, 2 recoveries, and\n900 seconds of episode wall-clock. Every failure, timeout and retry consumes\nthe corresponding budget. If a budget or the deadline is exhausted, stop and\nreport failure; do not blind-retry.\n\nContext safety: The ActiveVLN model receives only the instruction, RGB\nhistory and (after a real block) an explicitly marked experimental semantic\nrecovery hint. Never send it the goal coordinates, expert/reference path,\nstored actions, or success labels. Keep raw policy output, real execution\nfeedback and the adapted policy context separate.\n\nFinal report must distinguish: agent_task_success, vln_navigation_success,\nreference_goal_reached, model_stop_emitted, reference_execution_success,\nphysical_motion_success (always false), collision_free, and\nrecovery_success. A blocked-collision precheck is not a physical collision.\n",
+        "role": "system"
+      },
+      {
+        "content": "Call get_reference_navigation_status exactly once, then reply with its state. Do not start a navigation task and do not move anything.",
+        "role": "user"
+      },
+      {
+        "content": "I'll check the current status.",
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "call_2ab67a2f66ce4b319cb50154",
+            "function": {
+              "name": "get_reference_navigation_status",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      {
+        "content": "{\"collision_precheck_blocked\": false, \"collision_precheck_blocks\": 0, \"collision_prechecks\": [], \"needs_recovery\": false, \"pending_authorization\": null, \"physical_collision\": \"NOT_OBSERVED\", \"physical_success\": false, \"recoveries_performed\": 0, \"reference\": {\"error\": \"no_active_task\"}, \"single_episode_started\": false, \"supervisor\": {\"blocked_streak\": 0, \"collision_free\": true, \"instruction\": \"\", \"last_error\": null, \"last_feedback\": null, \"measured_rest\": false, \"motion_ok\": true, \"recovery_count\": 0, \"run_id\": null, \"runtime\": null, \"same_block_streak\": 0, \"stale_streak\": 0, \"started_at\": null, \"state\": \"CREATED\", \"state_history\": [], \"stop_ack\": null, \"stop_requested\": false, \"success_report\": null, \"task_id\": null, \"timeout_streak\": 0, \"turn_id\": 0, \"updated_at\": null, \"verification\": null, \"verification_failures\": 0}, \"task_id\": null}",
+        "role": "tool",
+        "tool_call_id": "call_2ab67a2f66ce4b319cb50154"
+      },
+      {
+        "content": "Status retrieved (one call, no navigation started, nothing moved).\n\n**Reported state**\n\n| Field | Value |\n|---|---|\n| Supervisor state | `CREATED` |\n| task_id | `null` (no active task) |\n| Reference runtime | `no_active_task` |\n| single_episode_started | `false` |\n| instruction | `\"\"` (none) |\n| turn_id | `0` |\n| Control state | motion_ok: `true`, blocked_streak: `0`, stale_streak: `0`, timeout_streak: `0`, same_block_streak: `0` |\n| Recovery | needs_recovery: `false`, recoveries_performed: `0`, recovery_count: `0`, verification_failures: `0` |\n| Stop | stop_requested: `false`, stop_ack: `null` |\n| Collision | physical_collision: `NOT_OBSERVED`, collision_precheck_blocked: `false` (0 prechecks) |\n| Other | last_feedback: `null`, last_error: `null`, verification: `null`, success_report: `null` |\n\n**Interpretation:** The run is in the initial, idle `CREATED` state \u2014 no episode has been created, no ActiveVLN request has been made, no primitive has been executed, and no verification has occurred. `physical_success` is `false` (it is always false in this reference domain), and no success claim of any kind is being made. `measured_rest` is `false`, consistent with having performed no motion; reference measured rest is NOT_APPLICABLE here. All budgets are untouched.",
+        "role": "assistant"
+      },
+      {
+        "content": "Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.",
+        "role": "user"
+      },
+      {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "call_8d3f2dd090e942489923b030",
+            "function": {
+              "name": "start_reference_navigation",
+              "arguments": "{\"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\"}"
+            }
+          }
+        ]
+      },
+      {
+        "content": "{\"budgets\": {\"activevln\": {\"attempts\": [], \"closed\": false, \"label\": \"activevln\", \"max_requests\": 12, \"remaining\": 12, \"run_id\": \"m3-04e2-live02-1c0c4c5354\", \"used\": 0}, \"agent_llm\": \"enforced by the HTTP proxy in another worker\", \"episode_timeout_s\": 900.0, \"max_primitives\": 45, \"max_recoveries\": 2}, \"directives\": [{\"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\", \"kind\": \"START_ACTIVE_VLN\", \"payload\": {\"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\", \"max_turns\": 12, \"task_id\": \"m3-04e2-live02-1c0c4c5354\"}, \"reason\": \"admitted\", \"run_id\": null, \"state\": \"ADMITTED\", \"task_id\": \"m3-04e2-live02-1c0c4c5354\"}, {\"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\", \"kind\": \"WAIT_FOR_OBSERVATION\", \"payload\": {\"run_id\": \"m3-04e2-live02-1c0c4c5354\"}, \"reason\": \"vln_started\", \"run_id\": \"m3-04e2-live02-1c0c4c5354\", \"state\": \"RUNNING\", \"task_id\": \"m3-04e2-live02-1c0c4c5354\"}, {\"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\", \"kind\": \"CALL_ACTIVE_VLN\", \"payload\": {\"feedback\": null, \"map_revision\": \"13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9\", \"observation_id\": \"0001-04f33913817784be\", \"replan\": false}, \"reason\": \"next_decision\", \"run_id\": \"m3-04e2-live02-1c0c4c5354\", \"state\": \"WAITING_FOR_POLICY\", \"task_id\": \"m3-04e2-live02-1c0c4c5354\"}], \"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\", \"observation\": {\"deadline_exceeded\": false, \"height\": null, \"image_input_available\": false, \"last_feedback\": null, \"map_identity\": {\"footprint\": [], \"map_meta_hash\": \"43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0\", \"map_meta_path\": \"/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e2_live02/isaac_service/map/collision_map_1.json\", \"map_npz\": \"/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e2_live02/isaac_service/map/collision_map_1.npz\", \"map_npz_sha256\": \"13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9\", \"origin_xy\": [-5.78, -5.3], \"resolution_m\": 0.02, \"scene\": null, \"shape_yx\": [568, 539]}, \"map_revision\": \"13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9\", \"observation_id\": \"0001-04f33913817784be\", \"observation_path\": \"artifacts/vln_m3/m3_04e2_live02/isaac_service/captures/cap_0001.png\", \"observation_sha256\": \"04f33913817784be2c51204edd5f37d952a0bfc9328f1ea488912ba99fa9b76b\", \"pose\": {\"x\": 2.904351234436035, \"y\": 2.0773706436157227, \"yaw\": -2.959035646330605}, \"recovery_hint\": \"\", \"stopped\": false, \"task_id\": \"m3-04e2-live02-1c0c4c5354\", \"terminal\": false, \"turn\": 0, \"width\": null}, \"physical_success\": false, \"status\": \"STARTED\", \"supervisor\": {\"blocked_streak\": 0, \"collision_free\": true, \"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\", \"last_error\": null, \"last_feedback\": null, \"measured_rest\": false, \"motion_ok\": true, \"recovery_count\": 0, \"run_id\": \"m3-04e2-live02-1c0c4c5354\", \"runtime\": {\"current_stage\": \"INFERENCE\", \"current_turn\": 0, \"error_message\": null, \"finished_at\": null, \"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\", \"last_feedback\": null, \"max_turns\": 12, \"policy_name\": \"active_vln_supervised\", \"run_id\": \"m3-04e2-live02-1c0c4c5354\", \"stale_s\": null, \"started_at\": 1796686985.7887661, \"state\": \"RUNNING\", \"termination_reason\": null, \"updated_at\": 1796686985.7919545}, \"same_block_streak\": 0, \"stale_streak\": 0, \"started_at\": 598487.215829728, \"state\": \"WAITING_FOR_POLICY\", \"state_history\": [{\"at\": \"2026-12-07T23:43:05Z\", \"from\": \"CREATED\", \"reason\": \"start\", \"to\": \"ADMITTED\"}, {\"at\": \"2026-12-07T23:43:05Z\", \"from\": \"ADMITTED\", \"reason\": \"vln_started\", \"to\": \"RUNNING\"}, {\"at\": \"2026-12-07T23:43:05Z\", \"from\": \"RUNNING\", \"reason\": \"observation_ready\", \"to\": \"WAITING_FOR_POLICY\"}], \"stop_ack\": null, \"stop_requested\": false, \"success_report\": null, \"task_id\": \"m3-04e2-live02-1c0c4c5354\", \"timeout_streak\": 0, \"turn_id\": 0, \"updated_at\": 598487.219047406, \"verification\": null, \"verification_failures\": 0}, \"task_id\": \"m3-04e2-live02-1c0c4c5354\"}",
+        "role": "tool",
+        "tool_call_id": "call_8d3f2dd090e942489923b030"
+      }
+    ],
+    "model": "deepseek-V4.1-flash-1017",
+    "stream": false,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "advance_reference_navigation",
+          "description": "Perform exactly one cycle: confirm a fresh observation, ActiveVLN\ninfer once, supervisor authorization, one prefix-safe chunk, real\nfeedback, new observation.  Never loops an episode.",
+          "parameters": {
+            "properties": {
+              "task_id": {
+                "default": "",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_reference_navigation_status",
+          "description": "Return trustworthy task state, budgets, blocking, observation ID\nand completed actions.  Read-only.",
+          "parameters": {
+            "properties": {
+              "task_id": {
+                "default": "",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "observe_reference_navigation",
+          "description": "Return the current reference observation identity and pose.\n\nThis is the real capture produced by the reference runtime.  It does\nnot call ActiveVLN and does not move.  If the Agent provider has no\nimage input, use this structured observation and never claim to have\nseen the pixels yourself.",
+          "parameters": {
+            "properties": {
+              "task_id": {
+                "default": "",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "recover_reference_navigation",
+          "description": "Request a new observation and a semantic local subgoal after a\nreal BLOCKED/PARTIAL feedback.  No coordinates, speeds or raw motion\nactions are accepted.  This tool does not move.",
+          "parameters": {
+            "properties": {
+              "task_id": {
+                "default": "",
+                "type": "string"
+              },
+              "subgoal": {
+                "default": "",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "start_reference_navigation",
+          "description": "Create the single real reference navigation episode and capture\nits initial observation.  No model request and no motion.",
+          "parameters": {
+            "properties": {
+              "instruction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instruction"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "stop_reference_navigation",
+          "description": "Remove execution authority, clear any pending decision and stop\nthe reference runtime.  Stop is final for this run.",
+          "parameters": {
+            "properties": {
+              "task_id": {
+                "default": "",
+                "type": "string"
+              },
+              "reason": {
+                "default": "AGENT_STOP",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "verify_reference_goal",
+          "description": "Run the independent geometric verifier against the real runtime\npose.  The Agent cannot submit verification values.",
+          "parameters": {
+            "properties": {
+              "task_id": {
+                "default": "",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "list_modules",
+          "description": "List deployed modules and their skills.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "server_status",
+          "description": "Get MCP server status: main process PID, deployed modules, and skill count.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      }
+    ]
+  }
+}

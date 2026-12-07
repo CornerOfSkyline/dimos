@@ -15,9 +15,13 @@
 """Cockpit entry for the Stage A reference VLN Agent.
 
 The Chat panel is the native Agent human_input/agent/agent_idle surface; the
-Video panel is the reference runtime's actual `reference_image` stream.  No
-Teleop, VoiceInput, Native Backend or physical tool is included.
+Video panel is the reference runtime's actual ``color_image`` stream.  No
+Teleop, VoiceInput, Native Backend or physical tool is included.  The local
+relay is pinned to 7781 so it cannot share a browser/relay identity with the
+existing 7780 cockpit.
 """
+
+from dataclasses import replace
 
 from dimos.core.coordination.blueprints import autoconnect
 from dimos.robot.unitree.go2.blueprints.agentic.isaac_agent_reference_vln import (
@@ -25,12 +29,21 @@ from dimos.robot.unitree.go2.blueprints.agentic.isaac_agent_reference_vln import
 )
 from dimos.web.cockpit import Chat, Row, Video, cockpit
 
+_cockpit_blueprint = cockpit(
+    layout=Row(
+        Video("color_image", title="Reference RGB"),
+        Chat(title="VLN Navigation Agent"),
+    ),
+)
+_cockpit_atoms = tuple(
+    replace(atom, kwargs={**atom.kwargs, "local_port": 7781,
+                          "open_browser": False})
+    if "relaybridge" in atom.name.lower() else atom
+    for atom in _cockpit_blueprint.blueprints
+)
+_cockpit_blueprint = replace(_cockpit_blueprint, blueprints=_cockpit_atoms)
+
 isaac_agent_reference_vln_cockpit = autoconnect(
     isaac_agent_reference_vln,
-    cockpit(
-        layout=Row(
-            Video("color_image", title="Reference RGB"),
-            Chat(title="VLN Navigation Agent"),
-        ),
-    ),
+    _cockpit_blueprint,
 )

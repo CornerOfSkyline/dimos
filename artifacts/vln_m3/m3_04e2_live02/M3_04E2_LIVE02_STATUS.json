@@ -1,0 +1,87 @@
+{
+ "task": "M3-04E2-LIVE-02",
+ "status": "FAILED_BLOCKED_BUDGET",
+ "episode_id": "fine__kujiale_0047_6_1",
+ "task_id": "m3-04e2-live02-1c0c4c5354",
+ "started_at": "2026-12-08T07:42:03Z",
+ "instruction_sent_at": "2026-12-08T07:43:04Z",
+ "terminal_at": "2026-12-08T07:43:41Z",
+ "agent_final_at": "2026-12-08T07:43:47Z",
+ "wall_clock_s": 37.0,
+ "agent_llm_requests": {
+  "used": 15,
+  "max": 24,
+  "remaining": 9,
+  "controlled_tool_check": 2,
+  "full_navigation": 13
+ },
+ "activevln_requests": {
+  "used": 5,
+  "max": 12,
+  "remaining": 7
+ },
+ "primitive_actions": {
+  "used": 6,
+  "max": 45,
+  "base_action_equivalents": 11
+ },
+ "recoveries": {
+  "used": 2,
+  "max": 2,
+  "rejected_not_counted": 1
+ },
+ "observations": 8,
+ "raw_policy_history": 5,
+ "execution_history": 9,
+ "policy_context_history": 5,
+ "adapted_responses": 7,
+ "pose": {
+  "initial": {
+   "x": 2.904351234436035,
+   "y": 2.0773706436157227,
+   "yaw_rad": -2.959035646330605
+  },
+  "current": {
+   "x": 0.4256755896693508,
+   "y": 2.014565174843766,
+   "yaw": -2.959035646330605
+  }
+ },
+ "blocked_pose": {
+  "x": 0.425676,
+  "y": 2.014565,
+  "yaw_deg": -169.5403,
+  "reason": "occupied_footprint"
+ },
+ "blocked_actions": 3,
+ "collision_precheck_blocks": 3,
+ "physical_collision": "NOT_OBSERVED",
+ "model_stop_observed": false,
+ "terminal_state": "FAILED",
+ "termination_reason": "BLOCKED_BUDGET",
+ "goal_verifier_run": false,
+ "flags": {
+  "NATIVE_AGENT_LIVE_PASS": true,
+  "AGENT_TOOL_CALLING_PASS": true,
+  "AGENT_VLN_CLOSED_LOOP_PASS": true,
+  "PREFIX_SAFE_LIVE_PASS": true,
+  "AGENT_RECOVERY_EXERCISED": true,
+  "AGENT_RECOVERY_PASS": false,
+  "REFERENCE_GOAL_REACHED": false,
+  "MODEL_STOP_EMITTED": false,
+  "REFERENCE_NAVIGATION_SUCCESS": false,
+  "PHYSICAL_MOTION_SUCCESS": false
+ },
+ "declarations": {
+  "REAL_ROBOT_CONNECTION": "NOT_PERFORMED",
+  "REAL_ROBOT_MOTION": "NOT_PERFORMED",
+  "NATIVE_PHYSICS": "NOT_USED",
+  "MODEL_TRAINING": "NOT_PERFORMED",
+  "PPO_MODIFICATION": "NOT_PERFORMED",
+  "RLINF_INTEGRATION": "NOT_PERFORMED",
+  "V2": "OFF",
+  "PR_MERGE": "NOT_AUTHORIZED",
+  "FULL_NAVIGATION_RERUN": "0",
+  "EPISODES_CREATED": 1
+ }
+}

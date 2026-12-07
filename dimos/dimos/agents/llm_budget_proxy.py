@@ -45,11 +45,21 @@ class BudgetExhausted(RuntimeError):
     """The request would exceed the frozen per-run budget."""
 
 
+_INFERENCE_PATHS = frozenset(("/v1/chat/completions", "/v1/responses"))
+
+
 class RequestBudgetLedger:
-    """A thread-safe, per-run request ledger."""
+    """A thread-safe, per-run request ledger.
+
+    With ``persist_path`` every successful reservation is written atomically
+    before the request is forwarded.  The same file is reloaded when the
+    proxy module is restarted, so a restart cannot reset an already consumed
+    request.  A corrupt or mismatched ledger fails closed at construction.
+    """
 
     def __init__(self, max_requests: int, *, run_id: str = "",
-                 label: str = "llm") -> None:
+                 label: str = "llm",
+                 persist_path: str | Path | None = None) -> None:
         if max_requests < 1:
             raise ValueError("max_requests must be >= 1")
         self.max_requests = int(max_requests)
@@ -59,6 +69,59 @@ class RequestBudgetLedger:
         self._used = 0
         self._attempts: list[dict[str, Any]] = []
         self._closed = False
+        self._persist_path = (Path(persist_path) if persist_path else None)
+        self._load_persisted()
+
+    def _load_persisted(self) -> None:
+        path = self._persist_path
+        if path is None or not path.exists():
+            return
+        try:
+            doc = json.loads(path.read_text())
+        except Exception as exc:
+            raise RuntimeError(
+                f"budget ledger {path} is unreadable: {exc}") from exc
+        if not isinstance(doc, dict):
+            raise RuntimeError(f"budget ledger {path} is not an object")
+        if doc.get("run_id") not in (None, "", self.run_id):
+            raise RuntimeError(
+                f"budget ledger run_id mismatch: {doc.get('run_id')!r} != "
+                f"{self.run_id!r}")
+        stored_max = doc.get("max_requests")
+        if stored_max is not None and int(stored_max) != self.max_requests:
+            raise RuntimeError(
+                f"budget ledger max mismatch: {stored_max} != "
+                f"{self.max_requests}")
+        used = int(doc.get("used", 0))
+        if used < 0 or used > self.max_requests:
+            raise RuntimeError(
+                f"budget ledger used={used} outside [0, {self.max_requests}]")
+        self._used = used
+        attempts = doc.get("attempts")
+        if isinstance(attempts, list):
+            self._attempts = [a for a in attempts if isinstance(a, dict)]
+
+    def _persist_locked(self) -> None:
+        path = self._persist_path
+        if path is None:
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "label": self.label,
+            "run_id": self.run_id,
+            "max_requests": self.max_requests,
+            "used": self._used,
+            "remaining": max(0, self.max_requests - self._used),
+            "attempts": self._attempts,
+            "persisted_at": time.strftime(
+                "%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        tmp = path.with_name(path.name + ".tmp")
+        with tmp.open("w") as handle:
+            json.dump(payload, handle, sort_keys=True)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
 
     def try_acquire(self, *, metadata: dict[str, Any] | None = None
                     ) -> bool:
@@ -74,6 +137,14 @@ class RequestBudgetLedger:
                 "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "metadata": metadata or {},
             })
+            try:
+                self._persist_locked()
+            except Exception:
+                # Fail closed: an unpersisted reservation must not reach the
+                # provider, because a restart could otherwise reset it.
+                self._used -= 1
+                self._attempts.pop()
+                raise
             return True
 
     def acquire(self, *, metadata: dict[str, Any] | None = None) -> int:
@@ -110,6 +181,7 @@ class BudgetProxyConfig:
     port: int = 0
     timeout_s: float = 120.0
     log_path: str | None = None
+    ledger_path: str | None = None
 
 
 class _ProxyHandler(BaseHTTPRequestHandler):
@@ -193,15 +265,26 @@ class _ProxyHandler(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
     def do_POST(self) -> None:  # noqa: N802
-        if self.path.split("?", 1)[0] in (
-                "/v1/chat/completions", "/v1/responses"):
+        path = self.path.split("?", 1)[0]
+        if path in _INFERENCE_PATHS:
             self._forward(count=True)
-        else:
-            self._forward(count=False)
+            return
+        # Only the configured inference routes may reach the upstream.  A
+        # different POST (embeddings, uploads, arbitrary paths) is refused
+        # before any upstream connection is opened.
+        state = self._state
+        state.record(status=403, error="path_not_authorized",
+                     path=self.path)
+        self._json(403, {"error": "path_not_authorized",
+                         "allowed_paths": sorted(_INFERENCE_PATHS)})
 
     def do_GET(self) -> None:  # noqa: N802
-        # Model listing / health probes are not inference requests.
-        self._forward(count=False)
+        # Model listing is read-only and not an inference request.  Other
+        # GET paths are not needed by the Agent and are refused.
+        if self.path.split("?", 1)[0] in ("/v1/models", "/models"):
+            self._forward(count=False)
+            return
+        self._json(403, {"error": "path_not_authorized"})
 
 
 @dataclass
@@ -233,7 +316,8 @@ class LlmBudgetProxyServer:
                  ledger: RequestBudgetLedger | None = None) -> None:
         self.config = config
         self.ledger = ledger or RequestBudgetLedger(
-            config.max_requests, run_id=config.run_id, label="agent_llm")
+            config.max_requests, run_id=config.run_id, label="agent_llm",
+            persist_path=config.ledger_path or None)
         self._state = _ProxyState(
             ledger=self.ledger,
             upstream_base_url=config.upstream_base_url,
@@ -284,15 +368,22 @@ class LlmBudgetProxyServer:
 
 class AgentLlmBudgetConfig(ModuleConfig):
     max_requests: int = 24
-    listen_port: int = 0
+    listen_port: int = 18080
     upstream_base_url: str = ""
     upstream_api_key_env: str = "ANTHROPIC_AUTH_TOKEN"
     run_id: str = "m3-04e2-agent"
     log_path: str = ""
+    ledger_path: str = ""
 
 
 class AgentLlmBudgetModule(Module):
-    """Starts the per-run Agent LLM proxy and points OpenAI at it."""
+    """Starts the per-run Agent LLM proxy.
+
+    The Agent is configured with the proxy URL explicitly in its own
+    blueprint text; this module never relies on a worker-shared
+    ``os.environ`` to redirect another worker's Agent.  The proxy is the
+    only upstream client and owns the persisted request ledger.
+    """
 
     config: AgentLlmBudgetConfig
 
@@ -316,12 +407,8 @@ class AgentLlmBudgetModule(Module):
             max_requests=int(self.config.max_requests),
             run_id=self.config.run_id,
             port=int(self.config.listen_port),
-            log_path=self.config.log_path or None)).start()
-        # The Agent's ChatOpenAI reads these at model-construction time.
-        os.environ["OPENAI_BASE_URL"] = self._proxy.base_url
-        os.environ.setdefault("OPENAI_API_KEY", "budget-proxy")
-        os.environ["DIMOS_AGENT_LLM_BUDGET"] = str(
-            self.config.max_requests)
+            log_path=self.config.log_path or None,
+            ledger_path=self.config.ledger_path or None)).start()
 
     @rpc
     def stop(self) -> None:
@@ -329,6 +416,12 @@ class AgentLlmBudgetModule(Module):
             self._proxy.stop()
             self._proxy = None
         super().stop()
+
+    @rpc
+    def get_proxy_base_url(self) -> str:
+        if self._proxy is None:
+            raise RuntimeError("budget proxy not started")
+        return self._proxy.base_url
 
     @rpc
     def get_agent_llm_budget_status(self) -> dict[str, Any]:

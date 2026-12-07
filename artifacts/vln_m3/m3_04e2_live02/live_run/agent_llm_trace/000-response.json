@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "latency_s": 0.8437957389978692,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:42:54 GMT",
+    "content-type": "application/json",
+    "content-length": "566",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-8f00ed6f-d49c-98f7-b2ed-51ccef4c77e1",
+    "created": 1796686974,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "I'll check the current status.",
+          "tool_calls": [
+            {
+              "id": "call_2ab67a2f66ce4b319cb50154",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "get_reference_navigation_status",
+                "arguments": "{}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 1730,
+      "total_tokens": 1763,
+      "completion_tokens_details": {},
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  }
+}

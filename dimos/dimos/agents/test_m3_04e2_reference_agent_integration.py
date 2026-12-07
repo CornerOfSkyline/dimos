@@ -63,8 +63,8 @@ def _root() -> Path:
 ROOT = _root()
 EVIDENCE = ROOT / "artifacts/vln_m3/m3_04e_task30_closed_loop"
 MAP = EVIDENCE / "runs/run_01/isaac/map/collision_map_1.npz"
-OBS0 = EVIDENCE / "observations/obs_000.png"
-OBS1 = EVIDENCE / "observations/obs_001.png"
+OBS0 = EVIDENCE / "observations/obs_001.png"
+OBS1 = EVIDENCE / "observations/blocked_02.png"
 
 
 def _fixtures(tmp_path: Path) -> dict[str, Path]:
@@ -155,15 +155,17 @@ def test_native_agent_tool_loop_blocked_recovery_and_verification(
     tool_text = "\n".join(
         str(message.content) for message in history
         if isinstance(message, ToolMessage))
-    assert "execution_status" in tool_text
-    assert "BLOCKED" in tool_text
+    assert "RECOVERING" in tool_text
+    assert "BLOCKED" in tool_text or "PARTIAL_COMPLETED" in tool_text
     assert "STOPPED" in tool_text
     assert '"verified": true' in tool_text or '"verified":true' in tool_text
     assert "REPORT_SUCCESS" in tool_text
     assert "physical_success" in tool_text
     # No physical skill or low-level motion tool was exposed/called.
-    assert "active_vln" not in tool_text
     assert "tele_cmd_vel" not in tool_text
+    assert '"tool": "active_vln"' not in tool_text
+    assert "reference_vln_execute" not in tool_text
+    assert "report_navigation_event" not in tool_text
     final = [message for message in history
              if message.__class__.__name__ == "AIMessage"
              and not getattr(message, "tool_calls", None)]

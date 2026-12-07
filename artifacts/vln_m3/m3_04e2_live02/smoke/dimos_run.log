@@ -1,0 +1,14 @@
+07:48:02.608 [inf][imos/cli/commands/lifecycle.py] Starting DimOS
+07:48:03.807 [inf][dination/module_coordinator.py] Building the blueprint
+07:48:03.809 [inf][dination/module_coordinator.py] Starting the modules
+07:48:03.896 [inf][ation/worker_manager_python.py] Worker pool started. n_workers=8
+07:48:04.883 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceVlnRuntime module_id=0 worker_id=0
+07:48:05.151 [inf][/coordination/python_worker.py] Deployed module. module=AgentLlmBudgetModule module_id=3 worker_id=3
+07:48:05.301 [inf][/coordination/python_worker.py] Deployed module. module=McpServer module_id=4 worker_id=4
+07:48:05.562 [inf][/coordination/python_worker.py] Deployed module. module=Agent module_id=5 worker_id=5
+07:48:05.565 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceActiveVlnSkill module_id=1 worker_id=1
+07:48:05.688 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceNavigationTaskSupervisorSkill module_id=2 worker_id=2
+07:48:06.566 [inf][dimos/agents/agent.py         ] Discovered tools from MCP server. n_tools=9 tools=['advance_reference_navigation', 'get_reference_navigation_status', 'observe_reference_navigation', 'recover_reference_navigation', 'start_reference_navigation', 'stop_reference_navigation', 'verify_reference_goal', 'list_modules', 'server_status']
+07:48:06.901 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'message': 'Walk forward through the doorway and turn slightly left; stop at the couch.'} progress_token=None tool=agent_send
+07:48:06.905 [inf][dimos/agents/annotation.py    ] SKILL agent_send duration_ms=0.9
+07:48:06.906 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response=Message sent to agent: Walk forward through the doorway and turn slightly left; stop at the couch. tool=agent_send

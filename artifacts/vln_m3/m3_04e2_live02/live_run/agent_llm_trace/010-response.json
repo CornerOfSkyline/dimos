@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 3.8844615480629727,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:34 GMT",
+    "content-type": "application/json",
+    "content-length": "2192",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-34fdb302-b75b-9a66-babe-2185b023e7f8",
+    "created": 1796687011,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Final allowed recovery attempt \u2014 revising the subgoal so it no longer contains the blocked straight-ahead motion.",
+          "reasoning_content": "Second and final recovery (budget max 2, recovery_count 2 already used\u2014recoveries_performed 1 earlier; now supervisor recovery_count=2). Wait: max_recoveries=2. recovery_count=2 already after escalation. Hmm, the recover tool may be rejected. Let me try; task-level recovery needed. If budget exhausted, supervisor will say stop.\n\nThe subgoal should be semantically different: instead of forward, turn left first to align into the living room. Note the raw policy keeps repeating forward \u2014 because it has limited info. My subgoal must not use coordinates/directions as raw commands... but \"turn slightly left into the living room\" is derived from the instruction, that's semantic and allowed (instruction itself says turn slightly left). I should phrase as a semantic local subgoal derived from the instruction.\n\nLet me try recover.",
+          "tool_calls": [
+            {
+              "id": "call_269304d16add40d7949cdcae",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "recover_reference_navigation",
+                "arguments": "{\"subgoal\": \"Do not attempt the blocked straight-ahead line again; that footprint is occupied and repeating it will fail. Use the doorway passage that is actually open beside the current position, following the instruction's own route: leave the doorway area toward the open floor on the left, then keep the bathroom entrance and the dining table with chairs on the right while making progress into the living room, and finish facing the L-shaped couch with the television on the wall in front of you. Choose an open, traversable alignment toward the living room rather than the previously blocked one.\", \"task_id\": \"m3-04e2-live02-1c0c4c5354\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 383,
+      "prompt_tokens": 63472,
+      "total_tokens": 63855,
+      "completion_tokens_details": {
+        "reasoning_tokens": 177
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 58752
+      }
+    }
+  }
+}

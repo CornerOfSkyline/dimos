@@ -12,16 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Native DimOS Agent blueprint for Stage A reference VLN.
+"""Native DimOS Agent blueprint for Stage A reference VLN (M3-04E2-LIVE-02).
 
-This is intentionally not the physical `unitree_go2_agentic_activevln`
-blueprint: it contains no IsaacGo2Connection, no Native Backend, no
-cmd_vel path and no physical ActiveVLN skill.  It composes a reference
-runtime, the reference ActiveVLN Skill, the NavigationTaskSupervisor Skill,
-the per-run Agent LLM budget proxy, McpServer and the native Agent.
+Composition:
+* ReferenceVlnRuntime — kujiale pose/capture/color_image;
+* ReferenceActiveVlnSkill — non-public RPC primitives (one infer / one chunk);
+* ReferenceNavigationTaskSupervisorSkill — the only Agent-facing navigation
+  tools, one-episode admission, authorization and independent verification;
+* AgentLlmBudgetModule — per-run HTTP budget proxy in its own worker;
+* McpServer — native tool discovery;
+* Agent — native DimOS Agent, explicitly pointed at the proxy URL.
 
-The base blueprint stays importable without the web extra.  The cockpit
-entry lives in `isaac_agent_reference_vln_cockpit.py`.
+No IsaacGo2Connection, Native Backend, cmd_vel path or physical skill is in
+this blueprint.  The Agent model config is explicit: it does not rely on a
+worker-shared os.environ.
 """
 
 from __future__ import annotations
@@ -33,11 +37,11 @@ from dimos.agents.agent import Agent
 from dimos.agents.llm_budget_proxy import AgentLlmBudgetModule
 from dimos.agents.mcp.mcp_server import McpServer
 from dimos.core.coordination.blueprints import autoconnect
-from dimos.navigation.experimental.active_vln.reference_navigation_task_supervisor_skill import (
-    reference_navigation_task_supervisor_skill,
-)
 from dimos.navigation.experimental.active_vln.reference_active_vln_skill import (
     ReferenceActiveVlnSkill,
+)
+from dimos.navigation.experimental.active_vln.reference_navigation_task_supervisor_skill import (
+    ReferenceNavigationTaskSupervisorSkill,
 )
 from dimos.navigation.experimental.active_vln.reference_runtime import (
     ReferenceVlnRuntime,
@@ -48,19 +52,29 @@ from dimos.navigation.experimental.active_vln.reference_vln_agent_prompt import 
 
 _ROOT = Path(__file__).resolve().parents[7]
 _TASK30 = _ROOT / "artifacts/vln_m3/m3_04e_task30_closed_loop"
-_EPISODE = _TASK30 / "episode_identity.json"
-_MAP = _TASK30 / "runs/run_01/isaac/map/collision_map_1.npz"
-_MODEL_MANIFEST = _TASK30 / "model_manifest/model_identity.json"
+_OUT = Path(os.environ.get(
+    "M3_04E2_LIVE02_OUT",
+    str(_ROOT / "artifacts/vln_m3/m3_04e2_live02/live_run")))
+_EPISODE = Path(os.environ.get(
+    "M3_04E2_EPISODE", str(_TASK30 / "episode_identity.json")))
+_MAP = Path(os.environ.get(
+    "M3_04E2_MAP_NPZ",
+    str(_TASK30 / "runs/run_01/isaac/map/collision_map_1.npz")))
+_MODEL_MANIFEST = Path(os.environ.get(
+    "M3_04E2_MODEL_MANIFEST",
+    str(_TASK30 / "model_manifest/model_identity.json")))
+_RUN_ID = os.environ.get("M3_04E2_RUN_ID", "m3-04e2-live02")
+_BUDGET_PORT = int(os.environ.get("M3_04E2_BUDGET_PORT", "18080"))
+_MCP_PORT = int(os.environ.get("M3_04E2_MCP_PORT", "9991"))
 _AGENT_MODEL = os.environ.get("ANTHROPIC_MODEL",
                               "deepseek-V4.1-flash-1017")
 
-# The default paths are overridable through the normal DimOS blueprint
-# configuration (`--<module>.<field>`); no files are read at import time.
 isaac_agent_reference_vln = autoconnect(
     ReferenceVlnRuntime.blueprint(
         offline_fixture=None,
-        socket_path=os.environ.get("M3_04E2_REFERENCE_SOCKET",
-                                   "/tmp/m3_04e2_reference.sock"),
+        socket_path=os.environ.get(
+            "M3_04E2_REFERENCE_SOCKET",
+            "/tmp/m3_04e2_live02_reference.sock"),
         map_npz=str(_MAP),
         episode_identity_path=str(_EPISODE),
     ),
@@ -70,21 +84,34 @@ isaac_agent_reference_vln = autoconnect(
         map_npz=str(_MAP),
         base_url="http://127.0.0.1:8004/v1",
         model="task30_step500",
+        run_id=_RUN_ID,
         max_requests=12,
         max_primitives=45,
-        trace_dir="",
+        episode_timeout_s=900.0,
+        trace_dir=str(_OUT / "vln_trace"),
+        emergency_stop_path=str(_OUT / "EMERGENCY_STOP"),
     ),
-    reference_navigation_task_supervisor_skill,
+    ReferenceNavigationTaskSupervisorSkill.blueprint(
+        max_turns=12,
+        recovery_budget=2,
+        task_timeout_s=900.0,
+    ),
     AgentLlmBudgetModule.blueprint(
         max_requests=24,
-        upstream_base_url="",
+        listen_port=_BUDGET_PORT,
+        upstream_base_url=os.environ.get("M3_04E2_AGENT_UPSTREAM", ""),
         upstream_api_key_env="ANTHROPIC_AUTH_TOKEN",
-        run_id="m3-04e2-reference-live01",
-        log_path="",
+        run_id=_RUN_ID,
+        log_path=str(_OUT / "agent_llm_proxy.jsonl"),
+        ledger_path=str(_OUT / "agent_llm_budget.json"),
     ),
-    McpServer.blueprint(),
+    McpServer.blueprint(port=_MCP_PORT),
     Agent.blueprint(
         model=f"openai:{_AGENT_MODEL}",
         system_prompt=REFERENCE_VLN_AGENT_SYSTEM_PROMPT,
+        base_url=f"http://127.0.0.1:{_BUDGET_PORT}/v1",
+        api_key="budget-proxy",
+        max_retries=0,
+        trace_dir=str(_OUT / "agent_llm_trace"),
     ),
-)
+).global_config(n_workers=8)

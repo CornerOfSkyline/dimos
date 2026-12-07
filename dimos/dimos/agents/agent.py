@@ -158,12 +158,24 @@ def _preload_agent_deps() -> None:
     import langchain_openai  # noqa: F401
 
 
-def init_model(model_name: str, trace_dir: Path | None = None) -> Any:
+def init_model(
+    model_name: str,
+    trace_dir: Path | None = None,
+    *,
+    base_url: str | None = None,
+    api_key: str | None = None,
+    max_retries: int | None = None,
+) -> Any:
     """Initialize a model while preserving LangChain provider resolution.
 
     With *trace_dir*, every request/response body goes to disk whole
     (:mod:`dimos.agents.llm_trace`). Only OpenAI-backed models take the
     ``http_client``; other providers keep working, untraced at the wire.
+
+    ``base_url``/``api_key``/``max_retries`` are explicit per-module
+    settings.  They exist so a budget proxy in another worker can be the
+    Agent's only provider endpoint without relying on process-shared
+    environment variables.
     """
     # ~2s: langchain's chat-model machinery pulls transformers+torch; deferred to
     # keep module import (test collection, CLI startup) light.
@@ -173,15 +185,19 @@ def init_model(model_name: str, trace_dir: Path | None = None) -> Any:
     client = None if trace_dir is None else tracing_http_client(trace_dir)
     # A remote Ollama server configured globally (--ollama-base-url) applies to
     # every ollama: model; ChatOllama would otherwise default to localhost.
-    base_url = None
-    if model_name.startswith("ollama:"):
+    if model_name.startswith("ollama:") and base_url is None:
         base_url = os.environ.get("OLLAMA_BASE_URL") or None
+    provider_kwargs: dict[str, Any] = {}
+    if base_url:
+        provider_kwargs["base_url"] = base_url
+    if api_key:
+        provider_kwargs["api_key"] = api_key
+    if max_retries is not None:
+        provider_kwargs["max_retries"] = int(max_retries)
     if ":" in model_name or not model_name.startswith(_RESPONSES_REASONING_MODEL_PREFIXES):
-        model = init_chat_model(model=model_name, **({"base_url": base_url} if base_url else {}))
+        model = init_chat_model(model=model_name, **provider_kwargs)
         if client is not None and isinstance(model, ChatOpenAI):
-            return init_chat_model(
-                model=model_name, http_client=client, **({"base_url": base_url} if base_url else {})
-            )
+            return init_chat_model(model=model_name, http_client=client, **provider_kwargs)
         return model
 
     return ChatOpenAI(
@@ -189,6 +205,7 @@ def init_model(model_name: str, trace_dir: Path | None = None) -> Any:
         use_responses_api=True,
         reasoning={"effort": "medium", "summary": "auto"},
         http_client=client,
+        **provider_kwargs,
     )
 
 
@@ -196,6 +213,13 @@ class AgentConfig(ModuleConfig):
     system_prompt: str | None = SYSTEM_PROMPT
     model: str = "gpt-5.6-luna"
     model_fixture: str | None = None
+    # Explicit provider endpoint (e.g. the per-run budget proxy).  This is
+    # module configuration, not a worker-shared os.environ setting.
+    base_url: str | None = None
+    api_key: str | None = None
+    # None keeps the SDK default; 0 disables OpenAI SDK retries so every
+    # attempt is one counted HTTP request.
+    max_retries: int | None = None
     # None: the McpServer in this blueprint; without one the agent has no tools.
     mcp_server_url: str | None = None
     trace_dir: Path | None = None
@@ -703,7 +727,13 @@ class Agent(BaseAgent):
 
                 model = MockModel(json_path=self.config.model_fixture)
             else:
-                model = init_model(self.config.model, trace_dir=self.config.trace_dir)
+                model = init_model(
+                    self.config.model,
+                    trace_dir=self.config.trace_dir,
+                    base_url=self.config.base_url,
+                    api_key=self.config.api_key,
+                    max_retries=self.config.max_retries,
+                )
             logger.info(
                 "Agent model ready.",
                 model=self.config.model_fixture or self.config.model,

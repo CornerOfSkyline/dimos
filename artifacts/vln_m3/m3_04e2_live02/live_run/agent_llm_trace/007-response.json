@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 2.6398796130670235,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:22 GMT",
+    "content-type": "application/json",
+    "content-length": "1663",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-20468420-d67c-962e-81a7-0b751d529713",
+    "created": 1796687000,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "Now recover with a semantic local subgoal. The blocked action was forward along the yaw -169.54\u00b0 (moving toward -x direction). Pose x=0.4257, y=2.0146. Goal is living room, couch + TV. Instruction: continue toward living room, turning slightly left. Blocked straight across footprint. Semantic subgoal: \"Continue toward the living room while steering around the obstacle in front; angle slightly left into the open space beside the doorway instead of pushing straight through, keeping clear of furniture.\" No coordinates/speeds.\n\nThen advance.",
+          "tool_calls": [
+            {
+              "id": "call_4b2ec3481a6a4773886121d7",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "recover_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-1c0c4c5354\", \"subgoal\": \"The direct way ahead is blocked by an occupied footprint, so do not push straight on. Stay on the route toward the living room described in the instruction: ease off the blocked straight line by turning slightly left into the open floor beside the doorway, then continue past the bathroom entrance and the dining table with chairs on the right, keeping clear of the furniture, and approach the living room in front of the L-shaped couch with the television on the wall.\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 285,
+      "prompt_tokens": 45960,
+      "total_tokens": 46245,
+      "completion_tokens_details": {
+        "reasoning_tokens": 119
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 41472
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3709654 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws-m3-04e2-live/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 49 items
+
+dimos/navigation/experimental/active_vln/test_m3_04e2_live02_reference_primitives.py [32m.[0m[32m [  2%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                [ 20%][0m
+dimos/navigation/experimental/active_vln/test_m3_04e2_live02_supervisor.py [32m.[0m[32m [ 22%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                     [ 30%][0m
+dimos/navigation/experimental/active_vln/test_m3_04e2_live01_blueprint.py [32m.[0m[32m [ 32%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                     [ 40%][0m
+dimos/agents/test_m3_04e2_llm_budget.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                        [ 59%][0m
+dimos/agents/test_m3_04e2_live02_cross_worker_budget.py [32m.[0m[32m                [ 61%][0m
+dimos/agents/test_m3_04e2_reference_agent_integration.py [32m.[0m[32m               [ 63%][0m
+dimos/navigation/experimental/active_vln/test_m3_04e2_agent_supervised.py [32m.[0m[32m [ 65%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                        [100%][0m
+
+============================= slowest 10 durations =============================
+6.57s call     dimos/agents/test_m3_04e2_live02_cross_worker_budget.py::test_real_agent_in_another_worker_uses_proxy_and_25th_is_blocked
+5.83s call     dimos/agents/test_m3_04e2_reference_agent_integration.py::test_native_agent_tool_loop_blocked_recovery_and_verification
+4.16s call     dimos/agents/test_m3_04e2_llm_budget.py::test_langchain_chat_model_uses_the_budget_proxy
+1.64s call     dimos/agents/test_m3_04e2_llm_budget.py::test_concurrent_requests_cannot_exceed_budget
+1.52s call     dimos/agents/test_m3_04e2_llm_budget.py::test_proxy_restart_does_not_reset_consumed_budget
+1.11s call     dimos/agents/test_m3_04e2_llm_budget.py::test_budget_allows_24_and_rejects_25_without_upstream
+1.01s call     dimos/agents/test_m3_04e2_llm_budget.py::test_budget_ledger_failure_fails_closed
+1.01s call     dimos/agents/test_m3_04e2_llm_budget.py::test_non_inference_post_is_refused_before_upstream
+0.57s call     dimos/navigation/experimental/active_vln/test_m3_04e2_live02_reference_primitives.py::test_one_episode_one_infer_one_chunk_and_new_capture
+0.51s call     dimos/agents/test_m3_04e2_llm_budget.py::test_upstream_failure_and_client_retry_are_counted
+[32m============================= [32m[1m49 passed[0m[32m in 25.73s[0m[32m ==============================[0m

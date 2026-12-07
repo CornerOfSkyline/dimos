@@ -1,0 +1,97 @@
+{
+ "task": "M3-04E2-LIVE-02",
+ "checked_at": "2026-12-08T00:00:00Z",
+ "episode": "fine__kujiale_0047_6_1",
+ "scene": "kujiale_0047",
+ "scene_usd": "/home/zjf/models/task30/vlnverse_scenes/kujiale_0047/start_result_navigation.usd",
+ "scene_usd_sha256": "02cb2c4c82af915e8bc45b6b6a4b6dac726c44f33e2899ccd90161ae3f940b4a",
+ "model": {
+  "served_model": "task30_step500",
+  "endpoint": "http://127.0.0.1:8004/v1",
+  "model_safetensors_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+  "manifest_sha256_match": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6"
+ },
+ "agent_gateway": {
+  "model": "deepseek-V4.1-flash-1017",
+  "endpoint_env": "ANTHROPIC_BASE_URL",
+  "transport": "budget proxy 127.0.0.1:18080/v1"
+ },
+ "map": {
+  "npz": "/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e2_live02/isaac_service/map/collision_map_1.npz",
+  "npz_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+  "meta_hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
+  "shape_yx": [
+   568,
+   539
+  ],
+  "origin_xy": [
+   -5.78,
+   -5.3
+  ],
+  "resolution_m": 0.02,
+  "height_obstacle": [
+   0.06,
+   0.55
+  ],
+  "triangles": 605225,
+  "mesh_count": 1343,
+  "historical_npz_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9"
+ },
+ "camera": {
+  "width": 256,
+  "height": 256,
+  "focal_mm": 18.0,
+  "horizontal_aperture_mm": 36.0,
+  "hfov_deg": 90.0,
+  "height_m": 1.25,
+  "local_quat_wxyz": [
+   0.5,
+   0.5,
+   -0.5,
+   -0.5
+  ]
+ },
+ "isaac": {
+  "socket": "/tmp/m3_04e2_live02_reference.sock",
+  "pid": 3685723,
+  "map_seconds": 4.6046812534332275,
+  "ready_at": "2026-12-07T23:41:34Z"
+ },
+ "services": {
+  "existing_8003_pid": 2474857,
+  "existing_7780_pid": 292374,
+  "existing_isaac_pid": 3360794,
+  "new_8004_pid": 3681133,
+  "new_isaac_pid": 3685723,
+  "new_cockpit_pid": 3690770,
+  "new_mcp_port": 9991,
+  "new_cockpit_port": 7781,
+  "new_budget_port": 18080
+ },
+ "isolation": {
+  "zenoh_domain": "m3-04e2-live02",
+  "mcp_port": 9991,
+  "cockpit_port": 7781,
+  "budget_port": 18080,
+  "reference_socket": "/tmp/m3_04e2_live02_reference.sock",
+  "run_id": "m3-04e2-live02",
+  "serve_coordinator_rpc": false
+ },
+ "checks": {
+  "map_identity_matches_historical": true,
+  "scene_usd_matches_episode": true,
+  "camera_matches_task_contract": true,
+  "existing_8003_preserved": true,
+  "existing_7780_preserved": true,
+  "existing_isaac_preserved": true,
+  "ports_free_before_start": true
+ },
+ "declarations": {
+  "real_robot": "NOT_PERFORMED",
+  "native_physics": "NOT_USED",
+  "model_training": "NOT_PERFORMED",
+  "ppo_modification": "NOT_PERFORMED",
+  "v2": "OFF",
+  "merge": "NOT_AUTHORIZED"
+ }
+}

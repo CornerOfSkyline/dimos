@@ -1,0 +1,39 @@
+{
+  "status": 200,
+  "latency_s": 2.6690873709740117,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:42:57 GMT",
+    "content-type": "application/json",
+    "content-length": "1765",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-3eee3e28-8b91-970e-86e4-d54a9364e367",
+    "created": 1796686975,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Status retrieved (one call, no navigation started, nothing moved).\n\n**Reported state**\n\n| Field | Value |\n|---|---|\n| Supervisor state | `CREATED` |\n| task_id | `null` (no active task) |\n| Reference runtime | `no_active_task` |\n| single_episode_started | `false` |\n| instruction | `\"\"` (none) |\n| turn_id | `0` |\n| Control state | motion_ok: `true`, blocked_streak: `0`, stale_streak: `0`, timeout_streak: `0`, same_block_streak: `0` |\n| Recovery | needs_recovery: `false`, recoveries_performed: `0`, recovery_count: `0`, verification_failures: `0` |\n| Stop | stop_requested: `false`, stop_ack: `null` |\n| Collision | physical_collision: `NOT_OBSERVED`, collision_precheck_blocked: `false` (0 prechecks) |\n| Other | last_feedback: `null`, last_error: `null`, verification: `null`, success_report: `null` |\n\n**Interpretation:** The run is in the initial, idle `CREATED` state \u2014 no episode has been created, no ActiveVLN request has been made, no primitive has been executed, and no verification has occurred. `physical_success` is `false` (it is always false in this reference domain), and no success claim of any kind is being made. `measured_rest` is `false`, consistent with having performed no motion; reference measured rest is NOT_APPLICABLE here. All budgets are untouched.",
+          "reasoning_content": "Report state: CREATED, no task started."
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 361,
+      "prompt_tokens": 2050,
+      "total_tokens": 2411,
+      "completion_tokens_details": {
+        "reasoning_tokens": 10
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 1536
+      }
+    }
+  }
+}

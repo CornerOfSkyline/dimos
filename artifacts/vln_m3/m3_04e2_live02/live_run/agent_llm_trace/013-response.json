@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.7055264089722186,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:41 GMT",
+    "content-type": "application/json",
+    "content-length": "1052",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-e62007e9-a4d1-9550-9f0f-275a1bf2e19e",
+    "created": 1796687020,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Turn 5 blocked a third time at the same pose \u2014 Supervisor declared `blocked_budget` / `FAILED` and directs STOP. Closing the episode.",
+          "reasoning_content": "Supervisor directive: REPORT_FAILURE / STOP_ACTIVE_VLN, reason blocked_budget, state FAILED, next_tool stop_reference_navigation. Call stop.",
+          "tool_calls": [
+            {
+              "id": "call_79f38c02cb1b4f90bab99977",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "stop_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-1c0c4c5354\", \"reason\": \"BLOCKED_BUDGET - supervisor REPORT_FAILURE after 3 consecutive occupied_footprint blocks at the same pose with both recoveries exhausted\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 172,
+      "prompt_tokens": 86526,
+      "total_tokens": 86698,
+      "completion_tokens_details": {
+        "reasoning_tokens": 36
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 71168
+      }
+    }
+  }
+}

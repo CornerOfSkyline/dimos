@@ -210,3 +210,52 @@ def test_langchain_chat_model_uses_the_budget_proxy() -> None:
     finally:
         proxy.stop()
         provider.stop()
+
+
+def test_proxy_restart_does_not_reset_consumed_budget(tmp_path) -> None:
+    provider = _MockProvider()
+    ledger_path = tmp_path / "ledger.json"
+    proxy = LlmBudgetProxyServer(BudgetProxyConfig(
+        upstream_base_url=provider.base_url,
+        max_requests=2,
+        run_id="restart-test",
+        ledger_path=str(ledger_path))).start()
+    try:
+        assert _post(proxy) == 200
+        assert _post(proxy) == 200
+    finally:
+        proxy.stop()
+    # A restarted proxy with the same persisted ledger cannot resume.
+    restarted = LlmBudgetProxyServer(BudgetProxyConfig(
+        upstream_base_url=provider.base_url,
+        max_requests=2,
+        run_id="restart-test",
+        ledger_path=str(ledger_path))).start()
+    try:
+        assert _post(restarted) == 429
+        assert provider.count == 2
+        assert restarted.ledger.snapshot()["used"] == 2
+    finally:
+        restarted.stop()
+        provider.stop()
+
+
+def test_non_inference_post_is_refused_before_upstream() -> None:
+    provider = _MockProvider()
+    proxy = _proxy(provider.base_url)
+    try:
+        request = urllib.request.Request(
+            proxy.base_url + "/embeddings",
+            data=b"{}", headers={"Content-Type": "application/json"},
+            method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=10):
+                status = 200
+        except urllib.error.HTTPError as exc:
+            status = exc.code
+        assert status == 403
+        assert provider.count == 0
+        assert proxy.ledger.snapshot()["used"] == 0
+    finally:
+        proxy.stop()
+        provider.stop()

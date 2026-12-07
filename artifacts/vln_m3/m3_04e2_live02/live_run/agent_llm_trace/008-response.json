@@ -1,0 +1,47 @@
+{
+  "status": 200,
+  "latency_s": 2.4061170720960945,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:25 GMT",
+    "content-type": "application/json",
+    "content-length": "637",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-e907c9f3-d126-9b88-bb81-61ee47f9dbcd",
+    "created": 1796687003,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Recovery 1 recorded with a semantic subgoal. Continuing.",
+          "tool_calls": [
+            {
+              "id": "call_715c2da29674475ea2f1b0d0",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-1c0c4c5354\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 74,
+      "prompt_tokens": 50727,
+      "total_tokens": 50801,
+      "completion_tokens_details": {},
+      "prompt_tokens_details": {
+        "cached_tokens": 45952
+      }
+    }
+  }
+}

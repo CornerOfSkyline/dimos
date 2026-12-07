@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 4.452436366933398,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:30 GMT",
+    "content-type": "application/json",
+    "content-length": "2857",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-c9e26d20-234d-9b8d-a6bf-a13d65ad6d5e",
+    "created": 1796687006,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Turn 4 blocked again at the same pose with the same occupied footprint \u2014 Supervisor escalated to REPLANNING (`same_block_escalation`). Not blind-retrying; re-observing first.",
+          "reasoning_content": "Turn 4 blocked again with identical pose/obstacle/action \u2014 same_block_escalation, state REPLANNING. This is the second recovery (recovery_count 2, max 2). The Supervisor directive says: re-observe and revise high-level subgoal. The next_tool is recover_reference_navigation. This is the second (and final) recovery. But the pose is unchanged and the blocked action is identical. The max recoveries is 2; recovery_count is already 2 in supervisor. Hmm, supervisor.recovery_count = 2 already (was 1 after first recovery, now 2). So this would be the second recovery \u2014 allowed at most two. Actually \"At most two recoveries are allowed.\" recovery_count is 2 meaning 2 recoveries counted. Let me try the second one; the tool may reject if budget exhausted.\n\nActually careful: recovery_count=2 already. The feedback says \"recovery_count\": 2. It still says next_tool recover_reference_navigation and needs_recovery true. Let me attempt one more recover; if rejected as budget exhausted, stop and report failure.\n\nThe remaining path: robot at pose (0.4257, 2.0146) yaw -169.54 deg (heading roughly -x direction). A forward 75cm fails with occupied footprint. The instruction: turn slightly left into living room. Left turn = counterclockwise? yaw -169.54 deg; forward along heading. Blocked ahead.\n\nA second recovery with a different semantic subgoal \u2014 suggest the way ahead is genuinely obstructed and to find an alternate clear way around the obstruction toward the living room, e.g., reorient toward the open side and proceed along the clearing past the dining area. But I must not give raw motion commands.\n\nLet me do observe first? The instructions say: \"Use observe_reference_navigation, then call recover_reference_navigation...\" I already observed before the previous recovery, but for this new block I should observe. Actually the last advance returned a new observation (0010). The directive for this block has observation_directive: null. To be safe, call observe first (it's cheap, doesn't consume ActiveVLN budget), then recover.",
+          "tool_calls": [
+            {
+              "id": "call_a0cbf109f3ad40e3b6e013b2",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "observe_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-1c0c4c5354\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 564,
+      "prompt_tokens": 58814,
+      "total_tokens": 59378,
+      "completion_tokens_details": {
+        "reasoning_tokens": 463
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 50688
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "status": 200,
+  "latency_s": 5.946372759994119,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:47 GMT",
+    "content-type": "application/json",
+    "content-length": "3471",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-ac04c80b-8820-9b79-8e55-aab93987bcce",
+    "created": 1796687022,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Episode stopped and terminal. Final report follows.\n\n## Outcome: FAILURE \u2014 blocked-budget termination\n\n**What was executed (task `m3-04e2-live02-1c0c4c5354`, single episode, one start)**\n\n| Turn | Decision (raw policy output) | Execution | Pose result |\n|---|---|---|---|\n| 1 | fwd 25cm, right 15\u00b0, fwd 75cm | COMPLETED (3 prims) | x 2.904\u21921.911, yaw \u2212169.54\u00b0 |\n| 2 | fwd 75cm, left 15\u00b0, fwd 75cm | COMPLETED (3 prims) | x\u21920.426, y 2.015, yaw \u2212169.54\u00b0 |\n| 3 | fwd 75cm, fwd 25cm, right 15\u00b0 | **BLOCKED** (0 prims) | no change |\n| 4 | fwd 75cm, fwd 25cm, left 15\u00b0 | **BLOCKED** (0 prims) | no change |\n| 5 | fwd 75cm, fwd 25cm, left 15\u00b0 | **BLOCKED** (0 prims) | no change |\n\nThe recurring block was a **supervisor/map precheck rejection** (`occupied_footprint`) on the first forward primitive, at the identical pose, three times. It is explicitly a precheck rejection, not a detected physical collision.\n\n**Recoveries:** 2 of 2 used (both prefix-safe, semantic only, no coordinates/speeds/motion commands accepted). Recovery 1 target: pass the doorway and dining area keeping the bathroom/dining table on the right. Recovery 2 target: stop attempting the blocked straight-ahead alignment and find open floor off to the left. Neither changed policy behaviour \u2014 the model re-emitted the same straight-ahead command each turn. One additional recovery call was rejected for length and correctly did **not** count against budget.\n\n**Reported flags**\n\n| Flag | Value |\n|---|---|\n| agent_task_success | **false** |\n| vln_navigation_success | **false** |\n| reference_goal_reached | **false** |\n| model_stop_emitted | **false** (policy never emitted STOP; termination was supervisor `blocked_budget`) |\n| reference_execution_success | **false** |\n| physical_motion_success | **false** (always false in this reference domain) |\n| collision_free | **false** per supervisor (`blocked_streak` 3, `blocked_budget`) \u2014 note this reflects blocked prechecks, not a physical impact; `physical_collision` = `NOT_OBSERVED` |\n| recovery_success | **false** (0 of 2 recovered) |\n\n**Budgets consumed:** ActiveVLN 5/12, primitives 6/45, recoveries 2/2, episode wall-clock \u2248 35 s of 900 s. Final supervisor state `FAILED`, `termination_reason` = `BLOCKED_BUDGET`, stop recorded (`reference_stop_recorded`). Measured rest is NOT_APPLICABLE; no physical rest is claimed, and no success of any kind is claimed \u2014 the independent geometric verifier was never engaged because no STOP was emitted.\n\n**Diagnosis:** `yaw \u2212169.54\u00b0` means the agent was facing essentially the reverse of the instruction's \"forward,\" so the doorway passage never opened; the model kept commanding straights into occupied map cells. A usable run would have required the policy to rotate out of that heading, which neither recovery subgoal induced \u2014 likely because it cannot see the map frame and I cannot supply coordinates or turn magnitudes.",
+          "reasoning_content": "Episode stopped. Report final outcome. No verification was run (policy never emitted STOP)."
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 813,
+      "prompt_tokens": 98051,
+      "total_tokens": 98864,
+      "completion_tokens_details": {
+        "reasoning_tokens": 17
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 86400
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.3744691790780053,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Mon, 07 Dec 2026 23:43:14 GMT",
+    "content-type": "application/json",
+    "content-length": "979",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-d9b08d52-b6b9-91df-abf0-e8ed9fbd8b10",
+    "created": 1796686993,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Turn 2: 3 primitives COMPLETED, no block. Continuing.",
+          "reasoning_content": "Turn 2 completed, next_tool advance. Pose now x=0.4257, y=2.0146, yaw=-169.54\u00b0 (i.e., facing -x direction roughly). Continue.\n\nNote a directive reason \"replan_after_blocked\" appeared in the observation_directive, but feedback execution_status COMPLETED and next_tool advance. Continue advancing.",
+          "tool_calls": [
+            {
+              "id": "call_46e2262e34504265a2f72d45",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-1c0c4c5354\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 158,
+      "prompt_tokens": 31935,
+      "total_tokens": 32093,
+      "completion_tokens_details": {
+        "reasoning_tokens": 81
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 17536
+      }
+    }
+  }
+}
