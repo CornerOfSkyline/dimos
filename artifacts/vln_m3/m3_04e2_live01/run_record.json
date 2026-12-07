@@ -1,0 +1,43 @@
+{
+ "task": "M3-04E2-LIVE-01-NATIVE-AGENT-BLUEPRINT",
+ "base_commit": "b9bbaf9757605395f4868e7f18f202f675a6a829",
+ "branch": "task/m3-04e2-live-agent-vln",
+ "status": "OFFLINE_INTEGRATION_COMPLETE",
+ "live_started": false,
+ "real_agent_llm_requests": 0,
+ "real_activevln_requests": 0,
+ "vllm_launches": 0,
+ "isaac_gpu_runs": 0,
+ "real_robot_operations": 0,
+ "tests": {
+  "new_live01": "16 passed",
+  "m3_04e2_supervisor": "18 passed",
+  "combined": "34 passed",
+  "activevln_regression": "114 passed",
+  "runtime_isaac_regression": "93 passed"
+ },
+ "flags": {
+  "AGENT_BLUEPRINT": "CREATED",
+  "CHAT_STREAMS": "CONNECTED",
+  "MCP_TOOL_DISCOVERY": "PASS_NATIVE_MCP",
+  "AGENT_TOOL_CALLING": "PASS_MOCK_LLM_REAL_AGENT_MCP",
+  "REFERENCE_SKILL": "INTEGRATED_OFFLINE_FIXTURE",
+  "SUPERVISOR_INTEGRATION": "PASS_OFFLINE_BLOCKED_REOBSERVE_REPLAN_VERIFY",
+  "AGENT_LLM_BUDGET": "PASS_HTTP_BOUNDARY_24",
+  "ACTIVEVLN_BUDGET": "PASS_INDEPENDENT_12",
+  "LIVE_AGENT": "NOT_RUN",
+  "LIVE_ACTIVEVLN": "NOT_RUN",
+  "ISAAC_GPU": "NOT_RUN",
+  "REAL_ROBOT": "NOT_PERFORMED",
+  "MERGE": "NOT_AUTHORIZED"
+ },
+ "existing_services": {
+  "8003": "UNCHANGED",
+  "7780": "UNCHANGED",
+  "existing_isaac_server": "UNCHANGED"
+ },
+ "ci": "LOCAL_ONLY_NOT_RUN",
+ "pr": "NOT_CREATED",
+ "merge": "NOT_AUTHORIZED",
+ "finished_at": "2026-12-07T12:19:17Z"
+}

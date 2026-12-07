@@ -1,0 +1,72 @@
+{
+ "task": "M3-04E2-LIVE-01-NATIVE-AGENT-BLUEPRINT",
+ "base_commit": "b9bbaf9757605395f4868e7f18f202f675a6a829",
+ "branch": "task/m3-04e2-live-agent-vln",
+ "status": "OFFLINE_INTEGRATION_COMPLETE",
+ "flags": {
+  "AGENT_BLUEPRINT": "CREATED",
+  "CHAT_STREAMS": "CONNECTED",
+  "MCP_TOOL_DISCOVERY": "PASS_NATIVE_MCP",
+  "AGENT_TOOL_CALLING": "PASS_MOCK_LLM_REAL_AGENT_MCP",
+  "REFERENCE_SKILL": "INTEGRATED_OFFLINE_FIXTURE",
+  "SUPERVISOR_INTEGRATION": "PASS_OFFLINE_BLOCKED_REOBSERVE_REPLAN_VERIFY",
+  "AGENT_LLM_BUDGET": "PASS_HTTP_BOUNDARY_24",
+  "ACTIVEVLN_BUDGET": "PASS_INDEPENDENT_12",
+  "LIVE_AGENT": "NOT_RUN",
+  "LIVE_ACTIVEVLN": "NOT_RUN",
+  "ISAAC_GPU": "NOT_RUN",
+  "REAL_ROBOT": "NOT_PERFORMED",
+  "MERGE": "NOT_AUTHORIZED"
+ },
+ "blueprint": "isaac_agent_reference_vln",
+ "cockpit_blueprint": "isaac_agent_reference_vln_cockpit",
+ "modules": [
+  "referencevlnruntime",
+  "referenceactivevlnskill",
+  "referencenavigationtasksupervisorskill",
+  "agentllmbudgetmodule",
+  "mcpserver",
+  "agent"
+ ],
+ "new_files": [
+  "dimos/dimos/agents/llm_budget_proxy.py",
+  "dimos/dimos/navigation/experimental/active_vln/reference_runtime.py",
+  "dimos/dimos/navigation/experimental/active_vln/reference_active_vln_skill.py",
+  "dimos/dimos/navigation/experimental/active_vln/reference_navigation_task_supervisor_skill.py",
+  "dimos/dimos/navigation/experimental/active_vln/reference_vln_agent_prompt.py",
+  "dimos/dimos/robot/unitree/go2/blueprints/agentic/isaac_agent_reference_vln.py",
+  "dimos/dimos/robot/unitree/go2/blueprints/agentic/isaac_agent_reference_vln_cockpit.py",
+  "dimos/dimos/agents/fixtures/m3_04e2_reference_agent.json"
+ ],
+ "tests": {
+  "new_live01": "16 passed",
+  "m3_04e2_supervisor": "18 passed",
+  "combined_new_plus_m3_04e2": "34 passed",
+  "activevln_regression": "114 passed",
+  "runtime_isaac_regression": "93 passed"
+ },
+ "resources": {
+  "real_agent_llm_requests": 0,
+  "real_activevln_requests": 0,
+  "vllm_launches": 0,
+  "isaac_gpu_runs": 0,
+  "real_robot_operations": 0,
+  "mock_provider_only": true,
+  "cpu_only": true
+ },
+ "existing_services": {
+  "8003": "UNCHANGED",
+  "7780": "UNCHANGED",
+  "existing_isaac_server": "UNCHANGED"
+ },
+ "m3_04e2_originals_unchanged": {
+  "NavigationTaskSupervisor": "UNCHANGED",
+  "PrefixSafeReferenceExecutor": "UNCHANGED",
+  "ExecutionFeedback": "UNCHANGED",
+  "NavigationTaskSupervisorSkill": "UNCHANGED"
+ },
+ "ci": "LOCAL_ONLY_NOT_RUN",
+ "pr": "NOT_CREATED",
+ "merge": "NOT_AUTHORIZED",
+ "finished_at": "2026-12-07T12:17:59Z"
+}

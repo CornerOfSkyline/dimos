@@ -1,0 +1,26 @@
+{
+ "test": "dimos/agents/test_m3_04e2_reference_agent_integration.py::test_native_agent_tool_loop_blocked_recovery_and_verification",
+ "transport": "zenoh",
+ "agent_llm": "DimOS MockModel fixture (no real provider)",
+ "agent_module": "Agent.blueprint()",
+ "mcp_server": "McpServer real tool discovery",
+ "tool_chain": [
+  "start_navigation_task",
+  "create_reference_navigation_task",
+  "report_navigation_event(VLN_STARTED)",
+  "reference_vln_infer",
+  "report_navigation_event(POLICY_DECISION)",
+  "reference_vln_execute",
+  "report_navigation_event(EXECUTION_FEEDBACK)",
+  "report_navigation_event(OBSERVATION_READY)",
+  "reference_vln_infer",
+  "report_navigation_event(POLICY_DECISION)",
+  "reference_vln_execute",
+  "report_navigation_event(EXECUTION_FEEDBACK)",
+  "reference_vln_verify_goal",
+  "report_navigation_event(GOAL_VERIFICATION)"
+ ],
+ "result": "PASS",
+ "physical_success": false,
+ "no_real_provider_request": true
+}

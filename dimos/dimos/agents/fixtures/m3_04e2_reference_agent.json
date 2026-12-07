@@ -1,0 +1,181 @@
+{
+  "responses": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "start_navigation_task",
+          "args": {
+            "instruction": "Walk forward through the doorway and turn slightly left; stop at the couch."
+          },
+          "id": "call_1",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "create_reference_navigation_task",
+          "args": {
+            "instruction": "Walk forward through the doorway and turn slightly left; stop at the couch."
+          },
+          "id": "call_2",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "report_navigation_event",
+          "args": {
+            "event_type": "VLN_STARTED",
+            "payload_json": "{\"run_id\":\"reference-run-1\"}"
+          },
+          "id": "call_3",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reference_vln_infer",
+          "args": {},
+          "id": "call_4",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "report_navigation_event",
+          "args": {
+            "event_type": "POLICY_DECISION"
+          },
+          "id": "call_5",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reference_vln_execute",
+          "args": {},
+          "id": "call_6",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "report_navigation_event",
+          "args": {
+            "event_type": "EXECUTION_FEEDBACK"
+          },
+          "id": "call_7",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "report_navigation_event",
+          "args": {
+            "event_type": "OBSERVATION_READY"
+          },
+          "id": "call_8",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reference_vln_infer",
+          "args": {},
+          "id": "call_9",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "report_navigation_event",
+          "args": {
+            "event_type": "POLICY_DECISION"
+          },
+          "id": "call_10",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reference_vln_execute",
+          "args": {},
+          "id": "call_11",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "report_navigation_event",
+          "args": {
+            "event_type": "EXECUTION_FEEDBACK"
+          },
+          "id": "call_12",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reference_vln_verify_goal",
+          "args": {},
+          "id": "call_13",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "report_navigation_event",
+          "args": {
+            "event_type": "GOAL_VERIFICATION"
+          },
+          "id": "call_14",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "The reference goal was verified. Report agent_task_success, vln_navigation_success, reference_goal_reached, reference_execution_success, physical_motion_success=false, collision_free and recovery_success separately.",
+      "tool_calls": []
+    }
+  ]
+}

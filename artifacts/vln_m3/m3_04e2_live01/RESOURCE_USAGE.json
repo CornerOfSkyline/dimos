@@ -1,0 +1,22 @@
+{
+ "task": "M3-04E2-LIVE-01-NATIVE-AGENT-BLUEPRINT",
+ "mode": "offline_cpu_only",
+ "real_agent_llm_requests": 0,
+ "real_activevln_requests": 0,
+ "vllm_launches": 0,
+ "isaac_gpu_runs": 0,
+ "real_robot_operations": 0,
+ "mock_provider_only": true,
+ "existing_8003": "UNCHANGED",
+ "existing_7780": "UNCHANGED",
+ "existing_isaac_server": "UNCHANGED",
+ "tests": {
+  "new_live01": "16 passed",
+  "m3_04e2_supervisor": "18 passed",
+  "combined_new_plus_m3_04e2": "34 passed",
+  "activevln_regression": "114 passed",
+  "runtime_isaac_regression": "93 passed"
+ },
+ "finished_at": "2026-12-07T12:17:59Z",
+ "note": "All model paths in tests are MockModel or local Mock HTTP provider; no real provider request."
+}
