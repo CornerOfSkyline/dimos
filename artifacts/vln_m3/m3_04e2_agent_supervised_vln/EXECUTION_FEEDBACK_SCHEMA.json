@@ -1,0 +1,261 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://dimos.local/vln/execution_feedback.schema.json",
+ "title": "ExecutionFeedback",
+ "type": "object",
+ "required": [
+  "task_id",
+  "run_id",
+  "action_chunk_id",
+  "observation_id",
+  "map_revision",
+  "initial_pose",
+  "final_pose",
+  "requested_actions",
+  "executed_actions",
+  "blocked_action",
+  "skipped_actions",
+  "execution_status",
+  "collision_reason",
+  "stop_request",
+  "stop_ack",
+  "measured_rest",
+  "next_capture_id",
+  "physical_success"
+ ],
+ "properties": {
+  "task_id": {
+   "type": "string"
+  },
+  "run_id": {
+   "type": "string"
+  },
+  "action_chunk_id": {
+   "type": "string"
+  },
+  "observation_id": {
+   "type": "string"
+  },
+  "map_revision": {
+   "type": "string"
+  },
+  "initial_pose": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": true
+  },
+  "final_pose": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": true
+  },
+  "requested_actions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "action_id",
+     "magnitude",
+     "unit"
+    ],
+    "properties": {
+     "action_id": {
+      "type": "integer"
+     },
+     "action_type": {
+      "type": "string"
+     },
+     "magnitude": {
+      "type": "number"
+     },
+     "unit": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": true
+   }
+  },
+  "executed_actions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "action_id",
+     "magnitude",
+     "unit"
+    ],
+    "properties": {
+     "action_id": {
+      "type": "integer"
+     },
+     "action_type": {
+      "type": "string"
+     },
+     "magnitude": {
+      "type": "number"
+     },
+     "unit": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": true
+   }
+  },
+  "blocked_action": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "required": [
+      "action_index",
+      "action",
+      "reason",
+      "pose"
+     ],
+     "properties": {
+      "action_index": {
+       "type": "integer"
+      },
+      "action": {
+       "type": "object",
+       "required": [
+        "action_id",
+        "magnitude",
+        "unit"
+       ],
+       "properties": {
+        "action_id": {
+         "type": "integer"
+        },
+        "action_type": {
+         "type": "string"
+        },
+        "magnitude": {
+         "type": "number"
+        },
+        "unit": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": true
+      },
+      "reason": {
+       "type": "string"
+      },
+      "pose": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "additionalProperties": true
+      }
+     }
+    }
+   ]
+  },
+  "skipped_actions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "action_id",
+     "magnitude",
+     "unit"
+    ],
+    "properties": {
+     "action_id": {
+      "type": "integer"
+     },
+     "action_type": {
+      "type": "string"
+     },
+     "magnitude": {
+      "type": "number"
+     },
+     "unit": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": true
+   }
+  },
+  "execution_status": {
+   "enum": [
+    "COMPLETED",
+    "PARTIAL_COMPLETED",
+    "BLOCKED",
+    "STOPPED",
+    "CANCELLED",
+    "TIMEOUT",
+    "STALE",
+    "EXECUTION_ERROR"
+   ]
+  },
+  "collision_reason": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "stop_request": {
+   "type": "boolean"
+  },
+  "stop_ack": {
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "measured_rest": {
+   "type": "boolean"
+  },
+  "next_capture_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "physical_success": {
+   "const": false
+  },
+  "mode": {
+   "type": "string"
+  },
+  "action_results": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": true
+   }
+  },
+  "command_acknowledged": {
+   "type": "boolean"
+  },
+  "completion_source": {
+   "type": "string"
+  },
+  "error": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "timestamp": {
+   "type": "string"
+  },
+  "partial_completion": {
+   "type": "boolean"
+  },
+  "chunk_completed": {
+   "type": "boolean"
+  }
+ },
+ "additionalProperties": true,
+ "description": "A command ACK is not action completion; a stop request is not measured rest; partial completion is not whole-chunk completion. FLASH_REFERENCE feedback always has physical_success=false."
+}

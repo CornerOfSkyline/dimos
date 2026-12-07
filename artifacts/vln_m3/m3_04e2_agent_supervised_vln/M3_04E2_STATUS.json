@@ -1,0 +1,74 @@
+{
+ "task": "M3-04E2-AGENT-SUPERVISED-VLN",
+ "base_commit": "c132171bfea387775caea484eee21ed0e7f5b85f",
+ "branch": "task/m3-04e2-agent-supervised-vln",
+ "status": "OFFLINE_IMPLEMENTATION_COMPLETE",
+ "live_integration": "NOT_RUN",
+ "live_plan": "LIVE_INTEGRATION_PLAN.md",
+ "modules": [
+  "dimos/dimos/navigation/experimental/active_vln/prefix_safe_execution.py",
+  "dimos/dimos/navigation/experimental/active_vln/execution_feedback.py",
+  "dimos/dimos/navigation/experimental/active_vln/navigation_task_supervisor.py",
+  "dimos/dimos/navigation/experimental/active_vln/supervised_vln_session.py",
+  "dimos/dimos/navigation/experimental/active_vln/navigation_task_supervisor_skill.py",
+  "dimos/dimos/robot/unitree/go2/blueprints/agentic/isaac_agent_supervised_vln.py"
+ ],
+ "prefix_safe_fixture": {
+  "source": "artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/actions/chunk_02.json",
+  "forward_25": "COMPLETED",
+  "turn_left_15": "BLOCKED",
+  "forward_25_after": "NOT_EXECUTED",
+  "physical_success": false,
+  "evidence": "evidence/prefix_safe_fixture_result.json"
+ },
+ "offline_closed_loop_fixture": "evidence/supervised_session_fixture.json",
+ "tests": {
+  "new_m3_04e2": "17 passed",
+  "activevln_regression": "114 passed",
+  "runtime_isaac_regression": "93 passed"
+ },
+ "resources": {
+  "model_requests": 0,
+  "vllm_launches": 0,
+  "isaac_gpu_runs": 0,
+  "gpu_motion_trials": 0,
+  "real_robot_operations": 0,
+  "gpu_used": false,
+  "cpu_only": true
+ },
+ "production_default_changed": false,
+ "default_executor_changed": false,
+ "safety_threshold_changed": false,
+ "real_robot_path_changed": false,
+ "v2_or_rlinf_enabled": false,
+ "merge": "NOT_AUTHORIZED",
+ "declarations": {
+  "Real Robot Connection": "NOT_PERFORMED",
+  "Real Robot Motion": "NOT_PERFORMED",
+  "Model Training": "NOT_PERFORMED",
+  "PPO Modification": "NOT_PERFORMED",
+  "Existing 8003 Service": "UNCHANGED",
+  "Default Policy Path": "UNCHANGED",
+  "V2": "OFF",
+  "PR Merge": "NOT_AUTHORIZED"
+ },
+ "known_limitations": [
+  "Stage B Native Backend prefix-safe adapter is planned, not implemented.",
+  "No live Agent/ActiveVLN/Isaac episode was run.",
+  "Offline fixtures use fake policy/executor/observer/verifier.",
+  "Reference prefix-safe execution is physical_success=false.",
+  "Agent LLM tool-use behavior is untested live."
+ ],
+ "deliverables": [
+  "M3_04E2_REPORT.md",
+  "M3_04E2_STATUS.json",
+  "AGENT_SUPERVISOR_DESIGN.md",
+  "EXECUTION_FEEDBACK_SCHEMA.json",
+  "PREFIX_SAFE_EXECUTION_REPORT.md",
+  "LIVE_INTEGRATION_PLAN.md",
+  "tests/",
+  "evidence/",
+  "tools/"
+ ],
+ "finished_at": "2026-12-07T08:57:36Z"
+}

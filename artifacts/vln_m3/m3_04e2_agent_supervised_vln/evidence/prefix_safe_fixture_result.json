@@ -1,0 +1,321 @@
+{
+ "task": "M3-04E2",
+ "kind": "CPU_ONLY_REFERENCE_FIXTURE",
+ "source_chunk": "/home/zjf/workspace/dimos_ws-m3-04e2/artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/actions/chunk_02.json",
+ "source_chunk_sha256": "5aec9cca4ba9bbcd4966b49de847aeea1f457117c16c6a03e973f7cefbd9d15f",
+ "source_map": "/home/zjf/workspace/dimos_ws-m3-04e2/artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/isaac/map/collision_map_1.npz",
+ "source_map_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+ "surface_calls": [
+  "set_pose",
+  "capture",
+  "capture"
+ ],
+ "physical_success": false,
+ "result": {
+  "status": "BLOCKED",
+  "run_id": "m3-04e2-fixture",
+  "action_chunk_id": "m3-04e-chunk-02",
+  "map_revision": "m3-04e-map-01",
+  "observation_id": "m3-04e-obs-001",
+  "initial_pose": {
+   "x": 1.910859,
+   "y": 2.091354,
+   "yaw_deg": 175.4597
+  },
+  "final_pose": {
+   "x": 1.661644,
+   "y": 2.111144,
+   "yaw_deg": 175.4597
+  },
+  "requested_actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   }
+  ],
+  "executed_actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm",
+    "action_index": 0,
+    "end_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "capture_id": "fixture-1",
+    "sha256": "sha-1"
+   }
+  ],
+  "blocked_action": {
+   "action_index": 1,
+   "action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "reason": "occupied_footprint",
+   "pose": {
+    "x": 1.661644,
+    "y": 2.111144,
+    "yaw_deg": 175.4597
+   }
+  },
+  "skipped_actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   }
+  ],
+  "collision_reason": "occupied_footprint",
+  "stop_request": true,
+  "stop_ack": null,
+  "measured_rest": false,
+  "next_capture_id": "fixture-2",
+  "physical_success": false,
+  "mode": "FLASH_REFERENCE",
+  "action_results": [
+   {
+    "action_index": 0,
+    "action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "status": "COMPLETED",
+    "failure_reason": null,
+    "outcome_reason": null,
+    "start_pose": {
+     "x": 1.910859,
+     "y": 2.091354,
+     "yaw_deg": 175.4597
+    },
+    "target_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "end_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "capture": {
+     "capture_id": "fixture-1",
+     "sha256": "sha-1",
+     "path": ""
+    }
+   },
+   {
+    "action_index": 1,
+    "action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    "status": "BLOCKED",
+    "failure_reason": "occupied_footprint",
+    "outcome_reason": "collision",
+    "start_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "target_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": -169.5403
+    },
+    "end_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "capture": null
+   }
+  ],
+  "command_acknowledged": false,
+  "completion_source": "measured_pose",
+  "error": "occupied_footprint",
+  "partial_completion": true,
+  "chunk_completed": false
+ },
+ "feedback": {
+  "task_id": "m3-04e2-fixture-task",
+  "run_id": "m3-04e2-fixture",
+  "action_chunk_id": "m3-04e-chunk-02",
+  "observation_id": "m3-04e-obs-001",
+  "map_revision": "m3-04e-map-01",
+  "initial_pose": {
+   "x": 1.910859,
+   "y": 2.091354,
+   "yaw_deg": 175.4597
+  },
+  "final_pose": {
+   "x": 1.661644,
+   "y": 2.111144,
+   "yaw_deg": 175.4597
+  },
+  "requested_actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   }
+  ],
+  "executed_actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm",
+    "action_index": 0,
+    "end_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "capture_id": "fixture-1",
+    "sha256": "sha-1"
+   }
+  ],
+  "blocked_action": {
+   "action_index": 1,
+   "action": {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   "reason": "occupied_footprint",
+   "pose": {
+    "x": 1.661644,
+    "y": 2.111144,
+    "yaw_deg": 175.4597
+   }
+  },
+  "skipped_actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   }
+  ],
+  "execution_status": "BLOCKED",
+  "collision_reason": "occupied_footprint",
+  "stop_request": true,
+  "stop_ack": null,
+  "measured_rest": false,
+  "next_capture_id": "fixture-2",
+  "physical_success": false,
+  "mode": "FLASH_REFERENCE",
+  "action_results": [
+   {
+    "action_index": 0,
+    "action": {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    },
+    "status": "COMPLETED",
+    "failure_reason": null,
+    "outcome_reason": null,
+    "start_pose": {
+     "x": 1.910859,
+     "y": 2.091354,
+     "yaw_deg": 175.4597
+    },
+    "target_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "end_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "capture": {
+     "capture_id": "fixture-1",
+     "sha256": "sha-1",
+     "path": ""
+    }
+   },
+   {
+    "action_index": 1,
+    "action": {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15.0,
+     "unit": "deg"
+    },
+    "status": "BLOCKED",
+    "failure_reason": "occupied_footprint",
+    "outcome_reason": "collision",
+    "start_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "target_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": -169.5403
+    },
+    "end_pose": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 175.4597
+    },
+    "capture": null
+   }
+  ],
+  "command_acknowledged": false,
+  "completion_source": "measured_pose",
+  "error": "occupied_footprint",
+  "timestamp": "2026-12-07T09:00:36Z",
+  "partial_completion": true,
+  "chunk_completed": false
+ },
+ "expected": {
+  "forward_25cm": "COMPLETED",
+  "turn_left_15deg": "BLOCKED",
+  "forward_25cm_after": "NOT_EXECUTED"
+ }
+}

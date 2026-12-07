@@ -1,0 +1,777 @@
+{
+ "task": "M3-04E2",
+ "kind": "CPU_ONLY_OFFLINE_AGENT_SUPERVISOR_FIXTURE",
+ "note": "Fake policy/executor/observer/verifier; no model request, no Isaac Sim and no GPU.  Demonstrates the supervisor loop and separate success flags.",
+ "session": {
+  "status": "REPORT_SUCCESS",
+  "task_id": "m3-04e2-1796634037049",
+  "steps": 7,
+  "directives": [
+   {
+    "kind": "START_ACTIVE_VLN",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "ADMITTED",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": null,
+    "reason": "admitted",
+    "payload": {
+     "instruction": "Walk to the L-shaped couch and stop.",
+     "task_id": "m3-04e2-1796634037049",
+     "max_turns": 12
+    }
+   },
+   {
+    "kind": "WAIT_FOR_OBSERVATION",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "RUNNING",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "vln_started",
+    "payload": {
+     "run_id": "fixture-run"
+    }
+   },
+   {
+    "kind": "CALL_ACTIVE_VLN",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "WAITING_FOR_POLICY",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "next_decision",
+    "payload": {
+     "observation_id": "obs-1",
+     "map_revision": "map-1",
+     "feedback": null,
+     "replan": false
+    }
+   },
+   {
+    "kind": "EXECUTE_CHUNK",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "EXECUTING",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "policy_decision",
+    "payload": {
+     "turn_id": 1,
+     "observation_id": "obs-1",
+     "map_revision": "map-1",
+     "action_chunk_id": "fixture-chunk-1",
+     "actions": [
+      {
+       "action_id": 1,
+       "action_type": "forward",
+       "magnitude": 25.0,
+       "unit": "cm"
+      },
+      {
+       "action_id": 2,
+       "action_type": "left",
+       "magnitude": 15.0,
+       "unit": "deg"
+      },
+      {
+       "action_id": 1,
+       "action_type": "forward",
+       "magnitude": 25.0,
+       "unit": "cm"
+      }
+     ],
+     "terminal": false
+    }
+   },
+   {
+    "kind": "WAIT_FOR_OBSERVATION",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "RECOVERING",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "blocked_reobserve",
+    "payload": {
+     "feedback": {
+      "task_id": "fixture-task",
+      "run_id": "fixture-run",
+      "action_chunk_id": "fixture-chunk-1",
+      "observation_id": "obs-1",
+      "map_revision": "map-1",
+      "initial_pose": {
+       "x": 1.91,
+       "y": 2.09,
+       "yaw_deg": 175.46
+      },
+      "final_pose": {
+       "x": 1.66,
+       "y": 2.11,
+       "yaw_deg": 175.46
+      },
+      "requested_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       },
+       {
+        "action_id": 2,
+        "action_type": "left",
+        "magnitude": 15.0,
+        "unit": "deg"
+       },
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "executed_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "blocked_action": {
+       "action_index": 1,
+       "action": {
+        "action_id": 2,
+        "action_type": "left",
+        "magnitude": 15.0,
+        "unit": "deg"
+       },
+       "reason": "occupied_footprint",
+       "pose": {
+        "x": 1.66,
+        "y": 2.11
+       }
+      },
+      "skipped_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "execution_status": "BLOCKED",
+      "collision_reason": "occupied_footprint",
+      "stop_request": true,
+      "stop_ack": null,
+      "measured_rest": false,
+      "next_capture_id": "obs-2",
+      "physical_success": false,
+      "mode": "FLASH_REFERENCE",
+      "action_results": [],
+      "command_acknowledged": false,
+      "completion_source": "measured_pose",
+      "error": null,
+      "timestamp": "2026-12-07T09:00:37Z",
+      "partial_completion": true,
+      "chunk_completed": false
+     },
+     "blocked_action": {
+      "action_index": 1,
+      "action": {
+       "action_id": 2,
+       "action_type": "left",
+       "magnitude": 15.0,
+       "unit": "deg"
+      },
+      "reason": "occupied_footprint",
+      "pose": {
+       "x": 1.66,
+       "y": 2.11
+      }
+     },
+     "executed_prefix": [
+      {
+       "action_id": 1,
+       "action_type": "forward",
+       "magnitude": 25.0,
+       "unit": "cm"
+      }
+     ],
+     "skipped_actions": [
+      {
+       "action_id": 1,
+       "action_type": "forward",
+       "magnitude": 25.0,
+       "unit": "cm"
+      }
+     ],
+     "same_block_streak": 1,
+     "recovery_count": 1,
+     "replan": true,
+     "note": "new observation required before the VLN re-decision; do not blind-retry the blocked action"
+    }
+   },
+   {
+    "kind": "CALL_ACTIVE_VLN",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "WAITING_FOR_POLICY",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "replan_after_blocked",
+    "payload": {
+     "observation_id": "obs-2",
+     "map_revision": "map-1",
+     "feedback": {
+      "task_id": "fixture-task",
+      "run_id": "fixture-run",
+      "action_chunk_id": "fixture-chunk-1",
+      "observation_id": "obs-1",
+      "map_revision": "map-1",
+      "initial_pose": {
+       "x": 1.91,
+       "y": 2.09,
+       "yaw_deg": 175.46
+      },
+      "final_pose": {
+       "x": 1.66,
+       "y": 2.11,
+       "yaw_deg": 175.46
+      },
+      "requested_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       },
+       {
+        "action_id": 2,
+        "action_type": "left",
+        "magnitude": 15.0,
+        "unit": "deg"
+       },
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "executed_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "blocked_action": {
+       "action_index": 1,
+       "action": {
+        "action_id": 2,
+        "action_type": "left",
+        "magnitude": 15.0,
+        "unit": "deg"
+       },
+       "reason": "occupied_footprint",
+       "pose": {
+        "x": 1.66,
+        "y": 2.11
+       }
+      },
+      "skipped_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "execution_status": "BLOCKED",
+      "collision_reason": "occupied_footprint",
+      "stop_request": true,
+      "stop_ack": null,
+      "measured_rest": false,
+      "next_capture_id": "obs-2",
+      "physical_success": false,
+      "mode": "FLASH_REFERENCE",
+      "action_results": [],
+      "command_acknowledged": false,
+      "completion_source": "measured_pose",
+      "error": null,
+      "timestamp": "2026-12-07T09:00:37Z",
+      "partial_completion": true,
+      "chunk_completed": false
+     },
+     "replan": true
+    }
+   },
+   {
+    "kind": "EXECUTE_CHUNK",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "EXECUTING",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "policy_decision",
+    "payload": {
+     "turn_id": 2,
+     "observation_id": "obs-2",
+     "map_revision": "map-1",
+     "action_chunk_id": "fixture-chunk-2",
+     "actions": [
+      {
+       "action_id": 1,
+       "action_type": "forward",
+       "magnitude": 25.0,
+       "unit": "cm"
+      }
+     ],
+     "terminal": true
+    }
+   },
+   {
+    "kind": "VERIFY_GOAL",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "GOAL_VERIFYING",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "policy_stop_requires_independent_verification",
+    "payload": {
+     "feedback": {
+      "task_id": "fixture-task",
+      "run_id": "fixture-run",
+      "action_chunk_id": "fixture-chunk-2",
+      "observation_id": "obs-2",
+      "map_revision": "map-1",
+      "initial_pose": {
+       "x": 1.66,
+       "y": 2.11,
+       "yaw_deg": 175.46
+      },
+      "final_pose": {
+       "x": 1.41,
+       "y": 2.13,
+       "yaw_deg": 175.46
+      },
+      "requested_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "executed_actions": [
+       {
+        "action_id": 1,
+        "action_type": "forward",
+        "magnitude": 25.0,
+        "unit": "cm"
+       }
+      ],
+      "blocked_action": null,
+      "skipped_actions": [],
+      "execution_status": "COMPLETED",
+      "collision_reason": null,
+      "stop_request": true,
+      "stop_ack": {
+       "status": "accepted"
+      },
+      "measured_rest": true,
+      "next_capture_id": "obs-3",
+      "physical_success": false,
+      "mode": "FLASH_REFERENCE",
+      "action_results": [],
+      "command_acknowledged": false,
+      "completion_source": "measured_pose",
+      "error": null,
+      "timestamp": "2026-12-07T09:00:37Z",
+      "partial_completion": false,
+      "chunk_completed": true
+     },
+     "note": "policy STOP/completed is not success; independent goal verification required"
+    }
+   },
+   {
+    "kind": "REPORT_SUCCESS",
+    "task_id": "m3-04e2-1796634037049",
+    "state": "SUCCEEDED",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "run_id": "fixture-run",
+    "reason": "goal_verified",
+    "payload": {
+     "agent_task_success": true,
+     "vln_navigation_success": true,
+     "motion_execution_success": false,
+     "collision_free": false,
+     "settled": true,
+     "stop_ack": {
+      "status": "accepted"
+     },
+     "measured_rest": true,
+     "goal_verification": {
+      "verified": true,
+      "verifier_id": "fixture-independent-vision",
+      "evidence": {
+       "goal_visible": true
+      },
+      "pose": {
+       "x": 1.41,
+       "y": 2.13,
+       "yaw_deg": 175.46
+      },
+      "timestamp": "2026-12-07T09:00:37Z"
+     }
+    }
+   }
+  ],
+  "feedbacks": [
+   {
+    "task_id": "fixture-task",
+    "run_id": "fixture-run",
+    "action_chunk_id": "fixture-chunk-2",
+    "observation_id": "obs-2",
+    "map_revision": "map-1",
+    "initial_pose": {
+     "x": 1.66,
+     "y": 2.11,
+     "yaw_deg": 175.46
+    },
+    "final_pose": {
+     "x": 1.41,
+     "y": 2.13,
+     "yaw_deg": 175.46
+    },
+    "requested_actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     }
+    ],
+    "executed_actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     }
+    ],
+    "blocked_action": null,
+    "skipped_actions": [],
+    "execution_status": "COMPLETED",
+    "collision_reason": null,
+    "stop_request": true,
+    "stop_ack": {
+     "status": "accepted"
+    },
+    "measured_rest": true,
+    "next_capture_id": "obs-3",
+    "physical_success": false,
+    "mode": "FLASH_REFERENCE",
+    "action_results": [],
+    "command_acknowledged": false,
+    "completion_source": "measured_pose",
+    "error": null,
+    "timestamp": "2026-12-07T09:00:37Z",
+    "partial_completion": false,
+    "chunk_completed": true
+   }
+  ],
+  "verification": {
+   "verified": true,
+   "verifier_id": "fixture-independent-vision",
+   "evidence": {
+    "goal_visible": true
+   },
+   "pose": {
+    "x": 1.41,
+    "y": 2.13,
+    "yaw_deg": 175.46
+   },
+   "timestamp": "2026-12-07T09:00:37Z"
+  },
+  "snapshot": {
+   "task_id": "m3-04e2-1796634037049",
+   "instruction": "Walk to the L-shaped couch and stop.",
+   "state": "SUCCEEDED",
+   "run_id": "fixture-run",
+   "turn_id": 2,
+   "started_at": 545538.476608869,
+   "updated_at": 545538.476920523,
+   "blocked_streak": 0,
+   "same_block_streak": 0,
+   "timeout_streak": 0,
+   "stale_streak": 0,
+   "recovery_count": 1,
+   "verification_failures": 0,
+   "last_feedback": {
+    "task_id": "fixture-task",
+    "run_id": "fixture-run",
+    "action_chunk_id": "fixture-chunk-2",
+    "observation_id": "obs-2",
+    "map_revision": "map-1",
+    "initial_pose": {
+     "x": 1.66,
+     "y": 2.11,
+     "yaw_deg": 175.46
+    },
+    "final_pose": {
+     "x": 1.41,
+     "y": 2.13,
+     "yaw_deg": 175.46
+    },
+    "requested_actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     }
+    ],
+    "executed_actions": [
+     {
+      "action_id": 1,
+      "action_type": "forward",
+      "magnitude": 25.0,
+      "unit": "cm"
+     }
+    ],
+    "blocked_action": null,
+    "skipped_actions": [],
+    "execution_status": "COMPLETED",
+    "collision_reason": null,
+    "stop_request": true,
+    "stop_ack": {
+     "status": "accepted"
+    },
+    "measured_rest": true,
+    "next_capture_id": "obs-3",
+    "physical_success": false,
+    "mode": "FLASH_REFERENCE",
+    "action_results": [],
+    "command_acknowledged": false,
+    "completion_source": "measured_pose",
+    "error": null,
+    "timestamp": "2026-12-07T09:00:37Z",
+    "partial_completion": false,
+    "chunk_completed": true
+   },
+   "last_error": null,
+   "stop_requested": false,
+   "stop_ack": {
+    "status": "accepted"
+   },
+   "measured_rest": true,
+   "verification": {
+    "verified": true,
+    "verifier_id": "fixture-independent-vision",
+    "evidence": {
+     "goal_visible": true
+    },
+    "pose": {
+     "x": 1.41,
+     "y": 2.13,
+     "yaw_deg": 175.46
+    },
+    "timestamp": "2026-12-07T09:00:37Z"
+   },
+   "success_report": {
+    "agent_task_success": true,
+    "vln_navigation_success": true,
+    "motion_execution_success": false,
+    "collision_free": false,
+    "settled": true,
+    "stop_ack": {
+     "status": "accepted"
+    },
+    "measured_rest": true,
+    "goal_verification": {
+     "verified": true,
+     "verifier_id": "fixture-independent-vision",
+     "evidence": {
+      "goal_visible": true
+     },
+     "pose": {
+      "x": 1.41,
+      "y": 2.13,
+      "yaw_deg": 175.46
+     },
+     "timestamp": "2026-12-07T09:00:37Z"
+    }
+   },
+   "state_history": [
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "CREATED",
+     "to": "ADMITTED",
+     "reason": "start"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "ADMITTED",
+     "to": "RUNNING",
+     "reason": "vln_started"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "RUNNING",
+     "to": "WAITING_FOR_POLICY",
+     "reason": "observation_ready"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "WAITING_FOR_POLICY",
+     "to": "EXECUTING",
+     "reason": "policy_actions"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "EXECUTING",
+     "to": "BLOCKED",
+     "reason": "blocked"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "BLOCKED",
+     "to": "RECOVERING",
+     "reason": "first_bounded_recovery"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "RECOVERING",
+     "to": "WAITING_FOR_POLICY",
+     "reason": "observation_ready"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "WAITING_FOR_POLICY",
+     "to": "EXECUTING",
+     "reason": "policy_actions"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "EXECUTING",
+     "to": "GOAL_VERIFYING",
+     "reason": "policy_terminal"
+    },
+    {
+     "at": "2026-12-07T09:00:37Z",
+     "from": "GOAL_VERIFYING",
+     "to": "SUCCEEDED",
+     "reason": "goal_verified"
+    }
+   ],
+   "runtime": {
+    "run_id": "m3-04e2-1796634037049",
+    "policy_name": "active_vln_supervised",
+    "instruction": "Walk to the L-shaped couch and stop.",
+    "state": "COMPLETED",
+    "current_turn": 2,
+    "max_turns": 12,
+    "current_stage": null,
+    "started_at": 1796634037.049539,
+    "updated_at": 1796634037.0498185,
+    "finished_at": 1796634037.0498185,
+    "termination_reason": "GOAL_VERIFIED",
+    "error_message": null,
+    "last_feedback": {
+     "task_id": "fixture-task",
+     "run_id": "fixture-run",
+     "action_chunk_id": "fixture-chunk-2",
+     "observation_id": "obs-2",
+     "map_revision": "map-1",
+     "initial_pose": {
+      "x": 1.66,
+      "y": 2.11,
+      "yaw_deg": 175.46
+     },
+     "final_pose": {
+      "x": 1.41,
+      "y": 2.13,
+      "yaw_deg": 175.46
+     },
+     "requested_actions": [
+      {
+       "action_id": 1,
+       "action_type": "forward",
+       "magnitude": 25.0,
+       "unit": "cm"
+      }
+     ],
+     "executed_actions": [
+      {
+       "action_id": 1,
+       "action_type": "forward",
+       "magnitude": 25.0,
+       "unit": "cm"
+      }
+     ],
+     "blocked_action": null,
+     "skipped_actions": [],
+     "execution_status": "COMPLETED",
+     "collision_reason": null,
+     "stop_request": true,
+     "stop_ack": {
+      "status": "accepted"
+     },
+     "measured_rest": true,
+     "next_capture_id": "obs-3",
+     "physical_success": false,
+     "mode": "FLASH_REFERENCE",
+     "action_results": [],
+     "command_acknowledged": false,
+     "completion_source": "measured_pose",
+     "error": null,
+     "timestamp": "2026-12-07T09:00:37Z",
+     "partial_completion": false,
+     "chunk_completed": true
+    },
+    "stale_s": null
+   },
+   "motion_ok": false,
+   "collision_free": false
+  },
+  "success_report": {
+   "agent_task_success": true,
+   "vln_navigation_success": true,
+   "motion_execution_success": false,
+   "collision_free": false,
+   "settled": true,
+   "stop_ack": {
+    "status": "accepted"
+   },
+   "measured_rest": true,
+   "goal_verification": {
+    "verified": true,
+    "verifier_id": "fixture-independent-vision",
+    "evidence": {
+     "goal_visible": true
+    },
+    "pose": {
+     "x": 1.41,
+     "y": 2.13,
+     "yaw_deg": 175.46
+    },
+    "timestamp": "2026-12-07T09:00:37Z"
+   }
+  },
+  "error": null
+ },
+ "policy": {
+  "calls": 2,
+  "feedback_seen": [
+   null,
+   "BLOCKED"
+  ],
+  "observation_ids": [
+   "obs-1",
+   "obs-2"
+  ]
+ },
+ "expected": {
+  "first_chunk": "forward 25 COMPLETED, turn left BLOCKED, following forward NOT_EXECUTED",
+  "recovery": "new observation + VLN replan",
+  "agent_task_success": true,
+  "vln_navigation_success": true,
+  "motion_execution_success": false,
+  "collision_free": false,
+  "settled": true
+ }
+}
