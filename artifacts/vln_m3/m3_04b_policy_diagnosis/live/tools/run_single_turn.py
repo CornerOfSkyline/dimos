@@ -235,6 +235,9 @@ def main() -> int:
     parser.add_argument("--max-requests", type=int, default=12)
     parser.add_argument("--deadline-s", type=float, default=900.0)
     parser.add_argument("--request-timeout-s", type=float, default=120.0)
+    parser.add_argument("--temperature", type=float, default=0.2)
+    parser.add_argument("--top-p", type=float, default=0.8)
+    parser.add_argument("--max-completion-tokens", type=int, default=512)
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
@@ -298,9 +301,9 @@ def main() -> int:
         request_body = {
             "model": args.model,
             "messages": messages,
-            "max_completion_tokens": 512,
-            "temperature": 0.2,
-            "top_p": 0.8,
+            "max_completion_tokens": args.max_completion_tokens,
+            "temperature": args.temperature,
+            "top_p": args.top_p,
         }
         (case_dir / "request.json").write_text(
             json.dumps(request_body, indent=1) + "\n")
@@ -323,6 +326,9 @@ def main() -> int:
             "request_sha256": request_sha,
             "seed": None,
             "seed_note": "not set; vLLM default sampling",
+            "temperature": args.temperature,
+            "top_p": args.top_p,
+            "max_completion_tokens": args.max_completion_tokens,
             "sent_wall_s": time.time(),
         }
         (case_dir / "request_meta.json").write_text(
