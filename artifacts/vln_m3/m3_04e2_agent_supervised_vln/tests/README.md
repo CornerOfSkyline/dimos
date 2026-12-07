@@ -7,7 +7,7 @@ Command:
     dimos/.venv/bin/python -m pytest \
     dimos/navigation/experimental/active_vln/test_m3_04e2_agent_supervised.py -q
 
-Result: 17 passed (`pytest_m3_04e2.log`).
+Result: 18 passed (`pytest_m3_04e2.log`).
 
 ## Existing ActiveVLN regression
 

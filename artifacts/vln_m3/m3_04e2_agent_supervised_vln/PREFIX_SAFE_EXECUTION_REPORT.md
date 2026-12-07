@@ -93,6 +93,7 @@ Generated evidence: `evidence/prefix_safe_fixture_result.json`.
 - stop action completion;
 - stale map before motion;
 - stale capture after motion;
+- cancellation and deadline before motion;
 - the feedback partition and the ACK/stop/partial non-equivalences;
 - the Agent supervisor's first-block re-observe, same-block task-level
   escalation, repeated-failure stop, user STOP priority, timeout budget,
@@ -101,7 +102,7 @@ Generated evidence: `evidence/prefix_safe_fixture_result.json`.
 - the offline closed-loop session with a blocked prefix, new observation,
   VLN replan and independent success.
 
-17 new tests passed; existing ActiveVLN (114) and runtime/Isaac observation
+18 new tests passed; existing ActiveVLN (114) and runtime/Isaac observation
 (93) tests passed unchanged.
 
 ## 6. Non-goals

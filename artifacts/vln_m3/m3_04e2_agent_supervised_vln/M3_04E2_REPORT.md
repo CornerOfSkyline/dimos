@@ -102,7 +102,7 @@ Not done / not claimed:
 
 | Suite | Result |
 |---|---|
-| New M3-04E2 CPU-only suite | **17 passed** (`tests/pytest_m3_04e2.log`) |
+| New M3-04E2 CPU-only suite | **18 passed** (`tests/pytest_m3_04e2.log`) |
 | Existing ActiveVLN regression (flash, policy, loop, skill, task30) | **114 passed** (`tests/pytest_regression_activevln.log`) |
 | Runtime / Isaac observation regression | **93 passed** (`tests/pytest_regression_runtime_isaac.log`) |
 
@@ -110,8 +110,8 @@ New coverage includes: real M3-04E chunk fixture; forward completed/turn
 blocked/rest skipped; no partial turn; stale map; stale capture; feedback
 partition; ACK vs completion; stop request vs measured rest; partial vs
 chunk completion; first-block re-observation; same-block escalation;
-repeated-failure stop; user STOP priority; timeout budget; independent goal
-verification; four separate success flags; duplicate start; runtime
+repeated-failure stop; user STOP priority; timeout budget; prefix-safe cancel/deadline before motion; independent
+goal verification; four separate success flags; duplicate start; runtime
 snapshot; skill/MCP schema; opt-in blueprint; offline blocked-then-replan
 session.
 

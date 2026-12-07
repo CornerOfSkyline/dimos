@@ -228,6 +228,32 @@ def test_prefix_safe_stale_capture_rejected() -> None:
     assert "capture" in (result.error or "")
 
 
+def test_prefix_safe_cancel_and_deadline_before_motion() -> None:
+    import threading
+    import time
+    surface = FakeSurface(_start_pose())
+    executor = PrefixSafeReferenceExecutor(
+        surface, config=PrefixSafeConfig())
+    cancel = threading.Event()
+    cancel.set()
+    cancelled = executor.execute(
+        [FWD25, LEFT15], run_id="r", action_chunk_id="c",
+        map_revision="m", observation_id="o", cancel=cancel)
+    assert cancelled.status == "CANCELLED"
+    assert cancelled.executed_actions == []
+    assert len(cancelled.skipped_actions) == 2
+    assert cancelled.stop_request is True
+    assert surface.calls.count("set_pose") == 0
+    timed_out = executor.execute(
+        [FWD25], run_id="r", action_chunk_id="c",
+        map_revision="m", observation_id="o",
+        deadline_monotonic=time.monotonic() - 1.0)
+    assert timed_out.status == "TIMEOUT"
+    assert timed_out.executed_actions == []
+    assert timed_out.stop_request is True
+    assert surface.calls.count("set_pose") == 0
+
+
 def test_execution_feedback_partition_and_semantics() -> None:
     result, _ = _run_prefix([FWD25, LEFT15, FWD25])
     feedback = ExecutionFeedback.from_prefix_safe(result, task_id="task-1")
