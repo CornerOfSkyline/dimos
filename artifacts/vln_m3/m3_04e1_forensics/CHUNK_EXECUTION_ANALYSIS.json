@@ -1,0 +1,223 @@
+{
+ "task": "M3-04E1",
+ "base_commit": "13004920e61f7509ace04ce7cc2c1b51213529de",
+ "code_references": {
+  "ActionChunkCompiler": "dimos/dimos/navigation/experimental/active_vln/flash_motion.py:210",
+  "ActionChunkCompiler.compile": "flash_motion.py:213",
+  "TrajectoryPlanner": "flash_motion.py:399",
+  "TrajectoryPlanner.plan": "flash_motion.py:405",
+  "FlashReferenceExecutor": "flash_motion.py:553",
+  "FlashReferenceExecutor.execute": "flash_motion.py:568",
+  "FlashReferenceChunkExecutor": "flash_motion.py:763",
+  "FlashReferenceChunkExecutor.execute": "flash_motion.py:771",
+  "atomic_plan_check": "flash_motion.py:784-789",
+  "per_action_loop": "flash_motion.py:790-820",
+  "PhysicalTrajectoryExecutor": "flash_motion.py:823",
+  "TrajectoryTracker": "flash_motion.py:489"
+ },
+ "observed_chunk_02": {
+  "raw_actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   }
+  ],
+  "raw_action_count": 3,
+  "result_status": "BLOCKED",
+  "result_reason": "occupied_footprint",
+  "actual_poses": [],
+  "actual_pose_count": 0,
+  "action_results": [],
+  "plan_blocked_reason": "occupied_footprint",
+  "blocked_checks": [
+   {
+    "action_index": 1,
+    "start": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 177.4597
+    },
+    "end": {
+     "x": 1.661644,
+     "y": 2.111144,
+     "yaw_deg": 178.4597
+    },
+    "reason": "occupied_footprint"
+   }
+  ],
+  "plan_initial_pose": {
+   "x": 1.910859,
+   "y": 2.091354,
+   "yaw_deg": 175.4597
+  },
+  "plan_final_pose": {
+   "x": 1.661644,
+   "y": 2.111144,
+   "yaw_deg": 177.4597
+  },
+  "plan_observation_nodes": [
+   {
+    "x": 1.661644,
+    "y": 2.111144,
+    "yaw_deg": 175.4597
+   }
+  ],
+  "plan_reference_pose_count": 27,
+  "safe_prefix_planned": {
+   "actions": [
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ],
+   "end_pose": {
+    "x": 1.661644,
+    "y": 2.111144,
+    "yaw_deg": 175.4597
+   },
+   "observation_node_present": true,
+   "note": "The planner had a clear forward-25cm prefix and an observation node at its end, but the atomic chunk executor executed zero actions because the later turn was blocked."
+  },
+  "partial_turn_prefix_warning": {
+   "plan_final_pose": {
+    "x": 1.661644,
+    "y": 2.111144,
+    "yaw_deg": 177.4597
+   },
+   "detail": "The planner's reference poses include 2 degrees of the blocked turn before the first failed 1-degree step.  A prefix-safe executor must NOT execute a partial turn: the turn primitive is blocked as a whole; only complete primitives may be executed."
+  }
+ },
+ "current_state_machine": {
+  "states": [
+   "PLANNED",
+   "BLOCKED",
+   "COMPLETED",
+   "PARTIAL",
+   "SKIPPED",
+   "STOPPED"
+  ],
+  "sequence": [
+   "compile raw actions -> ideal SE(2) references",
+   "TrajectoryPlanner.plan pre-checks every reference pose",
+   "if plan.blocked: return BLOCKED; no primitive is executed",
+   "if plan clear: for each primitive, FlashReferenceExecutor checks the sweep and sets the reference pose",
+   "a primitive failure returns PARTIAL or BLOCKED; later primitives are not executed",
+   "STOP is an explicit action; actions after STOP are SKIPPED"
+  ],
+  "atomicity": "The pre-plan is all-or-nothing.  A clear prefix is discarded when a later action blocks.",
+  "per_primitive_checks": "FlashReferenceExecutor re-checks each primitive at its current pose if the pre-plan is clear; the pre-plan and the executor both use swept_reason.",
+  "rest_claim": "Explanation-only: reference execution never claims physical rest; TrajectoryExecutionResult.rest_observed is always false for reference execution."
+ },
+ "comparison": [
+  {
+   "dimension": "collision safety",
+   "current_atomic": "SAFE: no motion if any primitive blocks",
+   "prefix_safe": "MUST KEEP per-primitive check + stop; no action after BLOCKED",
+   "verification": "design invariant; offline tests"
+  },
+  {
+   "dimension": "executable prefix utilization",
+   "current_atomic": "0/3 primitives executed in chunk_02",
+   "prefix_safe": "would execute 1/3: forward 25 cm is clear; turn left 15\u00b0 is BLOCKED; forward 25 cm NOT_EXECUTED",
+   "verification": "chunk_02 collision_checks + plan observation node"
+  },
+  {
+   "dimension": "failure recovery",
+   "current_atomic": "episode terminates at BLOCKED",
+   "prefix_safe": "stop, re-observe, return actual prefix + blocked action to the model for a new decision",
+   "verification": "design sequence; requires a new model request"
+  },
+  {
+   "dimension": "action history integrity",
+   "current_atomic": "raw actions preserved; actual_poses=[]; action_results=[]",
+   "prefix_safe": "executed prefix, blocked action, not-executed actions and reason recorded separately",
+   "verification": "chunk_02 evidence + design result schema"
+  },
+  {
+   "dimension": "failure state ownership",
+   "current_atomic": "result.final_pose = start; plan.final_pose = last clear reference (includes 2\u00b0 turn prefix)",
+   "prefix_safe": "final_pose = last executed primitive; stop state; rest_observed=false unless measured",
+   "verification": "chunk_02 plan/result + design invariant"
+  },
+  {
+   "dimension": "model contract",
+   "current_atomic": "no new observation after a blocked chunk",
+   "prefix_safe": "new observation and actual blocked event must be represented in the next model input; task30 prompt has no blocked token",
+   "verification": "observation_parity; contract-change risk"
+  }
+ ],
+ "prefix_safe_design": {
+  "status": "DESIGN_ONLY_NOT_IMPLEMENTED",
+  "module": "tools/prefix_safe_design.py",
+  "state_sequence": [
+   "CHUNK_ACCEPTED",
+   "for each primitive: FRESHNESS_CHECK -> PRIMITIVE_CHECK",
+   "PRIMITIVE_CHECK clear -> EXECUTE -> CAPTURE -> next",
+   "PRIMITIVE_CHECK blocked -> STOP -> SETTLE -> OBSERVE -> RETURN_PREFIX_AND_BLOCK; later actions NOT_EXECUTED",
+   "STOP action -> STOPPED; rest_observed only from measured rest",
+   "STALE map/observation or unchanged capture after motion -> ABORT/STALE; no motion"
+  ],
+  "safety_invariants": [
+   "each primitive is independently checked at the current pose",
+   "the check uses the current map generation and current observation generation; stale data aborts",
+   "no action after a BLOCKED primitive is executed",
+   "no partial turn/partial primitive execution",
+   "no action shortening and no chunk splitting",
+   "an ACK is not completion; execution must return an updated measured pose",
+   "a stop request is not measured rest; rest_observed requires a separate measured-rest signal",
+   "the raw chunk, executed prefix, blocked action and not-executed suffix are all preserved",
+   "the new observation is captured after the stop, before any next model decision"
+  ],
+  "m3_04e_sequence_if_prefix_safe": [
+   "check forward 25 cm at (1.910859, 2.091354, 175.46\u00b0): clear",
+   "execute forward 25 cm -> (1.661644, 2.111144, 175.46\u00b0)",
+   "capture observation at the planner's observation node",
+   "check turn left 15\u00b0: BLOCKED (occupied_footprint)",
+   "stop; do not execute the following forward 25 cm",
+   "re-observe; return the executed prefix and blocked action",
+   "next model request (if budget remains) decides from the new pose; this is a new decision, not a split of the old chunk"
+  ],
+  "budget_impact": "Executing the 25 cm prefix consumes one primitive and one capture; the blocked turn and the following forward are not executed.  A new model request is needed for the next decision; the original 12/45 budget would allow it.",
+  "risks": [
+   "the prefix moves the robot 25 cm closer to the bed edge; the turn remains blocked and the next decision may still fail",
+   "the bed is behind/right and outside the forward camera; the model cannot see it",
+   "task30 prompt has no blocked-action token; adding one changes the model contract and needs its own evaluation",
+   "partial execution changes the model history; the next image is not the image the model would have seen after a full chunk",
+   "map/observation freshness and measured rest must be explicit",
+   "physical execution needs velocity/pose rest measurement; reference rest_observed must stay false"
+  ],
+  "test_plan": [
+   "mock collision map: first primitive clear, second blocked -> executed prefix, blocked action, not-executed suffix, stop",
+   "stale map generation -> abort with no motion",
+   "stale observation/capture unchanged after motion -> STALE",
+   "ACK-only execute -> rejected; measured pose required",
+   "stop action -> STOPPED, rest_observed=false without measured rest",
+   "budget exhausted -> stop, not-executed suffix preserved",
+   "current FlashReferenceChunkExecutor mock -> BLOCKED with actual_poses=[] and raw actions preserved (baseline)"
+  ]
+ },
+ "production_changes": "NONE",
+ "default_execution_mode_changed": false,
+ "evidence": {
+  "chunk": "artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/actions/chunk_02.json",
+  "chunk_sha256": "5aec9cca4ba9bbcd4966b49de847aeea1f457117c16c6a03e973f7cefbd9d15f",
+  "code": "dimos/dimos/navigation/experimental/active_vln/flash_motion.py",
+  "design_module": "artifacts/vln_m3/m3_04e1_forensics/tools/prefix_safe_design.py"
+ }
+}

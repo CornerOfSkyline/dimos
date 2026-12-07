@@ -1,0 +1,27 @@
+{
+ "task": "M3-04E1",
+ "base_commit": "13004920e61f7509ace04ce7cc2c1b51213529de",
+ "mode": "offline_cpu_only",
+ "model_requests": 0,
+ "vllm_launches": 0,
+ "isaac_sim_gpu_renders": 0,
+ "gpu_motion_trials": 0,
+ "real_robot_operations": 0,
+ "model_reloads": 0,
+ "gpu_used": false,
+ "cpu_only_analysis": true,
+ "original_evidence_modified": false,
+ "analysis_commands": [
+  "python tools/usd_attribute.py (pxr only; no AppLauncher/Kit/CUDA)",
+  "python tools/analyze_collision.py (numpy/matplotlib)",
+  "python tools/analyze_chunk.py",
+  "python tools/analyze_observation.py",
+  "pytest tests/test_forensics.py (14 passed)",
+  "pytest tests/test_usd_rebuild.py (1 passed; Isaac env, pxr only, CPU)"
+ ],
+ "test_results": {
+  "forensics": "14 passed",
+  "usd_rebuild": "1 passed"
+ },
+ "finished_at": "2026-12-07T07:57:42Z"
+}

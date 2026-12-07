@@ -1,0 +1,420 @@
+{
+ "task": "M3-04E1",
+ "base_commit": "13004920e61f7509ace04ce7cc2c1b51213529de",
+ "episode_id": "fine__kujiale_0047_6_1",
+ "evidence": {
+  "chunk": "artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/actions/chunk_02.json",
+  "map": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/isaac/map/collision_map_1.npz",
+  "map_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+  "map_hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
+  "usd_attribution": "artifacts/vln_m3/m3_04e1_forensics/usd_attribution.json"
+ },
+ "blocked_check": {
+  "action_index": 1,
+  "start": {
+   "x": 1.661644,
+   "y": 2.111144,
+   "yaw_deg": 177.4597
+  },
+  "end": {
+   "x": 1.661644,
+   "y": 2.111144,
+   "yaw_deg": 178.4597
+  },
+  "reason": "occupied_footprint"
+ },
+ "blocked_pose": {
+  "x": 1.661644,
+  "y": 2.111144,
+  "yaw_start_deg": 177.4597,
+  "yaw_end_deg": 178.4597,
+  "action": "turn left 15 degrees",
+  "action_index": 1
+ },
+ "map": {
+  "shape_yx": [
+   568,
+   539
+  ],
+  "origin_xy": [
+   -5.78,
+   -5.3
+  ],
+  "resolution_m": 0.02,
+  "footprint": [
+   -0.35,
+   0.35,
+   -0.2,
+   0.2
+  ],
+  "margin_m": 0.01,
+  "height_obstacle_m": [
+   0.06,
+   0.55
+  ],
+  "obstacle_pixels": 60249,
+  "support_pixels": 177104,
+  "reproduction": {
+   "mesh_count": 1343,
+   "triangles": 605225,
+   "shape_yx": [
+    568,
+    539
+   ],
+   "origin_xy": [
+    -5.78,
+    -5.3
+   ],
+   "obstacle_match": true,
+   "support_match": true,
+   "hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
+   "match": true
+  }
+ },
+ "blocking_cells": {
+  "at_planner_check_yaw": [
+   {
+    "row": 380,
+    "col": 389,
+    "world_xy": [
+     2.01,
+     2.3100000000000005
+    ],
+    "local_xy": [
+     -0.34288486413228525,
+     -0.2081479796226339
+    ]
+   }
+  ],
+  "planner_check_step_deg": 1.0,
+  "continuous_first_blocked": {
+   "step_deg": 0.7000000000000001,
+   "yaw_rad": 3.1094733593653414,
+   "yaw_deg": 178.1597,
+   "reason": "occupied_footprint",
+   "cells": [
+    {
+     "row": 380,
+     "col": 389,
+     "world_xy": [
+      2.01,
+      2.3100000000000005
+     ],
+     "local_xy": [
+      -0.34179030865851945,
+      -0.20994045912856857
+     ]
+    }
+   ]
+  },
+  "swept_union_cells": [
+   {
+    "row": 380,
+    "col": 389,
+    "world_xy": [
+     2.01,
+     2.3100000000000005
+    ]
+   },
+   {
+    "row": 381,
+    "col": 387,
+    "world_xy": [
+     1.9699999999999998,
+     2.33
+    ]
+   },
+   {
+    "row": 381,
+    "col": 388,
+    "world_xy": [
+     1.9900000000000002,
+     2.33
+    ]
+   },
+   {
+    "row": 381,
+    "col": 389,
+    "world_xy": [
+     2.01,
+     2.33
+    ]
+   },
+   {
+    "row": 382,
+    "col": 386,
+    "world_xy": [
+     1.9500000000000002,
+     2.3500000000000005
+    ]
+   },
+   {
+    "row": 382,
+    "col": 387,
+    "world_xy": [
+     1.9699999999999998,
+     2.3500000000000005
+    ]
+   },
+   {
+    "row": 382,
+    "col": 388,
+    "world_xy": [
+     1.9900000000000002,
+     2.3500000000000005
+    ]
+   },
+   {
+    "row": 383,
+    "col": 386,
+    "world_xy": [
+     1.9500000000000002,
+     2.37
+    ]
+   },
+   {
+    "row": 383,
+    "col": 387,
+    "world_xy": [
+     1.9699999999999998,
+     2.37
+    ]
+   },
+   {
+    "row": 384,
+    "col": 387,
+    "world_xy": [
+     1.9699999999999998,
+     2.3900000000000006
+    ]
+   }
+  ],
+  "swept_union_count": 10,
+  "all_swept_cells_same_prim": true
+ },
+ "source_prim": {
+  "path": "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282",
+  "type": "Mesh",
+  "room": "bedroom_730",
+  "bbox_min": [
+   1.8578989062167819,
+   2.296160787480477,
+   0.11997831883949939
+  ],
+  "bbox_max": [
+   3.611308321702644,
+   3.980538919241954,
+   0.5819188620207312
+  ],
+  "height_range_m": [
+   0.11997831883949939,
+   0.5819188620207312
+  ],
+  "note": "All 10 swept cells and the triggering cell are the bedding mesh in bedroom_730.  The blocker is the bed edge, not a door frame."
+ },
+ "first_cell_local_xy": [
+  -0.34288486413228525,
+  -0.2081479796226339
+ ],
+ "first_cell_world_xy": [
+  2.01,
+  2.3100000000000005
+ ],
+ "corridor_context": {
+  "at_blocked_x_2.01": {
+   "x": 2.01,
+   "y": 2.111144,
+   "free_y_interval": [
+    1.6400000000000006,
+    2.3000000000000007
+   ],
+   "free_width_m": 0.6600000000000001,
+   "inflated_footprint_width_m": 0.42000000000000004,
+   "clearance_m": 0.2400000000000001,
+   "inflated_footprint_fits": true,
+   "col": 389,
+   "row": 370
+  },
+  "at_open_room_x_1.66": {
+   "x": 1.66,
+   "y": 2.111144,
+   "free_y_interval": [
+    1.6400000000000006,
+    4.340000000000001
+   ],
+   "free_width_m": 2.7,
+   "inflated_footprint_width_m": 0.42000000000000004,
+   "clearance_m": 2.2800000000000002,
+   "inflated_footprint_fits": true,
+   "col": 372,
+   "row": 370
+  },
+  "note": "At the blocked x, the free y interval is 0.66 m and the inflated footprint width is 0.42 m; the footprint fits with 0.24 m nominal clearance.  The corridor/door-opening width is not the limiting factor; the left turn sweeps the rear into the bed at y=2.296."
+ },
+ "nominal_footprint_boundary_margin": {
+  "local_x": -0.34288486413228525,
+  "local_y": -0.2081479796226339,
+  "nominal_half_length": 0.35,
+  "nominal_half_width": 0.2,
+  "inflation_margin": 0.01,
+  "outside_nominal_by_m": {
+   "x": -0.007115135867714728,
+   "y": 0.008147979622633889
+  }
+ },
+ "sensitivity": [
+  {
+   "variant": "nominal_0.70x0.40_margin0.01",
+   "footprint": [
+    -0.35,
+    0.35,
+    -0.2,
+    0.2
+   ],
+   "margin_m": 0.01,
+   "first_blocked_step_deg": 0.7000000000000001,
+   "first_blocked_yaw_deg": 178.1597,
+   "reason": "occupied_footprint",
+   "outcome": "BLOCKED"
+  },
+  {
+   "variant": "nominal_margin0.005",
+   "footprint": [
+    -0.35,
+    0.35,
+    -0.2,
+    0.2
+   ],
+   "margin_m": 0.005,
+   "first_blocked_step_deg": 1.53,
+   "first_blocked_yaw_deg": 178.9897,
+   "reason": "occupied_footprint",
+   "outcome": "BLOCKED"
+  },
+  {
+   "variant": "nominal_margin0.00",
+   "footprint": [
+    -0.35,
+    0.35,
+    -0.2,
+    0.2
+   ],
+   "margin_m": 0.0,
+   "first_blocked_step_deg": 2.36,
+   "first_blocked_yaw_deg": 179.81969999999998,
+   "reason": "occupied_footprint",
+   "outcome": "BLOCKED"
+  },
+  {
+   "variant": "width0.31_margin0.01",
+   "footprint": [
+    -0.35,
+    0.35,
+    -0.155,
+    0.155
+   ],
+   "margin_m": 0.01,
+   "first_blocked_step_deg": 11.51,
+   "first_blocked_yaw_deg": -171.0303,
+   "reason": "occupied_footprint",
+   "outcome": "BLOCKED"
+  },
+  {
+   "variant": "width0.31_margin0.00",
+   "footprint": [
+    -0.35,
+    0.35,
+    -0.155,
+    0.155
+   ],
+   "margin_m": 0.0,
+   "first_blocked_step_deg": 13.71,
+   "first_blocked_yaw_deg": -168.8303,
+   "reason": "occupied_footprint",
+   "outcome": "BLOCKED"
+  },
+  {
+   "variant": "length0.60_width0.40_margin0.01",
+   "footprint": [
+    -0.3,
+    0.3,
+    -0.2,
+    0.2
+   ],
+   "margin_m": 0.01,
+   "first_blocked_step_deg": null,
+   "first_blocked_yaw_deg": null,
+   "reason": null,
+   "outcome": "CLEAR_15_DEG"
+  }
+ ],
+ "classification": [
+  {
+   "code": "TRUE_GEOMETRIC_COLLISION",
+   "status": "CONFIRMED",
+   "evidence": [
+    "The triggering cell (380,389) is an occupied map cell at world (2.010, 2.310).",
+    "The cell is attributed to a real USD mesh: the bedding mesh in bedroom_730, bbox x 1.858..3.611, y 2.296..3.981, z 0.120..0.582.",
+    "The continuous 0.01-degree sweep blocks from 0.70\u00b0 through 15\u00b0; this is not a single-sample artifact.",
+    "The planner's 1-degree check also blocks at 178.46\u00b0."
+   ],
+   "detail": "The configured full footprint intersects the bed edge during the left turn.  No action was executed because the chunk planner rejects the plan."
+  },
+  {
+   "code": "FOOTPRINT_INFLATION",
+   "status": "CONFIRMED_CONTRIBUTING",
+   "evidence": [
+    "The triggering cell center is 0.0081 m outside the nominal 0.35 x 0.20 half-extents and is included by the 0.01 m margin.",
+    "With margin=0.00 the first blocked yaw moves from 0.70\u00b0 to 2.36\u00b0; the turn still blocks.",
+    "With width=0.31 m the first blocked yaw moves to 11.51\u00b0 (margin 0.01) or 13.71\u00b0 (margin 0.00); the 15\u00b0 turn still blocks.",
+    "With length=0.60 m the 15\u00b0 turn is clear; the 0.70 m length (0.35 m rear half-length) is the deciding dimension."
+   ],
+   "detail": "The 0.01 m safety margin and the 0.40 m width make the block earlier, but they are not the sole cause. The rear overhang (0.35 m) sweeps into the bed. Actual leg-level Go2 geometry is not in the M3-04E evidence; see UNKNOWN."
+  },
+  {
+   "code": "MAP_RASTERIZATION_ERROR",
+   "status": "CONFIRMED_ABSENT",
+   "evidence": [
+    "Offline rebuild from the USDA: 1343 meshes, 605225 triangles, shape 568x539, origin (-5.78,-5.30), resolution 0.02 m.",
+    "Rebuilt obstacle/support arrays are byte-identical to the runtime map; SHA256 43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0.",
+    "The blocked cell maps to the bedding mesh, not to a phantom or an unrelated prim."
+   ],
+   "detail": "No rasterization error is supported."
+  },
+  {
+   "code": "FRAME_TRANSFORM_ERROR",
+   "status": "CONFIRMED_ABSENT",
+   "evidence": [
+    "The blocked pose is exactly the planner's start/end pose; the cell world coordinate is inside the bedding mesh bbox.",
+    "The cell local coordinate (-0.3429,-0.2081) is inside the inflated footprint and outside the nominal one only by the margin.",
+    "The support grid has no unknown/no-floor cell in the footprint at the blocked yaw."
+   ],
+   "detail": "No world/base/map transform error is supported."
+  },
+  {
+   "code": "SWEEP_SAMPLING_ERROR",
+   "status": "CONFIRMED_ABSENT",
+   "evidence": [
+    "A 0.01-degree continuous yaw sweep blocks from 0.70\u00b0 through 15.0\u00b0.",
+    "The 1-degree planner check at 178.46\u00b0 is representative of a contiguous blocked interval, not a one-sample artifact."
+   ],
+   "detail": "No sweep-sampling error is supported."
+  },
+  {
+   "code": "UNKNOWN_INSUFFICIENT_EVIDENCE",
+   "status": "UNKNOWN",
+   "evidence": [
+    "The M3-04E evidence contains the configured reference footprint, not the leg-level Go2 collision mesh.",
+    "No physical Go2 contact or leg-level geometry test was performed."
+   ],
+   "detail": "Whether a physical Go2 with a narrower or different leg envelope would clear the bed edge is not proven by this offline analysis."
+  }
+ ],
+ "root_cause_summary": "TRUE_GEOMETRIC_COLLISION under the configured 0.70 x 0.40 m + 0.01 m reference footprint.  The blocker is the bedding mesh in bedroom_730, not a door frame.  FOOTPRINT_INFLATION is a confirmed contributing factor for the early onset (0.70\u00b0 vs 2.36\u00b0 without margin), but the 0.35 m rear half-length is the deciding dimension: the 15\u00b0 turn still blocks with a narrower width and without margin.  MAP_RASTERIZATION_ERROR, FRAME_TRANSFORM_ERROR and SWEEP_SAMPLING_ERROR are not supported.  Actual physical Go2 leg clearance remains UNKNOWN.",
+ "figures": [
+  "figures/collision_scene.png",
+  "figures/blocked_cells_zoom.png",
+  "figures/collision_sensitivity.png",
+  "figures/pose_divergence.png"
+ ]
+}

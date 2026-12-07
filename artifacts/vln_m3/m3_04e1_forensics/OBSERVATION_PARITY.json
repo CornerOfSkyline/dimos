@@ -1,0 +1,630 @@
+{
+ "task": "M3-04E1",
+ "base_commit": "13004920e61f7509ace04ce7cc2c1b51213529de",
+ "episode_id": "fine__kujiale_0047_6_1",
+ "actual": {
+  "images": {
+   "round1": {
+    "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/observations/obs_000.png",
+    "sha256": "49f81ffb830609ed0a49b662f5f1d508e7fa354088755ac7ac02cbdee088517a",
+    "size_wh": [
+     256,
+     256
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "mean_rgb": [
+     151.4434814453125,
+     144.60635375976562,
+     136.72747802734375
+    ],
+    "std_rgb": [
+     48.742411746513675,
+     47.80731383905162,
+     45.637736469639954
+    ]
+   },
+   "round2": {
+    "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/observations/obs_001.png",
+    "sha256": "2ee26c5627adda5143ae4de2ebcf82915878dc817d709195fa0eaaff8dd69d06",
+    "size_wh": [
+     256,
+     256
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "mean_rgb": [
+     132.00582885742188,
+     125.90803527832031,
+     118.5404052734375
+    ],
+    "std_rgb": [
+     56.85289987612168,
+     55.51394158311901,
+     52.796205506609304
+    ]
+   },
+   "blocked": {
+    "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/observations/blocked_02.png",
+    "sha256": "dc4b9ed0d57f15ae23f122961cba306d7b3778fb9d3dfed2fc914729457ab97b",
+    "size_wh": [
+     256,
+     256
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "mean_rgb": [
+     132.28274536132812,
+     126.17173767089844,
+     118.77134704589844
+    ],
+    "std_rgb": [
+     57.00325601592583,
+     55.64338899164349,
+     52.911862288446606
+    ]
+   }
+  },
+  "request_image_alignment": {
+   "request1_image_equals_obs0": true,
+   "request2_image0_equals_obs0": true,
+   "request2_image1_equals_obs1": true
+  },
+  "requests": [
+   {
+    "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/requests/request_01.json",
+    "model": "task30_step500",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_completion_tokens": 64,
+    "message_roles": [
+     "system",
+     "user"
+    ],
+    "image_count": 1,
+    "images": [
+     {
+      "message_index": 1,
+      "role": "user",
+      "bytes": 68394,
+      "sha256": "49f81ffb830609ed0a49b662f5f1d508e7fa354088755ac7ac02cbdee088517a"
+     }
+    ],
+    "texts": [
+     {
+      "role": "system",
+      "text": "You are a helpful assistant. Your goal is to follow the given instruction to reach a specified destination. \nAt each step, you receive a first-person image (starting view if first step (step 1), or post-action view otherwise). Your task is to select choose one action from: move forward 25cm, move forward 50cm, move forward 75cm, turn left 15 degrees, turn left 30 degrees, turn left 45 degrees, turn right 15 degrees, turn right 30 degrees, turn right 45 degrees, or stop. \nThe instruction will be provided with each observation. You can take multiple actions at each turn. "
+     },
+     {
+      "role": "user",
+      "text": "[Initial Observation]:\n"
+     },
+     {
+      "role": "user",
+      "text": "\n\nInstruction: Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\nDecide your next action. \nYou can take up to 3 actions at a time, separated by ','. "
+     }
+    ],
+    "sha256": "2d5f5ccb0b7ed5f7e9a2751147a39525fb7a9933d4d00ae0ace0b196ef799cf1"
+   },
+   {
+    "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/requests/request_02.json",
+    "model": "task30_step500",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_completion_tokens": 64,
+    "message_roles": [
+     "system",
+     "user",
+     "assistant",
+     "user"
+    ],
+    "image_count": 2,
+    "images": [
+     {
+      "message_index": 1,
+      "role": "user",
+      "bytes": 68394,
+      "sha256": "49f81ffb830609ed0a49b662f5f1d508e7fa354088755ac7ac02cbdee088517a"
+     },
+     {
+      "message_index": 3,
+      "role": "user",
+      "bytes": 56025,
+      "sha256": "2ee26c5627adda5143ae4de2ebcf82915878dc817d709195fa0eaaff8dd69d06"
+     }
+    ],
+    "texts": [
+     {
+      "role": "system",
+      "text": "You are a helpful assistant. Your goal is to follow the given instruction to reach a specified destination. \nAt each step, you receive a first-person image (starting view if first step (step 1), or post-action view otherwise). Your task is to select choose one action from: move forward 25cm, move forward 50cm, move forward 75cm, turn left 15 degrees, turn left 30 degrees, turn left 45 degrees, turn right 15 degrees, turn right 30 degrees, turn right 45 degrees, or stop. \nThe instruction will be provided with each observation. You can take multiple actions at each turn. "
+     },
+     {
+      "role": "user",
+      "text": "[Initial Observation]:\n"
+     },
+     {
+      "role": "user",
+      "text": "\n\nInstruction: Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\nDecide your next action. \nYou can take up to 3 actions at a time, separated by ','. "
+     },
+     {
+      "role": "assistant",
+      "text": "move forward 25cm, turn right 15 degrees, move forward 75cm"
+     },
+     {
+      "role": "user",
+      "text": "After that, the observation is:\n"
+     },
+     {
+      "role": "user",
+      "text": "\n\nInstruction: Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\nDecide your next action. \nYou can take up to 3 actions at a time, separated by ','. "
+     }
+    ],
+    "sha256": "1226d6fb83d180c01e3e771755aaf932fe4301245293ba4b80e8152785dd354b"
+   }
+  ],
+  "responses": [
+   {
+    "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/responses/response_01.json",
+    "status": "OK",
+    "latency_s": 1.173750638961792,
+    "model": "task30_step500",
+    "finish_reason": "stop",
+    "content": "move forward 25cm, turn right 15 degrees, move forward 75cm",
+    "usage": {
+     "prompt_tokens": 325,
+     "total_tokens": 346,
+     "completion_tokens": 21,
+     "prompt_tokens_details": null,
+     "completion_tokens_details": null
+    },
+    "response_id": "chatcmpl-a3deaabee2145e1d"
+   },
+   {
+    "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/responses/response_02.json",
+    "status": "OK",
+    "latency_s": 0.9635002613067627,
+    "model": "task30_step500",
+    "finish_reason": "stop",
+    "content": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+    "usage": {
+     "prompt_tokens": 526,
+     "total_tokens": 547,
+     "completion_tokens": 21,
+     "prompt_tokens_details": null,
+     "completion_tokens_details": null
+    },
+    "response_id": "chatcmpl-ba29818f1759e627"
+   }
+  ],
+  "prompt_tokens": [
+   325,
+   526
+  ],
+  "completion_tokens": [
+   21,
+   21
+  ]
+ },
+ "stored": {
+  "trace_turn1": {
+   "response": "move forward 75cm, move forward 25cm, turn right 15 degrees",
+   "image_count": 1,
+   "engine_tokens": 245,
+   "expanded_tokens": 325,
+   "image_grid_thw": [
+    [
+     1,
+     18,
+     18
+    ]
+   ],
+   "image_sha256": [
+    "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d"
+   ],
+   "image_size": [
+    256,
+    256
+   ]
+  },
+  "trace_turn2": {
+   "response": "move forward 75cm, move forward 75cm, turn left 15 degrees",
+   "history_decisions": [
+    0,
+    1
+   ],
+   "image_count": 2,
+   "engine_tokens": 366,
+   "expanded_tokens": 526,
+   "image_grid_thw": [
+    [
+     1,
+     18,
+     18
+    ],
+    [
+     1,
+     18,
+     18
+    ]
+   ],
+   "image_sha256": [
+    "425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+    "5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7"
+   ],
+   "image_size": [
+    256,
+    256
+   ]
+  },
+  "final_trace_first_chunk_end": [
+   1.9209688901901245,
+   1.895825982093811
+  ],
+  "raw_reference_images": "UNAVAILABLE"
+ },
+ "model": {
+  "path": "/home/zjf/models/task30/step_0500_hf",
+  "identity": {
+   "model_path": "/home/zjf/models/task30/step_0500_hf",
+   "served_model": "task30_step500",
+   "expected_converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+   "expected_source_sha256": "bab2952c18765e2ebdd5514b2ea58dd416b825ae5a9c8273c1d91c65acf87d59",
+   "checked_at": "2026-12-07T06:46:55Z",
+   "actual_converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+   "served_models": {
+    "object": "list",
+    "data": [
+     {
+      "id": "task30_step500",
+      "object": "model",
+      "created": 1796626024,
+      "owned_by": "vllm",
+      "root": "/home/zjf/models/task30/step_0500_hf",
+      "parent": null,
+      "max_model_len": 32768,
+      "permission": [
+       {
+        "id": "modelperm-bf7611a19c1b80b7",
+        "object": "model_permission",
+        "created": 1796626024,
+        "allow_create_engine": false,
+        "allow_sampling": true,
+        "allow_logprobs": true,
+        "allow_search_indices": false,
+        "allow_view": true,
+        "allow_fine_tuning": false,
+        "organization": "*",
+        "group": null,
+        "is_blocking": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "tokenizer_processor_files": {
+   "config.json": "4e6bb68368f8f8b5b76d11e1ac6cbfe9ba2dfb995b939b364055eb5bf90d0472",
+   "tokenizer.json": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+   "tokenizer_config.json": "aee3be6e17799e11050875b5dd9372946cc8c2b6e3c1d1f50ba434db5067c041",
+   "preprocessor_config.json": "75c94dbd281d6cfa9c6d0f2f3f3186af3242ec848f4b9e3d09779852fe9a436b",
+   "chat_template.jinja": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb",
+   "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+   "added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+   "conversion_manifest.json": "361f361789295b5753443bd66f1e8a8c4dd1d7b664894cd314c358d2ea425171"
+  },
+  "vllm_version_line": "(APIServer pid=3931468) INFO 12-07 14:45:11 [startup.py:38]  \u2584\u2584 \u2584\u2588 \u2588     \u2588     \u2588 \u2580\u2584\u2580 \u2588  version 0.33.0"
+ },
+ "service_config": {
+  "base_url": "http://127.0.0.1:8004/v1",
+  "model": "task30_step500",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "max_completion_tokens": 64,
+  "max_model_len": 32768,
+  "max_pixels": 65536,
+  "min_pixels": 3136,
+  "dtype": "bfloat16",
+  "history_mode": "full",
+  "apply_chat_template": false,
+  "prompt_format": "no_think_no_tag",
+  "max_actions_per_step": 3,
+  "limit_mm_per_prompt": {
+   "image": 16,
+   "video": 0
+  }
+ },
+ "stored_resolved_config": {
+  "rollout_backend": "sglang",
+  "sampling_params": {
+   "do_sample": false,
+   "temperature": 0.0,
+   "top_k": -1,
+   "top_p": 1.0,
+   "repetition_penalty": 1.0,
+   "max_new_tokens": 64,
+   "min_new_tokens": 0
+  },
+  "apply_chat_template": false,
+  "history_mode": "full",
+  "max_actions_per_step": 3,
+  "max_pixels": 65536,
+  "min_pixels": 3136
+ },
+ "prompt_token_validation": {
+  "engine_tokens_actual": [
+   245,
+   366
+  ],
+  "engine_tokens_stored": [
+   245,
+   366
+  ],
+  "expanded_tokens_actual": [
+   325,
+   526
+  ],
+  "expanded_tokens_stored": [
+   325,
+   526
+  ],
+  "match": true
+ },
+ "parity_matrix": [
+  {
+   "dimension": "model_weights",
+   "status": "CONSISTENT",
+   "evidence": [
+    "converted model.safetensors SHA256 cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+    "expected cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6"
+   ],
+   "confidence": "CONFIRMED"
+  },
+  {
+   "dimension": "tokenizer_processor",
+   "status": "CONSISTENT_BY_MANIFEST_AND_TOKEN_COUNTS",
+   "evidence": [
+    "local tokenizer.json/tokenizer_config.json/preprocessor_config.json/chat_template.jinja hashes recorded",
+    "the recovered prompt token counts match 245/366 engine and 325/526 expanded tokens",
+    "source task30 model files are not copied locally; exact source-file byte parity is unavailable"
+   ],
+   "confidence": "CONFIRMED_LOCAL / SOURCE_BYTE_PARITY_UNAVAILABLE"
+  },
+  {
+   "dimension": "system_prompt",
+   "status": "CONSISTENT",
+   "evidence": [
+    "actual request system text equals the recovered fork SYSTEM_PROMPT_NO_THINK['r2r']",
+    "turn 1 engine tokens 245; turn 2 366"
+   ],
+   "confidence": "CONFIRMED"
+  },
+  {
+   "dimension": "task30_user_prompt",
+   "status": "CONSISTENT",
+   "evidence": [
+    "actual user text equals the recovered init/action templates plus the no_think_no_tag 3-action format prompt",
+    "request 1 prompt tokens 325 = stored expanded 325",
+    "request 2 prompt tokens 526 = stored expanded 526"
+   ],
+   "confidence": "CONFIRMED"
+  },
+  {
+   "dimension": "chat_template_effect",
+   "status": "CONSISTENT_BY_TOKEN_COUNTS",
+   "evidence": [
+    "OpenAI chat endpoint applies the model chat template; the stored eval config has apply_chat_template=false at the dataset layer",
+    "the effective expanded token counts match the stored trace"
+   ],
+   "confidence": "CONFIRMED_EFFECT"
+  },
+  {
+   "dimension": "image_count_and_order",
+   "status": "CONSISTENT",
+   "evidence": [
+    "request 1: 1 image; stored turn 1 image_count 1",
+    "request 2: 2 images (initial + post-chunk-1); stored turn 2 image_count 2 / history_decisions [0,1]",
+    "request image bytes equal the saved obs_000/obs_001 PNGs"
+   ],
+   "confidence": "CONFIRMED"
+  },
+  {
+   "dimension": "image_size_and_vision_grid",
+   "status": "CONSISTENT",
+   "evidence": [
+    "actual and stored image size 256x256",
+    "actual processor grid [1,18,18] for both observations; stored image_grid_thw [1,18,18]",
+    "81 vision tokens per image (18*18/4); prompt-token delta 80 per added image after replacing the placeholder"
+   ],
+   "confidence": "CONFIRMED"
+  },
+  {
+   "dimension": "image_pixels",
+   "status": "DIFFERENT / PARITY_UNAVAILABLE",
+   "evidence": [
+    "actual obs_000 SHA256 49f81ffb830609ed0a49b662f5f1d508e7fa354088755ac7ac02cbdee088517a",
+    "stored turn-1 image SHA256 425a7d9000dc069223dcfd361849de3921481f84c4794058e59db5f6b238503d",
+    "actual obs_001 SHA256 2ee26c5627adda5143ae4de2ebcf82915878dc817d709195fa0eaaff8dd69d06",
+    "stored turn-2 second image SHA256 5c83080d1df901bfc5e656806eb9c8f094b6ec34b5e2edad20268ec2f22452b7",
+    "stored raw images are not present locally; only SHA256 and image metadata were saved",
+    "the local renderer uses the provided scene/HDR and is not the VLNVerse evaluator renderer"
+   ],
+   "confidence": "BYTES_DIFFER_CONFIRMED; PIXEL_CAUSE_UNKNOWN"
+  },
+  {
+   "dimension": "history_action",
+   "status": "CONSISTENT_WITH_GEN122 / DIFFERENT_FROM_GEN713",
+   "evidence": [
+    "actual R1: move forward 25cm, turn right 15 degrees, move forward 75cm",
+    "stored final trace (gen 713) R1: move forward 75cm, move forward 25cm, turn right 15 degrees",
+    "stored generation 122 R1: move forward 25cm, turn right 15 degrees, move forward 75cm",
+    "the actual R1 matches generation 122, so the R2 state is not the final-trace R2 state",
+    "gen-713 first-chunk end [1.9209688901901245, 1.895825982093811]; actual/gen-122 end [1.910859, 2.091354]; \u0394y \u2248 0.196 m"
+   ],
+   "confidence": "CONFIRMED_STATE_DIFFERENCE"
+  },
+  {
+   "dimension": "sampling",
+   "status": "CONSISTENT_FOR_GREEDY",
+   "evidence": [
+    "actual: temperature 0.0, top_p 1.0, max_completion_tokens 64",
+    "stored resolved config: do_sample=false, temperature 0.0, top_k=-1, top_p=1.0, repetition_penalty=1.0, max_new_tokens=64",
+    "top_k/repetition_penalty were not explicitly sent; greedy decoding makes them inert"
+   ],
+   "confidence": "CONFIRMED_GREEDY / MINOR_UNPINNED_DEFAULTS"
+  },
+  {
+   "dimension": "engine_backend",
+   "status": "DIFFERENT_ENGINE_RECORDED",
+   "evidence": [
+    "actual: vLLM 0.33.0 on GPU0:8004, BF16, enforce_eager, max_model_len 32768",
+    "stored eval resolved config rollout_backend=sglang",
+    "greedy argmax is expected to be stable, but engine numerics are not byte-identical; the actual R1 matches gen 122 exactly"
+   ],
+   "confidence": "RECORDED / POSSIBLE_LOW_CONFIDENCE"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "statement": "Local Isaac rendering differs from the VLNVerse evaluator visual domain.",
+   "evidence": [
+    "actual and stored image SHA256 differ",
+    "local renderer/HDR/lighting is not the evaluator renderer",
+    "no stored raw reference images are available for pixel comparison"
+   ],
+   "judgment": "LIKELY_CONTRIBUTING_NOT_ISOLATED",
+   "confidence": "MEDIUM"
+  },
+  {
+   "id": "H2",
+   "statement": "The round-2 view or pose differs from the stored final trace.",
+   "evidence": [
+    "the actual/gen-122 chunk-1 end is (1.910859, 2.091354); the stored final-trace (gen 713) end is (1.920969, 1.895826); \u0394y \u2248 0.196 m",
+    "the actual round-2 image is captured at the gen-122 pose, not the gen-713 pose",
+    "same-pose renderer parity with the original evaluator is UNAVAILABLE"
+   ],
+   "judgment": "POSE_DIFFERENCE_CONFIRMED; RENDERER_PARITY_UNKNOWN",
+   "confidence": "HIGH for pose; UNKNOWN for renderer"
+  },
+  {
+   "id": "H3",
+   "statement": "History/action divergence explains the round-2 decision difference.",
+   "evidence": [
+    "actual R1 = 'move forward 25cm, turn right 15 degrees, move forward 75cm'",
+    "gen-713 R1 = 'move forward 75cm, move forward 25cm, turn right 15 degrees'",
+    "actual R1 matches generation 122 exactly; the actual and gen-713 R2 states differ",
+    "the model's R2 is conditioned on a different state than the stored final-trace R2"
+   ],
+   "judgment": "PRIMARY_EXPLANATION_LIKELY",
+   "confidence": "HIGH"
+  },
+  {
+   "id": "H4",
+   "statement": "vLLM/SGLang inference or sampling differences changed the decision.",
+   "evidence": [
+    "actual vLLM 0.33.0 greedy; stored eval backend sglang",
+    "model SHA and prompt token counts match; actual R1 matches stored gen 122 exactly",
+    "no repeated requests and no logit comparison"
+   ],
+   "judgment": "POSSIBLE_LOW_CONFIDENCE; NOT_SUPPORTED_AS_PRIMARY",
+   "confidence": "LOW"
+  },
+  {
+   "id": "H5",
+   "statement": "The model has multimodal decision stochasticity.",
+   "evidence": [
+    "temperature 0 / greedy; one episode only",
+    "no repeated run at the same image/history"
+   ],
+   "judgment": "UNTESTED",
+   "confidence": "UNKNOWN"
+  },
+  {
+   "id": "H6",
+   "statement": "Local action execution does not match the model's action semantics.",
+   "evidence": [
+    "the actual chunk-1 end pose matches generation 122 exactly",
+    "forward 25 + right 15 + forward 75 compiles to the expected SE(2) pose; camera pose composition is consistent"
+   ],
+   "judgment": "NOT_SUPPORTED",
+   "confidence": "CONFIRMED_ABSENT"
+  }
+ ],
+ "conclusion": {
+  "text_prompt": "CONSISTENT",
+  "image_count_order": "CONSISTENT",
+  "image_pixels": "DIFFERENT; REFERENCE_UNAVAILABLE",
+  "full_multimodal_input": "TEXT/STRUCTURE CONFIRMED; PIXELS UNKNOWN",
+  "inference_config": "KEY PARAMETERS CONFIRMED; ENGINE DIFFERENCE RECORDED",
+  "leading_explanation": "H3: the model's R1 order changed the R2 state relative to the stored final trace; H1 visual-domain difference is likely but not isolated. This is not evidence of generalization failure."
+ },
+ "camera": {
+  "actual": {
+   "width": 256,
+   "height": 256,
+   "focal_mm": 18.0,
+   "horizontal_aperture_mm": 36.0,
+   "hfov_deg": 90.0,
+   "height_m": 1.25,
+   "local_quat_wxyz": [
+    0.5,
+    0.5,
+    -0.5,
+    -0.5
+   ],
+   "base_position": [
+    2.904351234436035,
+    2.0773706436157227,
+    0.0
+   ],
+   "base_orientation_wxyz": [
+    -0.09115181118249893,
+    0.0,
+    0.0,
+    0.9958370327949524
+   ]
+  },
+  "stored": {
+   "image_size": [
+    256,
+    256
+   ],
+   "image_grid_thw": [
+    [
+     1,
+     18,
+     18
+    ]
+   ],
+   "intrinsics": "UNAVAILABLE",
+   "extrinsics": "UNAVAILABLE",
+   "encoding": "UNAVAILABLE",
+   "resize": "UNAVAILABLE; max_pixels/min_pixels config is available but the stored raw image is absent"
+  },
+  "comparison": "size and 18x18 vision grid consistent; exact intrinsics/extrinsics/encoding UNAVAILABLE"
+ },
+ "scene_context": {
+  "blocker_prim": "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282",
+  "bed_bbox_min": [
+   1.8578989062167819,
+   2.296160787480477,
+   0.11997831883949939
+  ],
+  "bed_bbox_max": [
+   3.611308321702644,
+   3.980538919241954,
+   0.5819188620207312
+  ],
+  "blocking_cell_world_xy": [
+   2.01,
+   2.3100000000000005
+  ],
+  "blocking_cell_local_xy": [
+   -0.34288486413228525,
+   -0.2081479796226339
+  ],
+  "bed_visible_in_forward_observations": false,
+  "note": "The actual forward images show the doorway/corridor ahead; the bed that the left turn contacts is behind/right of the robot and is not visible in the forward camera.  The left turn is an instruction-following choice whose rear clearance the camera cannot validate."
+ },
+ "figure": "figures/rgb_rounds.png"
+}

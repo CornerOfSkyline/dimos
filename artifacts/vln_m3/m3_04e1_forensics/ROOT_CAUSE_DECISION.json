@@ -1,0 +1,173 @@
+{
+ "task": "M3-04E1",
+ "base_commit": "13004920e61f7509ace04ce7cc2c1b51213529de",
+ "status": "OFFLINE_FORENSICS_COMPLETE",
+ "answers": {
+  "D1_is_the_blocked_chunk_a_reasonable_safety_interception": {
+   "answer": "YES_UNDER_THE_CONFIGURED_REFERENCE_FOOTPRINT",
+   "evidence": [
+    "The blocked check is a real swept-footprint intersection with the bedding mesh in bedroom_730, not a door frame.",
+    "The offline USD rebuild reproduces the runtime map byte-for-byte (SHA256 43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0).",
+    "The continuous 0.01-degree sweep blocks from 0.70 degrees through 15 degrees; the 1-degree planner check is not a one-sample artifact.",
+    "No map, frame-transform or sweep-sampling error is supported.",
+    "The 0.01 m margin makes the block earlier (0.70 vs 2.36 degrees without margin), but the 15-degree turn still blocks with margin 0.00 and with a narrower 0.31 m width; the 0.70 m length is the deciding dimension."
+   ],
+   "limitation": "The actual leg-level Go2 collision envelope is not in the M3-04E evidence; whether a physical Go2 would clear the bed edge is UNKNOWN. No safety threshold was changed."
+  },
+  "D2_does_the_current_executor_reject_the_whole_chunk_unnecessarily": {
+   "answer": "THE_ATOMIC_REJECTION_IS_SAFE_BUT_HAS_AN_AVOIDABLE_CONSERVATIVE_COST",
+   "evidence": [
+    "The chunk planner pre-checks all reference poses; when the later turn blocks, it returns BLOCKED and executes zero primitives.",
+    "The same plan already contains a clear forward-25cm prefix and an observation node at (1.661644, 2.111144, 175.4597).",
+    "chunk_02 has actual_poses=[] and action_results=[], while the raw three actions are preserved.",
+    "The current executor has a PARTIAL path if the pre-plan is clear but a per-action check fails; it does not use that path here because the pre-plan blocks first."
+   ],
+   "judgement": "Not a correctness bug; an all-or-nothing design choice. It preserves safety but discards a clear prefix that could be used for a bounded recovery.",
+   "warning": "The plan's final_pose includes 2 degrees of the blocked turn; a prefix-safe executor must not execute partial turns. Only the complete forward-25cm primitive is a legal prefix."
+  },
+  "D3_would_prefix_safe_execution_reasonably_advance": {
+   "answer": "POSSIBLE_BUT_NOT_PROVEN",
+   "evidence": [
+    "A prefix-safe design would execute forward 25 cm to (1.661644, 2.111144, 175.4597), stop before the blocked turn, capture a new observation, and return the actual prefix plus blocked action.",
+    "The blocked turn remains blocked at that pose; the model would need to choose forward or another action from the new image.",
+    "The bed is behind/right and outside the forward camera; the next model decision may still be unsafe or may choose forward.",
+    "The task30 prompt has no blocked-action token; a blocked-event history requires a separate prompt/contract decision."
+   ],
+   "budget_impact": "One primitive and one new model request; within the original 12 requests / 45 primitives if the next decision is authorized."
+  },
+  "D4_is_the_early_left_turn_caused_by_visual_differences": {
+   "answer": "NOT_PROVEN; HISTORY/STATE_DIVERGENCE_IS_THE_LEADING_EXPLANATION",
+   "evidence": [
+    "Actual R1 is 'move forward 25cm, turn right 15 degrees, move forward 75cm', which matches stored generation 122 exactly.",
+    "The stored final trace (generation 713) R1 is 'move forward 75cm, move forward 25cm, turn right 15 degrees'; its first-chunk end is (1.920969, 1.895826), while the actual/gen-122 end is (1.910859, 2.091354), a 0.196 m y difference.",
+    "The actual R2 is therefore conditioned on a different pose and history than the stored final-trace R2; the two are not apples-to-apples.",
+    "Local renderer image SHA256 differs from the stored image SHA256; raw stored reference images are UNAVAILABLE, so same-pose pixel/visual-domain parity cannot be measured.",
+    "The bed that the left turn contacts is behind/right and outside the forward camera; the model cannot see it in the R2 image.",
+    "vLLM 0.33.0 vs the stored SGLang backend is a recorded engine difference, but the model hash and prompt token counts match and R1 matches stored gen 122; there is no evidence that the engine is the primary cause."
+   ],
+   "hypothesis_matrix": {
+    "H1_visual_domain": "LIKELY_CONTRIBUTING_NOT_ISOLATED (MEDIUM)",
+    "H2_round2_view_or_pose": "POSE_DIFFERENCE_CONFIRMED; RENDERER_PARITY_UNKNOWN",
+    "H3_history_action_divergence": "PRIMARY_EXPLANATION_LIKELY (HIGH)",
+    "H4_engine_or_sampling": "POSSIBLE_LOW_CONFIDENCE; NOT_SUPPORTED_AS_PRIMARY",
+    "H5_model_stochasticity": "UNTESTED (one greedy episode)",
+    "H6_action_execution_semantics": "NOT_SUPPORTED; actual chunk-1 end matches gen 122"
+   },
+   "claim_limit": "One episode does not prove model generalization failure and does not justify prompt or action-space changes."
+  },
+  "D5_should_prompt_inference_contract_or_action_space_change_now": {
+   "answer": "NO_IMMEDIATE_CHANGE_IS_JUSTIFIED",
+   "evidence": [
+    "Text prompt, image count/order/grid, model hash and prompt token counts are consistent with the stored trace.",
+    "The R2 state differs from the stored final trace because the model's R1 order differs; this is a history/state comparison problem before it is a prompt/vision problem.",
+    "The collision is a real bed-edge collision under the configured safety footprint; it is not evidence that the prompt or action space is wrong.",
+    "The actual physical Go2 leg clearance is UNKNOWN."
+   ],
+   "not_justified": [
+    "Changing the ActiveVLN system/user prompt",
+    "Changing the action space or forward magnitudes",
+    "Relaxing the collision margin or footprint",
+    "Switching inference backends without a controlled comparison"
+   ]
+  },
+  "D6_are_more_full_navigation_experiments_needed_now": {
+   "answer": "NOT_YET",
+   "evidence": [
+    "A full navigation run would confound model, renderer, occupancy map, history order and collision policy.",
+    "The next informative step is an apples-to-apples replay with the stored final-trace R1 / same R2 state, plus a same-image repeat for determinism, under a new model budget.",
+    "Prefix-safe execution is design-only; implementing it without a controlled replay would add another variable."
+   ]
+  }
+ },
+ "priorities": [
+  {
+   "priority": "P1",
+   "work": "Keep the collision evidence and configured safety footprint unchanged; no threshold change.",
+   "status": "DONE_IN_THIS_TASK",
+   "why": "TRUE_GEOMETRIC_COLLISION is confirmed; map/frame/sampling errors are absent."
+  },
+  {
+   "priority": "P2",
+   "work": "Implement prefix-safe chunk execution behind an explicit flag in a separate authorized task, with the state machine and tests from this report.",
+   "status": "DESIGN_AND_OFFLINE_TESTS_READY; PRODUCTION_CHANGE_NOT_AUTHORIZED",
+   "why": "The clear forward-25cm prefix and its observation node already exist; current atomic rejection discards them."
+  },
+  {
+   "priority": "P3",
+   "work": "Controlled apples-to-apples replay: force/align the stored final-trace R1, then compare R2 at the same pose; repeat the same image/history to test deterministic behavior; optionally compare vLLM vs the stored SGLang logits.",
+   "status": "BLOCKED_BY_MODEL_BUDGET; REQUIRES NEW AUTHORIZATION",
+   "why": "The current R2 state differs from the stored final trace by 0.196 m in y; the model decision is not directly comparable."
+  },
+  {
+   "priority": "P4",
+   "work": "Visual-domain parity: obtain the stored raw VLNVerse observations or render the same poses through the evaluator camera/renderer; compare pixels/geometry.",
+   "status": "BLOCKED_BY_REFERENCE_IMAGES; SOURCE_DATA_UNAVAILABLE_LOCALLY",
+   "why": "Only stored SHA256 and metadata are available; local image SHA256 differs but pixel-level parity is unknown."
+  },
+  {
+   "priority": "P5",
+   "work": "Full navigation runs only after P2-P4 provide an apples-to-apples model comparison and a validated execution policy.",
+   "status": "NOT_STARTED",
+   "why": "Avoid confounding multiple unproven changes."
+  }
+ ],
+ "evidence_levels": {
+  "collision": {
+   "true_geometric_collision": "CONFIRMED",
+   "footprint_inflation": "CONFIRMED_CONTRIBUTING",
+   "map_rasterization_error": "CONFIRMED_ABSENT",
+   "frame_transform_error": "CONFIRMED_ABSENT",
+   "sweep_sampling_error": "CONFIRMED_ABSENT",
+   "actual_physical_go2_leg_clearance": "UNKNOWN"
+  },
+  "chunk_execution": {
+   "atomic_rejection_observed": "CONFIRMED",
+   "safe_prefix_present_in_plan": "CONFIRMED",
+   "prefix_safe_benefit": "POSSIBLE_NOT_PROVEN",
+   "production_change": "NONE"
+  },
+  "observation_policy": {
+   "text_prompt": "CONSISTENT",
+   "image_count_order": "CONSISTENT",
+   "image_pixels": "DIFFERENT_BYTES; PIXEL_PARITY_UNAVAILABLE",
+   "full_multimodal_input": "TEXT_STRUCTURE CONFIRMED; PIXELS UNKNOWN",
+   "model_identity": "CONSISTENT",
+   "history_state_vs_final_trace": "DIFFERENT_CONFIRMED",
+   "leading_cause": "H3_HISTORY_STATE_DIVERGENCE",
+   "generalization_failure": "NOT_PROVEN"
+  }
+ },
+ "recommended_next_work": [
+  "P2: authorized prefix-safe implementation behind a flag, with mock-surface tests and no default-path change.",
+  "P3: new model budget for a controlled same-state replay (stored final-trace R1) and a same-input repeat; do not combine with prompt changes.",
+  "P4: acquire or render reference images at the same poses for pixel-level parity; do not infer visual-domain failure from one episode.",
+  "Keep the current atomic path as the safe default until P2/P3 are validated."
+ ],
+ "not_recommended": [
+  "Do not relax the 0.01 m collision margin or the 0.70 x 0.40 m footprint without physical measurement.",
+  "Do not change the ActiveVLN prompt, action space or inference backend based on this single episode.",
+  "Do not run full navigation as a substitute for the controlled same-state replay.",
+  "Do not merge or change the default execution path."
+ ],
+ "resource_usage": {
+  "model_requests": 0,
+  "vllm_launches": 0,
+  "isaac_sim_gpu_renders": 0,
+  "gpu_motion_trials": 0,
+  "cpu_only_analysis": true
+ },
+ "evidence": {
+  "collision_root_cause": "COLLISION_ROOT_CAUSE.json",
+  "chunk_execution": "CHUNK_EXECUTION_ANALYSIS.json",
+  "observation_parity": "OBSERVATION_PARITY.json",
+  "usd_attribution": "usd_attribution.json",
+  "report": "M3_04E1_REPORT.md",
+  "figures": [
+   "figures/collision_scene.png",
+   "figures/blocked_cells_zoom.png",
+   "figures/collision_sensitivity.png",
+   "figures/pose_divergence.png",
+   "figures/rgb_rounds.png"
+  ]
+ }
+}

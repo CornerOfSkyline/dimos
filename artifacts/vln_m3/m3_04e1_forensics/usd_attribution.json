@@ -1,0 +1,240 @@
+{
+ "task": "M3-04E1",
+ "base_commit": "13004920e61f7509ace04ce7cc2c1b51213529de",
+ "source_scene": "/home/zjf/models/task30/vlnverse_scenes/kujiale_0047/start_result_navigation.usd",
+ "stage_open": "pxr.Usd.Stage.Open only; no AppLauncher/Kit/CUDA",
+ "saved_map": {
+  "path": "/home/zjf/workspace/dimos_ws-m3-04e1/artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/isaac/map/collision_map_1.npz",
+  "sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+  "shape_yx": [
+   568,
+   539
+  ],
+  "origin_xy": [
+   -5.78,
+   -5.3
+  ],
+  "resolution_m": 0.02,
+  "footprint": [
+   -0.35,
+   0.35,
+   -0.2,
+   0.2
+  ],
+  "margin_m": 0.01,
+  "hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0"
+ },
+ "offline_rebuild": {
+  "mesh_count": 1343,
+  "triangles": 605225,
+  "shape_yx": [
+   568,
+   539
+  ],
+  "origin_xy": [
+   -5.78,
+   -5.3
+  ],
+  "obstacle_match": true,
+  "support_match": true,
+  "hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
+  "match": true
+ },
+ "blocked_check": {
+  "action_index": 1,
+  "start": {
+   "x": 1.661644,
+   "y": 2.111144,
+   "yaw_deg": 177.4597
+  },
+  "end": {
+   "x": 1.661644,
+   "y": 2.111144,
+   "yaw_deg": 178.4597
+  },
+  "reason": "occupied_footprint"
+ },
+ "blocked_pose": {
+  "x": 1.661644,
+  "y": 2.111144,
+  "yaw_rad": 3.1147093471213245,
+  "yaw_deg": 178.4597
+ },
+ "check_start": {
+  "x": 1.661644,
+  "y": 2.111144,
+  "yaw_rad": 3.097256054601381,
+  "yaw_deg": 177.4597
+ },
+ "continuous_first_blocked": {
+  "step_deg": 0.7000000000000001,
+  "yaw_rad": 3.1094733593653414,
+  "yaw_deg": 178.1597,
+  "reason": "occupied_footprint",
+  "cells": [
+   {
+    "row": 380,
+    "col": 389,
+    "world_xy": [
+     2.01,
+     2.3100000000000005
+    ],
+    "local_xy": [
+     -0.34179030865851945,
+     -0.20994045912856857
+    ]
+   }
+  ]
+ },
+ "planner_check_step_deg": 1.0,
+ "first_check_cells": [
+  {
+   "row": 380,
+   "col": 389,
+   "world_xy": [
+    2.01,
+    2.3100000000000005
+   ],
+   "local_xy": [
+    -0.34288486413228525,
+    -0.2081479796226339
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  }
+ ],
+ "sweep_union_cells": [
+  {
+   "row": 380,
+   "col": 389,
+   "world_xy": [
+    2.01,
+    2.3100000000000005
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 381,
+   "col": 387,
+   "world_xy": [
+    1.9699999999999998,
+    2.33
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 381,
+   "col": 388,
+   "world_xy": [
+    1.9900000000000002,
+    2.33
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 381,
+   "col": 389,
+   "world_xy": [
+    2.01,
+    2.33
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 382,
+   "col": 386,
+   "world_xy": [
+    1.9500000000000002,
+    2.3500000000000005
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 382,
+   "col": 387,
+   "world_xy": [
+    1.9699999999999998,
+    2.3500000000000005
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 382,
+   "col": 388,
+   "world_xy": [
+    1.9900000000000002,
+    2.3500000000000005
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 383,
+   "col": 386,
+   "world_xy": [
+    1.9500000000000002,
+    2.37
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 383,
+   "col": 387,
+   "world_xy": [
+    1.9699999999999998,
+    2.37
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  },
+  {
+   "row": 384,
+   "col": 387,
+   "world_xy": [
+    1.9699999999999998,
+    2.3900000000000006
+   ],
+   "prim_paths": [
+    "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+   ]
+  }
+ ],
+ "union_cell_count": 10,
+ "prim_info": {
+  "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282": {
+   "type": "Mesh",
+   "bbox_min": [
+    1.8578989062167819,
+    2.296160787480477,
+    0.11997831883949939
+   ],
+   "bbox_max": [
+    3.611308321702644,
+    3.980538919241954,
+    0.5819188620207312
+   ],
+   "room": "bedroom_730"
+  }
+ },
+ "attribution_prim_paths": [
+  "/Root/Meshes/bedroom_730/bedding_0000/Meshes/bedding_0000/mesh_0001/SM_Clutter_0006_Part_0000_282"
+ ],
+ "conclusion": "The occupied cells are real USD geometry, not a rasterization or frame-transform artifact.  The first blocked cell and all cells in the swept 15-degree turn are attributed to the bedding mesh in bedroom_730; the obstacle is the bed edge, not a door frame."
+}
