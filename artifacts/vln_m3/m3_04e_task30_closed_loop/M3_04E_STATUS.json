@@ -1,0 +1,203 @@
+{
+ "task": "M3-04E-TASK30-DIMOS-CLOSED-LOOP",
+ "status": "BLOCKED",
+ "end_reason": "COLLISION_BLOCKED",
+ "success": false,
+ "stop_emitted": false,
+ "episode": {
+  "episode_id": "fine__kujiale_0047_6_1",
+  "episode_index": 421,
+  "split": "mixed_val_unseen",
+  "scene": "kujiale_0047",
+  "instruction": "Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.",
+  "start_position": [
+   2.904351234436035,
+   2.0773706436157227,
+   0.0
+  ],
+  "start_orientation_wxyz": [
+   -0.09115181118249893,
+   0.0,
+   0.0,
+   0.9958370327949524
+  ],
+  "goal": [
+   -1.71958569571262,
+   1.3071629294408955,
+   0.0
+  ],
+  "success_radius_m": 3.0,
+  "reference_path_post_hoc_only": true
+ },
+ "phase0": {
+  "ledger_task30_authorization": "ABSENT",
+  "ledger_c03_inference_authorized": false,
+  "ledger_c03_status": "NOT_RUN_NOT_AUTHORIZED",
+  "operator_instruction": "权重已经下到本机了，就跟那个机器没关系了，直接在本机进行测试",
+  "authorization_record": "authorization.json",
+  "authorization_kind": "operator_instruction_task_scoped",
+  "note": "The pre-existing rights ledger had no task30 step500 entry. The operator explicitly directed this local test after the weights were downloaded. The authorization record is task-scoped and does not assert a rights-holder weight license; residual risk remains internal non-commercial research only."
+ },
+ "model": {
+  "served_model": "task30_step500",
+  "model_path": "/home/zjf/models/task30/step_0500_hf",
+  "converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+  "source_sha256": "bab2952c18765e2ebdd5514b2ea58dd416b825ae5a9c8273c1d91c65acf87d59",
+  "max_model_len": 32768,
+  "dtype": "bfloat16",
+  "max_pixels": 65536,
+  "min_pixels": 3136,
+  "history_mode": "full",
+  "apply_chat_template": false,
+  "prompt_format": "no_think_no_tag",
+  "max_actions_per_step": 3,
+  "limit_mm_per_prompt": {
+   "image": 16,
+   "video": 0
+  },
+  "num_images_in_last_request": 2,
+  "vllm_version": "0.33.0",
+  "service_stopped_after_run": true
+ },
+ "prompt_history_validation": {
+  "unit_test": "test_prompt_token_counts_match_the_stored_step500_trace",
+  "turn1_engine_tokens": 245,
+  "turn2_engine_tokens": 366,
+  "stored_engine_tokens": {
+   "turn1": 245,
+   "turn2": 366
+  },
+  "request1_prompt_tokens": 325,
+  "request2_prompt_tokens": 526,
+  "stored_expanded_tokens": {
+   "turn1": 325,
+   "turn2": 526
+  },
+  "match": true,
+  "history": "full: request 1 has 1 image, request 2 has 2 images; the assistant response is inserted before the next observation"
+ },
+ "requests": {
+  "model_requests": 2,
+  "primitive_actions": 3,
+  "budget": {
+   "max_model_requests": 12,
+   "max_primitive_actions": 45
+  },
+  "request1": {
+   "response": "move forward 25cm, turn right 15 degrees, move forward 75cm",
+   "finish_reason": "stop",
+   "completion_tokens": 21,
+   "executed_actions": 3,
+   "chunk_status": "COMPLETED",
+   "end_pose": {
+    "x": 1.9108590863137134,
+    "y": 2.091354079448702,
+    "yaw_deg": 175.4597
+   },
+   "stored_generation_122_response": "move forward 25cm, turn right 15 degrees, move forward 75cm",
+   "stored_generation_122_end_pose": {
+    "x": 1.9108589887619019,
+    "y": 2.0913543701171875,
+    "yaw_deg": 175.4597
+   },
+   "matches_stored_generation_122_end_pose": true
+  },
+  "request2": {
+   "response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+   "finish_reason": "stop",
+   "completion_tokens": 21,
+   "chunk_status": "BLOCKED",
+   "blocked_action_index": 1,
+   "blocked_action": "turn left 15 degrees",
+   "blocked_reason": "occupied_footprint",
+   "blocked_pose": {
+    "x": 1.661644,
+    "y": 2.111144,
+    "yaw_deg": 177.4597
+   },
+   "raw_actions_preserved": true,
+   "executed_actions": 0,
+   "blocked_actions": 3,
+   "note": "The M3-04A reference planner rejects the whole chunk atomically when any swept footprint check fails; no action was silently shortened or deleted. The first forward 25 cm was clear but was not executed because the chunk plan was rejected."
+  }
+ },
+ "metrics": {
+  "NE": 3.7141735386345096,
+  "SR": 0.0,
+  "STOP-SR": 0.0,
+  "OSR": 0.0,
+  "SPL": 0.0,
+  "nDTW": 0.5309288112964872,
+  "TL": 0.9999999999999999,
+  "shortest_path_length": 4.999999999999998,
+  "primitive_actions": 3,
+  "model_calls": 2,
+  "collisions": 1,
+  "blocked_actions": 3,
+  "end_reason": "COLLISION_BLOCKED",
+  "natural_stop": false,
+  "near_goal": false,
+  "success": false,
+  "final_position": [
+   1.9108590863137134,
+   2.091354079448702
+  ],
+  "goal": [
+   -1.71958569571262,
+   1.3071629294408955
+  ],
+  "success_radius_m": 3.0,
+  "metric_version": "m3_04e_local_vlnverse_metrics_v1",
+  "note": "Local reimplementation of the stored VLNVerse evaluator (NE horizontal XY; success strict XY < radius with natural STOP; nDTW exact 3D, exp(-DTW/(len(ref)*radius))); not an official benchmark claim."
+ },
+ "service": {
+  "port": 8004,
+  "gpu": 0,
+  "started": true,
+  "stopped_after_run": true,
+  "gpu0_after_stop_mib": 6234,
+  "existing_8003": "UNCHANGED (PID 2474857, /v1/models activevln)",
+  "cockpit": "UNCHANGED (PID 3360794)",
+  "new_service_did_not_touch_8003_or_cockpit": true
+ },
+ "acceptance": {
+  "label": "BLOCKED",
+  "pass_achieved": false,
+  "reason": "The episode terminated at a collision/safety block on the second chunk; PASS requires model STOP plus navigation success.",
+  "multi_turn_visual_feedback": true,
+  "note": "BLOCKED is the task's category for an action/safety blocker. No retry, no map relaxation, no action shortening and no mid-chunk model call was performed."
+ },
+ "tests": {
+  "command": "cd dimos && PYTHONPATH=<worktree>/dimos <dimos-venv>/bin/python -m pytest dimos/navigation/experimental/active_vln/test_task30_closed_loop.py -q",
+  "result": "13 passed",
+  "log": "tests/pytest_m3_04e.log"
+ },
+ "declarations": {
+  "Real Robot Connection": "NOT_PERFORMED",
+  "Real Robot Motion": "NOT_PERFORMED",
+  "Model Training": "NOT_PERFORMED",
+  "PPO Modification": "NOT_PERFORMED",
+  "Existing 8003 Service": "UNCHANGED",
+  "Default Policy Path": "UNCHANGED",
+  "V2": "OFF",
+  "PR Merge": "NOT_AUTHORIZED"
+ },
+ "run_dir": "runs/run_01",
+ "report": "M3_04E_REPORT.md",
+ "evidence": [
+  "M3_04E_REPORT.md",
+  "M3_04E_STATUS.json",
+  "authorization.json",
+  "episode_identity.json",
+  "model_manifest/",
+  "initial_state/",
+  "requests/",
+  "responses/",
+  "observations/",
+  "actions/",
+  "trajectory/",
+  "logs/",
+  "tests/",
+  "preflight/"
+ ]
+}

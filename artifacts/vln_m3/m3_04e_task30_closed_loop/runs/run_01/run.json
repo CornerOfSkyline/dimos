@@ -1,0 +1,382 @@
+{
+ "args": {
+  "repo_root": "/home/zjf/workspace/dimos_ws-m3-04e",
+  "scene": "/home/zjf/models/task30/vlnverse_scenes/kujiale_0047/start_result_navigation.usd",
+  "episode": "artifacts/vln_m3/m3_04e_task30_closed_loop/episode_identity.json",
+  "out": "artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01",
+  "socket": "/home/zjf/.claude/jobs/35a88957/tmp/m3_04e_closed_loop.sock",
+  "isaac_python": "/home/zjf/miniforge3/envs/vln_isaac51/bin/python",
+  "service_script": "/home/zjf/workspace/dimos_ws-m3-04e/artifacts/vln_m3/m3_04e_task30_closed_loop/tools/isaac_reference_service.py",
+  "base_url": "http://127.0.0.1:8004/v1",
+  "model": "task30_step500",
+  "max_requests": 12,
+  "max_primitives": 45,
+  "request_timeout": 120.0,
+  "resolution": 0.02,
+  "width": 256,
+  "height": 256,
+  "focal": 18.0,
+  "aperture": 36.0,
+  "camera_height": 1.25,
+  "skip_model_sha": false
+ },
+ "episode": {
+  "task": "M3-04E",
+  "episode_id": "fine__kujiale_0047_6_1",
+  "episode_index": 421,
+  "split": "mixed_val_unseen",
+  "scene": "kujiale_0047",
+  "scene_id": "vlnverse/kujiale_0047",
+  "scene_usd": "/home/zjf/models/task30/vlnverse_scenes/kujiale_0047/start_result_navigation.usd",
+  "instruction": "Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.",
+  "instruction_source": "/mnt/fxt/Shenxz/RLinf_VLNVerse_ActiveVLN/runs/task27/inputs/unseen/conditions.json.gz (read-only; episode fine__kujiale_0047_6_1)",
+  "start_position": [
+   2.904351234436035,
+   2.0773706436157227,
+   0.0
+  ],
+  "start_orientation_wxyz": [
+   -0.09115181118249893,
+   0.0,
+   0.0,
+   0.9958370327949524
+  ],
+  "start_pose_source": "stored task30 trace orientation_wxyz / trajectory[0]; conditions start_rotation [0.09115181208372193,0,0,-0.9958370083270925] is the same rotation with q -> -q in WXYZ",
+  "quaternion_convention": "WXYZ (w,x,y,z); base yaw = -169.5402539635094 deg",
+  "goal": [
+   -1.71958569571262,
+   1.3071629294408955,
+   0.0
+  ],
+  "goal_source": "conditions.goals.position; radius 3.0",
+  "success_radius_m": 3.0,
+  "success_comparison": "strict XY distance < 3.0 m; natural STOP reported separately",
+  "reference_path": [
+   [
+    2.904351175343505,
+    2.077370567587711,
+    0.0
+   ],
+   [
+    2.6585055017665784,
+    2.031984393663188,
+    0.0
+   ],
+   [
+    2.4126598281896516,
+    1.9865982197386647,
+    0.0
+   ],
+   [
+    2.4126598281896516,
+    1.9865982197386647,
+    0.0
+   ],
+   [
+    2.1634443366042637,
+    2.0063880846662867,
+    0.0
+   ],
+   [
+    1.914228845018876,
+    2.0261779495939085,
+    0.0
+   ],
+   [
+    1.6650133534334883,
+    2.0459678145215303,
+    0.0
+   ],
+   [
+    1.4157978618481006,
+    2.065757679449152,
+    0.0
+   ],
+   [
+    1.166582370262713,
+    2.085547544376774,
+    0.0
+   ],
+   [
+    0.9173668786773252,
+    2.1053374093043957,
+    0.0
+   ],
+   [
+    0.6681513870919376,
+    2.1251272742320175,
+    0.0
+   ],
+   [
+    0.4189358955065498,
+    2.1449171391596393,
+    0.0
+   ],
+   [
+    0.16972040392116206,
+    2.164707004087261,
+    0.0
+   ],
+   [
+    -0.0794950876642257,
+    2.184496869014883,
+    0.0
+   ],
+   [
+    -0.0794950876642257,
+    2.184496869014883,
+    0.0
+   ],
+   [
+    -0.3253407612411527,
+    2.1391106950903596,
+    0.0
+   ],
+   [
+    -0.5711864348180797,
+    2.093724521165836,
+    0.0
+   ],
+   [
+    -0.5711864348180797,
+    2.093724521165836,
+    0.0
+   ],
+   [
+    -0.7969083140114634,
+    1.9862553011379256,
+    0.0
+   ],
+   [
+    -1.0226301932048472,
+    1.878786081110015,
+    0.0
+   ],
+   [
+    -1.2483520723982309,
+    1.7713168610821044,
+    0.0
+   ],
+   [
+    -1.4740739515916146,
+    1.6638476410541938,
+    0.0
+   ],
+   [
+    -1.6997958307849983,
+    1.5563784210262832,
+    0.0
+   ],
+   [
+    -1.6997958307849983,
+    1.5563784210262832,
+    0.0
+   ],
+   [
+    -1.6997958307849983,
+    1.5563784210262832,
+    0.0
+   ],
+   [
+    -1.6997958307849983,
+    1.5563784210262832,
+    0.0
+   ],
+   [
+    -1.6997958307849983,
+    1.5563784210262832,
+    0.0
+   ],
+   [
+    -1.71958569571262,
+    1.3071629294408955,
+    0.0
+   ]
+  ],
+  "reference_path_source": "stored task30 final_info native_navigation_metrics.reference_path (post-hoc metrics only)",
+  "reference_path_length_m": 4.999999999999998,
+  "original_metrics": {
+   "NE": 1.009775640173991,
+   "SR": 1.0,
+   "STOP-SR": 1.0,
+   "OSR": 1.0,
+   "SPL": 0.9090909745309818,
+   "nDTW": 0.9088223405178714,
+   "TL": 5.499999604087587,
+   "primitive_actions": 33,
+   "model_calls": 8,
+   "natural_stop": true,
+   "end_reason": "successfully reached the goal."
+  },
+  "stored_first_response": "move forward 75cm, move forward 25cm, turn right 15 degrees",
+  "stored_first_image_count": 1,
+  "stored_last_response": "turn left 15 degrees, move forward 25cm, stop",
+  "stored_last_end_reason": "successfully reached the goal.",
+  "stored_last_success": true,
+  "model_input_policy": "The model receives the instruction and RGB history only. The reference path, goal, stored actions, and stored first response are never sent to the model; they are used only for post-hoc metrics/comparison.",
+  "provenance": {
+   "episode_json": "artifacts/vln_m3/m3_04d_task30/reference/fine__kujiale_0047_6_1.json",
+   "episode_sha256": "5c26c966a76a76d6b7647a911d4df22c52d2a84b67d52085831e2d1711480485",
+   "conditions_episode": {
+    "start_position": [
+     2.904351175343505,
+     2.077370567587711,
+     0.0
+    ],
+    "start_rotation_wxyz": [
+     0.09115181208372193,
+     0.0,
+     0.0,
+     -0.9958370083270925
+    ],
+    "goal": [
+     -1.71958569571262,
+     1.3071629294408955,
+     0.0
+    ],
+    "reference_path_len": 28
+   }
+  },
+  "created_at": "2026-12-07T06:40:00Z"
+ },
+ "ready": {
+  "ok": true,
+  "socket": "/home/zjf/.claude/jobs/35a88957/tmp/m3_04e_closed_loop.sock",
+  "map_npz": "artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/isaac/map/collision_map_1.npz",
+  "map_meta": "artifacts/vln_m3/m3_04e_task30_closed_loop/runs/run_01/isaac/map/collision_map_1.json",
+  "map_seconds": 4.618601083755493,
+  "occupancy_shape_yx": [
+   568,
+   539
+  ],
+  "bbox": {
+   "min": [
+    -4.777170279364277,
+    -4.28426016935613,
+    -0.5500050037255277
+   ],
+   "max": [
+    3.9657031820186406,
+    5.030635753140079,
+    3.3500000237487253
+   ]
+  },
+  "camera": {
+   "width": 256,
+   "height": 256,
+   "focal_mm": 18.0,
+   "horizontal_aperture_mm": 36.0,
+   "hfov_deg": 90.0,
+   "height_m": 1.25,
+   "local_quat_wxyz": [
+    0.5,
+    0.5,
+    -0.5,
+    -0.5
+   ]
+  },
+  "pid": 3937498,
+  "ready_at": "2026-12-07T06:46:54Z"
+ },
+ "model_identity": {
+  "model_path": "/home/zjf/models/task30/step_0500_hf",
+  "served_model": "task30_step500",
+  "expected_converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+  "expected_source_sha256": "bab2952c18765e2ebdd5514b2ea58dd416b825ae5a9c8273c1d91c65acf87d59",
+  "checked_at": "2026-12-07T06:46:55Z",
+  "actual_converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+  "served_models": {
+   "object": "list",
+   "data": [
+    {
+     "id": "task30_step500",
+     "object": "model",
+     "created": 1796626024,
+     "owned_by": "vllm",
+     "root": "/home/zjf/models/task30/step_0500_hf",
+     "parent": null,
+     "max_model_len": 32768,
+     "permission": [
+      {
+       "id": "modelperm-bf7611a19c1b80b7",
+       "object": "model_permission",
+       "created": 1796626024,
+       "allow_create_engine": false,
+       "allow_sampling": true,
+       "allow_logprobs": true,
+       "allow_search_indices": false,
+       "allow_view": true,
+       "allow_fine_tuning": false,
+       "organization": "*",
+       "group": null,
+       "is_blocking": false
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "status": {
+  "task": "M3-04E-TASK30-DIMOS-CLOSED-LOOP",
+  "episode_id": "fine__kujiale_0047_6_1",
+  "started_at": "2026-12-07T06:46:10Z",
+  "status": "BLOCKED",
+  "end_reason": "COLLISION_BLOCKED",
+  "model_requests": 2,
+  "primitive_actions": 3,
+  "observations": 2,
+  "collisions": 1,
+  "blocked_actions": 3,
+  "error": "chunk blocked: occupied_footprint",
+  "declarations": {
+   "Real Robot Connection": "NOT_PERFORMED",
+   "Real Robot Motion": "NOT_PERFORMED",
+   "Model Training": "NOT_PERFORMED",
+   "PPO Modification": "NOT_PERFORMED",
+   "Existing 8003 Service": "UNCHANGED",
+   "Default Policy Path": "UNCHANGED",
+   "V2": "OFF",
+   "PR Merge": "NOT_AUTHORIZED"
+  },
+  "success": false,
+  "stop_emitted": false,
+  "metrics": {
+   "NE": 3.7141735386345096,
+   "SR": 0.0,
+   "STOP-SR": 0.0,
+   "OSR": 0.0,
+   "SPL": 0.0,
+   "nDTW": 0.5309288112964872,
+   "TL": 0.9999999999999999,
+   "shortest_path_length": 4.999999999999998,
+   "primitive_actions": 3,
+   "model_calls": 2,
+   "collisions": 1,
+   "blocked_actions": 3,
+   "end_reason": "COLLISION_BLOCKED",
+   "natural_stop": false,
+   "near_goal": false,
+   "success": false,
+   "final_position": [
+    1.9108590863137134,
+    2.091354079448702
+   ],
+   "goal": [
+    -1.71958569571262,
+    1.3071629294408955
+   ],
+   "success_radius_m": 3.0,
+   "metric_version": "m3_04e_local_vlnverse_metrics_v1",
+   "note": "Local reimplementation of the stored VLNVerse evaluator (NE horizontal XY; success strict XY < radius with natural STOP; nDTW exact 3D, exp(-DTW/(len(ref)*radius))); not an official benchmark claim."
+  },
+  "budget": {
+   "max_model_requests": 12,
+   "max_primitive_actions": 45,
+   "model_requests": 2,
+   "primitive_actions": 3,
+   "model_exhausted": false,
+   "primitive_exhausted": false
+  },
+  "finished_at": "2026-12-07T06:47:07Z"
+ }
+}

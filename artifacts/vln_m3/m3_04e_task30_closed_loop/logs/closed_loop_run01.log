@@ -1,0 +1,63 @@
+{
+ "task": "M3-04E-TASK30-DIMOS-CLOSED-LOOP",
+ "episode_id": "fine__kujiale_0047_6_1",
+ "started_at": "2026-12-07T06:46:10Z",
+ "status": "BLOCKED",
+ "end_reason": "COLLISION_BLOCKED",
+ "model_requests": 2,
+ "primitive_actions": 3,
+ "observations": 2,
+ "collisions": 1,
+ "blocked_actions": 3,
+ "error": "chunk blocked: occupied_footprint",
+ "declarations": {
+  "Real Robot Connection": "NOT_PERFORMED",
+  "Real Robot Motion": "NOT_PERFORMED",
+  "Model Training": "NOT_PERFORMED",
+  "PPO Modification": "NOT_PERFORMED",
+  "Existing 8003 Service": "UNCHANGED",
+  "Default Policy Path": "UNCHANGED",
+  "V2": "OFF",
+  "PR Merge": "NOT_AUTHORIZED"
+ },
+ "success": false,
+ "stop_emitted": false,
+ "metrics": {
+  "NE": 3.7141735386345096,
+  "SR": 0.0,
+  "STOP-SR": 0.0,
+  "OSR": 0.0,
+  "SPL": 0.0,
+  "nDTW": 0.5309288112964872,
+  "TL": 0.9999999999999999,
+  "shortest_path_length": 4.999999999999998,
+  "primitive_actions": 3,
+  "model_calls": 2,
+  "collisions": 1,
+  "blocked_actions": 3,
+  "end_reason": "COLLISION_BLOCKED",
+  "natural_stop": false,
+  "near_goal": false,
+  "success": false,
+  "final_position": [
+   1.9108590863137134,
+   2.091354079448702
+  ],
+  "goal": [
+   -1.71958569571262,
+   1.3071629294408955
+  ],
+  "success_radius_m": 3.0,
+  "metric_version": "m3_04e_local_vlnverse_metrics_v1",
+  "note": "Local reimplementation of the stored VLNVerse evaluator (NE horizontal XY; success strict XY < radius with natural STOP; nDTW exact 3D, exp(-DTW/(len(ref)*radius))); not an official benchmark claim."
+ },
+ "budget": {
+  "max_model_requests": 12,
+  "max_primitive_actions": 45,
+  "model_requests": 2,
+  "primitive_actions": 3,
+  "model_exhausted": false,
+  "primitive_exhausted": false
+ },
+ "finished_at": "2026-12-07T06:47:07Z"
+}

@@ -1,0 +1,38 @@
+{
+ "task": "M3-04E-TASK30-DIMOS-CLOSED-LOOP",
+ "authorization_kind": "operator_instruction_task_scoped",
+ "authorized_at": "2026-12-07T06:20:00Z",
+ "operator": "zjf",
+ "operator_instruction": "权重已经下到本机了，就跟那个机器没关系了，直接在本机进行测试",
+ "operator_instruction_scope": "Run the task30 step500 closed-loop test locally with the already-downloaded weights; do not use the remote A100/A800 machine.",
+ "scope": {
+  "checkpoint_source_sha256": "bab2952c18765e2ebdd5514b2ea58dd416b825ae5a9c8273c1d91c65acf87d59",
+  "checkpoint_converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+  "episode": "fine__kujiale_0047_6_1",
+  "episode_id": 421,
+  "use": "internal non-commercial research validation only",
+  "execution": "reference-only DimOS + Isaac Sim closed loop; no real robot, no training, no PPO change, no redistribution",
+  "budget": {
+   "episodes": 1,
+   "model_requests": 12,
+   "primitive_actions": 45
+  }
+ },
+ "rights_position": {
+  "file": "artifacts/vln_m3/m3_02c_activevln_policy_integration/model_rights_position.json",
+  "sha256": "c9f44cf6d39ab939e43b0fd757b230f930f70c8b9e86f74d47573586cd26b813",
+  "c03_inference_authorized": false,
+  "c03_status": "NOT_RUN_NOT_AUTHORIZED",
+  "ledger_task30_entry": null,
+  "note": "The pre-existing rights ledger does not contain a task30 step500 entry. The operator explicitly directed this local test after the weights were downloaded. This record is the task-scoped engineering authorization; it does not assert a rights-holder weight license and does not change the residual-risk position."
+ },
+ "residual_risk": "The checkpoint publisher declares no explicit weight license; the base model is qwen-research licensed. Use remains internal non-commercial research only; redistribution and commercial deployment are not permitted.",
+ "not_authorized": [
+  "real robot connection",
+  "real robot motion",
+  "model training",
+  "PPO modification",
+  "merge to main",
+  "redistribution"
+ ]
+}
