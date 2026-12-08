@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 1.702499162987806,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:48:49 GMT",
+    "content-type": "application/json",
+    "content-length": "961",
+    "connection": "close"
+  },
+  "body": {
+    "id": "322419c5f0af4fb8ba7a86ff1240e65a",
+    "created": 1796701728,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Local recovery LR-05 executed cleanly (50 cm forward to x\u2248\u22120.07, pose matches the map-predicted end pose exactly). Returning control to the ActiveVLN policy.",
+          "reasoning_content": "Local recovery LR-05 completed: 50cm forward, pose x=-0.066. Now advance_reference_navigation so ActiveVLN resumes control.",
+          "tool_calls": [
+            {
+              "id": "call_00_2kwv47vqri5trftuva4hlbof",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 130,
+      "prompt_tokens": 55772,
+      "total_tokens": 55902,
+      "completion_tokens_details": {
+        "reasoning_tokens": 32,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 46848,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

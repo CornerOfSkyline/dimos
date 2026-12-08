@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 2.1329988529905677,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:49:07 GMT",
+    "content-type": "application/json",
+    "content-length": "1141",
+    "connection": "close"
+  },
+  "body": {
+    "id": "cca432ffd8c2202ed1d66b5c864fc040",
+    "created": 1796701746,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Local recovery LR-02 executed cleanly \u2014 both allowed local recoveries are now used (2/2). Pose is at x\u2248\u22120.56, yaw \u2248175.5\u00b0, past the pinch. Returning control to ActiveVLN.",
+          "reasoning_content": "LR-02 completed: 15\u00b0 right + 50cm forward \u2192 pose (-0.564, 1.963), yaw 175.46\u00b0. Recovery budget now 2/2 used. Continue with ActiveVLN.\n\nNote: both local recoveries used. If blocked again, no more local recoveries \u2014 then must use recover_reference_navigation or stop.\n\nAdvance.",
+          "tool_calls": [
+            {
+              "id": "call_00_wn0d06diktkeawj2z3vbeuk6",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 188,
+      "prompt_tokens": 83717,
+      "total_tokens": 83905,
+      "completion_tokens_details": {
+        "reasoning_tokens": 80,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 71168,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

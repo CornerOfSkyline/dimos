@@ -1,0 +1,21 @@
+MCP_READY True PID 492788
+TOOLS ['advance_reference_navigation', 'agent_send', 'execute_local_recovery_option', 'get_local_recovery_options', 'get_reference_navigation_status', 'list_modules', 'observe_reference_navigation', 'recover_reference_navigation', 'server_status', 'start_reference_navigation', 'stop_reference_navigation', 'verify_reference_goal']
+SEND {'jsonrpc': '2.0', 'id': 'x', 'result': {'content': [{'type': 'text', 'text': 'Message sent to agent: Walk forward through the doorway and turn slightly left; stop at the couch.'}]}}
+TRACE_DONE True
+--- log tail ---
+11:40:05.119 [inf][imos/cli/commands/lifecycle.py] Starting DimOS
+11:40:06.370 [inf][dination/module_coordinator.py] Building the blueprint
+11:40:06.373 [inf][dination/module_coordinator.py] Starting the modules
+11:40:06.463 [inf][ation/worker_manager_python.py] Worker pool started. n_workers=9
+11:40:07.652 [inf][/coordination/python_worker.py] Deployed module. module=AgentLlmBudgetModule module_id=4 worker_id=4
+11:40:07.669 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceVlnRuntime module_id=0 worker_id=0
+11:40:07.892 [inf][/coordination/python_worker.py] Deployed module. module=McpServer module_id=5 worker_id=5
+11:40:08.128 [inf][/coordination/python_worker.py] Deployed module. module=Agent module_id=6 worker_id=6
+11:40:08.187 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceActiveVlnSkill module_id=1 worker_id=1
+11:40:08.205 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceNavigationTaskSupervisorSkill module_id=2 worker_id=2
+11:40:08.247 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceLocalRecoverySkill module_id=3 worker_id=3
+11:40:09.115 [inf][dimos/agents/agent.py         ] Discovered tools from MCP server. n_tools=11 tools=['advance_reference_navigation', 'get_reference_navigation_status', 'observe_reference_navigation', 'recover_reference_navigation', 'start_reference_navigation', 'stop_reference_navigation', 'verify_reference_goal', 'execute_local_recovery_option', 'get_local_recovery_options', 'list_modules', 'server_status']
+11:40:09.396 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'message': 'Walk forward through the doorway and turn slightly left; stop at the couch.'} progress_token=None tool=agent_send
+11:40:09.400 [inf][dimos/agents/annotation.py    ] SKILL agent_send duration_ms=0.9
+11:40:09.402 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response=Message sent to agent: Walk forward through the doorway and turn slightly left; stop at the couch. tool=agent_send
+EXIT -15

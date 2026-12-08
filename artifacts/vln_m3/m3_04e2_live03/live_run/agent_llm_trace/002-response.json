@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 2.586757323006168,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:48:32 GMT",
+    "content-type": "application/json",
+    "content-length": "1328",
+    "connection": "close"
+  },
+  "body": {
+    "id": "506b1b331f12da8a5de8a889666e72e5",
+    "created": 1796701710,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 1 completed cleanly \u2014 3 primitives executed, no collision precheck block, new observation cap_0004. Continuing.",
+          "reasoning_content": "Chunk completed, all 3 actions COMPLETED. next_tool is advance_reference_navigation. Continue.\n\nNote: the policy issued a \"right\" 15 deg turn, which moved yaw from -169.54 to 175.46 \u2014 actually closer to facing... initial yaw -169.5 (facing roughly -x direction). \"right\" 15deg changed yaw to 175.46, i.e. slightly more... hmm yaw wrap. Anyway, continue.\n\nPosition moved from x=2.90 to x=1.91, moving along -x direction. Continue advancing. I should use observe occasionally but not necessary each time. Let's just advance.",
+          "tool_calls": [
+            {
+              "id": "call_00_tc72c6yfrbrrg6vbcb8wqunu",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 231,
+      "prompt_tokens": 16087,
+      "total_tokens": 16318,
+      "completion_tokens_details": {
+        "reasoning_tokens": 144,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 4224,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

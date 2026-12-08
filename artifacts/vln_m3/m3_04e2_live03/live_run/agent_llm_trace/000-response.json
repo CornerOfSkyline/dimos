@@ -1,0 +1,52 @@
+{
+  "status": 200,
+  "latency_s": 1.01977136998903,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:48:25 GMT",
+    "content-type": "application/json",
+    "content-length": "965",
+    "connection": "close"
+  },
+  "body": {
+    "id": "34ebc2e2dfe6d33005940f891cc8ce1b",
+    "created": 1796701705,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "I'll start the reference navigation episode with this instruction.",
+          "tool_calls": [
+            {
+              "id": "call_00_x8dv6ermqj8c3n13xyfnrsni",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "start_reference_navigation",
+                "arguments": "{\"instruction\": \"Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 105,
+      "prompt_tokens": 2176,
+      "total_tokens": 2281,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

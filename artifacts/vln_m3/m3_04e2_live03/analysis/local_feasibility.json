@@ -1,0 +1,421 @@
+{
+ "source_map": "/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e2_live02/isaac_service/map/collision_map_1.npz",
+ "map_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+ "blocked_pose_live02": {
+  "x": 0.425676,
+  "y": 2.014565,
+  "yaw_rad": -2.959036,
+  "yaw_deg": -169.5403
+ },
+ "frame": "REFERENCE_MAP_ASSISTED",
+ "margin_m": 0.01,
+ "footprint": [
+  -0.35,
+  0.35,
+  -0.2,
+  0.2
+ ],
+ "single_actions": [
+  {
+   "name": "forward_25cm",
+   "kind": "forward",
+   "magnitude": 25.0,
+   "unit": "cm",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.17983,
+    "y": 1.969179,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "reason": null
+  },
+  {
+   "name": "forward_50cm",
+   "kind": "forward",
+   "magnitude": 50.0,
+   "unit": "cm",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": -0.066016,
+    "y": 1.923793,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "reason": null
+  },
+  {
+   "name": "forward_75cm",
+   "kind": "forward",
+   "magnitude": 75.0,
+   "unit": "cm",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": -0.311861,
+    "y": 1.878407,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "reason": "occupied_footprint"
+  },
+  {
+   "name": "turn_left_15deg",
+   "kind": "turn",
+   "magnitude": 15,
+   "unit": "deg",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.697236,
+    "yaw_deg": -154.5403
+   },
+   "reason": null
+  },
+  {
+   "name": "turn_left_30deg",
+   "kind": "turn",
+   "magnitude": 30,
+   "unit": "deg",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.435437,
+    "yaw_deg": -139.5403
+   },
+   "reason": "occupied_footprint"
+  },
+  {
+   "name": "turn_left_45deg",
+   "kind": "turn",
+   "magnitude": 45,
+   "unit": "deg",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.173637,
+    "yaw_deg": -124.5403
+   },
+   "reason": "occupied_footprint"
+  },
+  {
+   "name": "turn_right_15deg",
+   "kind": "turn",
+   "magnitude": 15,
+   "unit": "deg",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -3.220835,
+    "yaw_deg": -184.5403
+   },
+   "reason": null
+  },
+  {
+   "name": "turn_right_30deg",
+   "kind": "turn",
+   "magnitude": 30,
+   "unit": "deg",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -3.482634,
+    "yaw_deg": -199.5403
+   },
+   "reason": "occupied_footprint"
+  },
+  {
+   "name": "turn_right_45deg",
+   "kind": "turn",
+   "magnitude": 45,
+   "unit": "deg",
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -3.744434,
+    "yaw_deg": -214.5403
+   },
+   "reason": "occupied_footprint"
+  }
+ ],
+ "safe_single_actions": [
+  "forward_25cm",
+  "forward_50cm",
+  "turn_left_15deg",
+  "turn_right_15deg"
+ ],
+ "blocked_single_actions": [
+  "forward_75cm",
+  "turn_left_30deg",
+  "turn_left_45deg",
+  "turn_right_30deg",
+  "turn_right_45deg"
+ ],
+ "turn_forward_combos": [
+  {
+   "name": "turn_left_15deg+forward_25cm",
+   "turn": "turn_left_15deg",
+   "forward_cm": 25.0,
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.199954,
+    "y": 1.907096,
+    "yaw_rad": -2.697236,
+    "yaw_deg": -154.5402
+   },
+   "turn_reason": null,
+   "reason": "occupied_footprint",
+   "safe": false,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ]
+  },
+  {
+   "name": "turn_left_15deg+forward_50cm",
+   "turn": "turn_left_15deg",
+   "forward_cm": 50.0,
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": -0.025768,
+    "y": 1.799627,
+    "yaw_rad": -2.697236,
+    "yaw_deg": -154.5402
+   },
+   "turn_reason": null,
+   "reason": "occupied_footprint",
+   "safe": false,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 50.0,
+     "unit": "cm"
+    }
+   ]
+  },
+  {
+   "name": "turn_left_15deg+forward_75cm",
+   "turn": "turn_left_15deg",
+   "forward_cm": 75.0,
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": -0.25149,
+    "y": 1.692157,
+    "yaw_rad": -2.697236,
+    "yaw_deg": -154.5402
+   },
+   "turn_reason": null,
+   "reason": "occupied_footprint",
+   "safe": false,
+   "actions": [
+    {
+     "action_id": 2,
+     "action_type": "left",
+     "magnitude": 15,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 75.0,
+     "unit": "cm"
+    }
+   ]
+  },
+  {
+   "name": "turn_right_15deg+forward_25cm",
+   "turn": "turn_right_15deg",
+   "forward_cm": 25.0,
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": 0.17646,
+    "y": 2.034355,
+    "yaw_rad": -3.220835,
+    "yaw_deg": -184.5403
+   },
+   "turn_reason": null,
+   "reason": null,
+   "safe": true,
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 25.0,
+     "unit": "cm"
+    }
+   ]
+  },
+  {
+   "name": "turn_right_15deg+forward_50cm",
+   "turn": "turn_right_15deg",
+   "forward_cm": 50.0,
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": -0.072755,
+    "y": 2.054145,
+    "yaw_rad": -3.220835,
+    "yaw_deg": -184.5403
+   },
+   "turn_reason": null,
+   "reason": null,
+   "safe": true,
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 50.0,
+     "unit": "cm"
+    }
+   ]
+  },
+  {
+   "name": "turn_right_15deg+forward_75cm",
+   "turn": "turn_right_15deg",
+   "forward_cm": 75.0,
+   "start": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_rad": -2.959036,
+    "yaw_deg": -169.5403
+   },
+   "end": {
+    "x": -0.321971,
+    "y": 2.073935,
+    "yaw_rad": -3.220835,
+    "yaw_deg": -184.5403
+   },
+   "turn_reason": null,
+   "reason": null,
+   "safe": true,
+   "actions": [
+    {
+     "action_id": 3,
+     "action_type": "right",
+     "magnitude": 15,
+     "unit": "deg"
+    },
+    {
+     "action_id": 1,
+     "action_type": "forward",
+     "magnitude": 75.0,
+     "unit": "cm"
+    }
+   ]
+  }
+ ],
+ "safe_combos": [
+  "turn_right_15deg+forward_25cm",
+  "turn_right_15deg+forward_50cm",
+  "turn_right_15deg+forward_75cm"
+ ],
+ "blocked_combos": [
+  "turn_left_15deg+forward_25cm",
+  "turn_left_15deg+forward_50cm",
+  "turn_left_15deg+forward_75cm"
+ ],
+ "safe_recovery_exists": true
+}

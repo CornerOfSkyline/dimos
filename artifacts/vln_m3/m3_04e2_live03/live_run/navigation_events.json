@@ -1,0 +1,631 @@
+[
+ {
+  "event": "episode_created",
+  "raw": {
+   "budget": {
+    "attempts": [],
+    "closed": false,
+    "label": "activevln",
+    "max_requests": 12,
+    "remaining": 12,
+    "run_id": "m3-04e2-live02-f2d3f61dc9",
+    "used": 0
+   },
+   "event": "episode_created",
+   "initial_capture": {
+    "capture_id": "0001-570b0e6b835427b1",
+    "path": "artifacts/vln_m3/m3_04e2_live03/isaac_service/captures/cap_0001.png",
+    "pose": {
+     "x": 2.904351234436035,
+     "y": 2.0773706436157227,
+     "yaw": -2.959035646330605
+    },
+    "sha256": "570b0e6b835427b14c8ea886e567e637def4adf11d10d72a7ff0d3e274035462"
+   },
+   "instruction": "Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.",
+   "map_identity": {
+    "footprint": [],
+    "map_meta_hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
+    "map_meta_path": "/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e2_live03/isaac_service/map/collision_map_1.json",
+    "map_npz": "/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e2_live03/isaac_service/map/collision_map_1.npz",
+    "map_npz_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+    "origin_xy": [
+     -5.78,
+     -5.3
+    ],
+    "resolution_m": 0.02,
+    "scene": null,
+    "shape_yx": [
+     568,
+     539
+    ]
+   },
+   "task_id": "m3-04e2-live02-f2d3f61dc9"
+  }
+ },
+ {
+  "event": "execution",
+  "turn": 1,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-1",
+  "description": null,
+  "raw_response": "move forward 25cm, turn right 15 degrees, move forward 75cm",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 3,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "task30_raw",
+  "initial_pose": {
+   "x": 2.904351,
+   "y": 2.077371,
+   "yaw_deg": -169.5403
+  },
+  "final_pose": {
+   "x": 1.910859,
+   "y": 2.091354,
+   "yaw_deg": 175.4597
+  },
+  "next_observation": "0004-6def74e325c806cd"
+ },
+ {
+  "event": "execution",
+  "turn": 2,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-2",
+  "description": null,
+  "raw_response": "move forward 75cm, turn left 15 degrees, move forward 75cm",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 3,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "task30_raw",
+  "initial_pose": {
+   "x": 1.910859,
+   "y": 2.091354,
+   "yaw_deg": 175.4597
+  },
+  "final_pose": {
+   "x": 0.425676,
+   "y": 2.014565,
+   "yaw_deg": -169.5403
+  },
+  "next_observation": "0007-e29d9209eac0b0fb"
+ },
+ {
+  "event": "execution",
+  "turn": 3,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-3",
+  "description": null,
+  "raw_response": "move forward 75cm, move forward 25cm, turn right 15 degrees",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   }
+  ],
+  "status": "BLOCKED",
+  "executed": 0,
+  "blocked": {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   },
+   "action_index": 0,
+   "pose": {
+    "x": 0.425676,
+    "y": 2.014565,
+    "yaw_deg": -169.5403
+   },
+   "reason": "occupied_footprint"
+  },
+  "collision_reason": "occupied_footprint",
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "EXPERIMENTAL_AGENT_ASSISTED_CONTEXT_ZERO_MOTION",
+  "initial_pose": {
+   "x": 0.425676,
+   "y": 2.014565,
+   "yaw_deg": -169.5403
+  },
+  "final_pose": {
+   "x": 0.425676,
+   "y": 2.014565,
+   "yaw_deg": -169.5403
+  },
+  "next_observation": "0008-6e987e964f3be0fb"
+ },
+ {
+  "event": "local_recovery_execution",
+  "turn": 3,
+  "recovery_option_id": "LR-05",
+  "chunk_id": "local-m3-04e2-live02-f2d3f61dc9-LR-05-1",
+  "description": "move forward 50cm",
+  "raw_response": "[AGENT_LOCAL_RECOVERY LR-05] move forward 50cm",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 50.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 1,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "AGENT_LOCAL_RECOVERY",
+  "adapted_mode": "EXPERIMENTAL_AGENT_LOCAL_RECOVERY",
+  "initial_pose": {
+   "x": 0.425676,
+   "y": 2.014565,
+   "yaw_deg": -169.5403
+  },
+  "final_pose": {
+   "x": -0.066016,
+   "y": 1.923793,
+   "yaw_deg": -169.5403
+  },
+  "next_observation": "0009-9462532008c67013"
+ },
+ {
+  "event": "execution",
+  "turn": 4,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-4",
+  "description": null,
+  "raw_response": "move forward 25cm, turn left 15 degrees, move forward 25cm",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "BLOCKED",
+  "executed": 0,
+  "blocked": {
+   "action": {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   "action_index": 0,
+   "pose": {
+    "x": -0.066016,
+    "y": 1.923793,
+    "yaw_deg": -169.5403
+   },
+   "reason": "occupied_footprint"
+  },
+  "collision_reason": "occupied_footprint",
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "EXPERIMENTAL_AGENT_ASSISTED_CONTEXT_ZERO_MOTION",
+  "initial_pose": {
+   "x": -0.066016,
+   "y": 1.923793,
+   "yaw_deg": -169.5403
+  },
+  "final_pose": {
+   "x": -0.066016,
+   "y": 1.923793,
+   "yaw_deg": -169.5403
+  },
+  "next_observation": "0010-e8329904cb729ea0"
+ },
+ {
+  "event": "local_recovery_execution",
+  "turn": 4,
+  "recovery_option_id": "LR-02",
+  "chunk_id": "local-m3-04e2-live02-f2d3f61dc9-LR-02-2",
+  "description": "turn right 15 degrees, then move forward 50cm",
+  "raw_response": "[AGENT_LOCAL_RECOVERY LR-02] turn right 15 degrees, then move forward 50cm",
+  "actions": [
+   {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 50.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 2,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "AGENT_LOCAL_RECOVERY",
+  "adapted_mode": "EXPERIMENTAL_AGENT_LOCAL_RECOVERY",
+  "initial_pose": {
+   "x": -0.066016,
+   "y": 1.923793,
+   "yaw_deg": -169.5403
+  },
+  "final_pose": {
+   "x": -0.564447,
+   "y": 1.963373,
+   "yaw_deg": 175.4597
+  },
+  "next_observation": "0012-42a400c4eac2b2b0"
+ },
+ {
+  "event": "execution",
+  "turn": 5,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-5",
+  "description": null,
+  "raw_response": "turn left 15 degrees, move forward 25cm, turn left 45 degrees",
+  "actions": [
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 45.0,
+    "unit": "deg"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 3,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "task30_raw",
+  "initial_pose": {
+   "x": -0.564447,
+   "y": 1.963373,
+   "yaw_deg": 175.4597
+  },
+  "final_pose": {
+   "x": -0.810292,
+   "y": 1.917986,
+   "yaw_deg": -124.5403
+  },
+  "next_observation": "0015-d97ebb571341d354"
+ },
+ {
+  "event": "execution",
+  "turn": 6,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-6",
+  "description": null,
+  "raw_response": "move forward 25cm, turn left 15 degrees, move forward 75cm",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 3,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "task30_raw",
+  "initial_pose": {
+   "x": -0.810292,
+   "y": 1.917986,
+   "yaw_deg": -124.5403
+  },
+  "final_pose": {
+   "x": -1.20289,
+   "y": 1.005249,
+   "yaw_deg": -109.5403
+  },
+  "next_observation": "0018-313d1c2e3cfb3a16"
+ },
+ {
+  "event": "execution",
+  "turn": 7,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-7",
+  "description": null,
+  "raw_response": "move forward 25cm, turn left 15 degrees, move forward 75cm",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 2,
+    "action_type": "left",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 75.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 3,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "task30_raw",
+  "initial_pose": {
+   "x": -1.20289,
+   "y": 1.005249,
+   "yaw_deg": -109.5403
+  },
+  "final_pose": {
+   "x": -1.345877,
+   "y": 0.022001,
+   "yaw_deg": -94.5403
+  },
+  "next_observation": "0021-d000e8a327b3e0b2"
+ },
+ {
+  "event": "execution",
+  "turn": 8,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-8",
+  "description": null,
+  "raw_response": "move forward 25cm, turn right 15 degrees, move forward 25cm",
+  "actions": [
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   },
+   {
+    "action_id": 3,
+    "action_type": "right",
+    "magnitude": 15.0,
+    "unit": "deg"
+   },
+   {
+    "action_id": 1,
+    "action_type": "forward",
+    "magnitude": 25.0,
+    "unit": "cm"
+   }
+  ],
+  "status": "COMPLETED",
+  "executed": 3,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "task30_raw",
+  "initial_pose": {
+   "x": -1.345877,
+   "y": 0.022001,
+   "yaw_deg": -94.5403
+  },
+  "final_pose": {
+   "x": -1.449284,
+   "y": -0.462816,
+   "yaw_deg": -109.5403
+  },
+  "next_observation": "0024-6354bbd15752fae5"
+ },
+ {
+  "event": "execution",
+  "turn": 9,
+  "recovery_option_id": null,
+  "chunk_id": "m3-04e2-live02-f2d3f61dc9-chunk-9",
+  "description": null,
+  "raw_response": "stop",
+  "actions": [],
+  "status": "STOPPED",
+  "executed": 1,
+  "blocked": null,
+  "collision_reason": null,
+  "execution_kind": "ACTIVEVLN",
+  "adapted_mode": "task30_raw",
+  "initial_pose": {
+   "x": -1.449284,
+   "y": -0.462816,
+   "yaw_deg": -109.5403
+  },
+  "final_pose": {
+   "x": -1.449284,
+   "y": -0.462816,
+   "yaw_deg": -109.5403
+  },
+  "next_observation": "0025-64741f77649262d4"
+ },
+ {
+  "event": "goal_verification",
+  "raw": {
+   "event": "goal_verification",
+   "evidence": {
+    "NE_m": 1.7904994153622507,
+    "goal_used_internally_only": true,
+    "pose": {
+     "x": -1.449284468787302,
+     "y": -0.4628159978729946,
+     "yaw": -1.9118380951340075
+    },
+    "stop_observed": true,
+    "success_radius_m": 3.0,
+    "threshold_source": "episode_identity.success_radius_m"
+   },
+   "evidence_id": "verify-m3-04e2-live02-f2d3f61dc9-9",
+   "model_stop_observed": true,
+   "pose": {
+    "x": -1.449284468787302,
+    "y": -0.4628159978729946,
+    "yaw": -1.9118380951340075
+   },
+   "reference_goal_reached": true,
+   "timestamp": "2026-12-08T03:49:25Z",
+   "verified": true,
+   "verifier_id": "reference_goal_geometry_v1"
+  }
+ },
+ {
+  "event": "stop",
+  "raw": {
+   "at": "2026-12-08T03:49:27Z",
+   "event": "stop",
+   "final_evaluation": {
+    "NE_m": 1.7904994153622507,
+    "agent_stop_emitted": true,
+    "evaluation_id": "eval-m3-04e2-live02-f2d3f61dc9",
+    "final_pose": {
+     "x": -1.449284468787302,
+     "y": -0.4628159978729946,
+     "yaw": -1.9118380951340075
+    },
+    "goal_region_reached": true,
+    "goal_truth_scope": "INTERNAL_EVALUATOR_ONLY",
+    "independent_verifier_verified": true,
+    "model_stop_emitted": true,
+    "online_goal_verifier_ran": true,
+    "physical_motion_success": false,
+    "reference_navigation_success": true,
+    "success_radius_m": 3.0,
+    "timestamp": "2026-12-08T03:49:27Z",
+    "trajectory": [
+     [
+      1.910859,
+      2.091354
+     ],
+     [
+      0.425676,
+      2.014565
+     ],
+     [
+      -0.066016,
+      1.923793
+     ],
+     [
+      -0.564447,
+      1.963373
+     ],
+     [
+      -0.810292,
+      1.917986
+     ],
+     [
+      -1.20289,
+      1.005249
+     ],
+     [
+      -1.345877,
+      0.022001
+     ],
+     [
+      -1.449284,
+      -0.462816
+     ]
+    ],
+    "trajectory_length_m": 5.2200700212260855
+   },
+   "measured_rest": false,
+   "measured_rest_status": "NOT_APPLICABLE",
+   "physical_success": false,
+   "reason": "AGENT_STOP_AFTER_VERIFIED_REFERENCE_GOAL",
+   "stop_ack": {
+    "status": "reference_stop_recorded"
+   },
+   "stop_requested": true,
+   "task_id": "m3-04e2-live02-f2d3f61dc9"
+  }
+ }
+]

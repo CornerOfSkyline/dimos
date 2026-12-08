@@ -1,0 +1,50 @@
+{
+ "task": "M3-04E2-LIVE-03-LOCAL-RECOVERY",
+ "authorization_kind": "operator_instruction_task_scoped",
+ "authorized_at": "2026-12-08T03:45:00Z",
+ "operator": "zjf",
+ "operator_instruction": "M3-04E2-LIVE-03 \u6267\u884c\u6307\u4ee4\uff1a\u5728\u64cd\u4f5c\u8005\u6279\u51c6\u7684\u65b0\u8fd0\u884c\u9884\u7b97\u5185\uff0c\u76f4\u63a5\u4f7f\u7528\u73b0\u6709 Agent Cockpit \u5f00\u5c55\u4e00\u6b21\u5b8c\u6574\u4efb\u52a1\u3002",
+ "scope": {
+  "episode": "fine__kujiale_0047_6_1",
+  "scene": "kujiale_0047",
+  "scene_usd_sha256": "02cb2c4c82af915e8bc45b6b6a4b6dac726c44f33e2899ccd90161ae3f940b4a",
+  "checkpoint_converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6",
+  "agent_gateway_model": "deepseek-V4.1-flash-1017",
+  "agent_vision_probe_requests": 2,
+  "gpu": "GPU0 RTX 4090 49140 MiB",
+  "services": {
+   "task30_vllm": "127.0.0.1:8004",
+   "isaac_reference_socket": "/tmp/m3_04e2_live03_reference.sock",
+   "mcp": "127.0.0.1:9991",
+   "cockpit": "127.0.0.1:7781",
+   "budget_proxy": "127.0.0.1:18080"
+  },
+  "budget": {
+   "episodes": 1,
+   "agent_llm_requests": 24,
+   "activevln_requests": 12,
+   "primitive_actions": 45,
+   "recoveries": 2,
+   "local_recovery_actions_per_attempt": 2,
+   "wall_clock_s": 900,
+   "full_navigation_reruns": 0
+  },
+  "use": "internal non-commercial research validation only",
+  "execution": "FLASH_REFERENCE, kujiale_0047, task30 step500 BF16, original three-action block protocol; no real robot/Native physics/training/PPO/RLinf/V2/merge"
+ },
+ "rights_position": {
+  "file": "artifacts/vln_m3/m3_04e_task30_closed_loop/authorization.json",
+  "note": "Task-scoped engineering authorization; no new rights-holder license is asserted."
+ },
+ "not_authorized": [
+  "real robot connection",
+  "real robot motion",
+  "Native physics execution",
+  "model training",
+  "PPO modification",
+  "RLinf integration",
+  "V2 enablement",
+  "redistribution",
+  "PR merge"
+ ]
+}

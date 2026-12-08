@@ -1,0 +1,86 @@
+[
+ {
+  "tool": "agent_send",
+  "args": "{'message': 'Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.'}"
+ },
+ {
+  "tool": "start_reference_navigation",
+  "args": "{'instruction': 'Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "get_local_recovery_options",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "execute_local_recovery_option",
+  "args": "{'option_id': 'LR-05', 'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "get_local_recovery_options",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "execute_local_recovery_option",
+  "args": "{'option_id': 'LR-02', 'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "advance_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "verify_reference_goal",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "stop_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9', 'reason': 'AGENT_STOP_AFTER_VERIFIED_REFERENCE_GOAL'}"
+ },
+ {
+  "tool": "get_reference_navigation_status",
+  "args": {}
+ },
+ {
+  "tool": "agent_send",
+  "args": "{'message': 'Call observe_reference_navigation exactly once and describe what you see in the image. Do not move, do not start a new task, and do not call any motion tool.'}"
+ },
+ {
+  "tool": "observe_reference_navigation",
+  "args": "{'task_id': 'm3-04e2-live02-f2d3f61dc9'}"
+ },
+ {
+  "tool": "get_reference_navigation_status",
+  "args": {}
+ }
+]

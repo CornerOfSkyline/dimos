@@ -1,0 +1,140 @@
+{
+ "task": "M3-04E2-LIVE-03",
+ "status": "SUCCEEDED",
+ "episode_id": "fine__kujiale_0047_6_1",
+ "task_id": "m3-04e2-live02-f2d3f61dc9",
+ "run_id": "m3-04e2-live03",
+ "code_sha": "10673a0164fb6579492bd2d251d735ac0a7e716d",
+ "started_at": "2026-12-08T03:48:24Z",
+ "episode_terminal_at": "2026-12-08T03:49:27Z",
+ "agent_final_report_at": "2026-12-08T03:49:34Z",
+ "image_check_at": "2026-12-08T03:50:26Z",
+ "episode_wall_clock_s": 63.0,
+ "agent_llm_requests": {
+  "used": 20,
+  "max": 24,
+  "remaining": 4,
+  "navigation_turns": 17,
+  "controlled_image_check": 3,
+  "direct_vision_probe_requests": 2
+ },
+ "activevln_requests": {
+  "used": 9,
+  "max": 12,
+  "remaining": 3
+ },
+ "primitive_actions": {
+  "used": 22,
+  "max": 45,
+  "base_action_equivalents": 32
+ },
+ "local_recoveries": {
+  "used": 2,
+  "max": 2,
+  "options": [
+   "LR-05: forward 50cm",
+   "LR-02: turn right 15deg + forward 50cm"
+  ],
+  "executed_actions": [
+   1,
+   2
+  ]
+ },
+ "semantic_recoveries": {
+  "used": 0,
+  "max": 2
+ },
+ "observations": 12,
+ "trajectory": [
+  [
+   1.910859,
+   2.091354
+  ],
+  [
+   0.425676,
+   2.014565
+  ],
+  [
+   -0.066016,
+   1.923793
+  ],
+  [
+   -0.564447,
+   1.963373
+  ],
+  [
+   -0.810292,
+   1.917986
+  ],
+  [
+   -1.20289,
+   1.005249
+  ],
+  [
+   -1.345877,
+   0.022001
+  ],
+  [
+   -1.449284,
+   -0.462816
+  ]
+ ],
+ "trajectory_length_m": 5.2200700212260855,
+ "final_pose": {
+  "x": -1.449284468787302,
+  "y": -0.4628159978729946,
+  "yaw": -1.9118380951340075
+ },
+ "NE_m": 1.7904994153622507,
+ "success_radius_m": 3.0,
+ "goal_region_reached": true,
+ "online_goal_verifier_ran": true,
+ "independent_verifier_verified": true,
+ "model_stop_emitted": true,
+ "agent_stop_emitted": true,
+ "reference_navigation_success": true,
+ "physical_motion_success": false,
+ "collision_precheck_blocks": 2,
+ "physical_collision": "NOT_OBSERVED",
+ "agent_skill_selection": [
+  "get_local_recovery_options",
+  "execute_local_recovery_option LR-05",
+  "execute_local_recovery_option LR-02"
+ ],
+ "vln_resumed_after_recovery": true,
+ "image_tool_delivery": {
+  "probe_vision_supported": true,
+  "controlled_observe_after_terminal": true,
+  "image_requests": 1,
+  "agent_description_saved": "live_run/agent_image_observation.md"
+ },
+ "flags": {
+  "NATIVE_AGENT_LIVE_PASS": true,
+  "AGENT_TOOL_CALLING_PASS": true,
+  "AGENT_VLN_CLOSED_LOOP_PASS": true,
+  "PREFIX_SAFE_LIVE_PASS": true,
+  "AGENT_SKILL_SELECTION_PASS": true,
+  "LOCAL_RECOVERY_EXECUTION_PASS": true,
+  "VLN_RESUMED_AFTER_RECOVERY": true,
+  "AGENT_RECOVERY_EXERCISED": true,
+  "AGENT_RECOVERY_PASS": true,
+  "GOAL_REGION_REACHED": true,
+  "MODEL_STOP_EMITTED": true,
+  "AGENT_STOP_EMITTED": true,
+  "REFERENCE_NAVIGATION_SUCCESS": true,
+  "IMAGE_TOOL_DELIVERY_PASS": true,
+  "PHYSICAL_MOTION_SUCCESS": false
+ },
+ "declarations": {
+  "REAL_ROBOT_CONNECTION": "NOT_PERFORMED",
+  "REAL_ROBOT_MOTION": "NOT_PERFORMED",
+  "NATIVE_PHYSICS": "NOT_USED",
+  "MODEL_TRAINING": "NOT_PERFORMED",
+  "PPO_MODIFICATION": "NOT_PERFORMED",
+  "RLINF_INTEGRATION": "NOT_PERFORMED",
+  "V2": "OFF",
+  "PR_MERGE": "NOT_AUTHORIZED",
+  "FULL_NAVIGATION_RERUN": "0",
+  "EPISODES_CREATED": 1
+ }
+}

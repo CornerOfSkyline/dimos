@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 2.890828183037229,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:48:39 GMT",
+    "content-type": "application/json",
+    "content-length": "1876",
+    "connection": "close"
+  },
+  "body": {
+    "id": "c29d5b5a499a8ed6248d4cb8ed637b4b",
+    "created": 1796701718,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 3 was **BLOCKED** \u2014 forward 75 cm hit `occupied_footprint` (a precheck block, not a physical collision); no motion occurred, pose unchanged. Per protocol I will not retry it. Getting deterministic map-checked recovery options.",
+          "reasoning_content": "Chunk 3 was BLOCKED: forward 75cm blocked by occupied_footprint. So the path ahead is blocked. Per procedure: call get_local_recovery_options to get deterministic map-checked body-frame options.\n\nNote stop_request=true in the feedback (the chunk stop recorded on block). But next_tool is recover_reference_navigation. Actually the instruction says: if BLOCKED/PARTIAL, first call get_local_recovery_options. The next_tool field says recover_reference_navigation, but the deterministic supervisor instruction order requires recovery options first. Hmm. The system prompt says: \"If execution was BLOCKED or PARTIAL, do not repeat the blocked action. First call get_local_recovery_options.\" That's mandatory. So call get_local_recovery_options.\n\nNote the stop_request in the feedback is a chunk-level stop recorded (pause of chunk), not episode stop. Supervisor stop_requested is false, stop_ack present but state RECOVERING.\n\nLet me get local recovery options.",
+          "tool_calls": [
+            {
+              "id": "call_00_b87c1p3cauof8uhh726xieiv",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "get_local_recovery_options",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 322,
+      "prompt_tokens": 40274,
+      "total_tokens": 40596,
+      "completion_tokens_details": {
+        "reasoning_tokens": 208,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 30464,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 3.233873911900446,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:49:23 GMT",
+    "content-type": "application/json",
+    "content-length": "945",
+    "connection": "close"
+  },
+  "body": {
+    "id": "374f0de4db6a7a3ca6867f98d90130f6",
+    "created": 1796701762,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 8 completed cleanly (forward 25 cm, right 15\u00b0, forward 25 cm) \u2014 pose x\u2248\u22121.45, y\u2248\u22120.46, heading \u2212109.5\u00b0. Continuing.",
+          "reasoning_content": "Chunk 8 completed cleanly. Pose x=-1.449, y=-0.463, yaw=-109.5\u00b0. 4 ActiveVLN requests remain, 21 primitives used of 45. Continue.",
+          "tool_calls": [
+            {
+              "id": "call_00_d469467bieqyfirk5p0z6pk6",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 151,
+      "prompt_tokens": 146130,
+      "total_tokens": 146281,
+      "completion_tokens_details": {
+        "reasoning_tokens": 47,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 129920,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 1.3550857939990237,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:48:27 GMT",
+    "content-type": "application/json",
+    "content-length": "857",
+    "connection": "close"
+  },
+  "body": {
+    "id": "37201e6deaf22be48b2a9de975d10b29",
+    "created": 1796701707,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Episode created. Initial observation is ready with an attached native image. Now running the first cycle.",
+          "reasoning_content": "Episode started. Observation available with image. Let me proceed with advance.",
+          "tool_calls": [
+            {
+              "id": "call_00_n6j0ied9zfw3o8az146j0f43",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 91,
+      "prompt_tokens": 4231,
+      "total_tokens": 4322,
+      "completion_tokens_details": {
+        "reasoning_tokens": 14,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 2176,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

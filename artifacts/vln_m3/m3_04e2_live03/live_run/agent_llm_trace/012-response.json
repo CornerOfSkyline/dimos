@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 2.107595150009729,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:49:18 GMT",
+    "content-type": "application/json",
+    "content-length": "979",
+    "connection": "close"
+  },
+  "body": {
+    "id": "3a0863243fe63bf568850d6c34f47b58",
+    "created": 1796701757,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 7 completed cleanly (forward 25 cm, left 15\u00b0, forward 75 cm) \u2014 pose x\u2248\u22121.35, y\u22480.02, heading \u221294.5\u00b0, now squarely in the living room. Continuing.",
+          "reasoning_content": "Chunk 7 completed: pose x=-1.346, y=0.022, yaw=-94.54\u00b0. Continuing turns. ActiveVLN used 7/12, primitives 18/45.\n\nContinue advancing.",
+          "tool_calls": [
+            {
+              "id": "call_00_5rbffy1lclgdsxwop0e18bk9",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 158,
+      "prompt_tokens": 130044,
+      "total_tokens": 130202,
+      "completion_tokens_details": {
+        "reasoning_tokens": 48,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 114176,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

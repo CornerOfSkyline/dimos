@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 1.9892495630774647,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:49:27 GMT",
+    "content-type": "application/json",
+    "content-length": "984",
+    "connection": "close"
+  },
+  "body": {
+    "id": "1b7ef8b9f74f7bdc7eae04a16889ab79",
+    "created": 1796701766,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The independent geometric verifier (`reference_goal_geometry_v1`) **verified = true**. Closing the episode through the only authorized stop path.",
+          "reasoning_content": "Independent verifier verified: reference_goal_reached = true. Now stop_reference_navigation as directed.",
+          "tool_calls": [
+            {
+              "id": "call_00_w8ugw6ym9k98auz5tv61wqwy",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "stop_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\", \"reason\": \"AGENT_STOP_AFTER_VERIFIED_REFERENCE_GOAL\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 139,
+      "prompt_tokens": 162967,
+      "total_tokens": 163106,
+      "completion_tokens_details": {
+        "reasoning_tokens": 22,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 157824,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

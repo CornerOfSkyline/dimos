@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 3.738847864093259,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:48:54 GMT",
+    "content-type": "application/json",
+    "content-length": "2089",
+    "connection": "close"
+  },
+  "body": {
+    "id": "0107ed935a1fdd1655095ecfaa193c97",
+    "created": 1796701731,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Blocked again \u2014 forward 25 cm also exceeds the map clearance; no motion, pose unchanged. I won't retry forward. Fetching fresh deterministic options from the current pose (one recovery budget remains).",
+          "reasoning_content": "Again BLOCKED: forward 25cm blocked horizontally. The blocked target pose is always the same (x=-0.311861, y=1.878407) indicating the collision map says that target is occupied. The policy keeps asking to go forward in the -x direction (yaw \u2248 180\u00b0/-169\u00b0), but the map says that direction is blocked.\n\nNote sector data earlier: bearing 0.0 blocked at 0.65m. Wait \u2014 that means at bearing 0 the clearance is 0.6m. But we already moved 50cm forward to -0.066. So from the new pose, forward is blocked. Hmm, at bearing 0, blocked_at 0.65 clearance 0.6. Actually now we should re-fetch options from new pose.\n\nWe have used recovery_count=2 (Session recovery_count: 2), local_recoveries_performed=1. Max recoveries 2. So one more recovery available.\n\nLet me get local recovery options.\n\nImportant: the map assists indicates lots of blocked sectors. The instruction says \"turn slightly left into the living room\". Bearings -150 blocked at 0.65, -180 blocked at 1.2. Hmm, those are left-ish bearings? Body frame: bearing 0 = forward. Positive = left? negative = right? In standard body frame, yaw positive counterclockwise = left. The sectors list from -180 to 150; 0 is forward.\n\nLet's fetch options.",
+          "tool_calls": [
+            {
+              "id": "call_00_fdlq4sd5yyhu2cyc5i270a33",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "get_local_recovery_options",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 412,
+      "prompt_tokens": 64907,
+      "total_tokens": 65319,
+      "completion_tokens_details": {
+        "reasoning_tokens": 313,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 55680,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

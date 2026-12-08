@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 1.9701012410223484,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:50:28 GMT",
+    "content-type": "application/json",
+    "content-length": "1041",
+    "connection": "close"
+  },
+  "body": {
+    "id": "b6383d2c5f1ac6167e706b9491b80b14",
+    "created": 1796701828,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "The user asks to call observe_reference_navigation exactly once and describe what I see in the image. But note: the episode has already been stopped (terminal). The task_id is known. Let me call it once.\n\nCaveat: I need to be honest about whether I actually see an image. The observation tool reports image_input_available. Let me call it and report honestly.",
+          "tool_calls": [
+            {
+              "id": "call_00_6bvc8xhr041m6powivpwnclk",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "observe_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 138,
+      "prompt_tokens": 179314,
+      "total_tokens": 179452,
+      "completion_tokens_details": {
+        "reasoning_tokens": 79,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 178176,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

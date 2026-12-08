@@ -1,0 +1,41 @@
+{
+ "probe": "agent_gateway_vision_2",
+ "url": "https://ai.zj-computility.com/maas/v1/chat/completions",
+ "model": "deepseek-V4.1-flash-1017",
+ "request_counted": 1,
+ "http_status": 200,
+ "payload": {
+  "id": "66cb4c866a60e35c700b69100f732330",
+  "created": 1796701240,
+  "object": "chat.completion",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "choices": [
+   {
+    "finish_reason": "length",
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "",
+     "reasoning_content": "1.  **Analyze the Request:** The user wants a one-sentence description of the dominant color in the provided image.\n2.  **Analyze the Image:** The image is a solid, bright red square.\n3.  **Formulate the Description:** The dominant color is red.\n4.  **"
+    }
+   }
+  ],
+  "usage": {
+   "completion_tokens": 64,
+   "prompt_tokens": 226,
+   "total_tokens": 290,
+   "completion_tokens_details": {
+    "reasoning_tokens": 64,
+    "audio_tokens": 0
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "cache_write_tokens": 0
+   }
+  }
+ },
+ "content": "",
+ "reasoning_content": "1.  **Analyze the Request:** The user wants a one-sentence description of the dominant color in the provided image.\n2.  **Analyze the Image:** The image is a solid, bright red square.\n3.  **Formulate the Description:** The dominant color is red.\n4.  **",
+ "vision_supported": true
+}

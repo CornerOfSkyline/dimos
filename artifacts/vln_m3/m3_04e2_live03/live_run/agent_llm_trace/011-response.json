@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 1.9943631270434707,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:49:14 GMT",
+    "content-type": "application/json",
+    "content-length": "885",
+    "connection": "close"
+  },
+  "body": {
+    "id": "78d35976f01d5bed507e63bd801137e0",
+    "created": 1796701754,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 6 completed cleanly (forward 25 cm, left 15\u00b0, forward 75 cm) \u2014 pose x\u2248\u22121.20, y\u22481.01, heading \u2212109.5\u00b0, moving into the living room. Continuing.",
+          "reasoning_content": "Chunk 6 completed cleanly. Continue advancing.",
+          "tool_calls": [
+            {
+              "id": "call_00_iiifvc83p0ks7y5vdu3iz3zw",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 120,
+      "prompt_tokens": 114210,
+      "total_tokens": 114330,
+      "completion_tokens_details": {
+        "reasoning_tokens": 11,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 98432,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

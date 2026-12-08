@@ -1,0 +1,53 @@
+{
+  "status": 200,
+  "latency_s": 2.0481128690298647,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:49:10 GMT",
+    "content-type": "application/json",
+    "content-length": "1085",
+    "connection": "close"
+  },
+  "body": {
+    "id": "79cd06503c393faff8f493d7a174afe0",
+    "created": 1796701749,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 5 completed cleanly (left 15\u00b0, forward 25 cm, left 45\u00b0) \u2014 the policy is now turning into the living room (yaw \u2248 \u2212124.5\u00b0, \"turn slightly left\"). Continuing.",
+          "reasoning_content": "Chunk 5 completed: left 15, forward 25, left 45 \u2192 yaw now -124.54\u00b0, x=-0.81. Progressing into living room turn. Continue.\n\nBudgets: activevln 5/12 used, primitives 12/45, recoveries 2/2 used (no more available). Continue advancing.",
+          "tool_calls": [
+            {
+              "id": "call_00_nzotos87ldtrp2c0lsij7afp",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-f2d3f61dc9\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 180,
+      "prompt_tokens": 98478,
+      "total_tokens": 98658,
+      "completion_tokens_details": {
+        "reasoning_tokens": 75,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 83712,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

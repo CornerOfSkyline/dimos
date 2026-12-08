@@ -1,0 +1,85 @@
+{
+ "task": "M3-04E2-LIVE-03",
+ "checked_at": "2026-12-08T03:47:00Z",
+ "episode": "fine__kujiale_0047_6_1",
+ "scene": "kujiale_0047",
+ "scene_usd": "/home/zjf/models/task30/vlnverse_scenes/kujiale_0047/start_result_navigation.usd",
+ "scene_usd_sha256": "02cb2c4c82af915e8bc45b6b6a4b6dac726c44f33e2899ccd90161ae3f940b4a",
+ "model": {
+  "served_model": "task30_step500",
+  "endpoint": "http://127.0.0.1:8004/v1",
+  "converted_sha256": "cf169fc081de97720151439fa375adfb66e7fe88930e6386cc8c3856585381f6"
+ },
+ "agent_gateway": {
+  "model": "deepseek-V4.1-flash-1017",
+  "image_probe_requests": 2,
+  "vision_supported": true,
+  "probe_files": [
+   "preflight/agent_vision_probe.json",
+   "preflight/agent_vision_probe_2.json"
+  ]
+ },
+ "map": {
+  "npz": "/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e2_live03/isaac_service/map/collision_map_1.npz",
+  "npz_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+  "meta_hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
+  "shape_yx": [
+   568,
+   539
+  ],
+  "origin_xy": [
+   -5.78,
+   -5.3
+  ],
+  "resolution_m": 0.02,
+  "historical_match": true
+ },
+ "camera": {
+  "width": 256,
+  "height": 256,
+  "focal_mm": 18.0,
+  "horizontal_aperture_mm": 36.0,
+  "hfov_deg": 90.0,
+  "height_m": 1.25,
+  "local_quat_wxyz": [
+   0.5,
+   0.5,
+   -0.5,
+   -0.5
+  ]
+ },
+ "isaac": {
+  "socket": "/tmp/m3_04e2_live03_reference.sock",
+  "pid": 534156,
+  "ready_at": "2026-12-08T03:47:46Z",
+  "map_seconds": 4.8064703941345215
+ },
+ "workers": 9,
+ "isolation": {
+  "zenoh_domain": "m3-04e2-live03",
+  "mcp_port": 9991,
+  "cockpit_port": 7781,
+  "budget_port": 18080,
+  "reference_socket": "/tmp/m3_04e2_live03_reference.sock",
+  "serve_coordinator_rpc": false
+ },
+ "protected_services": {
+  "8003_pid": 2474857,
+  "7780_pid": 292374,
+  "existing_isaac_pid": 3360794
+ },
+ "checks": {
+  "map_identity_matches_historical": true,
+  "camera_matches_contract": true,
+  "local_safe_recovery_exists": true,
+  "full_navigation_attempted_because_safe_recovery_exists": true
+ },
+ "declarations": {
+  "real_robot": "NOT_PERFORMED",
+  "native_physics": "NOT_USED",
+  "training": "NOT_PERFORMED",
+  "ppo": "NOT_PERFORMED",
+  "v2": "OFF",
+  "merge": "NOT_AUTHORIZED"
+ }
+}

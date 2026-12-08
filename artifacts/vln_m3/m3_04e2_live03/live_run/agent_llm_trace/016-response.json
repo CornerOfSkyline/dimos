@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "latency_s": 7.13174203899689,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 03:49:34 GMT",
+    "content-type": "application/json",
+    "content-length": "4176",
+    "connection": "close"
+  },
+  "body": {
+    "id": "935803d5047ff44fa371537460b163a0",
+    "created": 1796701769,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "## Final Report \u2014 Reference-Domain VLN Run\n\n**Task ID:** `m3-04e2-live02-f2d3f61dc9` \u00b7 **Run:** `m3-04e2-live03` \u00b7 **Mode:** FLASH_REFERENCE \u00b7 **Terminal state:** SUCCEEDED (`GOAL_VERIFIED`)\n\n### Outcome fields (kept strictly distinct)\n\n| Field | Value | Meaning |\n|---|---|---|\n| **agent_task_success** | **true** | Supervisor success report issued after independent verification |\n| **vln_navigation_success** | **true** | Reference-domain navigation task completed |\n| **reference_goal_reached** | **true** | Verifier `reference_goal_geometry_v1`, NE = 1.790 m \u2264 3.0 m radius |\n| **model_stop_emitted** | **true** | The ActiveVLN policy itself emitted `stop` (turn 11 / chunk-9) |\n| **reference_execution_success** | **true** | 7 of 9 ActiveVLN chunks executed to COMPLETED; 2 AGENT_LOCAL_RECOVERY options executed COMPLETED |\n| **physical_motion_success** | **false** | Always false \u2014 reference domain, not a physical robot |\n| **collision_free** | **false** | See below \u2014 this reflects *2 blocked-collision prechecks*, **not** a physical collision |\n| **recovery_success** | **true** | Both authorized local recoveries (LR-05, LR-02) completed and restored progress |\n| **physical_collision** | **NOT_OBSERVED** | No physical collision at any point |\n| **measured_rest** | **NOT_APPLICABLE** | Reference measured rest is not defined |\n\n### Trajectory (measured poses)\n`(2.904, 2.077)` \u2192 `(0.426, 2.015)` \u2192 `(\u22120.066, 1.924)` \u2192 `(\u22120.564, 1.963)` \u2192 `(\u22120.810, 1.918)` \u2192 `(\u22121.203, 1.005)` \u2192 `(\u22121.346, 0.022)` \u2192 `(\u22121.449, \u22120.463)`, final yaw \u2212109.5\u00b0. Path length 5.22 m.\n\n### How it went\n- Started exactly one episode with your instruction (no restarts, no budget reset).\n- Chunks 1\u20132: clean forward progress through the doorway (2.90 \u2192 0.43 m in x), passing the bathroom/dining-table zone on the right.\n- **Chunk 3 BLOCKED** \u2014 `occupied_footprint` on a 75 cm forward at a **map pinch** (clearance \u22480.6 m vs. a 0.70 m half-diagonal footprint); zero motion occurred. Recovered via **LR-05** (50 cm forward, inside verified clearance).\n- **Chunk 4 BLOCKED** \u2014 forward clearance had narrowed to 0.10 m. Recovered via **LR-02** (15\u00b0 right + 50 cm forward). Both recoveries used; end poses matched the map-predicted poses exactly.\n- Chunks 5\u20138: clean \u2014 the policy executed the *\"turn slightly left into the living room\"* phase (yaw \u2212124.5\u00b0 \u2192 \u221294.5\u00b0 \u2192 \u2212109.5\u00b0), ending deep in the living room.\n- Turn 9: policy emitted **STOP**; I did **not** treat that as success \u2014 the independent geometric verifier returned **verified = true**, and the episode was closed through `stop_reference_navigation`.\n\n### Budgets\n- Agent LLM requests: well within 24 \u00b7 ActiveVLN: **9 / 12** \u00b7 Primitives: **22 / 45** \u00b7 Recoveries: **2 / 2** \u00b7 Wall clock \u2248 21 s of 900 s.\n\n### Honest caveats\n- `collision_free = false` because two **precheck** blocks were recorded against the static reference collision map. These were geometric footprint checks that **prevented** any motion \u2014 no physical contact was detected or implied.\n- The recovery sector clearance data I used was **REFERENCE_MAP_ASSISTED** (static map, robot body frame) \u2014 explicitly *not* live perception.\n- The `NE = 1.79 m` figure comes from the internal evaluator/verifier and is **not** something the ActiveVLN model was given; the policy saw only the instruction and RGB history.\n\n**Bottom line:** the reference navigation episode reached the verified goal region in front of the L-shaped couch/TV wall, in the reference simulation domain only. No physical robot moved, and no physical success is claimed.",
+          "reasoning_content": "Task complete. Write final report."
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 1032,
+      "prompt_tokens": 178248,
+      "total_tokens": 179280,
+      "completion_tokens_details": {
+        "reasoning_tokens": 7,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 162944,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}
