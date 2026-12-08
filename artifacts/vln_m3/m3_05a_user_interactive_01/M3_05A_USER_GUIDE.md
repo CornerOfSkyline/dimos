@@ -9,20 +9,20 @@ No navigation instruction has been sent. The single episode is untouched.
 Local cockpit (on this machine):
 
 ```
-http://127.0.0.1:7781/
+http://127.0.0.1:7780/
 ```
 
 SSH tunnel from a remote computer (use the SSH host/port you normally use;
 this machine is `zjf@172.23.53.132`, SSH port 22):
 
 ```
-ssh -N -L 7781:127.0.0.1:7781 zjf@172.23.53.132
+ssh -N -L 7780:127.0.0.1:7780 zjf@172.23.53.132
 ```
 
 Then open on the remote computer:
 
 ```
-http://127.0.0.1:7781/
+http://127.0.0.1:7780/
 ```
 
 The page is a dimOS Cockpit with:
@@ -134,24 +134,25 @@ bash artifacts/vln_m3/m3_05a_user_interactive_01/tools/stop_user_cockpit.sh
 
 The stop script validates command lines and stops only the PIDs created by
 this session. It never calls the global `dimos stop` and never touches the
-existing 8003, 7780 cockpit or existing Isaac server. Evidence is preserved.
+existing 8003, other cockpits or existing Isaac server. Evidence is preserved.
 
 ## 6. Current services / resources
 
 | Service | PID |
 |---|---:|
-| task30 vLLM (127.0.0.1:8004) | 2249323 |
-| Isaac Reference Service | 2254017 |
-| DimOS cockpit / MCP (7781 / 9991) | 2258404 |
-| Cockpit relay (7781) | 2258992 |
-| MCP server worker | 2258525 |
-| Agent LLM budget proxy (18080) | 2258524 |
+| task30 vLLM (127.0.0.1:8004) | 2313489 |
+| Isaac Reference Service | 2318168 |
+| DimOS cockpit / MCP (7780 / 9991) | 2322805 |
+| Cockpit relay (7780) | 2323786 |
+| MCP server worker | 2323237 |
+| Agent LLM budget proxy (18080) | 2323236 |
 
 GPU0: `26574 MiB / 49140 MiB` used at startup check. GPU1 is used by other
 workloads and was not touched.
 
-Existing protected services: 8003 PID 2474857, 7780 relay PID 292374,
-existing Isaac PID 3360794.
+Existing protected services: 8003 PID 2474857 and existing Isaac PID 3360794.
+The original 7780 cockpit was stopped per operator instruction; the new demo
+now owns 7780.
 
 ## 7. Session paths
 
@@ -163,7 +164,7 @@ existing Isaac PID 3360794.
 - Map: `isaac_service/map/collision_map_1.npz` (hash matches historical
   `43509710…`)
 - Startup checks: `preflight/start_checks.json`, `preflight/start_status.txt`
-- Initial cockpit screenshot: `live_run/cockpit_initial_cdp.png`
+- Initial cockpit screenshot: `live_run/cockpit_initial_7780.png`
 
 ## 8. Safety
 

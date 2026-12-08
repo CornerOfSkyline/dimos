@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start the M3-05A user-interactive reference cockpit.
 # This script only starts the services created by this session; it never stops
-# or reconfigures the existing 8003 / 7780 / Isaac server.
+# or reconfigures the existing 8003 / other cockpit / Isaac server.
 set -euo pipefail
 
 ROOT=/home/zjf/workspace/dimos_ws-m3-04e2-live
@@ -26,7 +26,7 @@ if [ -f "$LIVE/agent_llm_budget.json" ]; then
   echo "Refusing to start: $SESSION_ID already has a budget ledger; use a new Run ID." >&2
   exit 2
 fi
-for p in 8004 9991 18080 7781; do
+for p in 8004 9991 18080 7780; do
   if ss -ltn 2>/dev/null | grep -q ":$p "; then
     echo "Refusing to start: port $p is already in use." >&2
     exit 2
@@ -101,6 +101,7 @@ setsid nohup env PYTHONPATH="$ROOT/dimos" \
   --serve-coordinator-rpc false \
   --listen-host 127.0.0.1 \
   --n-workers 8 \
+  --dynamicrelaybridge-3c2d05d1e8.local-port 7780 \
   --mcpserver.port 9991 \
   --agentllmbudgetmodule.listen-port 18080 \
   --agentllmbudgetmodule.run-id "$SESSION_ID" \
@@ -153,7 +154,7 @@ json.dump({
   'user_state': 'WAITING_FOR_USER_INPUT',
   'started_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
   'zenoh_domain': domain,
-  'cockpit_url': 'http://127.0.0.1:7781/',
+  'cockpit_url': 'http://127.0.0.1:7780/',
   'mcp_url': 'http://127.0.0.1:9991/mcp',
   'budget_proxy': 'http://127.0.0.1:18080/v1',
   'reference_socket': '/tmp/m3_05a_user_interactive_01_reference.sock',
@@ -172,6 +173,6 @@ PY
 trap - ERR
 echo "USER_COCKPIT_READY"
 echo "WAITING_FOR_USER_INPUT"
-echo "Cockpit: http://127.0.0.1:7781/"
+echo "Cockpit: http://127.0.0.1:7780/"
 echo "MCP:     http://127.0.0.1:9991/mcp"
 echo "Session: $BASE"

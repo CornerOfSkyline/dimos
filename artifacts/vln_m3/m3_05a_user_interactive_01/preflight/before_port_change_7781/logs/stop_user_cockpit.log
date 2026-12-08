@@ -1,0 +1,9 @@
+=== stopping M3-05A user cockpit 2026-12-08T10:14:28Z ===
+dimOS cockpit: TERM group 2258404
+Isaac reference: REFUSING to kill PID 2254017; command does not match marker 'isaac_reference_service.py'
+task30 vLLM: TERM group 2249323
+--- remaining protected services ---
+2474857  3-10:14:48 /home/zjf/workspace/dimos_ws/activevln-serve/bin/python -m vllm.entrypoints.openai.api_server --model /home/zjf/workspace/dimos_ws/activevln-model --served-model-name activevln --trust-remote-code --limit-mm-per-prompt {"image": 200, "video": 0} --mm-processor-kwargs {"max_pixels": 80000} --max-model-len 32768 --enable-prefix-caching --enforce-eager --gpu-memory-utilization 0.85 --host 127.0.0.1 --port 8003
+3360794  3-23:06:35 /home/zjf/miniforge3/envs/vln_isaac51/bin/python /home/zjf/workspace/dimos_ws/artifacts/vln_m3/m3_01c_02_dimos_isaac/tools/isaac_server.py --checkpoint /home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/checkpoint.pt --policy /home/zjf/.local/share/dimos/models/isaac_go2/isaac_velocity_flat_unitree_go2_rsl_rl/exported/policy.pt --endpoint unix:///tmp/dimos_isaac_cockpit.sock --out /home/zjf/workspace/dimos_ws-isaac-cockpit/artifacts/isaac_cockpit_smoke/server --allow-run cockpit-smoke --headless --enable_cameras --device cuda:0
+--- remaining M3-05A ports ---
+M3-05A stop complete; evidence preserved under /home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_05a_user_interactive_01

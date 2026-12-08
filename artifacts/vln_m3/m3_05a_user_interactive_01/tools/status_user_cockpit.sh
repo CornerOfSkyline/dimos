@@ -26,7 +26,7 @@ print('mcp:',m.get('mcp_url'))
 print('map hash:',m.get('map_hash'))
 PY
 echo '--- listening ports ---'
-ss -ltnp 2>/dev/null | grep -E ':8003|:8004|:7780|:7781|:9991|:18080' || true
+ss -ltnp 2>/dev/null | grep -E ':8003|:8004|:7780|:9991|:18080' || true
 echo '--- GPU ---'
 nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader
 echo '--- Agent LLM budget (HTTP proxy ledger) ---'
