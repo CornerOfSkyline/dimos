@@ -1,0 +1,47 @@
+{
+ "task": "M3-05A-COCKPIT-USER-INTERACTIVE-02",
+ "status": "USER_COCKPIT_READY",
+ "user_state": "WAITING_FOR_USER_INPUT",
+ "session_id": "m3-05a-user-interactive-02",
+ "code_sha": "eafd16aee3b09cfbf85de1bdb5ca333f1c10a288",
+ "cockpit_url": "https://172.23.53.132:7780/",
+ "mcp_url": "http://127.0.0.1:9991/mcp",
+ "budget_proxy": "http://127.0.0.1:18080/v1",
+ "viewer_token_required": true,
+ "viewer_token_command": "python3 -c \"import json; print(json.load(open('/home/zjf/workspace/dimos_ws/certs/relay-auth.json'))['viewers']['zjf'])\"",
+ "ca_file": "/home/zjf/workspace/dimos_ws/certs/dimos-relay-ca.pem",
+ "cert_sans": [
+  "IP:172.23.53.132",
+  "DNS:dimos.local",
+  "DNS:zjf-4090"
+ ],
+ "image_encoder_fixed": true,
+ "turbojpeg_lib": "/usr/lib/x86_64-linux-gnu/libturbojpeg.so.0",
+ "initial_image_available_before_episode": false,
+ "verified_instruction": "Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.",
+ "pids": {
+  "task30_vllm": 2800221,
+  "isaac_reference": 2803964,
+  "relay_7780": 2807265,
+  "dimos_cockpit": 2807387
+ },
+ "budget": {
+  "episodes": 1,
+  "agent_llm": 24,
+  "activevln": 12,
+  "primitives": 45,
+  "recoveries": 2,
+  "episode_timeout_s": 900
+ },
+ "stop": {
+  "chat": "\u505c\u6b62",
+  "no_llm": "python artifacts/vln_m3/m3_05a_user_interactive_02/tools/stop_agent_task.py",
+  "emergency": "bash artifacts/vln_m3/m3_05a_user_interactive_02/tools/emergency_stop.sh",
+  "environment": "bash artifacts/vln_m3/m3_05a_user_interactive_02/tools/stop_user_cockpit.sh"
+ },
+ "protected_services": {
+  "8003_pid": 2474857,
+  "existing_isaac_pid": 3360794
+ },
+ "previous_session": "m3-05a-user-interactive-01 (episode succeeded; evidence preserved)"
+}

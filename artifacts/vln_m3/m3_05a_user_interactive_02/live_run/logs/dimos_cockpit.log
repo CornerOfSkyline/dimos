@@ -1,0 +1,31 @@
+20:07:56.001 [inf][imos/cli/commands/lifecycle.py] Starting DimOS
+20:07:57.479 [inf][dination/module_coordinator.py] Building the blueprint
+20:07:57.480 [inf][dination/module_coordinator.py] Starting the modules
+20:07:57.566 [inf][ation/worker_manager_python.py] Worker pool started. n_workers=8
+20:07:58.802 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceVlnRuntime module_id=0 worker_id=0
+20:07:58.802 [inf][/coordination/python_worker.py] Deployed module. module=AgentLlmBudgetModule module_id=4 worker_id=4
+20:07:58.962 [inf][/coordination/python_worker.py] Deployed module. module=McpServer module_id=5 worker_id=5
+20:07:59.042 [inf][/coordination/python_worker.py] Deployed module. module=DynamicRelayBridge_3c2d05d1e8 module_id=7 worker_id=7
+20:07:59.199 [inf][/coordination/python_worker.py] Deployed module. module=Agent module_id=6 worker_id=6
+20:07:59.302 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceLocalRecoverySkill module_id=3 worker_id=3
+20:07:59.305 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceNavigationTaskSupervisorSkill module_id=2 worker_id=2
+20:07:59.328 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceActiveVlnSkill module_id=1 worker_id=1
+20:08:00.192 [inf][/web/relay_bridge/wt_client.py] WebTransport session established: https://172.23.53.132:7780 path=/robot
+20:08:00.211 [inf][_bridge/relay_bridge_module.py] relay bridge up: robot=zjf-4090 relay=https://172.23.53.132:7780 wt=https://172.23.53.132:7780
+20:08:00.220 [inf][_bridge/relay_bridge_module.py] relay bridge: viewer subscribed to agent; encoding started
+20:08:00.231 [inf][_bridge/relay_bridge_module.py] relay bridge: viewer subscribed to color_image; encoding started
+20:08:00.233 [inf][_bridge/relay_bridge_module.py] relay bridge: viewer subscribed to agent_idle; encoding started
+20:08:00.283 [inf][dimos/agents/agent.py         ] Discovered tools from MCP server. n_tools=11 tools=['advance_reference_navigation', 'get_reference_navigation_status', 'observe_reference_navigation', 'recover_reference_navigation', 'start_reference_navigation', 'stop_reference_navigation', 'verify_reference_goal', 'execute_local_recovery_option', 'get_local_recovery_options', 'list_modules', 'server_status']
+20:08:03.543 [inf][dimos/agents/agent.py         ] Agent model ready. backend=ChatOpenAI model=openai:deepseek-V4.1-flash-1017 trace_dir=/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_05a_user_interactive_02/live_run/agent_llm_trace
+20:08:03.595 [inf][dination/module_coordinator.py] Blueprint started build_s=0.017 deploy_s=1.765 slowest_starts={'dynamicrelaybridge_3c2d05d1e8': 0.077, 'referenceactivevlnskill': 0.017, 'mcpserver': 0.009, 'agent': 0.008, 'agentllmbudgetmodule': 0.006} start_s=3.435 wire_s=0.781
+20:08:03.596 [inf][dination/module_coordinator.py] serve_coordinator_rpc is off; not claiming the Coordinator name
+20:08:03.601 [inf][dination/module_coordinator.py] serve_coordinator_rpc is off; not claiming the Coordinator name
+20:08:04.084 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_reference_navigation_status
+20:08:04.088 [inf][dimos/agents/annotation.py    ] SKILL get_reference_navigation_status duration_ms=0.2
+20:08:04.091 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.005s response={"collision_precheck_blocked": false, "collision_precheck_blocks": 0, "collision_prechecks": [], "local_recoveries_performed": 0, "needs_recovery": false, "pending_authorization": null, "pending_local tool=get_reference_navigation_status
+20:08:13.179 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_reference_navigation_status
+20:08:13.182 [inf][dimos/agents/annotation.py    ] SKILL get_reference_navigation_status duration_ms=0.2
+20:08:13.184 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response={"collision_precheck_blocked": false, "collision_precheck_blocks": 0, "collision_prechecks": [], "local_recoveries_performed": 0, "needs_recovery": false, "pending_authorization": null, "pending_local tool=get_reference_navigation_status
+20:08:26.598 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=get_reference_navigation_status
+20:08:26.601 [inf][dimos/agents/annotation.py    ] SKILL get_reference_navigation_status duration_ms=0.2
+20:08:26.603 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response={"collision_precheck_blocked": false, "collision_precheck_blocks": 0, "collision_prechecks": [], "local_recoveries_performed": 0, "needs_recovery": false, "pending_authorization": null, "pending_local tool=get_reference_navigation_status

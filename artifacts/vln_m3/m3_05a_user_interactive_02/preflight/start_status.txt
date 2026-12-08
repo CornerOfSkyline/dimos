@@ -1,0 +1,33 @@
+=== M3-05A user cockpit status ===
+session: m3-05a-user-interactive-02
+declared: USER_COCKPIT_READY WAITING_FOR_USER_INPUT
+pid task30_vllm: 2800221 alive=True
+pid isaac_reference: 2803964 alive=True
+pid relay_7780: 2807265 alive=True
+pid dimos_cockpit: 2807387 alive=True
+cockpit: https://172.23.53.132:7780/
+mcp: http://127.0.0.1:9991/mcp
+map hash: 43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0
+--- relay info ---
+{"wtUrl":"https://127.0.0.1:7780","certHash":"C+/Apc+5AxGsqqSop0a+W07UfPIuFZtwYSgPYUQjiOo=","v":8}
+--- listening ports ---
+LISTEN 0      2048       127.0.0.1:8004       0.0.0.0:*    users:(("python",pid=2800221,fd=27))         
+LISTEN 0      2048       127.0.0.1:8003       0.0.0.0:*    users:(("python",pid=2474857,fd=27))         
+LISTEN 0      511          0.0.0.0:7780       0.0.0.0:*    users:(("deno",pid=2807265,fd=20))           
+LISTEN 0      2048       127.0.0.1:9991       0.0.0.0:*    users:(("python",pid=2807929,fd=41))         
+LISTEN 0      5          127.0.0.1:18080      0.0.0.0:*    users:(("python",pid=2807928,fd=44))         
+--- GPU ---
+0, 29709 MiB, 49140 MiB, 14 %
+1, 41903 MiB, 49140 MiB, 0 %
+--- viewer access ---
+URL: https://172.23.53.132:7780/ (viewer token required)
+Token: python3 -c "import json; print(json.load(open('/home/zjf/workspace/dimos_ws/certs/relay-auth.json'))['viewers']['zjf'])"
+--- Agent LLM budget (HTTP proxy ledger) ---
+used=0 remaining=24 (no request yet)
+--- ActiveVLN budget (episode ledger) ---
+used=0 remaining=12 (no episode yet)
+--- MCP tools / status (read-only; no navigation) ---
+MCP tools: READY
+{"collision_precheck_blocked": false, "collision_precheck_blocks": 0, "collision_prechecks": [], "local_recoveries_performed": 0, "needs_recovery": false, "pending_authorization": null, "pending_local_recovery": null, "physical_collision": "NOT_OBSERVED", "physical_success": false, "recoveries_performed": 0, "reference": {"error": "no_active_task"}, "single_episode_started": false, "supervisor": {"blocked_streak": 0, "collision_free": true, "instruction": "", "last_error": null, "last_feedback": null, "measured_rest": false, "motion_ok": true, "recovery_count": 0, "run_id": null, "runtime": null, "same_block_streak": 0, "stale_streak": 0, "started_at": null, "state": "CREATED", "state_history": [], "stop_ack": null, "stop_requested": false, "success_report": null, "task_id": null, "timeout_streak": 0, "turn_id": 0, "updated_at": null, "verification": null, "verification_failures": 0}, "task_id": null}
+--- Emergency stop file ---
+not armed
