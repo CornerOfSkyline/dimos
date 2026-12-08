@@ -4,16 +4,24 @@
  "user_state": "WAITING_FOR_USER_INPUT",
  "session_id": "m3-05a-user-interactive-01",
  "code_sha": "eafd16aee3b09cfbf85de1bdb5ca333f1c10a288",
- "cockpit_url": "http://127.0.0.1:7780/",
- "ssh_tunnel": "ssh -N -L 7780:127.0.0.1:7780 zjf@172.23.53.132",
+ "cockpit_url": "https://172.23.53.132:7780/",
  "mcp_url": "http://127.0.0.1:9991/mcp",
  "budget_proxy": "http://127.0.0.1:18080/v1",
+ "viewer_token_required": true,
+ "viewer_token_command": "python3 -c \"import json; print(json.load(open('/home/zjf/workspace/dimos_ws/certs/relay-auth.json'))['viewers']['zjf'])\"",
+ "ca_file": "/home/zjf/workspace/dimos_ws/certs/dimos-relay-ca.pem",
+ "cert_sans": [
+  "IP:172.23.53.132",
+  "DNS:dimos.local",
+  "DNS:zjf-4090"
+ ],
  "initial_image_available_before_episode": false,
  "verified_instruction": "Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.",
  "pids": {
-  "task30_vllm": 2313489,
-  "isaac_reference": 2318168,
-  "dimos_cockpit": 2322805
+  "task30_vllm": 2418130,
+  "isaac_reference": 2422705,
+  "relay_7780": 2426598,
+  "dimos_cockpit": 2426733
  },
  "budget": {
   "episodes": 1,
@@ -33,5 +41,6 @@
   "8003_pid": 2474857,
   "existing_isaac_pid": 3360794
  },
- "original_7780_cockpit": "STOPPED_BY_OPERATOR_INSTRUCTION"
+ "original_7780_cockpit": "STOPPED_BY_OPERATOR_INSTRUCTION",
+ "lan_bind": "0.0.0.0:7780 (TLS TCP+UDP)"
 }

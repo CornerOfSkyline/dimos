@@ -2,17 +2,18 @@
  "session_id": "m3-05a-user-interactive-01",
  "status": "USER_COCKPIT_READY",
  "user_state": "WAITING_FOR_USER_INPUT",
- "started_at": "2026-12-08T10:16:40Z",
+ "started_at": "2026-12-08T10:37:06Z",
  "zenoh_domain": "m3-05a-user-interactive-01",
- "cockpit_url": "http://127.0.0.1:7780/",
+ "cockpit_url": "https://172.23.53.132:7780/",
  "mcp_url": "http://127.0.0.1:9991/mcp",
  "budget_proxy": "http://127.0.0.1:18080/v1",
  "reference_socket": "/tmp/m3_05a_user_interactive_01_reference.sock",
  "map_hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
  "pids": {
-  "task30_vllm": 2313489,
-  "isaac_reference": 2318168,
-  "dimos_cockpit": 2322805
+  "task30_vllm": 2418130,
+  "isaac_reference": 2422705,
+  "relay_7780": 2426598,
+  "dimos_cockpit": 2426733
  },
  "paths": {
   "live": "artifacts/vln_m3/m3_05a_user_interactive_01/live_run",
@@ -30,10 +31,5 @@
   "real_robot": "NOT_PERFORMED",
   "native_physics": "NOT_USED",
   "merge": "NOT_AUTHORIZED"
- },
- "initial_image_available_before_episode": false,
- "initial_image_note": "color_image is published after create_episode; no episode was created to preview it.",
- "auto_navigation": "NONE",
- "original_7780_cockpit": "STOPPED_BY_OPERATOR_INSTRUCTION",
- "status_checked_at": "2026-12-08T10:17:00Z"
+ }
 }

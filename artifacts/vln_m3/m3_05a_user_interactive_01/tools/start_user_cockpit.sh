@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Start the M3-05A user-interactive reference cockpit.
-# This script only starts the services created by this session; it never stops
-# or reconfigures the existing 8003 / other cockpit / Isaac server.
+# Start the M3-05A user-interactive reference cockpit on LAN port 7780.
+# The cockpit is served by a TLS relay on 0.0.0.0:7780; the DimOS bridge
+# connects to it as an external relay. Existing 8003 / other cockpits and the
+# existing Isaac server are never stopped or reconfigured.
 set -euo pipefail
 
 ROOT=/home/zjf/workspace/dimos_ws-m3-04e2-live
@@ -19,6 +20,14 @@ TASK30="$ROOT/artifacts/vln_m3/m3_04e_task30_closed_loop"
 EP="$TASK30/episode_identity.json"
 MAN="$TASK30/model_manifest/model_identity.json"
 SCENE=/home/zjf/models/task30/vlnverse_scenes/kujiale_0047/start_result_navigation.usd
+CERTS=/home/zjf/workspace/dimos_ws/certs
+CERT="$BASE/certs/m3_05a_relay_short_fullchain.pem"
+KEY="$BASE/certs/m3_05a_relay.key"
+CA="$CERTS/dimos-relay-ca.pem"
+AUTH="$CERTS/relay-auth.json"
+ROBOT_ID=zjf-4090
+LAN_IP=172.23.53.132
+RELAY_URL="https://$LAN_IP:7780"
 HIST_MAP_HASH=43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0
 
 mkdir -p "$LIVE/logs" "$ISAAC_OUT"
@@ -26,19 +35,23 @@ if [ -f "$LIVE/agent_llm_budget.json" ]; then
   echo "Refusing to start: $SESSION_ID already has a budget ledger; use a new Run ID." >&2
   exit 2
 fi
-for p in 8004 9991 18080 7780; do
+for p in 8004 9991 18080; do
   if ss -ltn 2>/dev/null | grep -q ":$p "; then
-    echo "Refusing to start: port $p is already in use." >&2
+    echo "Refusing to start: TCP port $p is already in use." >&2
     exit 2
   fi
 done
-if [ ! -f "$SCENE" ] || [ ! -f "$EP" ] || [ ! -f "$MAN" ]; then
-  echo "Required scene/episode/manifest file missing." >&2
+if ss -ltn 2>/dev/null | grep -q ':7780 ' || ss -lun 2>/dev/null | grep -q ':7780 '; then
+  echo "Refusing to start: port 7780 (TCP or UDP) is already in use." >&2
   exit 2
 fi
+for f in "$SCENE" "$EP" "$MAN" "$CERT" "$KEY" "$CA" "$AUTH"; do
+  [ -f "$f" ] || { echo "Required file missing: $f" >&2; exit 2; }
+done
 
 cleanup_failed_start() {
-  for pidfile in "$LOG/dimos_cockpit.pid" "$LOG/isaac_reference.pid" "$LOG/task30_vllm.pid"; do
+  for pidfile in "$LOG/dimos_cockpit.pid" "$LOG/relay_7780.pid" \
+                 "$LOG/isaac_reference.pid" "$LOG/task30_vllm.pid"; do
     [ -f "$pidfile" ] || continue
     pid=$(cat "$pidfile")
     kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
@@ -47,7 +60,7 @@ cleanup_failed_start() {
 }
 trap cleanup_failed_start ERR
 
-# A. task30 vLLM, existing verified script/config.
+# A. task30 vLLM (GPU0, 8004), unchanged verified config.
 setsid nohup bash "$TASK30/tools/serve_task30.sh" \
   > "$LOG/task30_vllm.log" 2>&1 < /dev/null &
 echo $! > "$LOG/task30_vllm.pid"
@@ -56,12 +69,10 @@ for _ in $(seq 1 180); do
       > "$LOG/task30_models.json" 2>/dev/null; then break; fi
   sleep 1
 done
-if ! curl -sf --max-time 2 http://127.0.0.1:8004/v1/models > /dev/null; then
-  echo "task30 vLLM did not become ready; see $LOG/task30_vllm.log" >&2
-  exit 1
-fi
+curl -sf --max-time 2 http://127.0.0.1:8004/v1/models >/dev/null || {
+  echo "task30 vLLM did not become ready; see $LOG/task30_vllm.log" >&2; exit 1; }
 
-# B. Isaac reference service, verified camera/map parameters.
+# B. Isaac reference service (GPU0, Unix socket, verified camera/map).
 rm -f "$SOCKET"
 setsid nohup env OMNI_KIT_ACCEPT_EULA=YES "$ISAAC_PY" \
   "$TASK30/tools/isaac_reference_service.py" \
@@ -75,22 +86,46 @@ for _ in $(seq 1 300); do
   if [ -f "$ISAAC_OUT/ready.json" ] && [ -S "$SOCKET" ]; then break; fi
   sleep 1
 done
-if [ ! -f "$ISAAC_OUT/ready.json" ] || [ ! -S "$SOCKET" ]; then
-  echo "Isaac reference service did not become ready; see $LOG/isaac_reference.log" >&2
-  exit 1
-fi
+[ -f "$ISAAC_OUT/ready.json" ] && [ -S "$SOCKET" ] || {
+  echo "Isaac reference service did not become ready; see $LOG/isaac_reference.log" >&2; exit 1; }
 MAP="$ISAAC_OUT/map/collision_map_1.npz"
 MAP_HASH=$("$PY" - "$ISAAC_OUT/map/collision_map_1.json" <<'PY'
 import json,sys
 print(json.load(open(sys.argv[1]))['hash'])
 PY
 )
-if [ "$MAP_HASH" != "$HIST_MAP_HASH" ]; then
-  echo "Refusing to start: collision map identity mismatch ($MAP_HASH)." >&2
-  exit 1
-fi
+[ "$MAP_HASH" = "$HIST_MAP_HASH" ] || {
+  echo "Refusing to start: collision map identity mismatch ($MAP_HASH)." >&2; exit 1; }
 
-# C. DimOS cockpit; 8 workers for 7 reference modules + relay.
+# C. TLS relay on 0.0.0.0:7780 (LAN reachable, real certificate + auth).
+# It serves the cockpit dist from this worktree; DimOS connects as a robot.
+DENO=$("$PY" -c 'from dimos.utils.deno import ensure_deno; print(ensure_deno())')
+RELAY_KEY=$("$PY" - "$AUTH" "$ROBOT_ID" <<'PY'
+import json,sys
+print(json.load(open(sys.argv[1]))['robots'][sys.argv[2]])
+PY
+)
+setsid nohup env NO_COLOR=1 "$DENO" run \
+  --v8-flags=--expose-gc --frozen --node-modules-dir=none \
+  --allow-read="$ROOT/dimos/web,$CERTS,$BASE/certs" --allow-net \
+  --config "$ROOT/dimos/web/deno.json" "$ROOT/dimos/web/relay/main.ts" \
+  --cockpit-dir "$ROOT/dimos/web/cockpit/dist" \
+  --sdk-dir "$ROOT/dimos/web/sdk/dist" \
+  --port 7780 --host 0.0.0.0 \
+  --cert "$CERT" --key "$KEY" --auth-file "$AUTH" \
+  > "$LOG/relay_7780.log" 2>&1 < /dev/null &
+echo $! > "$LOG/relay_7780.pid"
+for _ in $(seq 1 60); do
+  if curl -skf --max-time 2 https://127.0.0.1:7780/api/info \
+      > "$LIVE/relay_info.json" 2>/dev/null; then break; fi
+  sleep 1
+done
+curl -skf --max-time 2 https://127.0.0.1:7780/api/info >/dev/null || {
+  echo "TLS relay did not become ready; see $LOG/relay_7780.log" >&2; exit 1; }
+curl -skf --max-time 2 "https://$LAN_IP:7780/api/info" >/dev/null || {
+  echo "TLS relay is not reachable on $LAN_IP:7780" >&2; exit 1; }
+
+# D. DimOS cockpit; external relay, 8 workers.
 setsid nohup env PYTHONPATH="$ROOT/dimos" \
   M3_04E2_LIVE02_OUT="$LIVE" \
   M3_04E2_REFERENCE_SOCKET="$SOCKET" \
@@ -101,7 +136,10 @@ setsid nohup env PYTHONPATH="$ROOT/dimos" \
   --serve-coordinator-rpc false \
   --listen-host 127.0.0.1 \
   --n-workers 8 \
-  --dynamicrelaybridge-3c2d05d1e8.local-port 7780 \
+  --dynamicrelaybridge-3c2d05d1e8.relay-url "$RELAY_URL" \
+  --dynamicrelaybridge-3c2d05d1e8.relay-ca "$CA" \
+  --dynamicrelaybridge-3c2d05d1e8.relay-key "$RELAY_KEY" \
+  --dynamicrelaybridge-3c2d05d1e8.robot-id "$ROBOT_ID" \
   --mcpserver.port 9991 \
   --agentllmbudgetmodule.listen-port 18080 \
   --agentllmbudgetmodule.run-id "$SESSION_ID" \
@@ -121,30 +159,32 @@ setsid nohup env PYTHONPATH="$ROOT/dimos" \
   --referenceactivevlnskill.emergency-stop-path "$LIVE/EMERGENCY_STOP" \
   > "$LOG/dimos_cockpit.log" 2>&1 < /dev/null &
 echo $! > "$LOG/dimos_cockpit.pid"
-
 for _ in $(seq 1 180); do
   if grep -q 'Blueprint started' "$LOG/dimos_cockpit.log" 2>/dev/null; then break; fi
-  if ! kill -0 "$(cat "$LOG/dimos_cockpit.pid")" 2>/dev/null; then
-    echo "DimOS exited during startup; see $LOG/dimos_cockpit.log" >&2
-    exit 1
-  fi
+  kill -0 "$(cat "$LOG/dimos_cockpit.pid")" 2>/dev/null || {
+    echo "DimOS exited during startup; see $LOG/dimos_cockpit.log" >&2; exit 1; }
   sleep 1
 done
-if ! grep -q 'Blueprint started' "$LOG/dimos_cockpit.log"; then
-  echo "DimOS did not start; see $LOG/dimos_cockpit.log" >&2
-  exit 1
-fi
+grep -q 'Blueprint started' "$LOG/dimos_cockpit.log" || {
+  echo "DimOS did not start; see $LOG/dimos_cockpit.log" >&2; exit 1; }
 for _ in $(seq 1 60); do
   if "$PY" "$BASE/tools/mcp_check.py" >/dev/null 2>&1; then break; fi
   sleep 1
 done
 "$PY" "$BASE/tools/mcp_check.py" > "$LIVE/mcp_tools.json"
 "$PY" "$BASE/tools/mcp_status.py" > "$LIVE/initial_status.json" 2>/dev/null || true
+# The bridge must have connected to the external relay, not spawned one.
+if grep -q 'starting relay:' "$LOG/dimos_cockpit.log"; then
+  echo "DimOS unexpectedly spawned a local relay; refusing external-relay claim." >&2
+  exit 1
+fi
+grep -q 'relay bridge up' "$LOG/dimos_cockpit.log" || {
+  echo "DimOS relay bridge did not connect; see $LOG/dimos_cockpit.log" >&2; exit 1; }
 
-"$PY" - "$MANIFEST" "$SESSION_ID" "$DOMAIN" "$MAP_HASH" "$LOG" <<'PY'
-import json, os, sys, time
+"$PY" - "$MANIFEST" "$SESSION_ID" "$DOMAIN" "$MAP_HASH" "$LOG" "$RELAY_URL" <<'PY'
+import json, sys, time
 from pathlib import Path
-manifest, session_id, domain, map_hash, log = sys.argv[1:]
+manifest, session_id, domain, map_hash, log, relay_url = sys.argv[1:]
 def pid(name):
     try: return int(Path(log, name + '.pid').read_text())
     except Exception: return None
@@ -154,13 +194,14 @@ json.dump({
   'user_state': 'WAITING_FOR_USER_INPUT',
   'started_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
   'zenoh_domain': domain,
-  'cockpit_url': 'http://127.0.0.1:7780/',
+  'cockpit_url': relay_url + '/',
   'mcp_url': 'http://127.0.0.1:9991/mcp',
   'budget_proxy': 'http://127.0.0.1:18080/v1',
   'reference_socket': '/tmp/m3_05a_user_interactive_01_reference.sock',
   'map_hash': map_hash,
   'pids': {'task30_vllm': pid('task30_vllm'),
            'isaac_reference': pid('isaac_reference'),
+           'relay_7780': pid('relay_7780'),
            'dimos_cockpit': pid('dimos_cockpit')},
   'paths': {'live': 'artifacts/vln_m3/m3_05a_user_interactive_01/live_run',
             'isaac': 'artifacts/vln_m3/m3_05a_user_interactive_01/isaac_service'},
@@ -173,6 +214,6 @@ PY
 trap - ERR
 echo "USER_COCKPIT_READY"
 echo "WAITING_FOR_USER_INPUT"
-echo "Cockpit: http://127.0.0.1:7780/"
+echo "Cockpit: $RELAY_URL/"
 echo "MCP:     http://127.0.0.1:9991/mcp"
 echo "Session: $BASE"

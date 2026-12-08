@@ -25,10 +25,16 @@ print('cockpit:',m.get('cockpit_url'))
 print('mcp:',m.get('mcp_url'))
 print('map hash:',m.get('map_hash'))
 PY
+echo '--- relay info ---'
+curl -sk --max-time 3 https://127.0.0.1:7780/api/info || true
+echo
 echo '--- listening ports ---'
 ss -ltnp 2>/dev/null | grep -E ':8003|:8004|:7780|:9991|:18080' || true
 echo '--- GPU ---'
 nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader
+echo '--- viewer access ---'
+echo 'URL: https://172.23.53.132:7780/ (viewer token required)'
+echo "Token: python3 -c \"import json; print(json.load(open('/home/zjf/workspace/dimos_ws/certs/relay-auth.json'))['viewers']['zjf'])\""
 echo '--- Agent LLM budget (HTTP proxy ledger) ---'
 "$PY" - "$LIVE/agent_llm_budget.json" <<'PY'
 import json, os, sys

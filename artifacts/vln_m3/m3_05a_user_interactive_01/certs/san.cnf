@@ -1,0 +1,10 @@
+[req]
+distinguished_name=dn
+x509_extensions=v3_req
+prompt=no
+[dn]
+CN=dimos-relay
+[v3_req]
+subjectAltName=IP:172.23.53.132,DNS:dimos.local,DNS:zjf-4090
+extendedKeyUsage=serverAuth
+keyUsage=digitalSignature,keyEncipherment

@@ -29,8 +29,9 @@ stop_group() {
   fi
 }
 
-# Validate and stop the DimOS cockpit first (its relay is in its process group).
+# Validate and stop the DimOS cockpit first (its external relay is separate).
 stop_group "dimOS cockpit" "$LOG/dimos_cockpit.pid" "isaac-agent-reference-vln-cockpit" || true
+stop_group "TLS relay 7780" "$LOG/relay_7780.pid" "m3_05a_relay" || true
 # If the relay outlived the main process, stop only the validated 7780 relay.
 relay_pid=$(ss -ltnp 2>/dev/null | awk '/:7780 /{print $NF}' | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -1)
 if [ -n "${relay_pid:-}" ]; then

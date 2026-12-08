@@ -6,26 +6,31 @@ No navigation instruction has been sent. The single episode is untouched.
 
 ## 1. Access
 
-Local cockpit (on this machine):
+The cockpit is served directly on the LAN with TLS:
 
 ```
-http://127.0.0.1:7780/
+https://172.23.53.132:7780/
 ```
 
-SSH tunnel from a remote computer (use the SSH host/port you normally use;
-this machine is `zjf@172.23.53.132`, SSH port 22):
+Use **https**, not http. The relay binds `0.0.0.0:7780` (TCP + UDP).
+
+The relay uses a private CA. If the browser warns, accept the certificate
+once, or import this CA into the browser/OS trust store:
 
 ```
-ssh -N -L 7780:127.0.0.1:7780 zjf@172.23.53.132
+/home/zjf/workspace/dimos_ws/certs/dimos-relay-ca.pem
 ```
 
-Then open on the remote computer:
+The certificate SAN is `IP:172.23.53.132, DNS:dimos.local, DNS:zjf-4090`.
 
-```
-http://127.0.0.1:7780/
+The relay requires a viewer token. Read it on this machine and paste it into
+the browser's **Connect** form:
+
+```bash
+python3 -c "import json; print(json.load(open('/home/zjf/workspace/dimos_ws/certs/relay-auth.json'))['viewers']['zjf'])"
 ```
 
-The page is a dimOS Cockpit with:
+After Connect, the page is a dimOS Cockpit with:
 
 - **REFERENCE RGB** — first-person reference view.
 - **VLN NAVIGATION AGENT** — Agent Chat.
@@ -140,14 +145,14 @@ existing 8003, other cockpits or existing Isaac server. Evidence is preserved.
 
 | Service | PID |
 |---|---:|
-| task30 vLLM (127.0.0.1:8004) | 2313489 |
-| Isaac Reference Service | 2318168 |
-| DimOS cockpit / MCP (7780 / 9991) | 2322805 |
-| Cockpit relay (7780) | 2323786 |
-| MCP server worker | 2323237 |
-| Agent LLM budget proxy (18080) | 2323236 |
+| task30 vLLM (127.0.0.1:8004) | 2418130 |
+| Isaac Reference Service | 2422705 |
+| DimOS cockpit / MCP (7780 / 9991) | 2426733 |
+| Cockpit relay (7780) | 2426598 |
+| MCP server worker | 2427123 |
+| Agent LLM budget proxy (18080) | 2427120 |
 
-GPU0: `26574 MiB / 49140 MiB` used at startup check. GPU1 is used by other
+GPU0: `29691 MiB / 49140 MiB` observed after startup. GPU1 is used by other
 workloads and was not touched.
 
 Existing protected services: 8003 PID 2474857 and existing Isaac PID 3360794.
@@ -164,7 +169,7 @@ now owns 7780.
 - Map: `isaac_service/map/collision_map_1.npz` (hash matches historical
   `43509710…`)
 - Startup checks: `preflight/start_checks.json`, `preflight/start_status.txt`
-- Initial cockpit screenshot: `live_run/cockpit_initial_7780.png`
+- Initial cockpit screenshot: `live_run/cockpit_initial_lan_7780.png` (token form) and `cockpit_connected_lan_7780.png` (connected after token).
 
 ## 8. Safety
 
