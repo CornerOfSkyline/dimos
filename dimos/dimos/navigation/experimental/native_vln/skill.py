@@ -1,0 +1,277 @@
+# Copyright 2026 Dimensional Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Native ``navigate_with_vln`` skill.
+
+This is a thin, backwards-compatible extension of the existing
+``ActiveVlnSkill`` (M3-02C / M1 lifecycle / M2 execution feedback):
+
+* the Agent-facing names are ``navigate_with_vln``, ``get_vln_status`` and
+  ``stop_vln``;
+* the whole multi-turn policy loop runs inside one background
+  ``CAP_MOVEMENT`` skill call, so the Agent never advances a turn;
+* two motion backends share the same loop:
+  - ``planner_pd``  the existing native ``tele_cmd_vel`` + PD path;
+  - ``reference``   a ``ReferenceWorld`` RPC that applies map-checked
+    FLASH_REFERENCE primitives and returns a fresh capture after every
+    action.
+
+The base class owns the policy request/history/parser and the
+``VlnTaskRuntime`` state machine; this module does not introduce a new
+Agent, MCP server, scheduler or Supervisor.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from typing import Any
+
+from dimos.agents.annotation import skill
+from dimos.agents.capabilities import CAP_MOVEMENT
+from dimos.core.module import ModuleConfig
+from dimos.msgs.geometry_msgs.PoseStamped import PoseStamped
+from dimos.msgs.geometry_msgs.Quaternion import Quaternion
+from dimos.msgs.geometry_msgs.Twist import Twist
+from dimos.msgs.geometry_msgs.Vector3 import Vector3
+from dimos.navigation.experimental.active_vln.skill import (
+    _FORWARD,
+    _LEFT,
+    _RIGHT,
+    ActiveVlnConfig,
+    ActiveVlnSkill,
+)
+from dimos.navigation.experimental.native_vln.reference_world import (
+    ReferenceWorldSpec,
+)
+from dimos.navigation.experimental.vln_task import (
+    EXECUTION_ERROR,
+    FAILED,
+    VlnRunHandle,
+)
+from dimos.navigation.go2.replanning_a_star.spec import NavigationInterfaceSpec
+from dimos.utils.logging_config import setup_logger
+
+logger = setup_logger()
+
+
+class NativeVlnConfig(ActiveVlnConfig):
+    motion_backend: str = "reference"
+    """``reference`` uses the map-checked FLASH_REFERENCE world; ``planner_pd``
+    keeps the existing native PD/tele_cmd_vel path."""
+    observation_settle_s: float = 0.20
+    """Time allowed for the reference world's new capture to reach this
+    process before the next policy turn reads the latest image."""
+
+
+class NativeVlnSkill(ActiveVlnSkill):
+    """One background VLN task at a time, with native lifecycle tools."""
+
+    config: NativeVlnConfig
+    reference_world: ReferenceWorldSpec
+    # The native PD backend uses the planner; the reference backend has no
+    # planner, so the inherited ref must be optional here.
+    _navigation: NavigationInterfaceSpec | None = None
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._active_tool_name: str | None = None
+
+    # -- Agent-facing names -------------------------------------------------
+
+    @skill(uses=[CAP_MOVEMENT], lifecycle="background")
+    def navigate_with_vln(self, instruction: str) -> str:
+        """Navigate by following a natural-language route with ActiveVLN.
+
+        The skill runs the complete multi-turn policy loop by itself: it
+        observes the live camera, asks the policy for small moves, executes
+        them safely, and re-observes after every action. Do not call an
+        advance/step tool after this; wait for the background tool to finish
+        or call get_vln_status. On completion the same process and world
+        stay alive; another navigation task can then be started from the
+        robot's actual pose.
+
+        Args:
+            instruction: the route in natural language.
+        """
+        return self._navigate_impl(instruction, "navigate_with_vln")
+
+    @skill(uses=[CAP_MOVEMENT], lifecycle="background")
+    def active_vln(self, instruction: str) -> str:
+        """Legacy name for navigate_with_vln; prefer navigate_with_vln."""
+        return self._navigate_impl(instruction, "active_vln")
+
+    @skill
+    def get_vln_status(self, run_id: str | None = None) -> str:
+        """Return the current or most recent VLN task snapshot as JSON.
+
+        Reads lifecycle state, stage, turn, termination reason and the latest
+        structured execution feedback. It never uses CAP_MOVEMENT and never
+        commands motion.
+        """
+        snapshot = self._runtime.snapshot(run_id)
+        if snapshot is None:
+            return json.dumps({"error": "no VLN task run"})
+        return json.dumps(snapshot.as_dict())
+
+    @skill(uses=[CAP_MOVEMENT])
+    def stop_vln(self) -> str:
+        """Cancel the current VLN task and release its motion authority."""
+        return self._stop_impl()
+
+    @skill(uses=[CAP_MOVEMENT])
+    def stop_active_vln(self) -> str:
+        """Legacy name for stop_vln; prefer stop_vln."""
+        return self._stop_impl()
+
+    # -- skill body ---------------------------------------------------------
+
+    def _navigate_impl(self, instruction: str, tool_name: str) -> str:
+        if not self._latest_image or not self._latest_odom:
+            return ("No camera or odometry data yet; cannot start "
+                    "navigate_with_vln.")
+        if (self.config.motion_backend == "reference"
+                and getattr(self, "reference_world", None) is None):
+            return ("Reference motion backend is selected but no "
+                    "ReferenceWorld is wired.")
+
+        handle = self._runtime.begin(instruction, self.config.max_turns)
+        if handle is None:
+            return (
+                f"A VLN run is already in progress (run_id="
+                f"{self._runtime.current_run_id()}, "
+                f"state={self._runtime.current_state()}); call stop_vln or "
+                "wait for it to finish.")
+
+        self._active_tool_name = tool_name
+        self.start_tool(tool_name)
+        self._running.set()
+        self._runtime.mark_running(handle)
+        try:
+            return self._run(instruction, handle)
+        except Exception as exc:
+            logger.exception("navigate_with_vln crashed")
+            handle.finish(FAILED, EXECUTION_ERROR, repr(exc))
+            return f"navigate_with_vln failed unexpectedly ({type(exc).__name__})."
+        finally:
+            self._stop_motion_backend()
+            self.stop_tool(tool_name)
+            self._active_tool_name = None
+            self._running.clear()
+
+    def _stop_impl(self) -> str:
+        self._runtime.request_cancel()
+        self._running.clear()
+        self._stop_motion_backend()
+        return "Stopped VLN; motion authority released."
+
+    def _stop_motion_backend(self) -> None:
+        try:
+            self.tele_cmd_vel.publish(Twist.zero())
+        except Exception:
+            logger.exception("failed to publish zero velocity")
+        if self.config.motion_backend == "reference":
+            world = getattr(self, "reference_world", None)
+            if world is not None:
+                try:
+                    world.stop_reference()
+                except Exception:
+                    logger.exception("ReferenceWorld stop failed")
+            return
+        navigation = getattr(self, "_navigation", None)
+        if navigation is not None:
+            try:
+                navigation.cancel_goal()
+            except Exception:
+                logger.exception("navigation cancel failed")
+
+    # -- inherited loop hooks -----------------------------------------------
+
+    def tool_update(self, name: str, message: str) -> None:
+        """Remap the base loop's hard-coded tool name to the current call."""
+        if name == "active_vln" and self._active_tool_name:
+            name = self._active_tool_name
+        super().tool_update(name, message)
+
+    def _run_action(
+        self,
+        action_id: int,
+        magnitude: float,
+        handle: VlnRunHandle | None = None,
+        turn_id: int | None = None,
+        action_index: int | None = None,
+    ) -> bool:
+        if self.config.motion_backend != "reference":
+            return super()._run_action(
+                action_id, magnitude, handle=handle, turn_id=turn_id,
+                action_index=action_index)
+        return self._run_reference_action(
+            action_id, magnitude, handle=handle, turn_id=turn_id,
+            action_index=action_index)
+
+    def _run_reference_action(
+        self,
+        action_id: int,
+        magnitude: float,
+        *,
+        handle: VlnRunHandle | None = None,
+        turn_id: int | None = None,
+        action_index: int | None = None,
+    ) -> bool:
+        world = getattr(self, "reference_world", None)
+        if world is None:
+            return False
+        if action_id == _FORWARD:
+            unit = "cm"
+        elif action_id in (_LEFT, _RIGHT):
+            unit = "deg"
+        else:
+            unit = "none"
+        try:
+            result = world.execute_action(
+                action_id, float(magnitude), unit,
+                run_id=handle.run_id if handle is not None else "",
+                turn_id=int(turn_id or 0),
+                action_index=int(action_index or 0))
+        except Exception:
+            logger.exception("reference action failed")
+            return False
+        if handle is not None:
+            self._runtime.set_feedback(handle.run_id, result)
+        status = str(result.get("status", ""))
+        if status not in ("COMPLETED", "STOPPED"):
+            logger.info("reference action %s: %s (%s)", action_id, status,
+                        result.get("collision_reason"))
+        self._accept_reference_pose(result)
+        # Let the world's synchronous publish for the new capture reach this
+        # worker before the next turn reads _latest_image.
+        if self.config.observation_settle_s > 0:
+            time.sleep(float(self.config.observation_settle_s))
+        return status == "COMPLETED"
+
+    def _accept_reference_pose(self, result: dict[str, Any]) -> None:
+        pose = result.get("final_pose") or {}
+        if not pose:
+            return
+        try:
+            yaw = float(pose.get("yaw_deg", 0.0)) * 3.141592653589793 / 180.0
+            self._latest_odom = PoseStamped(
+                position=Vector3(float(pose["x"]), float(pose["y"]), 0.0),
+                orientation=Quaternion.from_euler(Vector3(0.0, 0.0, yaw)),
+                frame_id="odom")
+        except Exception:
+            logger.exception("invalid reference final pose")
+
+
+native_vln_skill = NativeVlnSkill.blueprint()

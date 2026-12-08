@@ -1,0 +1,107 @@
+# M3-05-NATIVE-VLN — native architecture inventory
+
+Baseline: `634fb48e4807d61c56f72dc9d1b9873aa9b3b42b`.
+This is a source-level inventory of the pre-existing main stack, not an
+assumption based on blueprint names. The new integration is described at the
+end.
+
+## 1. Existing native compositions
+
+| Blueprint / module | Role | Sensors / state | Motion |
+|---|---|---|---|
+| `go2_sim` (`SimGo2World`, `Go2Mid360StaticTf`, `MovementManager`) | MuJoCo legged Go2 + Mid-360 | LiDAR `lidar`, `odometry`, `tf`, `ground_truth`, contacts, scene | `cmd_vel` in; no RGB |
+| `go2_sim_nav` | `go2_sim` + `_go2_nav` (raycast voxel map, MLS planner, local planner, trajectory follower, `MovementManager`) | LiDAR-derived map/path, odom/TF | `nav_cmd_vel` / `tele_cmd_vel` -> `MovementManager` -> `cmd_vel` |
+| `unitree_go2` / `unitree_go2_spatial` | GO2Connection + `SpatialMemory` + `PerceiveLoopSkill` | connection-provided camera, odom, TF; spatial memory | connection / planner |
+| `unitree_go2_agentic` | `unitree_go2_spatial` + `McpServer` + `Agent` + `_common_agentic` | as above | native skills |
+| `_common_agentic` | `NavigationSkillContainer`, `ObserveSkill`, `PersonFollowSkillContainer`, `UnitreeSkillContainer`, `WebInput`, `SpeakSkill` | consumes `color_image`, `odom`, `goal_reached` | `navigate_with_text`, `move_to`, sport commands |
+| `unitree_go2_agentic_vln` / `...activevln` | existing native `ActiveVlnSkill` added to the agentic stack | `color_image`, `odom`, optional `global_costmap` | `tele_cmd_vel` PD micro-motion; `active_vln` background |
+| `unitree_go2_agentic_cockpit` | Cockpit `Video("color_image")`, `Map2D/3D`, `Teleop`, `Chat` | same streams | cockpit teleop panel |
+| `active-vln-skill` | standalone `ActiveVlnSkill` module | `color_image`, `odom`, `global_costmap` | `tele_cmd_vel` |
+
+## 2. Stream / RPC / skill facts
+
+### Observation
+
+- `ObserveSkill.color_image: In[Image]`, `observe() -> Image`; it waits for the
+  next frame and raises `TimeoutError` after 5 s.
+- `NavigationSkillContainer.color_image/odom/goal_reached` are `In` ports;
+  `tag_location` and `navigate_with_text` are its skills.
+- `ActiveVlnSkill.color_image/odom` are `In` ports; `global_costmap` is an
+  optional `In` port (unbound stacks stay `NO_DATA`).
+- `Cockpit` `Video("color_image")` advertises the same stream via the relay
+  bridge; it does not own a producer.
+
+### Odometry / TF
+
+- `SimWorld` publishes `odometry: Out[Odometry]`, `tf: Out[TFMessage]`,
+  `ground_truth: Out[PoseStamped]`.
+- `GO2Connection` publishes the robot's `odom` `PoseStamped` and `tf`
+  `TFMessage`; `Go2Mid360StaticTf` adds the static sensor tree.
+- `ActiveVlnSkill` consumes `odom: In[PoseStamped]` (not `Odometry`).
+
+### LiDAR / map
+
+- `SimGo2World` publishes `lidar: Out[PointCloud2]`, `scene`, `contacts`.
+- `_go2_nav` consumes those and publishes `global_map`, `planner_path`,
+  `path`; `MovementManager` accepts `clicked_point`, `nav_cmd_vel`,
+  `tele_cmd_vel`.
+- `go2_sim`/`go2_sim_nav` have **no RGB producer**; no camera sensor is
+  registered in `SimGo2World`.
+
+### Motion authority
+
+`MovementManager` is the only `cmd_vel` publisher in the native sim/nav
+stacks. It muxes `nav_cmd_vel` and `tele_cmd_vel`; teleop has precedence for
+`tele_cooldown_sec` and cancels a planner goal (`stop_movement` + NaN goal).
+`ActiveVlnSkill` intentionally publishes micro-goals through `tele_cmd_vel`
+so the planner's 0.2 m/15° arrival tolerance cannot swallow a 25 cm/15° VLN
+step.
+
+There is no second `cmd_vel` writer in these compositions. A VLN task and
+`navigate_with_text` cannot both start: `VlnTaskRuntime.begin` refuses a
+second live run, and the MCP capability registry refuses a second
+`CAP_MOVEMENT` holder.
+
+### Background skill lifecycle
+
+`@skill(uses=[CAP_MOVEMENT], lifecycle="background")` uses
+`Module.start_tool(name)` / `stop_tool(name)`. The tool stream carries
+progress and the final `tool_stopped` frame that releases the capability.
+`active_vln` already opens this stream before its loop and closes it in
+`finally`; `VlnTaskRuntime` owns one handle per run, per-handle cancel events,
+states and terminal reasons.
+
+## 3. Gaps found
+
+1. `go2_sim_nav` is LiDAR-only. Adding RGB would require a new MuJoCo camera
+   path and is not justified by this task.
+2. The M3-04E2 reference world publishes RGB only through the reference
+   runtime's `capture()` call, i.e. after a task starts; it has no continuous
+   observation stream.
+3. The reference runtime has no native `odom`/`camera_info`/TF ports.
+4. The M3-04E2 reference stack has its own Supervisor, task scheduler and
+   budget proxy; those are experiment-runner concerns, not DimOS defaults.
+5. Main's `ActiveVlnSkill` exposes `active_vln`/`get_vln_task_status`/
+   `stop_active_vln`, not the requested `navigate_with_vln`/`get_vln_status`/
+   `stop_vln`, and its loop assumes a planner-backed `_navigation` ref and
+   `tele_cmd_vel` consumer.
+
+## 4. New native integration
+
+| New module | Streams / RPC | Purpose |
+|---|---|---|
+| `ReferenceWorld` (`native_vln/reference_world.py`) | `color_image`, `odom`, `camera_info`, `tf` outs; RPC `get_pose`, `capture_now`, `execute_action`, `stop_reference`, `get_world_status` | Normal composable sim module; continuous RGB before any task; map-swept FLASH_REFERENCE primitives; no episode/reset |
+| `NativeVlnSkill` (`native_vln/skill.py`) | inherits `color_image`/`odom`; skills `navigate_with_vln`, `get_vln_status`, `stop_vln` (+ legacy aliases) | One background CAP_MOVEMENT task; complete multi-turn loop internally; reference or native PD backend |
+| `native_vln_reference` blueprint | ReferenceWorld + ObserveSkill + NativeVlnSkill + McpServer + Agent | Native composition; no Supervisor/budget proxy |
+| `native_vln_reference_cockpit` | + cockpit relay on 7782 | Video + Chat |
+
+The reference backend is reference-only: no `cmd_vel`, no Native Backend, no
+physical controller, `physical_success=false`. It reports `measured_rest`
+as `NOT_APPLICABLE` and explicitly marks LiDAR/depth/contacts/costmap as
+unsupported. The native `planner_pd` backend remains available and uses the
+existing `tele_cmd_vel` path.
+
+Experiment limits (single episode, fixed request budget, success threshold,
+independent geometry verification) remain in the experiment runner/evidence
+layer. The native task lifecycle has configurable `max_turns` and timeouts
+and accepts another task after the previous one finishes.
