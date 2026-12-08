@@ -34,7 +34,10 @@ Agent, MCP server, scheduler or Supervisor.
 
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
+import threading
 import time
 from typing import Any
 
@@ -73,6 +76,8 @@ class NativeVlnConfig(ActiveVlnConfig):
     observation_settle_s: float = 0.20
     """Time allowed for the reference world's new capture to reach this
     process before the next policy turn reads the latest image."""
+    trace_dir: str = ""
+    """Optional JSONL directory for policy request/response evidence."""
 
 
 class NativeVlnSkill(ActiveVlnSkill):
@@ -87,6 +92,7 @@ class NativeVlnSkill(ActiveVlnSkill):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._active_tool_name: str | None = None
+        self._trace_lock = threading.Lock()
 
     # -- Agent-facing names -------------------------------------------------
 
@@ -203,6 +209,48 @@ class NativeVlnSkill(ActiveVlnSkill):
         if name == "active_vln" and self._active_tool_name:
             name = self._active_tool_name
         super().tool_update(name, message)
+
+    def _chat(self, client: Any, messages: list[dict[str, Any]]) -> str:
+        answer = super()._chat(client, messages)
+        if self.config.trace_dir:
+            self._trace_request(messages, answer)
+        return answer
+
+    def _trace_request(self, messages: list[dict[str, Any]],
+                       answer: str) -> None:
+        record = {
+            "ts": time.time(),
+            "run_id": self._runtime.current_run_id(),
+            "messages": [self._trace_message(message) for message in messages],
+            "response": answer,
+        }
+        path = Path(self.config.trace_dir) / "native_vln_requests.jsonl"
+        try:
+            with self._trace_lock:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("a") as handle:
+                    handle.write(json.dumps(record) + "\n")
+        except Exception:
+            logger.exception("failed to write VLN trace", path=str(path))
+
+    @staticmethod
+    def _trace_message(message: dict[str, Any]) -> dict[str, Any]:
+        content = message.get("content")
+        parts = content if isinstance(content, list) else []
+        compact = []
+        for part in parts:
+            if not isinstance(part, dict):
+                compact.append({"type": "text", "text": str(part)})
+                continue
+            if part.get("type") == "image_url":
+                url = (part.get("image_url") or {}).get("url", "")
+                compact.append({"type": "image_url",
+                                "sha256": hashlib.sha256(
+                                    url.encode()).hexdigest(),
+                                "encoded_len": len(url)})
+            else:
+                compact.append(part)
+        return {"role": message.get("role"), "content": compact or content}
 
     def _run_action(
         self,
