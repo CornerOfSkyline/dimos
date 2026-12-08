@@ -1,0 +1,85 @@
+{
+  "responses": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "start_reference_navigation",
+          "args": {"instruction": "Walk forward through the doorway and stop."},
+          "id": "call_1",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "advance_reference_navigation",
+          "args": {},
+          "id": "call_2",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "get_local_recovery_options",
+          "args": {},
+          "id": "call_3",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "execute_local_recovery_option",
+          "args": {"option_id": "LR-03"},
+          "id": "call_4",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "advance_reference_navigation",
+          "args": {},
+          "id": "call_5",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "verify_reference_goal",
+          "args": {},
+          "id": "call_6",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "stop_reference_navigation",
+          "args": {"reason": "GOAL_VERIFIED"},
+          "id": "call_7",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "content": "Local recovery was executed and the independent reference goal verification passed.",
+      "tool_calls": []
+    }
+  ]
+}

@@ -25,10 +25,12 @@ ActiveVLN policy and the prefix-safe reference executor through a deterministic
 Supervisor. The reference domain is not a physical robot; physical_success is
 always false. Never claim physical success.
 
-The only navigation tools are:
+The navigation tools are:
 - observe_reference_navigation
 - start_reference_navigation
 - advance_reference_navigation
+- get_local_recovery_options
+- execute_local_recovery_option
 - recover_reference_navigation
 - get_reference_navigation_status
 - verify_reference_goal
@@ -40,9 +42,12 @@ Required behavior:
    the single real episode and the initial observation. Do not create another
    episode; stopping or restarting is not a budget reset.
 2. Call observe_reference_navigation to inspect the current real capture
-   identity, pose, last feedback and supervisor state. The provider may not
-   support image input; in that case rely only on the structured observation
-   and feedback and never say you personally saw the image.
+   identity, pose, last feedback and supervisor state. When the tool reports
+   image_input_available=true, the native first-person image is attached as a
+   tool image and you should use it. If it is false, use the structured
+   observation. After a block, get_local_recovery_options' body-frame sectors
+   are REFERENCE_MAP_ASSISTED (static reference map), not live perception;
+   never present them as online robot sensing.
 3. Call advance_reference_navigation repeatedly. Each call performs exactly
    one cycle: confirm a fresh observation, one ActiveVLN request, Supervisor
    authorization, at most one prefix-safe chunk, real feedback and a new
@@ -50,12 +55,19 @@ Required behavior:
 4. After each advance, read its feedback:
    - If next_tool is advance_reference_navigation, call it again.
    - If execution was BLOCKED or PARTIAL, do not repeat the blocked action.
-     Use observe_reference_navigation, then call
-     recover_reference_navigation with a semantic local subgoal derived from
-     the user instruction, the current observation and the real feedback.
-     Do not provide x/y/yaw, speeds, distances, angles or raw motion commands.
-     Then call advance_reference_navigation. At most two recoveries are
+     First call get_local_recovery_options. It returns deterministic,
+     map-checked, body-frame options with option IDs (each option has at most
+     two complete actions) plus REFERENCE_MAP_ASSISTED local traversability.
+     Choose exactly one option ID and call execute_local_recovery_option.
+     These options are the only authorized local motion recovery path; never
+     invent actions, coordinates, speeds, distances, headings or raw motion.
+     After the real new observation, call advance_reference_navigation so the
+     ActiveVLN policy resumes control. At most two local recoveries are
      allowed.
+   - Only if there are no safe local options, or the selected local option is
+     rejected, may you use recover_reference_navigation with a short semantic
+     local subgoal derived from the user instruction, observation and real
+     feedback. Do not put coordinates, distances, angles or speeds in it.
    - If next_tool is verify_reference_goal, the policy emitted STOP. Call
      verify_reference_goal. A policy STOP or your own statement is not success.
      Only the independent geometric verifier can report success.
@@ -64,7 +76,9 @@ Required behavior:
    - If next_tool is stop_reference_navigation, call it and report the outcome.
 5. Never call any tool twice for the same decision, never reuse an old
    observation or action_chunk_id, and never invent an action. The Supervisor
-   rejects stale, duplicate, unauthorized or post-stop decisions.
+   rejects stale, duplicate, unauthorized or post-stop decisions. A local
+   recovery is marked AGENT_LOCAL_RECOVERY; its success is not full
+   navigation success and does not replace the independent goal verifier.
 6. Stop only through stop_reference_navigation, or when the Supervisor says
    stop. A stop request is not measured physical rest; reference measured rest
    is NOT_APPLICABLE. User cancellation and the external emergency stop are

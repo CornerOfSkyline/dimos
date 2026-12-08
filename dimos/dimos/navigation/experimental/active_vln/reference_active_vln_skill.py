@@ -71,6 +71,9 @@ from dimos.navigation.experimental.active_vln.prefix_safe_execution import (
     PrefixSafeConfig,
     PrefixSafeReferenceExecutor,
 )
+from dimos.navigation.experimental.active_vln.local_recovery import (
+    LocalRecoveryPlanner,
+)
 from dimos.navigation.experimental.active_vln.reference_runtime import (
     ReferenceVlnRuntimeSpec,
 )
@@ -116,6 +119,11 @@ class ReferenceActiveVlnSkillSpec(Spec, Protocol):
     def stop_episode(self, task_id: str, reason: str) -> dict[str, Any]: ...
     def get_session_status(self, task_id: str) -> dict[str, Any]: ...
     def request_emergency_cancel(self) -> dict[str, Any]: ...
+    def get_local_recovery_options(self, task_id: str) -> dict[str, Any]: ...
+    def execute_local_recovery(self, task_id: str, option_id: str,
+                               authorization: dict[str, Any]
+                               ) -> dict[str, Any]: ...
+    def evaluate_episode(self, task_id: str) -> dict[str, Any]: ...
 
 
 @dataclass
@@ -152,6 +160,9 @@ class ReferenceSession:
     model_identity: dict[str, Any] | None = None
     policy_fixture_index: int = 0
     recovery_hint: str = ""
+    last_local_options: dict[str, Any] | None = None
+    local_recovery_attempts: int = 0
+    final_evaluation: dict[str, Any] | None = None
     authorization_consumed: bool = False
     started_at: float = 0.0
     deadline_monotonic: float = 0.0
@@ -176,6 +187,9 @@ class ReferenceSession:
                 if item.get("history_modes")),
             "adapted_responses": len(self.adapted_responses),
             "recovery_history": list(self.recovery_history),
+            "local_recovery_attempts": self.local_recovery_attempts,
+            "last_local_options": bool(self.last_local_options),
+            "final_evaluation": self.final_evaluation,
             "current_observation_id": self.current_observation_id,
             "current_observation_path": self.current_observation_path,
             "current_observation_sha256": self.current_observation_sha256,
@@ -212,6 +226,7 @@ class ReferenceActiveVlnConfig(ModuleConfig):
     request_timeout_s: float = 120.0
     episode_timeout_s: float = 900.0
     emergency_stop_path: str = ""
+    vision_input_available: bool = True
 
 
 class _ReferenceSurface:
@@ -251,6 +266,7 @@ class ReferenceActiveVlnSkill(Module):
         self._map_revision = ""
         self._map_identity: dict[str, Any] = {}
         self._policy_fixture: list[str] | None = None
+        self._local_planner = LocalRecoveryPlanner()
         self._emergency_stop = threading.Event()
         self._watch_stop = threading.Event()
         self._stop_thread: threading.Thread | None = None
@@ -448,7 +464,8 @@ class ReferenceActiveVlnSkill(Module):
             "map_identity": dict(self._map_identity),
             "width": None,
             "height": None,
-            "image_input_available": False,
+            "image_input_available": bool(
+                self.config.vision_input_available),
         }
 
     # -- lifecycle / observation ---------------------------------------------
@@ -801,34 +818,39 @@ class ReferenceActiveVlnSkill(Module):
                str(action.get("unit", "")))
         return _BASE_UNITS.get(key, 0)
 
-    @rpc
-    def execute_once(self, task_id: str,
-                     authorization: dict[str, Any]) -> dict[str, Any]:
-        try:
-            session = self._session(task_id)
-        except Exception as exc:
-            return {"error": str(exc)}
-        decision = session.last_decision
-        if decision is None:
-            return {"error": "no_pending_decision", "task_id": session.task_id}
-        if not isinstance(authorization, dict):
-            return {"error": "missing_authorization"}
-        checks = {
-            "task_id": session.task_id,
-            "run_id": decision.get("run_id"),
-            "action_chunk_id": decision.get("action_chunk_id"),
-            "observation_id": decision.get("observation_id"),
-            "map_revision": decision.get("map_revision"),
-            "turn_id": decision.get("turn_id"),
-        }
-        for key, expected in checks.items():
-            if authorization.get(key) != expected:
-                return {"error": f"authorization_mismatch:{key}",
-                        "expected": expected,
-                        "received": authorization.get(key)}
-        if session.authorization_consumed:
-            return {"error": "authorization_already_consumed",
-                    "task_id": session.task_id}
+    def _local_recovery_response(self, option_id: str,
+                                 description: str,
+                                 feedback: dict[str, Any]) -> str:
+        executed = list(feedback.get("executed_actions") or [])
+        blocked = feedback.get("blocked_action")
+        skipped = list(feedback.get("skipped_actions") or [])
+        lines = [
+            "[EXPERIMENTAL_AGENT_LOCAL_RECOVERY]",
+            f"Option {option_id}: {description}",
+            f"Actual status: {feedback.get('execution_status')}.",
+        ]
+        if executed:
+            lines.append("Executed actions: "
+                         f"{self._describe_actions(executed)}.")
+        else:
+            lines.append("No action was executed.")
+        if isinstance(blocked, dict):
+            blocked_action = blocked.get("action") if isinstance(
+                blocked.get("action"), dict) else blocked
+            lines.append("BLOCKED / NOT EXECUTED: "
+                         f"{self._describe_actions([blocked_action])} "
+                         f"(reason: {blocked.get('reason') or 'unknown'}).")
+        if skipped:
+            lines.append("NOT EXECUTED (skipped suffix): "
+                         f"{self._describe_actions(skipped)}.")
+        lines.append("This local recovery is not an ActiveVLN task30 response.")
+        return "\n".join(lines)
+
+    def _execute_decision(self, session: ReferenceSession,
+                          decision: dict[str, Any], *,
+                          execution_kind: str = "ACTIVEVLN",
+                          recovery_option_id: str | None = None
+                          ) -> dict[str, Any]:
         if session.terminal or session.stopped:
             return {"error": "task_terminal", "task_id": session.task_id}
         if session.deadline_exceeded:
@@ -866,6 +888,8 @@ class ReferenceActiveVlnSkill(Module):
                 "next_capture_id": None,
                 "physical_success": False,
                 "mode": "FLASH_REFERENCE",
+                "execution_kind": execution_kind,
+                "recovery_option_id": recovery_option_id,
                 "error": "episode_primitive_budget_exceeded",
                 "partial_completion": False,
                 "chunk_completed": False,
@@ -918,6 +942,8 @@ class ReferenceActiveVlnSkill(Module):
         feedback_obj = ExecutionFeedback.from_prefix_safe(
             result, task_id=session.task_id, run_id=self.config.run_id)
         feedback = feedback_obj.as_dict()
+        feedback["execution_kind"] = execution_kind
+        feedback["recovery_option_id"] = recovery_option_id
         session.last_feedback = feedback
         session.feedbacks.append(feedback)
         session.execution_history.append(feedback)
@@ -949,8 +975,14 @@ class ReferenceActiveVlnSkill(Module):
                     f"{feedback.get('error') + '; ' if feedback.get('error') else ''}"
                     f"new_capture_unusable: {exc}")
         if new_observation is not None:
-            adapted, history_mode = self._adapted_response(
-                decision.get("raw_response") or "", feedback)
+            if execution_kind == "AGENT_LOCAL_RECOVERY":
+                adapted = self._local_recovery_response(
+                    recovery_option_id or "", str(
+                        decision.get("description") or ""), feedback)
+                history_mode = "EXPERIMENTAL_AGENT_LOCAL_RECOVERY"
+            else:
+                adapted, history_mode = self._adapted_response(
+                    decision.get("raw_response") or "", feedback)
             session.adapted_responses.append(adapted)
             feedback["adapted_history_mode"] = history_mode
             feedback["new_observation_id"] = new_observation[
@@ -963,14 +995,20 @@ class ReferenceActiveVlnSkill(Module):
                 and feedback_obj.chunk_completed
                 and new_observation is not None):
             session.terminal = True
+            self._evaluate_session(session)
         if result.status == "STOPPED":
             session.stop_observed = True
         if session.cancel_event.is_set() or self._emergency_stop.is_set():
             feedback["emergency_cancel"] = True
+        session.last_local_options = None
         self._trace(session.task_id, {
-            "event": "execution",
+            "event": ("local_recovery_execution"
+                      if execution_kind == "AGENT_LOCAL_RECOVERY"
+                      else "execution"),
             "decision": decision,
             "feedback": feedback,
+            "execution_kind": execution_kind,
+            "recovery_option_id": recovery_option_id,
             "adapted_history_mode": history_mode,
             "adapted_response": adapted,
             "new_observation": new_observation,
@@ -980,6 +1018,8 @@ class ReferenceActiveVlnSkill(Module):
             "task_id": session.task_id,
             "run_id": self.config.run_id,
             "precision": "one_chunk",
+            "execution_kind": execution_kind,
+            "recovery_option_id": recovery_option_id,
             "action_chunk_id": decision["action_chunk_id"],
             "feedback": feedback,
             "new_observation": new_observation,
@@ -987,6 +1027,206 @@ class ReferenceActiveVlnSkill(Module):
             "session": session.snapshot(),
             "physical_success": False,
         }
+
+    @rpc
+    def execute_once(self, task_id: str,
+                     authorization: dict[str, Any]) -> dict[str, Any]:
+        try:
+            session = self._session(task_id)
+        except Exception as exc:
+            return {"error": str(exc)}
+        decision = session.last_decision
+        if decision is None:
+            return {"error": "no_pending_decision", "task_id": session.task_id}
+        if not isinstance(authorization, dict):
+            return {"error": "missing_authorization"}
+        checks = {
+            "task_id": session.task_id,
+            "run_id": decision.get("run_id"),
+            "action_chunk_id": decision.get("action_chunk_id"),
+            "observation_id": decision.get("observation_id"),
+            "map_revision": decision.get("map_revision"),
+            "turn_id": decision.get("turn_id"),
+        }
+        for key, expected in checks.items():
+            if authorization.get(key) != expected:
+                return {"error": f"authorization_mismatch:{key}",
+                        "expected": expected,
+                        "received": authorization.get(key)}
+        if session.authorization_consumed:
+            return {"error": "authorization_already_consumed",
+                    "task_id": session.task_id}
+        return self._execute_decision(
+            session, decision, execution_kind="ACTIVEVLN")
+
+    @rpc
+    def get_local_recovery_options(self, task_id: str = "") -> dict[str, Any]:
+        try:
+            session = self._session(task_id)
+        except Exception as exc:
+            return {"error": str(exc)}
+        if session.terminal or session.stopped:
+            return {"error": "task_terminal", "task_id": session.task_id}
+        if session.last_decision is not None:
+            return {"error": "decision_pending", "task_id": session.task_id}
+        last = session.last_feedback or {}
+        if str(last.get("execution_status") or "").upper() not in (
+                "BLOCKED", "PARTIAL_COMPLETED", "TIMEOUT", "STALE",
+                "EXECUTION_ERROR"):
+            return {"error": "recovery_not_required",
+                    "last_feedback": last}
+        try:
+            self._verify_current_observation(session)
+            pose_raw = self.runtime.get_pose()
+            pose = Pose2D(float(pose_raw["x"]), float(pose_raw["y"]),
+                          float(pose_raw.get("yaw_rad",
+                                             pose_raw.get("yaw", 0.0))))
+            if self._map is None:
+                self._load_map()
+            plan = self._local_planner.plan(
+                self._map, pose,
+                observation_id=session.current_observation_id or "",
+                map_revision=self._map_revision)
+        except Exception as exc:
+            return {"error": "local_recovery_plan_failed", "detail": str(exc)}
+        result = plan.as_dict()
+        result.update({
+            "task_id": session.task_id,
+            "map_identity": dict(self._map_identity),
+            "agent_vision_input_available": bool(
+                self.config.vision_input_available),
+            "environment_mode": (
+                "REFERENCE_MAP_ASSISTED_STRUCTURED"
+                if not self.config.vision_input_available else
+                "REFERENCE_MAP_ASSISTED_WITH_IMAGE"),
+            "last_feedback": last,
+            "physical_success": False,
+        })
+        session.last_local_options = result
+        return result
+
+    @rpc
+    def execute_local_recovery(self, task_id: str, option_id: str,
+                               authorization: dict[str, Any]
+                               ) -> dict[str, Any]:
+        try:
+            session = self._session(task_id)
+        except Exception as exc:
+            return {"error": str(exc)}
+        if session.terminal or session.stopped:
+            return {"error": "task_terminal", "task_id": session.task_id}
+        if session.last_decision is not None:
+            return {"error": "decision_pending", "task_id": session.task_id}
+        if not isinstance(authorization, dict):
+            return {"error": "missing_authorization"}
+        if authorization.get("task_id") != session.task_id or                 authorization.get("option_id") != option_id:
+            return {"error": "authorization_mismatch:local_option"}
+        if session.deadline_exceeded:
+            return {"error": "episode_deadline_exceeded",
+                    "task_id": session.task_id}
+        if session.cancel_event.is_set() or self._emergency_stop.is_set():
+            return {"error": "emergency_cancel", "task_id": session.task_id}
+        try:
+            self._verify_current_observation(session)
+            pose_raw = self.runtime.get_pose()
+            pose = Pose2D(float(pose_raw["x"]), float(pose_raw["y"]),
+                          float(pose_raw.get("yaw_rad",
+                                             pose_raw.get("yaw", 0.0))))
+            if self._map is None:
+                self._load_map()
+            plan = self._local_planner.plan(
+                self._map, pose,
+                observation_id=session.current_observation_id or "",
+                map_revision=self._map_revision)
+        except Exception as exc:
+            return {"error": "local_recovery_plan_failed", "detail": str(exc)}
+        option = next((o for o in plan.options
+                       if o.option_id == option_id), None)
+        if option is None:
+            return {"error": "stale_or_unknown_local_option",
+                    "option_id": option_id,
+                    "observation_id": session.current_observation_id}
+        if authorization.get("observation_id") !=                 session.current_observation_id:
+            return {"error": "stale_observation_id",
+                    "expected": session.current_observation_id}
+        if authorization.get("map_revision") != self._map_revision:
+            return {"error": "stale_map_revision",
+                    "expected": self._map_revision}
+        if len(option.actions) > 2:
+            return {"error": "local_recovery_action_limit_exceeded"}
+        decision = {
+            "run_id": self.config.run_id,
+            "task_id": session.task_id,
+            "action_chunk_id": authorization.get(
+                "action_chunk_id") or f"local-{option_id}-{session.turn}",
+            "observation_id": session.current_observation_id,
+            "map_revision": self._map_revision,
+            "turn_id": session.turn,
+            "actions": option.actions,
+            "terminal": False,
+            "description": option.description,
+            "raw_response": (f"[AGENT_LOCAL_RECOVERY {option_id}] "
+                             f"{option.description}"),
+        }
+        session.last_decision = decision
+        result = self._execute_decision(
+            session, decision, execution_kind="AGENT_LOCAL_RECOVERY",
+            recovery_option_id=option_id)
+        if "error" not in result:
+            session.local_recovery_attempts += 1
+        result["recovery_option_id"] = option_id
+        result["recovery_action_count"] = len(option.actions)
+        result["execution_kind"] = "AGENT_LOCAL_RECOVERY"
+        return result
+
+    def _evaluate_session(self, session: ReferenceSession) -> dict[str, Any]:
+        pose = self.runtime.get_pose()
+        goal = session.episode.get("goal") or [0.0, 0.0, 0.0]
+        radius = float(session.episode.get("success_radius_m", 3.0))
+        ne = math.hypot(float(pose["x"]) - float(goal[0]),
+                        float(pose["y"]) - float(goal[1]))
+        verifier = session.last_verification or {}
+        trajectory = []
+        for item in session.execution_history:
+            final = item.get("final_pose") if isinstance(item, dict) else None
+            if isinstance(final, dict):
+                point = [float(final.get("x", 0.0)),
+                         float(final.get("y", 0.0))]
+                if not trajectory or trajectory[-1] != point:
+                    trajectory.append(point)
+        length = sum(math.hypot(trajectory[i][0] - trajectory[i - 1][0],
+                                trajectory[i][1] - trajectory[i - 1][1])
+                     for i in range(1, len(trajectory)))
+        evaluation = {
+            "evaluation_id": f"eval-{session.task_id}",
+            "final_pose": pose,
+            "NE_m": ne,
+            "success_radius_m": radius,
+            "goal_region_reached": ne < radius,
+            "online_goal_verifier_ran": bool(session.last_verification),
+            "independent_verifier_verified": bool(verifier.get("verified")),
+            "model_stop_emitted": bool(session.stop_observed),
+            "agent_stop_emitted": bool(session.stopped),
+            "reference_navigation_success": bool(
+                ne < radius and session.stop_observed
+                and verifier.get("verified")),
+            "physical_motion_success": False,
+            "trajectory": trajectory,
+            "trajectory_length_m": length,
+            "goal_truth_scope": "INTERNAL_EVALUATOR_ONLY",
+            "timestamp": time.strftime(
+                "%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        session.final_evaluation = evaluation
+        return evaluation
+
+    @rpc
+    def evaluate_episode(self, task_id: str = "") -> dict[str, Any]:
+        try:
+            session = self._session(task_id)
+        except Exception as exc:
+            return {"error": str(exc)}
+        return self._evaluate_session(session)
 
     # -- recovery / verification / stop -------------------------------------
 
@@ -1129,10 +1369,13 @@ class ReferenceActiveVlnSkill(Module):
             "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
         session.execution_history.append({"event": "STOP", **record})
-        self._trace(session.task_id, {"event": "stop", **record})
+        evaluation = self._evaluate_session(session)
+        self._trace(session.task_id, {"event": "stop", **record,
+                                      "final_evaluation": evaluation})
         return {
             **record,
             "task_id": session.task_id,
+            "final_evaluation": evaluation,
             "budget": session.budget.snapshot(),
             "session": session.snapshot(),
         }
@@ -1143,6 +1386,8 @@ class ReferenceActiveVlnSkill(Module):
             session = self._session(task_id)
         except Exception as exc:
             return {"error": str(exc)}
+        if session.terminal and session.final_evaluation is None:
+            self._evaluate_session(session)
         return {
             **session.snapshot(),
             "map_identity": dict(self._map_identity),

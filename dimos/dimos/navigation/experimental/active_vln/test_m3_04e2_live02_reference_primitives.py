@@ -189,7 +189,8 @@ def test_one_episode_one_infer_one_chunk_and_new_capture(tmp_path: Path) -> None
     task_id = created["task_id"]
     observation = skill.get_observation(task_id)
     assert observation["observation_id"]
-    assert observation["image_input_available"] is False
+    assert observation["image_input_available"] is True
+    assert observation["observation_path"]
     before = runtime.index
     decision = skill.infer_once(
         task_id, observation["observation_id"],

@@ -32,6 +32,9 @@ from dimos.navigation.experimental.active_vln.reference_active_vln_skill import 
 from dimos.navigation.experimental.active_vln.reference_navigation_task_supervisor_skill import (
     ReferenceNavigationTaskSupervisorSkill,
 )
+from dimos.navigation.experimental.active_vln.reference_local_recovery_skill import (
+    ReferenceLocalRecoverySkill,
+)
 from dimos.navigation.experimental.active_vln.reference_runtime import (
     ReferenceVlnRuntime,
 )
@@ -62,10 +65,12 @@ def test_native_agent_blueprint_contains_agent_mcp_and_reference_stack() -> None
     assert ReferenceVlnRuntime in modules
     assert ReferenceActiveVlnSkill in modules
     assert ReferenceNavigationTaskSupervisorSkill in modules
+    assert ReferenceLocalRecoverySkill in modules
     assert AgentLlmBudgetModule in modules
     assert {"agent", "mcpserver", "referencevlnruntime",
             "referenceactivevlnskill",
             "referencenavigationtasksupervisorskill",
+            "referencelocalrecoveryskill",
             "agentllmbudgetmodule"} <= set(atoms)
     names = set(atoms)
     assert not any("isaacgo2connection" in n for n in names)
@@ -80,7 +85,7 @@ def test_native_agent_blueprint_contains_agent_mcp_and_reference_stack() -> None
     budget = atoms["agentllmbudgetmodule"]
     assert budget.kwargs["max_requests"] == 24
     assert str(budget.kwargs["listen_port"]) in agent.kwargs["base_url"]
-    assert isaac_agent_reference_vln.global_config_overrides["n_workers"] == 8
+    assert isaac_agent_reference_vln.global_config_overrides["n_workers"] == 9
 
 
 def test_blueprint_resolves_without_starting_services() -> None:
@@ -96,6 +101,16 @@ def test_blueprint_resolves_without_starting_services() -> None:
         consumer == "referencenavigationtasksupervisorskill"
         and ref == "reference_skill"
         and provider == "referenceactivevlnskill"
+        for (consumer, ref), provider in refs.items())
+    assert any(
+        consumer == "referencelocalrecoveryskill"
+        and ref == "reference_skill"
+        and provider == "referenceactivevlnskill"
+        for (consumer, ref), provider in refs.items())
+    assert any(
+        consumer == "referencelocalrecoveryskill"
+        and ref == "supervisor"
+        and provider == "referencenavigationtasksupervisorskill"
         for (consumer, ref), provider in refs.items())
 
 
@@ -147,6 +162,8 @@ def test_only_high_level_navigation_tools_are_public() -> None:
         "stop_reference_navigation",
     }
     assert _public_skills(ReferenceNavigationTaskSupervisorSkill) == expected
+    assert _public_skills(ReferenceLocalRecoverySkill) == {
+        "get_local_recovery_options", "execute_local_recovery_option"}
     assert _public_skills(ReferenceActiveVlnSkill) == set()
     execute = ReferenceNavigationTaskSupervisorSkill.advance_reference_navigation
     assert list(getattr(execute, "__skill_uses__", ())) == ["movement"]

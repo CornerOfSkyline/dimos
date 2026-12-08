@@ -36,6 +36,7 @@ accepts an Agent-authored execution result or ``verified=true`` payload.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 import time
 from typing import Any
@@ -43,6 +44,7 @@ import uuid
 
 from dimos.agents.annotation import skill
 from dimos.agents.capabilities import CAP_MOVEMENT
+from dimos.agents.skill_result import SkillResult
 from dimos.core.core import rpc
 from dimos.core.module import Module, ModuleConfig
 from dimos.navigation.experimental.active_vln.navigation_task_supervisor import (
@@ -52,6 +54,17 @@ from dimos.navigation.experimental.active_vln.navigation_task_supervisor import 
 from dimos.navigation.experimental.active_vln.reference_active_vln_skill import (
     ReferenceActiveVlnSkillSpec,
 )
+from dimos.spec.utils import Spec
+from typing import Protocol
+
+
+class ReferenceNavigationSupervisorSpec(Spec, Protocol):
+    def get_supervisor_status(self) -> dict[str, Any]: ...
+    def authorize_local_recovery(self, task_id: str,
+                                 option_id: str) -> dict[str, Any]: ...
+    def report_local_recovery_feedback(self, task_id: str,
+                                       feedback: dict[str, Any]
+                                       ) -> dict[str, Any]: ...
 
 
 class ReferenceNavigationSupervisorConfig(ModuleConfig):
@@ -62,6 +75,20 @@ class ReferenceNavigationSupervisorConfig(ModuleConfig):
     stale_budget: int = 2
     recovery_budget: int = 2
     task_timeout_s: float = 900.0
+
+
+@dataclass
+class _ReferenceObservationResult(SkillResult):
+    """A SkillResult whose native image follows as a tool artifact."""
+
+    image_path: str = ""
+
+    def agent_encode(self) -> list[dict[str, Any]]:
+        from dimos.msgs.sensor_msgs.Image import Image
+        image = Image.from_file(self.image_path)
+        return [{"type": "text",
+                 "text": json.dumps(self.metadata, sort_keys=True)},
+                *image.agent_encode()]
 
 
 def _as_dict(value: Any) -> dict[str, Any]:
@@ -102,6 +129,8 @@ class ReferenceNavigationTaskSupervisorSkill(Module):
         self._recoveries_performed = 0
         self._collision_precheck_blocks = 0
         self._collision_prechecks: list[dict[str, Any]] = []
+        self._pending_local_recovery: dict[str, Any] | None = None
+        self._local_recoveries_performed = 0
 
     # -- helpers -------------------------------------------------------------
 
@@ -177,15 +206,26 @@ class ReferenceNavigationTaskSupervisorSkill(Module):
         if "error" in observation:
             return self._emit({"error": observation["error"],
                                "task_id": tid})
-        return self._emit({
+        image_available = bool(observation.get("image_input_available"))
+        payload = {
             "task_id": tid,
             "observation": observation,
-            "image_input_available": False,
-            "note": ("The image bytes are stored and identified by capture "
-                     "ID/SHA; the Agent provider may not support image "
-                     "input. Structured feedback remains authoritative."),
+            "image_input_available": image_available,
+            "environment_mode": ("REFERENCE_FIRST_PERSON_IMAGE"
+                                 if image_available else
+                                 "REFERENCE_MAP_ASSISTED_STRUCTURED"),
+            "note": ("The real first-person reference RGB is attached as a "
+                     "native tool image." if image_available else
+                     "The image bytes are stored and identified by capture "
+                     "ID/SHA; structured feedback remains authoritative."),
             "supervisor": self._supervisor_snapshot(),
-        })
+        }
+        image_path = str(observation.get("observation_path") or "")
+        if image_available and image_path:
+            return _ReferenceObservationResult(
+                message=json.dumps(payload, sort_keys=True),
+                metadata=payload, image_path=image_path)
+        return self._emit(payload)
 
     @skill
     def start_reference_navigation(self, instruction: str) -> str:
@@ -229,6 +269,8 @@ class ReferenceNavigationTaskSupervisorSkill(Module):
         })
         self._task_id = task_id
         self._single_episode_started = True
+        self._local_recoveries_performed = 0
+        self._pending_local_recovery = None
         return self._emit({
             "status": "STARTED",
             "task_id": task_id,
@@ -526,6 +568,8 @@ class ReferenceNavigationTaskSupervisorSkill(Module):
             "pending_authorization": self._pending_authorization,
             "needs_recovery": self._needs_recovery,
             "recoveries_performed": self._recoveries_performed,
+            "local_recoveries_performed": self._local_recoveries_performed,
+            "pending_local_recovery": self._pending_local_recovery,
             "single_episode_started": self._single_episode_started,
             "collision_precheck_blocked": bool(self._collision_prechecks),
             "collision_precheck_blocks": self._collision_precheck_blocks,
@@ -600,6 +644,139 @@ class ReferenceNavigationTaskSupervisorSkill(Module):
         })
 
     @rpc
+    def authorize_local_recovery(self, task_id: str,
+                                 option_id: str) -> dict[str, Any]:
+        """Authorize one deterministic local recovery option.
+
+        The Supervisor re-reads the reference planner snapshot, requires a
+        real blocked/partial context, binds the option to the current
+        observation/map and creates a one-use authorization.  It never
+        accepts Agent-authored coordinates or action lists.
+        """
+        ok, tid = self._active_task(task_id)
+        if not ok:
+            return {"error": tid}
+        if not self._needs_recovery:
+            return {"error": "recovery_not_required",
+                    "last_feedback": self._supervisor_snapshot().get(
+                        "last_feedback")}
+        if self._local_recoveries_performed >= 2:
+            return {"error": "local_recovery_budget_exhausted"}
+        if self._pending_local_recovery is not None:
+            return {"error": "local_recovery_already_authorized"}
+        state = self._supervisor_snapshot().get("state")
+        if state not in ("RECOVERING", "REPLANNING", "WAITING_FOR_OBSERVATION",
+                          "BLOCKED", "WAITING_FOR_POLICY"):
+            return {"error": "local_recovery_wrong_state", "state": state}
+        options_doc = _as_dict(
+            self._reference().get_local_recovery_options(tid))
+        if "error" in options_doc:
+            return {"error": "local_options_unavailable",
+                    "detail": options_doc}
+        option = next((o for o in options_doc.get("options") or []
+                       if o.get("option_id") == option_id), None)
+        if option is None:
+            return {"error": "unknown_or_stale_local_option",
+                    "option_id": option_id}
+        actions = list(option.get("actions") or [])
+        if not actions or len(actions) > 2:
+            return {"error": "local_recovery_action_limit"}
+        observation_id = options_doc.get("observation_id")
+        map_revision = options_doc.get("map_revision")
+        if state != "WAITING_FOR_POLICY":
+            observation_directive = self._supervisor.handle_event({
+                "event": "OBSERVATION_READY",
+                "task_id": tid,
+                "observation_id": observation_id,
+                "map_revision": map_revision,
+            })
+            if observation_directive.kind != "CALL_ACTIVE_VLN":
+                return {"error": "local_observation_rejected",
+                        "directive": observation_directive.as_dict()}
+        chunk_id = (f"local-{tid}-{option_id}-"
+                    f"{self._local_recoveries_performed + 1}")
+        policy_directive = self._supervisor.handle_event({
+            "event": "POLICY_DECISION",
+            "task_id": tid,
+            "run_id": tid,
+            "action_chunk_id": chunk_id,
+            "observation_id": observation_id,
+            "map_revision": map_revision,
+            "turn_id": self._supervisor_snapshot().get("turn_id"),
+            "actions": actions,
+            "terminal": False,
+            "execution_kind": "AGENT_LOCAL_RECOVERY",
+        })
+        if policy_directive.kind != "EXECUTE_CHUNK":
+            return {"error": "local_policy_rejected",
+                    "directive": policy_directive.as_dict()}
+        authorization = {
+            "authorization_id": uuid.uuid4().hex,
+            "task_id": tid,
+            "option_id": option_id,
+            "observation_id": observation_id,
+            "map_revision": map_revision,
+            "action_chunk_id": chunk_id,
+            "actions": actions,
+            "execution_kind": "AGENT_LOCAL_RECOVERY",
+        }
+        self._pending_local_recovery = {
+            **authorization,
+            "option": option,
+        }
+        return {
+            "status": "LOCAL_RECOVERY_AUTHORIZED",
+            "task_id": tid,
+            "option": option,
+            "authorization": authorization,
+            "policy_directive": policy_directive.as_dict(),
+            "supervisor": self._supervisor_snapshot(),
+        }
+
+    @rpc
+    def report_local_recovery_feedback(self, task_id: str,
+                                       feedback: dict[str, Any]
+                                       ) -> dict[str, Any]:
+        """Consume the one-use local recovery authorization and update state."""
+        ok, tid = self._active_task(task_id)
+        if not ok:
+            return {"error": tid}
+        pending = self._pending_local_recovery
+        if pending is None:
+            return {"error": "no_pending_local_recovery"}
+        if feedback.get("action_chunk_id") not in (
+                None, pending["action_chunk_id"]):
+            return {"error": "local_authorization_mismatch"}
+        self._pending_local_recovery = None
+        self._local_recoveries_performed += 1
+        directive = self._supervisor.handle_event({
+            "event": "EXECUTION_FEEDBACK",
+            "task_id": tid,
+            "feedback": feedback,
+        })
+        action = directive.kind
+        if action in ("WAIT_FOR_OBSERVATION", "TASK_LEVEL_RECOVERY") and \
+                (directive.payload or {}).get("replan"):
+            self._needs_recovery = True
+        elif action in ("WAIT_FOR_OBSERVATION", "VERIFY_GOAL"):
+            self._needs_recovery = False
+        stop = None
+        if action in ("REPORT_FAILURE", "STOP_ACTIVE_VLN"):
+            stop_directive, stop = self._stop_and_ack(
+                tid, str(directive.reason or "LOCAL_RECOVERY_FAILED"))
+            action = stop_directive.get("kind", action)
+        return {
+            "status": "LOCAL_RECOVERY_RECORDED",
+            "task_id": tid,
+            "directive": directive.as_dict(),
+            "action": action,
+            "needs_recovery": self._needs_recovery,
+            "local_recoveries_performed": self._local_recoveries_performed,
+            "stop": stop,
+            "supervisor": self._supervisor_snapshot(),
+        }
+
+    @rpc
     def cancel_reference_navigation(self, reason: str = "EXTERNAL_CANCEL"
                                     ) -> dict[str, Any]:
         """Independent cancellation path, callable without the Agent LLM."""
@@ -621,7 +798,16 @@ class ReferenceNavigationTaskSupervisorSkill(Module):
 
     @rpc
     def get_supervisor_status(self) -> dict[str, Any]:
-        return self._supervisor_snapshot()
+        return {
+            **self._supervisor_snapshot(),
+            "needs_recovery": self._needs_recovery,
+            "recoveries_performed": self._recoveries_performed,
+            "local_recoveries_performed": self._local_recoveries_performed,
+            "pending_local_recovery": self._pending_local_recovery,
+            "single_episode_started": self._single_episode_started,
+            "collision_precheck_blocks": self._collision_precheck_blocks,
+            "physical_collision": "NOT_OBSERVED",
+        }
 
 
 reference_navigation_task_supervisor_skill = (

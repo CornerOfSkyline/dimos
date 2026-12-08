@@ -138,6 +138,7 @@ all_blueprints = {
     "r1pro-teleop": "dimos.robot.galaxea.r1pro.blueprints.basic.r1pro_teleop:r1pro_teleop",
     "real-sense-camera-vis": "dimos.hardware.sensors.camera.realsense.blueprints:real_sense_camera_vis",
     "reference-active-vln-skill": "dimos.navigation.experimental.active_vln.reference_active_vln_skill:reference_active_vln_skill",
+    "reference-local-recovery-skill": "dimos.navigation.experimental.active_vln.reference_local_recovery_skill:reference_local_recovery_skill",
     "reference-navigation-task-supervisor-skill": "dimos.navigation.experimental.active_vln.reference_navigation_task_supervisor_skill:reference_navigation_task_supervisor_skill",
     "reference-runtime": "dimos.navigation.experimental.active_vln.reference_runtime:reference_runtime",
     "relocalize-mid360": "dimos.mapping.relocalization.blueprints:relocalize_mid360",

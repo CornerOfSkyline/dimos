@@ -40,6 +40,9 @@ from dimos.core.coordination.blueprints import autoconnect
 from dimos.navigation.experimental.active_vln.reference_active_vln_skill import (
     ReferenceActiveVlnSkill,
 )
+from dimos.navigation.experimental.active_vln.reference_local_recovery_skill import (
+    ReferenceLocalRecoverySkill,
+)
 from dimos.navigation.experimental.active_vln.reference_navigation_task_supervisor_skill import (
     ReferenceNavigationTaskSupervisorSkill,
 )
@@ -90,11 +93,16 @@ isaac_agent_reference_vln = autoconnect(
         episode_timeout_s=900.0,
         trace_dir=str(_OUT / "vln_trace"),
         emergency_stop_path=str(_OUT / "EMERGENCY_STOP"),
+        vision_input_available=True,
     ),
     ReferenceNavigationTaskSupervisorSkill.blueprint(
         max_turns=12,
         recovery_budget=2,
         task_timeout_s=900.0,
+    ),
+    ReferenceLocalRecoverySkill.blueprint(
+        max_options=12,
+        max_actions_per_recovery=2,
     ),
     AgentLlmBudgetModule.blueprint(
         max_requests=24,
@@ -114,4 +122,4 @@ isaac_agent_reference_vln = autoconnect(
         max_retries=0,
         trace_dir=str(_OUT / "agent_llm_trace"),
     ),
-).global_config(n_workers=8)
+).global_config(n_workers=9)
