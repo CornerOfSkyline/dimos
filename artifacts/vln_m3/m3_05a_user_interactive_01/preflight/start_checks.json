@@ -1,0 +1,115 @@
+{
+ "session_id": "m3-05a-user-interactive-01",
+ "status": "USER_COCKPIT_READY",
+ "user_state": "WAITING_FOR_USER_INPUT",
+ "cockpit_http": "200",
+ "cockpit_connected": "yes (CDP body text: connected; relay viewer subscriptions to agent/color_image/agent_idle)",
+ "initial_first_person_before_episode": false,
+ "initial_first_person_note": "The reference runtime publishes color_image only after create_episode captures. No episode was created; the Video panel shows waiting for data. This is expected and preserves the single-episode budget.",
+ "mcp_tools": [
+  "advance_reference_navigation",
+  "agent_send",
+  "execute_local_recovery_option",
+  "get_local_recovery_options",
+  "get_reference_navigation_status",
+  "list_modules",
+  "observe_reference_navigation",
+  "recover_reference_navigation",
+  "server_status",
+  "start_reference_navigation",
+  "stop_reference_navigation",
+  "verify_reference_goal"
+ ],
+ "mcp_missing": [],
+ "agent_model": "deepseek-V4.1-flash-1017",
+ "task30_models": [
+  "task30_step500"
+ ],
+ "isaac_ready": true,
+ "camera": {
+  "width": 256,
+  "height": 256,
+  "focal_mm": 18.0,
+  "horizontal_aperture_mm": 36.0,
+  "hfov_deg": 90.0,
+  "height_m": 1.25,
+  "local_quat_wxyz": [
+   0.5,
+   0.5,
+   -0.5,
+   -0.5
+  ]
+ },
+ "map_sha256": "13ec92d610b396b38728c5b493cd287f8d91b3efa01053db8dbf484a1d6557a9",
+ "map_meta_hash": "43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0",
+ "map_identity_matches_historical": true,
+ "workers": 8,
+ "worker_modules": [
+  {
+   "name": "AgentLlmBudgetModule",
+   "worker": "4"
+  },
+  {
+   "name": "ReferenceVlnRuntime",
+   "worker": "0"
+  },
+  {
+   "name": "DynamicRelayBridge_3c2d05d1e8",
+   "worker": "7"
+  },
+  {
+   "name": "McpServer",
+   "worker": "5"
+  },
+  {
+   "name": "Agent",
+   "worker": "6"
+  },
+  {
+   "name": "ReferenceActiveVlnSkill",
+   "worker": "1"
+  },
+  {
+   "name": "ReferenceNavigationTaskSupervisorSkill",
+   "worker": "2"
+  },
+  {
+   "name": "ReferenceLocalRecoverySkill",
+   "worker": "3"
+  }
+ ],
+ "pids": {
+  "task30_vllm": 2249323,
+  "isaac_reference": 2254017,
+  "dimos_cockpit": 2258404
+ },
+ "gpu": [
+  "0, 26574 MiB, 49140 MiB, 12 %",
+  "1, 41702 MiB, 49140 MiB, 0 %"
+ ],
+ "agent_llm_budget_initial": {
+  "used": 0,
+  "max": 24
+ },
+ "activevln_budget_initial": {
+  "used": 0,
+  "max": 12
+ },
+ "stop_route": {
+  "mcp_tool": "stop_reference_navigation",
+  "no_task_probe": "no_active_task",
+  "emergency_file": "/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_05a_user_interactive_01/live_run/EMERGENCY_STOP",
+  "environment": "tools/stop_user_cockpit.sh"
+ },
+ "protected_services": {
+  "8003_pid": 2474857,
+  "7780_pid": 292374,
+  "existing_isaac_pid": 3360794
+ },
+ "declarations": {
+  "real_robot": "NOT_PERFORMED",
+  "native_physics": "NOT_USED",
+  "auto_navigation": "NOT_PERFORMED",
+  "merge": "NOT_AUTHORIZED"
+ }
+}

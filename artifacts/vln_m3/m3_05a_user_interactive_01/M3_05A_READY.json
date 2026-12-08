@@ -1,0 +1,37 @@
+{
+ "task": "M3-05A-COCKPIT-USER-INTERACTIVE",
+ "status": "USER_COCKPIT_READY",
+ "user_state": "WAITING_FOR_USER_INPUT",
+ "session_id": "m3-05a-user-interactive-01",
+ "code_sha": "eafd16aee3b09cfbf85de1bdb5ca333f1c10a288",
+ "cockpit_url": "http://127.0.0.1:7781/",
+ "ssh_tunnel": "ssh -N -L 7781:127.0.0.1:7781 zjf@172.23.53.132",
+ "mcp_url": "http://127.0.0.1:9991/mcp",
+ "budget_proxy": "http://127.0.0.1:18080/v1",
+ "initial_image_available_before_episode": false,
+ "verified_instruction": "Walk forward through the doorway. Proceed straight ahead, passing a bathroom entrance on your right and a dining table with chairs on your right. Turn slightly left into the living room, and stop in front of the L-shaped couch with the television on the wall in front of you.",
+ "pids": {
+  "task30_vllm": 2249323,
+  "isaac_reference": 2254017,
+  "dimos_cockpit": 2258404
+ },
+ "budget": {
+  "episodes": 1,
+  "agent_llm": 24,
+  "activevln": 12,
+  "primitives": 45,
+  "recoveries": 2,
+  "episode_timeout_s": 900
+ },
+ "stop": {
+  "chat": "\u505c\u6b62",
+  "no_llm": "python artifacts/vln_m3/m3_05a_user_interactive_01/tools/stop_agent_task.py",
+  "emergency": "bash artifacts/vln_m3/m3_05a_user_interactive_01/tools/emergency_stop.sh",
+  "environment": "bash artifacts/vln_m3/m3_05a_user_interactive_01/tools/stop_user_cockpit.sh"
+ },
+ "protected_services": {
+  "8003_pid": 2474857,
+  "7780_pid": 292374,
+  "existing_isaac_pid": 3360794
+ }
+}
