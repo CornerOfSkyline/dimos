@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.499554565991275,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:22 GMT",
+    "content-type": "application/json",
+    "content-length": "838",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-009538bf-9dfa-965e-99b3-dc24735cc31b",
+    "created": 1796726601,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Local recovery LR-07 completed (1 primitive, AGENT_LOCAL_RECOVERY) \u2014 now clear of the doorway. Handing control back to ActiveVLN.",
+          "reasoning_content": "Recovery completed, now 50cm forward at x=1.163. Now return control to ActiveVLN.",
+          "tool_calls": [
+            {
+              "id": "call_2d412922453645d4a0f87e5d",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 120,
+      "prompt_tokens": 46340,
+      "total_tokens": 46460,
+      "completion_tokens_details": {
+        "reasoning_tokens": 25
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 36864
+      }
+    }
+  }
+}

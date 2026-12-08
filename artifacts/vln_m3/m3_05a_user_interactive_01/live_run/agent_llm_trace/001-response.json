@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.428832049947232,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:06 GMT",
+    "content-type": "application/json",
+    "content-length": "716",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-c4bf8df5-e738-94c5-96b3-2611d102c1b6",
+    "created": 1796726584,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Episode admitted. Running the first cycle.",
+          "reasoning_content": "Episode started. Image input available. Now advance.",
+          "tool_calls": [
+            {
+              "id": "call_98f9123d9909404e8a3c3439",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 78,
+      "prompt_tokens": 4264,
+      "total_tokens": 4342,
+      "completion_tokens_details": {
+        "reasoning_tokens": 10
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 2048
+      }
+    }
+  }
+}

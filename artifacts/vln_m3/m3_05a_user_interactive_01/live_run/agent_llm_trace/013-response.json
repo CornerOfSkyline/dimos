@@ -1,0 +1,36 @@
+{
+  "status": 200,
+  "latency_s": 5.400899696047418,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:50 GMT",
+    "content-type": "application/json",
+    "content-length": "3203",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-128801a6-2788-96c6-ac4f-ff10ff1d538f",
+    "created": 1796726625,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Episode closed successfully. Final report:\n\n## Outcome\n\nThe instruction was followed: forward through the doorway, straight past the bathroom/dining area on the right, slight left into the living room, and stop. Final reference pose (\u22121.483, 0.426, yaw \u221294.5\u00b0), total traversed path 4.48 m over 8 policy turns.\n\n**Run summary (task `m3-04e2-live02-9c652a8b2f`, mode FLASH_REFERENCE):**\n- 1 episode created (never restarted; stop/restart was not treated as a budget reset)\n- 8 ActiveVLN requests used of 12; 21 executed primitives of 45; 1 of 2 recoveries; well inside the 900 s deadline\n- 1 collision **precheck** block at turn 2 (a 15\u00b0 left in-place turn returned `occupied_footprint`); that blocked action was never retried\n- Recovery path: map-checked options \u2192 `LR-07` (forward 50 cm) executed as AGENT_LOCAL_RECOVERY, then control returned to ActiveVLN, which resumed normally\n\n## Status fields, kept distinct\n\n| Field | Value |\n|---|---|\n| agent_task_success | **true** |\n| vln_navigation_success | **true** |\n| reference_goal_reached | **true** (independent verifier `reference_goal_geometry_v1`, verified=true, NE 0.912 m \u2264 3.0 m radius) |\n| model_stop_emitted | **true** (policy STOP at turn 8) |\n| reference_execution_success | **true** \u2014 all executed chunks/prefixes COMPLETED on measured pose |\n| physical_motion_success | **false** (always false in the reference domain) |\n| collision_free | **false** \u2014 one `occupied_footprint` collision-precheck block; physical_collision = NOT_OBSERVED |\n| recovery_success | **true** \u2014 the single LR-07 recovery completed; it is not full navigation success and did not substitute for the verifier |\n\nTwo caveats I want to state plainly rather than let the \"success\" label gloss over:\n\n1. **`collision_free=false` is a real negative in the record**, even though no physical collision was observed. The single block means the track was not collision-free; it was recovered. I am not reclassifying a precheck block as harmless just because the episode ended well.\n2. **The goal evidence is coarse.** The verifier's success radius is 3.0 m and the final nearest-error was 0.912 m. That is geometric arrival at the reference goal, not a confirmation that the stop landed precisely in front of the L-shaped couch with the TV on the wall \u2014 the verifier cannot resolve object-level placement at that tolerance. Likewise, the \"slight left\" and the right-hand bathroom/dining-table pass were executed on the policy's own visual reasoning; I did not independently confirm those landmarks.\n\nFinally, per the domain rules: this was a simulation/reference run. No physical robot moved, `physical_success` is false, and measured rest is NOT_APPLICABLE \u2014 the stop was a reference chunk stop recorded, not measured physical rest."
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 696,
+      "prompt_tokens": 155170,
+      "total_tokens": 155866,
+      "completion_tokens_details": {},
+      "prompt_tokens_details": {
+        "cached_tokens": 140288
+      }
+    }
+  }
+}

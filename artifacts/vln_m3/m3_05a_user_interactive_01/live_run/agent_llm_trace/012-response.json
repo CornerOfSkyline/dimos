@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.7366501450305805,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:45 GMT",
+    "content-type": "application/json",
+    "content-length": "778",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-8950da10-b94f-92dd-8817-b512e16e0c7a",
+    "created": 1796726623,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Independent verifier confirmed the goal. Closing the episode.",
+          "reasoning_content": "Independent verifier verified=true, goal_verified. Now stop.",
+          "tool_calls": [
+            {
+              "id": "call_7d0bcfae7fc24390a90157a5",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "stop_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\", \"reason\": \"GOAL_VERIFIED\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 103,
+      "prompt_tokens": 140404,
+      "total_tokens": 140507,
+      "completion_tokens_details": {
+        "reasoning_tokens": 13
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 135424
+      }
+    }
+  }
+}

@@ -29,6 +29,7 @@ ROBOT_ID=zjf-4090
 LAN_IP=172.23.53.132
 RELAY_URL="https://$LAN_IP:7780"
 HIST_MAP_HASH=43509710c0c793b48a8c32bc23479cf7e9b93cf3c3e5e032f5b4ea4d4a96bac0
+TURBOJPEG_LIB=/home/zjf/workspace/dimos_ws/libs
 
 mkdir -p "$LIVE/logs" "$ISAAC_OUT"
 if [ -f "$LIVE/agent_llm_budget.json" ]; then
@@ -125,8 +126,16 @@ curl -skf --max-time 2 https://127.0.0.1:7780/api/info >/dev/null || {
 curl -skf --max-time 2 "https://$LAN_IP:7780/api/info" >/dev/null || {
   echo "TLS relay is not reachable on $LAN_IP:7780" >&2; exit 1; }
 
-# D. DimOS cockpit; external relay, 8 workers.
+# D. DimOS cockpit; external relay, 8 workers.  LD_LIBRARY_PATH lets the
+# relay bridge's JPEG encoder find the local libturbojpeg (otherwise the
+# cockpit silently shows no images even though captures exist).
+PYTHONPATH="$ROOT/dimos" LD_LIBRARY_PATH="$TURBOJPEG_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  "$PY" -c 'from dimos.utils.turbojpeg import get_turbojpeg; get_turbojpeg()' || {
+  echo "TurboJPEG is unavailable; the cockpit image encoder would fail." >&2
+  exit 1
+}
 setsid nohup env PYTHONPATH="$ROOT/dimos" \
+  LD_LIBRARY_PATH="$TURBOJPEG_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
   M3_04E2_LIVE02_OUT="$LIVE" \
   M3_04E2_REFERENCE_SOCKET="$SOCKET" \
   M3_04E2_RUN_ID="$SESSION_ID" \

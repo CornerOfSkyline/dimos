@@ -50,6 +50,14 @@ Once you send a valid navigation instruction, the Agent creates the episode and
 the first-person image appears. The Agent can also use
 `observe_reference_navigation` to inspect the real image later.
 
+If the Chat is connected but the Video panel stays at **waiting for data** while
+captures exist, check the DimOS log for `encoding color_image failed`. The
+known cause is a missing `libturbojpeg` for the relay bridge. This environment
+was fixed by installing
+`/usr/lib/x86_64-linux-gnu/libturbojpeg.so.0`; the start script also exports
+`LD_LIBRARY_PATH=/home/zjf/workspace/dimos_ws/libs`. The final real capture is
+shown in `live_run/cockpit_image_fixed.png`.
+
 ## 3. Scene and instruction
 
 - Scene: `kujiale_0047`

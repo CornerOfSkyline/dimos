@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.3017517869593576,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:43 GMT",
+    "content-type": "application/json",
+    "content-length": "786",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-eb578ed0-d650-9b42-a564-e0e3aff797e0",
+    "created": 1796726622,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "The policy emitted STOP (turn 8). A model stop is not success \u2014 running the independent geometric verifier.",
+          "reasoning_content": "The policy emitted STOP. Now call verify_reference_goal.",
+          "tool_calls": [
+            {
+              "id": "call_838d50df5e6a4974b0ab39bf",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "verify_reference_goal",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 95,
+      "prompt_tokens": 135517,
+      "total_tokens": 135612,
+      "completion_tokens_details": {
+        "reasoning_tokens": 13
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 123904
+      }
+    }
+  }
+}

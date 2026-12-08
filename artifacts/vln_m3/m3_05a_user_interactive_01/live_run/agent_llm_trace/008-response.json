@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 2.0323371089762077,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:34 GMT",
+    "content-type": "application/json",
+    "content-length": "828",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-04914d24-7a74-9fb4-b631-757ef9931640",
+    "created": 1796726612,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 5 completed \u2014 heading rotated further left (\u2212124.5\u00b0) into the living room. Continuing.",
+          "reasoning_content": "Chunk 5 completed: two more left turns, heading now -124.5\u00b0 (i.e., turned left ~45\u00b0 total). Continuing.",
+          "tool_calls": [
+            {
+              "id": "call_71096ac6e2ae43798eea60a0",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 113,
+      "prompt_tokens": 91854,
+      "total_tokens": 91967,
+      "completion_tokens_details": {
+        "reasoning_tokens": 31
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 76160
+      }
+    }
+  }
+}

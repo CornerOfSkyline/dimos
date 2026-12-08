@@ -1,7 +1,7 @@
 {
  "session_id": "m3-05a-user-interactive-01",
- "status": "USER_COCKPIT_READY",
- "user_state": "WAITING_FOR_USER_INPUT",
+ "status": "USER_EPISODE_COMPLETED",
+ "user_state": "EPISODE_SUCCEEDED_IMAGE_ENCODER_FIXED",
  "started_at": "2026-12-08T10:37:06Z",
  "zenoh_domain": "m3-05a-user-interactive-01",
  "cockpit_url": "https://172.23.53.132:7780/",
@@ -31,5 +31,23 @@
   "real_robot": "NOT_PERFORMED",
   "native_physics": "NOT_USED",
   "merge": "NOT_AUTHORIZED"
+ },
+ "episode_state": "SUCCEEDED",
+ "episode_metrics": {
+  "NE_m": 0.9118809854878571,
+  "goal_region_reached": true,
+  "model_stop_emitted": true,
+  "independent_verifier_verified": true,
+  "reference_navigation_success": true,
+  "activevln_requests": 8,
+  "primitive_actions": 21,
+  "local_recoveries": 1,
+  "agent_llm_requests": 14
+ },
+ "image_encoder_fix": {
+  "cause": "libturbojpeg not found in the DimOS relay-bridge worker",
+  "fix": "installed /usr/lib/x86_64-linux-gnu/libturbojpeg.so.0 and added LD_LIBRARY_PATH to the start script",
+  "last_capture_replayed": "isaac_service/captures/cap_0023.png",
+  "evidence": "live_run/cockpit_image_fixed.png"
  }
 }

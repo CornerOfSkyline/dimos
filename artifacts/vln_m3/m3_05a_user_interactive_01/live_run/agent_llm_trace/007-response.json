@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.7275142259895802,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:30 GMT",
+    "content-type": "application/json",
+    "content-length": "962",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-2bca2a6f-f84f-9261-b2ba-d615a1ce7ba3",
+    "created": 1796726609,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 4 completed (now x\u2248-0.80, heading rotated left to \u2212154.5\u00b0 \u2014 matching the \"slight left into the living room\"). Continuing.",
+          "reasoning_content": "Progress: passed the dining area (x from 2.9 \u2192 -0.8), yaw turned slightly left to -154.5\u00b0. Instruction says turn slightly left into living room, stop in front of L-shaped couch with TV. Continuing.",
+          "tool_calls": [
+            {
+              "id": "call_dd9fefc522ab41e88af9426f",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 148,
+      "prompt_tokens": 76162,
+      "total_tokens": 76310,
+      "completion_tokens_details": {
+        "reasoning_tokens": 51
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 60544
+      }
+    }
+  }
+}

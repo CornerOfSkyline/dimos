@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.9017167160054669,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:12 GMT",
+    "content-type": "application/json",
+    "content-length": "1140",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-4301d97e-980c-9050-8c40-a2be991cfcc9",
+    "created": 1796726590,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Execution was BLOCKED (left turn hit an `occupied_footprint` collision precheck). I will not retry that action; pulling the map-checked local options.",
+          "reasoning_content": "Blocked: left rotation blocked by occupied_footprint precheck. Per protocol, first call get_local_recovery_options. The next_tool says recover_reference_navigation, but my instructions say: on BLOCKED/PARTIAL, first call get_local_recovery_options, choose one option, execute. Only if no safe local options may I use recover_reference_navigation. Let me get options.",
+          "tool_calls": [
+            {
+              "id": "call_5bc323e7a50d49fcb04649d8",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "get_local_recovery_options",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 178,
+      "prompt_tokens": 28799,
+      "total_tokens": 28977,
+      "completion_tokens_details": {
+        "reasoning_tokens": 83
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 16384
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 1.6343049389543012,
+  "headers": {
+    "server": "DimosBudgetProxy/1.0 Python/3.12.10",
+    "date": "Tue, 08 Dec 2026 10:43:37 GMT",
+    "content-type": "application/json",
+    "content-length": "926",
+    "connection": "close"
+  },
+  "body": {
+    "id": "chatcmpl-f7e5c1c6-279d-9523-9202-ca1475f927db",
+    "created": 1796726616,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Chunk 6 completed \u2014 now at (\u22121.38, 0.91) facing further left, deeper into the living room. Continuing.",
+          "reasoning_content": "Progress. Now at x=-1.38, y=0.911, yaw -109.5\u00b0. Continuing.\n\nNote: \"collision_free\": false \u2014 because one collision precheck block occurred. physical_collision NOT_OBSERVED.\n\nContinue.",
+          "tool_calls": [
+            {
+              "id": "call_24b5ed8bf26c41979c6b0bb1",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "advance_reference_navigation",
+                "arguments": "{\"task_id\": \"m3-04e2-live02-9c652a8b2f\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 144,
+      "prompt_tokens": 107866,
+      "total_tokens": 108010,
+      "completion_tokens_details": {
+        "reasoning_tokens": 54
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 91776
+      }
+    }
+  }
+}
