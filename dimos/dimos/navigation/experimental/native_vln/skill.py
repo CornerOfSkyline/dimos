@@ -178,12 +178,24 @@ class NativeVlnSkill(ActiveVlnSkill):
                 "note": "wait for the VLN task to terminate before recovery.",
             }
         if self._running.is_set():
-            return {
-                "error": "recovery_not_ready",
-                "state": snapshot.state,
-                "run_id": run_id,
-                "note": "the background task has not fully released CAP_MOVEMENT.",
-            }
+            # The BLOCKED tool update can reach the Agent just before the
+            # background finally block closes its tool stream and clears this
+            # event. Give that bounded teardown a short grace period so the
+            # Agent does not need a speculative retry.
+            deadline = time.monotonic() + 2.0
+            while (
+                self._running.is_set()
+                and self._runtime.current_state() not in ("RUNNING", "STOPPING")
+                and time.monotonic() < deadline
+            ):
+                time.sleep(0.01)
+            if self._running.is_set():
+                return {
+                    "error": "recovery_not_ready",
+                    "state": snapshot.state,
+                    "run_id": run_id,
+                    "note": "the background task has not fully released CAP_MOVEMENT.",
+                }
         latest = self._runtime.snapshot()
         if latest is not None and latest.run_id != run_id:
             return {
