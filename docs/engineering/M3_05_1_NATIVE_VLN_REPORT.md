@@ -1,10 +1,11 @@
 # M3-05.1 — Canonical Agentic VLN Integration
 
-- Task: `M3-05.1`
+- Task: `M3-05.1` + `M3-05.2` recovery hardening
 - Branch: `task/m3-05-native-vln-integration` (continuing PR #34)
 - Phase base: `7d5c4101b7895a46ba9d3b2c31cb06b22c0ca1ed`
-- Implementation/test SHA: `ca36ca8b88b0e14cd4eb8069a6b57943f3ed2eb8`
-- Result: **REVIEW_READY (offline)**
+- M3-05.1 baseline implementation/test SHA: `ca36ca8b88b0e14cd4eb8069a6b57943f3ed2eb8`
+- M3-05.2 implementation: current PR #34 head (see GitHub for exact SHA)
+- Result: **M3-05.1 offline baseline PASS; M3-05.2 implementation added, final CI pending**
 - Merge: **NOT_AUTHORIZED**
 - No new ActiveVLN model calls, GPU physics runs, real robot, training, PPO,
   RLinf or V2.
@@ -130,20 +131,48 @@ Covered acceptance:
 | Cockpit real browser receives frames | PASS (CDP test) |
 | API key absent from runbook command line and logs | PASS (provider/doc test) |
 
-## 6. Remaining issues
+## 6. M3-05.2 — recovery authorization and plan identity
+
+The follow-up hardening closes the two recovery-state gaps identified in
+independent review:
+
+- `get_vln_recovery_options` now requires an explicit `run_id` and authorizes
+  planning only for the latest run whose terminal snapshot is
+  `FAILED` / `BLOCKED`. It rejects unknown, active, cancelled, completed and
+  superseded runs, and waits for the background worker to release its
+  movement hold before returning options.
+- Every plan has a unique `plan_id` and is bound to `run_id`, map SHA256,
+  observation identity and start pose. The reference world returns the same
+  plan for repeated reads while the pose remains unchanged.
+- Plans expire after 60 seconds. A pose change beyond 5 mm or 0.5° invalidates
+  the old plan; an old `option_id` is never reinterpreted against a newly
+  generated plan.
+- Execution requires the exact `plan_id`, `option_id` and `run_id`. The world
+  rechecks the map revision and pose, re-sweeps each primitive immediately
+  before execution, and consumes the run's recovery allowance before motion
+  starts. A second execution for the same run is refused.
+- The Agent prompt now requires status verification, exact identifier reuse,
+  a single recovery execution, and a new observation before deciding whether
+  to resume navigation.
+- Added CPU-only coverage for active/cancelled/completed/superseded run
+  rejection, plan reuse, wrong-run rejection, stale-pose rejection,
+  one-time consumption, and a MockModel-backed Agent tool dialogue:
+  Observe → VLN → status → recovery options → execute → Observe → VLN.
+
+The MockModel dialogue uses the real `NativeVlnSkill` methods and offline
+`FakeWorld` fixture through a LangChain Agent tool loop. It does not exercise
+live MCP transport or any physical robot path; the existing MCP and
+capability tests remain the transport/authority coverage.
+## 7. Remaining issues
 
 1. `planner_pd` has no reference collision map, so map-checked recovery
    options are intentionally unavailable there; a future costmap-backed
    planner adapter is needed for native real-robot recovery.
 2. Physical primitive/trajectory execution remains outside this blueprint.
-3. The Agent-level MockModel loop that calls Observe → VLN → recovery as one
-   conversation is not added; the live M3-05 Agent run plus the MCP/skill
-   tests cover the surfaces, but a fully offline Agent conversation fixture
-   is still desirable.
-4. CI has not yet run on the new head; the branch must be pushed and the PR
-   updated.
+3. Final CI on the M3-05.2 head must pass before the PR is considered
+   review-ready. No merge is authorized by this report.
 
-## 7. Evidence
+## 8. Evidence
 
 - `artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_1_final.log`
 - `artifacts/vln_m3/m3_05_1/evidence/cockpit_browser.png` (real Chromium
