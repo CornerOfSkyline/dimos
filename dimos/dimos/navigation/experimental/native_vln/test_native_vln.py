@@ -356,6 +356,41 @@ def test_canonical_native_blueprint_reuses_agentic_stack() -> None:
     ref_atoms = {atom.name: atom for atom in native_vln_reference.blueprints}
     assert "referenceworld" in ref_atoms
 
+    # The standalone module blueprint is registered and defaults to the
+    # planner path (ReferenceWorld is not required for a standalone run).
+    from dimos.robot.all_blueprints import all_blueprints
+
+    assert "native-vln-skill" in all_blueprints
+    assert "unitree-go2-agentic-native" in all_blueprints
+
+
+def test_recovery_options_refuse_to_share_motion_with_active_vln() -> None:
+    world = FakeWorld()
+    world.block = True
+    skill = _skill(world, ["move forward 25cm", "stop"])
+    try:
+        assert "Started navigate_with_vln" in skill.navigate_with_vln("walk")
+        assert world.entered.wait(timeout=2.0)
+        result = json.loads(skill.get_vln_recovery_options())
+        assert result["error"] == "vln_task_active"
+        assert "stop_vln" in result["note"]
+    finally:
+        skill.stop_vln()
+        world.release.set()
+        skill.stop()
+
+
+def test_planner_backend_reports_recovery_unsupported() -> None:
+    skill = NativeVlnSkill(
+        base_url="http://127.0.0.1:1/v1", model="fake",
+        motion_backend="planner_pd", max_turns=2)
+    try:
+        result = json.loads(skill.get_vln_recovery_options())
+        assert result["supported"] is False
+        assert result["reason"] == "recovery_requires_reference_collision_map"
+    finally:
+        skill.stop()
+
 
 def test_planner_pd_backend_does_not_require_reference_world(
     monkeypatch: pytest.MonkeyPatch,

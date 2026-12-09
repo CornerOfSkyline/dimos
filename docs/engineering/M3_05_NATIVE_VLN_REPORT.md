@@ -36,7 +36,7 @@ Evidence root: `artifacts/vln_m3/m3_05_native_vln/live_run_01/`.
 | Item | Result | Evidence |
 |---|---|---|
 | E1 startup + observation | **PASS (image via MCP)** | attempt_05: Agent called `observe`, received an actual image artifact and described the corridor, wardrobe, doorway and far room. No VLN task existed. |
-| E1 cockpit image panel | **PARTIAL / NOT_VERIFIED** | Cockpit connected at `http://127.0.0.1:7782/` (relay bridge up, viewer subscribed to `color_image`), but the headless screenshot stayed at “waiting for data”. `observe` and the ISAAC capture directory show the stream is live; the panel delivery path needs follow-up. |
+| E1 cockpit image panel | **PASS (M3-05.1 recheck)** | The live screenshot in M3-05 was taken before the first encoded frame. In M3-05.1 a real Chromium CDP run with the CPU ReferenceWorld fixture decoded a 64×64 canvas at 4.5–5.0 fps; `color_image` now also replays its last frame on viewer attach. See `M3_05_1_NATIVE_VLN_REPORT.md`. |
 | E2 first VLN task | **PASS (task lifecycle)** | `c644d863…`: 3/3 turns, x 2.904→0.1798, y≈1.969, termination `TURN_BUDGET_EXHAUSTED`; last action `BLOCKED (occupied_footprint)`. No physical motion. |
 | E3 observation after task | **PASS** | Same process/world; Agent observed after task and described the doorway/table view; no restart or pose reset. |
 | E4 second task + user cancel | **PASS** | `d46bbc2f…`: 2/3 turns, `CANCELLED` / `USER_CANCELLED`. MCP logged “Stop tool preempting capability holder … tool=stop_vln”; capability `movement` released. Last completed action moved 0.50 m; `measured_rest=false`, reference stop only. |
