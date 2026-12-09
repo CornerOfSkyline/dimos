@@ -386,7 +386,7 @@ def test_world_recovery_options_are_bounded_and_map_checked(
         assert (
             executed["final_pose"]["x"], executed["final_pose"]["y"]
         ) != (start["x"], start["y"]) or abs(
-            executed["final_pose"]["yaw_deg"] - math.degrees(start["yaw"])
+            executed["final_pose"]["yaw_deg"] - start["yaw"]
         ) > 1e-3
 
         repeated_execution = world.execute_recovery_option(
