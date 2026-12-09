@@ -33,10 +33,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 import socket
 import threading
 import time
+import uuid
 from typing import Any, Protocol
 
 import numpy as np
@@ -56,8 +58,10 @@ from dimos.navigation.experimental.native_vln.motion import (
     GridCollisionMap,
     Pose2D,
     compile_action,
+    wrap_rad,
 )
 from dimos.navigation.experimental.native_vln.recovery import (
+    LocalRecoveryPlan,
     LocalRecoveryPlanner,
 )
 from dimos.spec.utils import Spec
@@ -74,9 +78,9 @@ class ReferenceWorldSpec(Spec, Protocol):
     def execute_action(self, action_id: int, magnitude: float, unit: str,
                        run_id: str = "", turn_id: int = 0,
                        action_index: int = 0) -> dict[str, Any]: ...
-    def get_recovery_options(self, run_id: str = "") -> dict[str, Any]: ...
-    def execute_recovery_option(self, option_id: str,
-                                run_id: str = "") -> dict[str, Any]: ...
+    def get_recovery_options(self, run_id: str) -> dict[str, Any]: ...
+    def execute_recovery_option(self, plan_id: str, option_id: str,
+                                run_id: str) -> dict[str, Any]: ...
     def stop_reference(self) -> dict[str, Any]: ...
     def get_world_status(self) -> dict[str, Any]: ...
 
@@ -123,6 +127,9 @@ class ReferenceWorld(Module):
         self._collision_map: GridCollisionMap | None = None
         self._map_identity: dict[str, Any] = {}
         self._recovery_planner = LocalRecoveryPlanner(max_actions=2)
+        self._recovery_plans: dict[str, tuple[LocalRecoveryPlan, float]] = {}
+        self._recovery_plan_by_run: dict[str, str] = {}
+        self._recovery_consumed_runs: dict[str, float] = {}
 
     # -- lifecycle -----------------------------------------------------------
 
@@ -349,15 +356,57 @@ class ReferenceWorld(Module):
         self._publish_state(capture)
         return capture
 
-    @rpc
-    def get_recovery_options(self, run_id: str = "") -> dict[str, Any]:
-        """Deterministic body-frame options on the static reference map.
+    def _drop_recovery_plan(self, plan_id: str) -> None:
+        entry = self._recovery_plans.pop(plan_id, None)
+        if entry is not None:
+            run_id = entry[0].run_id
+            if self._recovery_plan_by_run.get(run_id) == plan_id:
+                self._recovery_plan_by_run.pop(run_id, None)
 
-        The planner never sees the instruction, goal, expert path or past
-        actions. It only enumerates bounded primitive sequences and sweeps
-        the same footprint used by ``execute_action``.
-        """
+    def _prune_recovery_plans(self) -> None:
+        now = time.monotonic()
+        for plan_id, (_, created_at) in list(self._recovery_plans.items()):
+            if now - created_at > 60.0:
+                self._drop_recovery_plan(plan_id)
+        for run_id, consumed_at in list(self._recovery_consumed_runs.items()):
+            if now - consumed_at > 3600.0:
+                self._recovery_consumed_runs.pop(run_id, None)
+        while len(self._recovery_plans) > 32:
+            oldest = min(
+                self._recovery_plans,
+                key=lambda key: self._recovery_plans[key][1])
+            self._drop_recovery_plan(oldest)
+
+    def _recovery_plan_pose_matches(self, plan: LocalRecoveryPlan) -> bool:
+        planned = plan.pose
+        dx = self._pose.x - float(planned["x"])
+        dy = self._pose.y - float(planned["y"])
+        planned_yaw = math.radians(float(planned["yaw_deg"]))
+        dyaw = abs(wrap_rad(self._pose.yaw - planned_yaw))
+        return (
+            math.hypot(dx, dy) <= 0.005
+            and dyaw <= math.radians(0.5)
+        )
+
+    @rpc
+    def get_recovery_options(self, run_id: str) -> dict[str, Any]:
+        """Return one short-lived, pose-bound plan for a blocked VLN run."""
         with self._lock:
+            if not run_id:
+                return {
+                    "supported": False,
+                    "reason": "run_id_required",
+                    "options": [],
+                    "physical_success": False,
+                }
+            if self._stopped:
+                return {
+                    "supported": False,
+                    "reason": "reference_world_stopped",
+                    "options": [],
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
             if self._collision_map is None:
                 return {
                     "supported": False,
@@ -366,18 +415,53 @@ class ReferenceWorld(Module):
                     "run_id": run_id,
                     "physical_success": False,
                 }
+            self._prune_recovery_plans()
+            if run_id in self._recovery_consumed_runs:
+                return {
+                    "supported": False,
+                    "reason": "recovery_already_consumed",
+                    "options": [],
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+
+            existing_id = self._recovery_plan_by_run.get(run_id)
+            existing = self._recovery_plans.get(existing_id or "")
+            if existing is not None:
+                existing_plan = existing[0]
+                if (
+                    existing_plan.map_revision
+                    == self._map_identity.get("map_npz_sha256", "")
+                    and self._recovery_plan_pose_matches(existing_plan)
+                ):
+                    return {
+                        "supported": True,
+                        **existing_plan.as_dict(),
+                        "pose": self._pose.as_dict(degrees=False),
+                        "instruction_used": False,
+                        "goal_used": False,
+                        "physical_success": False,
+                    }
+                self._drop_recovery_plan(existing_id or "")
+
             capture = self._last_capture or self._capture_once()
             observation_id = str(capture.get("capture_id") or "")
             map_revision = str(
                 self._map_identity.get("map_npz_sha256") or "")
             plan = self._recovery_planner.plan(
-                self._collision_map, self._pose,
+                self._collision_map,
+                self._pose,
+                plan_id=uuid.uuid4().hex,
+                run_id=run_id,
                 observation_id=observation_id,
-                map_revision=map_revision)
+                map_revision=map_revision,
+            )
+            self._recovery_plans[plan.plan_id] = (plan, time.monotonic())
+            self._recovery_plan_by_run[run_id] = plan.plan_id
+            self._prune_recovery_plans()
             return {
                 "supported": True,
                 **plan.as_dict(),
-                "run_id": run_id,
                 "pose": self._pose.as_dict(degrees=False),
                 "instruction_used": False,
                 "goal_used": False,
@@ -385,38 +469,107 @@ class ReferenceWorld(Module):
             }
 
     @rpc
-    def execute_recovery_option(self, option_id: str,
-                                run_id: str = "") -> dict[str, Any]:
-        """Execute exactly one currently-valid recovery option.
+    def execute_recovery_option(
+        self, plan_id: str, option_id: str, run_id: str
+    ) -> dict[str, Any]:
+        """Execute only the exact, unexpired plan issued for this blocked run.
 
-        The option is regenerated at the current pose and re-swept before any
-        motion. An unknown/stale id is rejected; no arbitrary action list,
-        coordinate, speed or heading is accepted.
+        A plan is bound to its run, map revision and start pose. It is consumed
+        before motion begins; a retry requires a new VLN run. Each primitive is
+        still swept by execute_action immediately before its pose is applied.
         """
         with self._lock:
-            options = self.get_recovery_options(run_id=run_id)
-            if not options.get("supported"):
-                return {**options, "status": "UNSUPPORTED"}
+            if not plan_id or not option_id or not run_id:
+                return {
+                    "supported": False,
+                    "status": "INVALID_REQUEST",
+                    "reason": "plan_id_option_id_and_run_id_required",
+                    "physical_success": False,
+                }
+            self._prune_recovery_plans()
+            if self._stopped:
+                return {
+                    "supported": False,
+                    "status": "REFERENCE_WORLD_STOPPED",
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+            if run_id in self._recovery_consumed_runs:
+                return {
+                    "supported": True,
+                    "status": "RECOVERY_ALREADY_CONSUMED",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+            entry = self._recovery_plans.get(plan_id)
+            if entry is None:
+                return {
+                    "supported": True,
+                    "status": "STALE_OR_UNKNOWN_PLAN",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+            plan = entry[0]
+            if plan.run_id != run_id:
+                return {
+                    "supported": True,
+                    "status": "RUN_ID_MISMATCH",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+            current_map_revision = str(
+                self._map_identity.get("map_npz_sha256") or "")
+            if plan.map_revision != current_map_revision:
+                self._drop_recovery_plan(plan_id)
+                return {
+                    "supported": True,
+                    "status": "MAP_REVISION_CHANGED",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+            if not self._recovery_plan_pose_matches(plan):
+                self._drop_recovery_plan(plan_id)
+                return {
+                    "supported": True,
+                    "status": "STALE_POSE",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
+                    "current_pose": self._pose.as_dict(degrees=False),
+                    "planned_pose": plan.pose,
+                    "physical_success": False,
+                }
             chosen = next(
-                (option for option in options.get("options") or []
-                 if option.get("option_id") == option_id), None)
+                (option for option in plan.options
+                 if option.option_id == option_id),
+                None,
+            )
             if chosen is None:
                 return {
                     "supported": True,
                     "status": "STALE_OR_UNKNOWN_OPTION",
+                    "plan_id": plan_id,
                     "option_id": option_id,
-                    "options": options.get("options") or [],
                     "run_id": run_id,
-                    "execution_kind": "AGENT_LOCAL_RECOVERY",
                     "physical_success": False,
                 }
+
+            self._drop_recovery_plan(plan_id)
+            self._recovery_consumed_runs[run_id] = time.monotonic()
             executed: list[dict[str, Any]] = []
             blocked: dict[str, Any] | None = None
-            for index, action in enumerate(chosen.get("actions") or []):
+            for index, action in enumerate(chosen.actions):
                 result = self.execute_action(
-                    int(action["action_id"]), float(action["magnitude"]),
-                    str(action["unit"]), run_id=run_id, turn_id=0,
-                    action_index=index)
+                    int(action["action_id"]),
+                    float(action["magnitude"]),
+                    str(action["unit"]),
+                    run_id=run_id,
+                    turn_id=0,
+                    action_index=index,
+                )
                 executed.append(result)
                 if result.get("status") != "COMPLETED":
                     blocked = result
@@ -431,12 +584,13 @@ class ReferenceWorld(Module):
             return {
                 "supported": True,
                 "status": status,
+                "plan_id": plan_id,
                 "option_id": option_id,
                 "run_id": run_id,
-                "option": chosen,
+                "option": chosen.as_dict(),
                 "executed_actions": executed,
                 "blocked_action": blocked,
-                "initial_pose": chosen.get("start_pose"),
+                "initial_pose": chosen.start_pose,
                 "final_pose": self._pose.as_dict(degrees=False),
                 "execution_kind": "AGENT_LOCAL_RECOVERY",
                 "observation_id": final_capture.get("capture_id"),
