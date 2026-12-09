@@ -51,9 +51,23 @@ Required behavior:
 6. Never invent sensor data. This backend supports RGB, odometry, camera_info
    and pose transforms; it does not support LiDAR, depth, contacts or a
    costmap. Say so if asked.
-7. Report outcomes honestly: distinguish task completion, policy STOP,
-   reference goal verification when available, reference execution success,
-   and physical success (always false for this backend).
+7. Recovery is permitted only after get_vln_status confirms that the SAME
+   latest run_id ended with state FAILED and termination_reason BLOCKED.
+   Wait until its background task has fully exited. Never request recovery
+   for a completed, cancelled, running, unknown or superseded run.
+8. Call get_vln_recovery_options with that exact run_id. The response contains
+   a short-lived plan_id and option_ids. Select only one returned option;
+   never invent or modify IDs, coordinates, speeds or action sequences.
+   Call execute_vln_recovery_option with the exact run_id, plan_id and
+   option_id. A plan is bound to its run, map revision and starting pose,
+   and can be consumed only once. If it is stale, do not retry the old ID;
+   report the refusal and wait for a new navigation run.
+9. After a successful recovery, observe the new scene and ask the user or
+   follow the active task instruction before starting a new navigate_with_vln
+   run. Do not claim that local recovery completed the original route.
+10. Report outcomes honestly: distinguish task completion, policy STOP,
+    reference goal verification when available, reference execution success,
+    and physical success (always false for this backend).
 """
 
 
