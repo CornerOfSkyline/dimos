@@ -117,11 +117,18 @@ or motion manager. On this backend `get_vln_recovery_options` reports
 `recovery_requires_reference_collision_map`; use the reference composition
 for map-checked recovery.
 
-After a reference `BLOCKED`, the task ends and releases `CAP_MOVEMENT`, then
-the Agent may call `get_vln_recovery_options` and
-`execute_vln_recovery_option`; the option list is body-frame, at most two
-actions, and re-swept on the reference map before execution. Afterwards call
-`navigate_with_vln` again from the new pose.
+After a reference `BLOCKED`, first call `get_vln_status` and verify that
+the same latest `run_id` has state `FAILED` and
+`termination_reason=BLOCKED`. Wait until the background task has exited and
+`CAP_MOVEMENT` is released. Then call `get_vln_recovery_options(run_id)`.
+The response contains a short-lived `plan_id` and bounded `option_id` values.
+Call `execute_vln_recovery_option(option_id, plan_id, run_id)` using those
+exact identifiers. A plan is bound to its run, map SHA256 and start pose,
+expires after 60 seconds, is re-swept before every primitive, and can be
+consumed only once per run. If the pose changed, the plan expired, or the
+execution is refused, do not reuse the old IDs. After a successful local
+recovery, observe the new scene; only then decide whether to continue the
+original task with a new VLN run. Local recovery alone is not route success.
 
 ## 4c. Cockpit image check
 
