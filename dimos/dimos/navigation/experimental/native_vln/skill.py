@@ -280,10 +280,10 @@ class NativeVlnSkill(ActiveVlnSkill):
 
     def _stop_impl(self) -> str:
         state = self._runtime.current_state()
-        if state not in ("RUNNING", "STOPPING"):
+        if not self._running.is_set() and state not in ("RUNNING", "STOPPING"):
             return json.dumps({
                 "status": "NO_ACTIVE_TASK",
-                "motion_authority_released": not self._running.is_set(),
+                "motion_authority_released": True,
                 "state": state,
             }, sort_keys=True)
         self._runtime.request_cancel()
