@@ -83,6 +83,7 @@ class FakeWorld:
         self.entered = threading.Event()
         self.release = threading.Event()
         self.block = False
+        self.block_action = False
 
     def execute_action(self, action_id: int, magnitude: float, unit: str,
                        run_id: str = "", turn_id: int = 0,
@@ -91,6 +92,14 @@ class FakeWorld:
         self.entered.set()
         if self.block:
             self.release.wait(timeout=5.0)
+        if self.block_action:
+            return {
+                "status": "BLOCKED",
+                "collision_reason": "occupied_footprint",
+                "final_pose": {"x": self.pose["x"], "y": self.pose["y"],
+                               "yaw_deg": math.degrees(self.pose["yaw"])},
+                "capture_id": f"cap-{len(self.calls)}",
+            }
         if action_id == 1:
             self.pose["x"] += magnitude / 100.0
         elif action_id == 2:
@@ -214,9 +223,11 @@ def test_stop_vln_cancels_background_task() -> None:
     try:
         skill.navigate_with_vln("walk")
         assert world.entered.wait(timeout=2.0)
-        skill.stop_vln()
+        stopped = json.loads(skill.stop_vln())
         world.release.set()
         _wait_idle(skill)
+        assert stopped["status"] == "STOPPED"
+        assert stopped["motion_authority_released"] is True
         assert world.stops >= 1
         status = json.loads(skill.get_vln_status())
         assert status["state"] == "CANCELLED"
@@ -261,3 +272,114 @@ def test_blueprint_has_native_stack_and_continuous_stream() -> None:
     assert agent.kwargs["max_retries"] == 0
     assert "base_url" in agent.kwargs
     assert "api_key" in agent.kwargs
+
+
+def test_reference_blocked_ends_task_and_releases_motion() -> None:
+    world = FakeWorld()
+    world.block_action = True
+    skill = _skill(world, ["move forward 25cm", "stop"])
+    try:
+        assert "Started navigate_with_vln" in skill.navigate_with_vln("walk")
+        _wait_idle(skill)
+        status = json.loads(skill.get_vln_status())
+        assert status["state"] == "FAILED"
+        assert status["termination_reason"] == "BLOCKED"
+        assert status["last_feedback"]["status"] == "BLOCKED"
+        assert status["last_feedback"]["collision_reason"] == "occupied_footprint"
+        assert not skill._running.is_set()
+    finally:
+        skill.stop()
+
+
+def test_world_recovery_options_are_bounded_and_map_checked(
+    tmp_path: Path,
+) -> None:
+    world = ReferenceWorld(
+        offline_fixture=str(_fixture(tmp_path)),
+        map_npz=str(_map_with_wall(tmp_path)),
+        capture_hz=50.0, image_width=8, image_height=8)
+    world.start()
+    try:
+        options = world.get_recovery_options()
+        assert options["supported"] is True
+        assert options["goal_used"] is False
+        assert options["instruction_used"] is False
+        assert options["safe_recovery_exists"] is True
+        first = options["options"][0]
+        assert first["option_id"].startswith("LR-")
+        assert 1 <= len(first["actions"]) <= 2
+        start = world.get_pose()
+        executed = world.execute_recovery_option(first["option_id"])
+        assert executed["status"] in ("COMPLETED", "PARTIAL")
+        assert executed["execution_kind"] == "AGENT_LOCAL_RECOVERY"
+        assert executed["capture_id"]
+        assert (executed["final_pose"]["x"], executed["final_pose"]["y"]) != (
+            start["x"], start["y"]) or abs(
+                executed["final_pose"]["yaw_deg"] - start["yaw"]) > 1e-3
+
+        rejected = world.execute_recovery_option("LR-999")
+        assert rejected["status"] == "STALE_OR_UNKNOWN_OPTION"
+    finally:
+        world.stop()
+
+
+def test_canonical_native_blueprint_reuses_agentic_stack() -> None:
+    from dimos.agents.agent import Agent
+    from dimos.agents.mcp.mcp_server import McpServer
+    from dimos.navigation.experimental.native_vln.skill import NativeVlnSkill
+    from dimos.robot.unitree.go2.blueprints.agentic.native_vln_reference import (
+        native_vln_reference,
+    )
+    from dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_native import (
+        unitree_go2_agentic_native,
+    )
+    from dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_activevln import (
+        unitree_go2_agentic_vln,
+    )
+
+    atoms = {atom.name: atom for atom in unitree_go2_agentic_native.blueprints}
+    modules = [atom.module for atom in atoms.values()]
+    assert modules.count(Agent) == 1
+    assert modules.count(McpServer) == 1
+    assert NativeVlnSkill in modules
+    assert atoms["nativevlnskill"].kwargs["motion_backend"] == "planner_pd"
+    assert "referenceworld" not in atoms
+    assert "spatialmemory" in atoms
+    assert "navigationskillcontainer" in atoms
+    assert "observeskill" in atoms
+
+    # Default real-robot blueprint is unchanged.
+    default_modules = {atom.module for atom in unitree_go2_agentic_vln.blueprints}
+    assert NativeVlnSkill not in default_modules
+
+    # The reference composition still wires the world.
+    ref_atoms = {atom.name: atom for atom in native_vln_reference.blueprints}
+    assert "referenceworld" in ref_atoms
+
+
+def test_planner_pd_backend_does_not_require_reference_world(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import dimos.navigation.experimental.active_vln.skill as active_mod
+
+    calls: list[tuple[Any, ...]] = []
+
+    def fake_drive(*args: Any, **kwargs: Any) -> bool:
+        calls.append(args)
+        return True
+
+    monkeypatch.setattr(active_mod, "_pd_drive", fake_drive)
+    skill = NativeVlnSkill(
+        base_url="http://127.0.0.1:1/v1", model="fake",
+        motion_backend="planner_pd", max_turns=2, observation_settle_s=0.0)
+    skill._latest_image = _image()
+    skill._latest_odom = _pose(1.0, 2.0, 0.0)
+    answers = iter(["move forward 25cm", "stop"])
+    skill._chat = lambda client, messages: next(answers)  # type: ignore[method-assign]
+    try:
+        assert "Started navigate_with_vln" in skill.navigate_with_vln("walk")
+        _wait_idle(skill)
+        assert calls, "planner_pd backend did not use the native PD path"
+        assert json.loads(skill.get_vln_status())["state"] == "COMPLETED"
+    finally:
+        skill.stop()

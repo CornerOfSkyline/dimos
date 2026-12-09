@@ -28,9 +28,14 @@ TASK30=/home/zjf/workspace/dimos_ws-m3-04e2-live/artifacts/vln_m3/m3_04e_task30_
 - `https://127.0.0.1:8004/v1/models` returns `task30_step500`.
 - GPU0 has at least ~5 GB free for the new Isaac instance.
 - Ports `7782`, `9992` are free.
-- `$M3_05_AGENT_BASE_URL` and `$M3_05_AGENT_API_KEY` are set to the
-  OpenAI-compatible Agent gateway (the model name comes from
-  `ANTHROPIC_MODEL`, default `deepseek-V4.1-flash-1017`).
+- `$M3_05_AGENT_BASE_URL` points at the OpenAI-compatible Agent gateway
+  (the model name comes from `ANTHROPIC_MODEL`, default
+  `deepseek-V4.1-flash-1017`).
+- The Agent credential is injected through a protected file, never on the
+  command line or in a log:
+  `export M3_05_AGENT_API_KEY_FILE=$HOME/.config/dimos/agent_api_key`
+  with mode `0600`. The blueprint reads the file (falling back to the
+  process environment only when the file variable is absent).
 - The operator has approved the one-session budget:
   - ActiveVLN ≤ 24 real requests total,
   - Agent ≤ 40 real requests total,
@@ -72,7 +77,7 @@ M3_05_MCP_PORT=9992 \
 M3_05_VLN_BASE_URL=http://127.0.0.1:8004/v1 \
 M3_05_VLN_MODEL=task30_step500 \
 M3_05_AGENT_BASE_URL="$M3_05_AGENT_BASE_URL" \
-M3_05_AGENT_API_KEY="$M3_05_AGENT_API_KEY" \
+M3_05_AGENT_API_KEY_FILE="$M3_05_AGENT_API_KEY_FILE" \
 setsid nohup "$PY" -m dimos.cli.dimos run native-vln-reference-cockpit \
   --transport zenoh --viewer none --zenoh-domain "$DOMAIN" \
   --n-workers 6 \
@@ -85,7 +90,6 @@ setsid nohup "$PY" -m dimos.cli.dimos run native-vln-reference-cockpit \
   --referenceworld.map-npz "$MAP" \
   --referenceworld.initial-pose-json "$INITIAL_POSE" \
   --agent.base-url "$M3_05_AGENT_BASE_URL" \
-  --agent.api-key "$M3_05_AGENT_API_KEY" \
   --agent.trace-dir "$LIVE/agent_llm_trace" \
   > "$LIVE/logs/dimos_native.log" 2>&1 < /dev/null &
 echo $! > "$LIVE/logs/dimos_native.pid"
@@ -95,6 +99,43 @@ The cockpit relay defaults to `https://127.0.0.1:7782/`; use the same viewer
 token as the 7780 cockpit. No TLS relay is started by this runbook: the
 cockpit's local relay is the native path. For LAN access add the same
 external TLS relay/FRP steps as M3-05A, on a new port.
+
+## 4b. Canonical agentic composition (opt-in)
+
+The normal real-robot composition remains `unitree-go2-agentic-vln`
+(activevln/streamvln). To use the native skill on the existing planner/PD
+path without a ReferenceWorld:
+
+```bash
+dimos --simulation run unitree-go2-agentic-native \
+  --nativevlnskill.base-url http://127.0.0.1:8003/v1
+```
+
+This composes the same `unitree_go2_spatial`, `McpServer`, `Agent` and
+`_common_agentic` modules exactly once. It does not create a second Agent
+or motion manager. On this backend `get_vln_recovery_options` reports
+`recovery_requires_reference_collision_map`; use the reference composition
+for map-checked recovery.
+
+After a reference `BLOCKED`, the task ends and releases `CAP_MOVEMENT`, then
+the Agent may call `get_vln_recovery_options` and
+`execute_vln_recovery_option`; the option list is body-frame, at most two
+actions, and re-swept on the reference map before execution. Afterwards call
+`navigate_with_vln` again from the new pose.
+
+## 4c. Cockpit image check
+
+The cockpit `color_image` channel now replays its last frame on viewer
+attach. Verify with a real browser, not a screenshot taken immediately after
+the viewer subscribes:
+
+```bash
+M3_05_CHROME=/path/to/chrome pytest -m web_browser \
+  dimos/e2e_tests/test_native_vln_cockpit_cdp.py
+```
+
+Success requires a connected session, a decoded 64×64 canvas (non-default
+width), and an `fps` badge fed by the relay.
 
 ## 5. Demo dialogue
 

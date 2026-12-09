@@ -62,9 +62,26 @@ _VLN_BASE_URL = os.environ.get(
 _RUN_ID = os.environ.get("M3_05_RUN_ID", "m3-05-native-vln")
 _AGENT_BASE_URL = (os.environ.get("M3_05_AGENT_BASE_URL")
                    or os.environ.get("OPENAI_BASE_URL") or "")
-_AGENT_API_KEY = (os.environ.get("M3_05_AGENT_API_KEY")
-                  or os.environ.get("OPENAI_API_KEY")
-                  or os.environ.get("ANTHROPIC_AUTH_TOKEN") or "")
+
+
+def _secret_from_file(env_name: str, file_env_name: str) -> str:
+    """Read a credential from a protected file, falling back to its env var.
+
+    The file form is preferred for runbooks: the value never appears in a
+    process command line. The file must already be readable only by the
+    operator; this function does not create or log it.
+    """
+    path = os.environ.get(file_env_name, "").strip()
+    if path:
+        return Path(path).read_text().strip()
+    return os.environ.get(env_name, "")
+
+
+_AGENT_API_KEY = (_secret_from_file(
+    "M3_05_AGENT_API_KEY", "M3_05_AGENT_API_KEY_FILE")
+    or _secret_from_file("OPENAI_API_KEY", "OPENAI_API_KEY_FILE")
+    or _secret_from_file("ANTHROPIC_AUTH_TOKEN",
+                         "ANTHROPIC_AUTH_TOKEN_FILE"))
 
 native_vln_reference = autoconnect(
     ReferenceWorld.blueprint(

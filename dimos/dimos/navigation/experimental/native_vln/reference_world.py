@@ -52,13 +52,13 @@ from dimos.msgs.sensor_msgs.CameraInfo import CameraInfo
 from dimos.msgs.sensor_msgs.Image import Image
 from dimos.msgs.tf2_msgs.TFMessage import TFMessage
 from dimos.navigation.experimental.native_vln.motion import (
-    ACTION_STOP,
-    FORWARD_CM,
-    TURN_DEG,
     ActionChunkError,
     GridCollisionMap,
     Pose2D,
     compile_action,
+)
+from dimos.navigation.experimental.native_vln.recovery import (
+    LocalRecoveryPlanner,
 )
 from dimos.spec.utils import Spec
 from dimos.utils.logging_config import setup_logger
@@ -74,6 +74,9 @@ class ReferenceWorldSpec(Spec, Protocol):
     def execute_action(self, action_id: int, magnitude: float, unit: str,
                        run_id: str = "", turn_id: int = 0,
                        action_index: int = 0) -> dict[str, Any]: ...
+    def get_recovery_options(self, run_id: str = "") -> dict[str, Any]: ...
+    def execute_recovery_option(self, option_id: str,
+                                run_id: str = "") -> dict[str, Any]: ...
     def stop_reference(self) -> dict[str, Any]: ...
     def get_world_status(self) -> dict[str, Any]: ...
 
@@ -119,6 +122,7 @@ class ReferenceWorld(Module):
         self._capture_thread: threading.Thread | None = None
         self._collision_map: GridCollisionMap | None = None
         self._map_identity: dict[str, Any] = {}
+        self._recovery_planner = LocalRecoveryPlanner(max_actions=2)
 
     # -- lifecycle -----------------------------------------------------------
 
@@ -344,6 +348,106 @@ class ReferenceWorld(Module):
         capture = self._capture_once()
         self._publish_state(capture)
         return capture
+
+    @rpc
+    def get_recovery_options(self, run_id: str = "") -> dict[str, Any]:
+        """Deterministic body-frame options on the static reference map.
+
+        The planner never sees the instruction, goal, expert path or past
+        actions. It only enumerates bounded primitive sequences and sweeps
+        the same footprint used by ``execute_action``.
+        """
+        with self._lock:
+            if self._collision_map is None:
+                return {
+                    "supported": False,
+                    "reason": "reference_collision_map_unavailable",
+                    "options": [],
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+            capture = self._last_capture or self._capture_once()
+            observation_id = str(capture.get("capture_id") or "")
+            map_revision = str(
+                self._map_identity.get("map_npz_sha256") or "")
+            plan = self._recovery_planner.plan(
+                self._collision_map, self._pose,
+                observation_id=observation_id,
+                map_revision=map_revision)
+            return {
+                "supported": True,
+                **plan.as_dict(),
+                "run_id": run_id,
+                "pose": self._pose.as_dict(degrees=False),
+                "instruction_used": False,
+                "goal_used": False,
+                "physical_success": False,
+            }
+
+    @rpc
+    def execute_recovery_option(self, option_id: str,
+                                run_id: str = "") -> dict[str, Any]:
+        """Execute exactly one currently-valid recovery option.
+
+        The option is regenerated at the current pose and re-swept before any
+        motion. An unknown/stale id is rejected; no arbitrary action list,
+        coordinate, speed or heading is accepted.
+        """
+        with self._lock:
+            options = self.get_recovery_options(run_id=run_id)
+            if not options.get("supported"):
+                return {**options, "status": "UNSUPPORTED"}
+            chosen = next(
+                (option for option in options.get("options") or []
+                 if option.get("option_id") == option_id), None)
+            if chosen is None:
+                return {
+                    "supported": True,
+                    "status": "STALE_OR_UNKNOWN_OPTION",
+                    "option_id": option_id,
+                    "options": options.get("options") or [],
+                    "run_id": run_id,
+                    "execution_kind": "AGENT_LOCAL_RECOVERY",
+                    "physical_success": False,
+                }
+            executed: list[dict[str, Any]] = []
+            blocked: dict[str, Any] | None = None
+            for index, action in enumerate(chosen.get("actions") or []):
+                result = self.execute_action(
+                    int(action["action_id"]), float(action["magnitude"]),
+                    str(action["unit"]), run_id=run_id, turn_id=0,
+                    action_index=index)
+                executed.append(result)
+                if result.get("status") != "COMPLETED":
+                    blocked = result
+                    break
+            final_capture = self._last_capture or {}
+            if blocked is None:
+                status = "COMPLETED"
+            elif all(item.get("status") == "BLOCKED" for item in executed):
+                status = "BLOCKED"
+            else:
+                status = "PARTIAL"
+            return {
+                "supported": True,
+                "status": status,
+                "option_id": option_id,
+                "run_id": run_id,
+                "option": chosen,
+                "executed_actions": executed,
+                "blocked_action": blocked,
+                "initial_pose": chosen.get("start_pose"),
+                "final_pose": self._pose.as_dict(degrees=False),
+                "execution_kind": "AGENT_LOCAL_RECOVERY",
+                "observation_id": final_capture.get("capture_id"),
+                "capture_id": final_capture.get("capture_id"),
+                "capture": final_capture,
+                "collision_reason": (blocked or {}).get("collision_reason"),
+                "map_assist": "REFERENCE_MAP_ASSISTED",
+                "not_online_perception": True,
+                "physical_success": False,
+                "mode": "FLASH_REFERENCE",
+            }
 
     @rpc
     def execute_action(self, action_id: int, magnitude: float, unit: str,

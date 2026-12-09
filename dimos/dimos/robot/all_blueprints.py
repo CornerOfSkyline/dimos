@@ -185,6 +185,7 @@ all_blueprints = {
     "unitree-go2-agentic-activevln-cockpit": "dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_activevln_cockpit:unitree_go2_agentic_activevln_cockpit",
     "unitree-go2-agentic-cockpit": "dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_cockpit:unitree_go2_agentic_cockpit",
     "unitree-go2-agentic-huggingface": "dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_huggingface:unitree_go2_agentic_huggingface",
+    "unitree-go2-agentic-native": "dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_native:unitree_go2_agentic_native",
     "unitree-go2-agentic-ollama": "dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_ollama:unitree_go2_agentic_ollama",
     "unitree-go2-agentic-vln": "dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_activevln:unitree_go2_agentic_vln",
     "unitree-go2-basic": "dimos.robot.unitree.go2.blueprints.basic.unitree_go2_basic:unitree_go2_basic",

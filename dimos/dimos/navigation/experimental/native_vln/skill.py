@@ -70,21 +70,41 @@ logger = setup_logger()
 
 
 class NativeVlnConfig(ActiveVlnConfig):
-    motion_backend: str = "reference"
-    """``reference`` uses the map-checked FLASH_REFERENCE world; ``planner_pd``
-    keeps the existing native PD/tele_cmd_vel path."""
+    motion_backend: str = "planner_pd"
+    """``planner_pd`` keeps the existing native PD/tele_cmd_vel path and is
+    the default; ``reference`` uses the optional map-checked FLASH_REFERENCE
+    world."""
     observation_settle_s: float = 0.20
     """Time allowed for the reference world's new capture to reach this
     process before the next policy turn reads the latest image."""
     trace_dir: str = ""
     """Optional JSONL directory for policy request/response evidence."""
+    stop_on_block: bool = True
+    """Reference backend: end the task on the first BLOCKED primitive so the
+    Agent can choose a map-checked recovery option without VLN still holding
+    CAP_MOVEMENT. Planner_pd leaves this off (no reference map)."""
+    stop_timeout_s: float = 10.0
+    """Wait this long for the background loop to exit before reporting a
+    stop as confirmed. A timeout reports NOT_CONFIRMED; it never claims the
+    motion authority was released."""
+
+
+class ReferenceBlocked(RuntimeError):
+    """A reference primitive was rejected by the collision map."""
+
+    def __init__(self, reason: str, result: dict[str, Any]) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.result = result
 
 
 class NativeVlnSkill(ActiveVlnSkill):
     """One background VLN task at a time, with native lifecycle tools."""
 
     config: NativeVlnConfig
-    reference_world: ReferenceWorldSpec
+    # Optional: only the reference backend needs this module. The canonical
+    # go2 composition uses planner_pd and has no ReferenceWorld.
+    reference_world: ReferenceWorldSpec | None = None
     # The native PD backend uses the planner; the reference backend has no
     # planner, so the inherited ref must be optional here.
     _navigation: NavigationInterfaceSpec | None = None
@@ -141,6 +161,67 @@ class NativeVlnSkill(ActiveVlnSkill):
         """Legacy name for stop_vln; prefer stop_vln."""
         return self._stop_impl()
 
+    @skill
+    def get_vln_recovery_options(self, run_id: str | None = None) -> str:
+        """List bounded, map-checked recovery options after a BLOCKED task.
+
+        Only the reference backend can offer these options: they are derived
+        from the static reference collision map and the robot's current pose,
+        not from live perception or the navigation goal. The Agent must choose
+        one option_id; it cannot submit coordinates, speeds or action lists.
+        """
+        if self.config.motion_backend != "reference":
+            return json.dumps({
+                "supported": False,
+                "reason": "recovery_requires_reference_collision_map",
+                "options": [],
+            }, sort_keys=True)
+        world = getattr(self, "reference_world", None)
+        if world is None:
+            return json.dumps({"supported": False,
+                               "reason": "reference_world_unavailable",
+                               "options": []}, sort_keys=True)
+        state = self._runtime.current_state()
+        if state in ("RUNNING", "STOPPING"):
+            return json.dumps({
+                "error": "vln_task_active",
+                "state": state,
+                "note": "stop_vln first; recovery must not share CAP_MOVEMENT.",
+            }, sort_keys=True)
+        return json.dumps(world.get_recovery_options(run_id or ""),
+                          sort_keys=True)
+
+    @skill(uses=[CAP_MOVEMENT])
+    def execute_vln_recovery_option(self, option_id: str,
+                                    run_id: str | None = None) -> str:
+        """Execute one listed recovery option and return the new observation.
+
+        The world regenerates the option at the current pose and re-sweeps the
+        footprint before moving. A stale/unknown option is refused. The Agent
+        must call navigate_with_vln afterwards to resume policy control; this
+        skill never publishes cmd_vel directly.
+        """
+        if not option_id:
+            return json.dumps({"error": "option_id_required"})
+        if self.config.motion_backend != "reference":
+            return json.dumps({
+                "supported": False,
+                "reason": "recovery_requires_reference_collision_map",
+            }, sort_keys=True)
+        world = getattr(self, "reference_world", None)
+        if world is None:
+            return json.dumps({"supported": False,
+                               "reason": "reference_world_unavailable"},
+                              sort_keys=True)
+        if self._runtime.current_state() in ("RUNNING", "STOPPING"):
+            return json.dumps({
+                "error": "vln_task_active",
+                "note": "stop_vln first; recovery must not share CAP_MOVEMENT.",
+            }, sort_keys=True)
+        return json.dumps(
+            world.execute_recovery_option(option_id, run_id or ""),
+            sort_keys=True)
+
     # -- skill body ---------------------------------------------------------
 
     def _navigate_impl(self, instruction: str, tool_name: str) -> str:
@@ -180,6 +261,12 @@ class NativeVlnSkill(ActiveVlnSkill):
         try:
             result = self._run(instruction, handle)
             self.tool_update(tool_name, result)
+        except ReferenceBlocked as blocked:
+            handle.finish(FAILED, "BLOCKED", blocked.reason)
+            self.tool_update(
+                tool_name,
+                f"BLOCKED: {blocked.reason}. Call get_vln_recovery_options "
+                "for map-checked options; do not repeat the blocked action.")
         except Exception as exc:
             logger.exception("navigate_with_vln crashed")
             handle.finish(FAILED, EXECUTION_ERROR, repr(exc))
@@ -192,10 +279,30 @@ class NativeVlnSkill(ActiveVlnSkill):
             self._running.clear()
 
     def _stop_impl(self) -> str:
+        state = self._runtime.current_state()
+        if state not in ("RUNNING", "STOPPING"):
+            return json.dumps({
+                "status": "NO_ACTIVE_TASK",
+                "motion_authority_released": not self._running.is_set(),
+                "state": state,
+            }, sort_keys=True)
         self._runtime.request_cancel()
-        self._running.clear()
+        # Stop the backend immediately (safety), but only claim the task
+        # released CAP_MOVEMENT once the loop has actually exited.
         self._stop_motion_backend()
-        return "Stopped VLN; motion authority released."
+        deadline = time.monotonic() + float(self.config.stop_timeout_s)
+        while self._running.is_set() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        released = not self._running.is_set()
+        return json.dumps({
+            "status": "STOPPED" if released else "STOP_REQUESTED_NOT_CONFIRMED",
+            "motion_authority_released": released,
+            "state": self._runtime.current_state(),
+            "background_thread_alive": self._running.is_set(),
+            "note": ("reference stop, not measured physical rest"
+                     if released else
+                     "cancel requested; the loop has not exited yet"),
+        }, sort_keys=True)
 
     def _stop_motion_backend(self) -> None:
         try:
@@ -321,6 +428,9 @@ class NativeVlnSkill(ActiveVlnSkill):
         # worker before the next turn reads _latest_image.
         if self.config.observation_settle_s > 0:
             time.sleep(float(self.config.observation_settle_s))
+        if status == "BLOCKED" and self.config.stop_on_block:
+            raise ReferenceBlocked(
+                str(result.get("collision_reason") or "blocked"), result)
         return status == "COMPLETED"
 
     def _accept_reference_pose(self, result: dict[str, Any]) -> None:

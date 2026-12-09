@@ -94,7 +94,15 @@ class BuiltinChannel:
 
 BUILTIN_CHANNELS: tuple[BuiltinChannel, ...] = (
     BuiltinChannel(
-        "color_image", "jpeg.v1", "latest", lambda c: c.image_max_hz, _jpeg_default_params
+        "color_image",
+        "jpeg.v1",
+        "latest",
+        lambda c: c.image_max_hz,
+        _jpeg_default_params,
+        # A viewer that connects between two camera frames should see the
+        # most recent frame immediately, not an empty "waiting for data"
+        # panel until the next publish (especially at low reference rates).
+        resend_on_subscribe=True,
     ),
     BuiltinChannel("odom", "pose.json.v1", "reliable", lambda c: c.odom_max_hz),
     BuiltinChannel(

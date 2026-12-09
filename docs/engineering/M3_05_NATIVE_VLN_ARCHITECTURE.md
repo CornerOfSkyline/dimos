@@ -105,3 +105,58 @@ Experiment limits (single episode, fixed request budget, success threshold,
 independent geometry verification) remain in the experiment runner/evidence
 layer. The native task lifecycle has configurable `max_turns` and timeouts
 and accepts another task after the previous one finishes.
+
+## 5. M3-05.1 canonical fusion and recovery
+
+The canonical `unitree_go2_agentic_vln` composition is unchanged: its
+`--vln-policy` still selects `activevln` or `streamvln`. The native skill is
+an **opt-in sibling composition**, `unitree_go2_agentic_native`, that reuses
+the same `unitree_go2_spatial`, `McpServer`, `Agent` and `_common_agentic`
+modules exactly once and selects `NativeVlnSkill(motion_backend="planner_pd")`.
+No second Agent, MCP server, SpatialMemory or MovementManager is created.
+
+The reference composition remains `native_vln_reference` (with
+`ReferenceWorld`). `ReferenceWorld` is now an optional module ref of
+`NativeVlnSkill`; the planner_pd path works without it.
+
+### Recovery interface
+
+`ReferenceWorld` exposes two RPCs:
+
+- `get_recovery_options(run_id)` — uses `LocalRecoveryPlanner` on the static
+  reference collision map and current pose; returns body-frame options of at
+  most two frozen primitives, with start/end poses, `REFERENCE_MAP_ASSISTED`
+  sectors and `safe_recovery_exists`. It never sees the instruction, goal,
+  expert path or prior actions.
+- `execute_recovery_option(option_id, run_id)` — regenerates the option at the
+  current pose, re-sweeps the same footprint, and executes only that bounded
+  sequence. Unknown/stale IDs are refused; a first blocked action returns
+  `BLOCKED`, a later block returns `PARTIAL`.
+
+`NativeVlnSkill` exposes `get_vln_recovery_options` and
+`execute_vln_recovery_option`. On the reference backend a `BLOCKED`
+primitive ends the task (`FAILED` / reason `BLOCKED`) and releases
+`CAP_MOVEMENT` before the Agent can list options. The recovery skill refuses
+to run while a VLN task is RUNNING/STOPPING, so the two motion owners can
+never overlap. On planner_pd the options report
+`recovery_requires_reference_collision_map`; no unverified recovery motion is
+invented.
+
+### Stop lifecycle
+
+`stop_vln` requests cancellation, publishes zero velocity/stop to the backend
+immediately, then waits (bounded by `stop_timeout_s`) for the background loop
+to exit. It returns `STOPPED` with `motion_authority_released=true` only after
+the loop has exited and `stop_tool` has released the capability; a timeout
+returns `STOP_REQUESTED_NOT_CONFIRMED` and never claims release.
+
+### Cockpit image
+
+The browser path is
+`ReferenceWorld.color_image -> RelayBridge -> WebTransport -> Video`. The
+`color_image` built-in channel now sets `resend_on_subscribe=True`, so a
+viewer attaching between two frames gets the cached last frame instead of an
+empty panel until the next publish. The real-browser acceptance test
+`dimos/e2e_tests/test_native_vln_cockpit_cdp.py` requires a decoded canvas
+and an `fps` badge; an immediate headless screenshot is not evidence of a
+broken stream.
