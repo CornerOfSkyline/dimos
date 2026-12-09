@@ -20,7 +20,10 @@ import numpy as np
 import pytest
 from reactivex.scheduler import ThreadPoolScheduler
 
-from dimos.agents.skills.observe_skill import ObserveSkill
+from dimos.agents.skills.observe_skill import (
+    ImageObservationResult,
+    ObserveSkill,
+)
 from dimos.core.transport import LCMTransport
 from dimos.msgs.sensor_msgs.Image import Image, ImageFormat
 
@@ -68,3 +71,18 @@ def test_observe_without_frames_raises(
     monkeypatch.setattr(ObserveSkill, "_frame_timeout", 0.2)
     with pytest.raises(TimeoutError, match="No camera frame received within 0.2 seconds"):
         module.observe()
+
+
+def test_image_observation_result_encodes_actual_image_content() -> None:
+    result = ImageObservationResult(
+        message="frame",
+        metadata={"frame_id": "camera_optical",
+                  "image_url": "data:image/jpeg;base64,AAAA"},
+    )
+    content = result.agent_encode()
+    assert content[0]["type"] == "text"
+    assert "data:image/jpeg" not in content[0]["text"]
+    assert content[1] == {
+        "type": "image_url",
+        "image_url": {"url": "data:image/jpeg;base64,AAAA"},
+    }

@@ -75,7 +75,7 @@ native_vln_reference = autoconnect(
         image_width=int(os.environ.get("M3_05_IMAGE_WIDTH", "256")),
         image_height=int(os.environ.get("M3_05_IMAGE_HEIGHT", "256")),
     ),
-    ObserveSkill.blueprint(),
+    ObserveSkill.blueprint(encode_image=True),
     NativeVlnSkill.blueprint(
         base_url=_VLN_BASE_URL,
         model=_VLN_MODEL,

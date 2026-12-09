@@ -164,16 +164,31 @@ class NativeVlnSkill(ActiveVlnSkill):
         self.start_tool(tool_name)
         self._running.set()
         self._runtime.mark_running(handle)
+        # The MCP tool call must return now so the Agent can keep accepting
+        # user input (notably stop_vln) while the policy loop runs. The
+        # background tool-stream keeps CAP_MOVEMENT until it finishes.
+        thread = threading.Thread(
+            target=self._run_background,
+            args=(instruction, handle, tool_name),
+            name=f"{tool_name}-{handle.run_id}", daemon=True)
+        thread.start()
+        return (f"Started {tool_name} (run_id={handle.run_id}); "
+                "use get_vln_status or wait for the tool update.")
+
+    def _run_background(self, instruction: str, handle: VlnRunHandle,
+                        tool_name: str) -> None:
         try:
-            return self._run(instruction, handle)
+            result = self._run(instruction, handle)
+            self.tool_update(tool_name, result)
         except Exception as exc:
             logger.exception("navigate_with_vln crashed")
             handle.finish(FAILED, EXECUTION_ERROR, repr(exc))
-            return f"navigate_with_vln failed unexpectedly ({type(exc).__name__})."
+            self.tool_update(tool_name, f"navigate_with_vln failed: {exc}")
         finally:
             self._stop_motion_backend()
             self.stop_tool(tool_name)
-            self._active_tool_name = None
+            if self._active_tool_name == tool_name:
+                self._active_tool_name = None
             self._running.clear()
 
     def _stop_impl(self) -> str:

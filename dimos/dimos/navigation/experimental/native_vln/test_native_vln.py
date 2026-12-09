@@ -110,6 +110,20 @@ class FakeWorld:
         return {"stop_requested": True}
 
 
+def _wait_idle(skill: NativeVlnSkill, timeout: float = 5.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        snapshot = skill._runtime.snapshot()
+        state = snapshot.state if snapshot is not None else None
+        if state not in ("RUNNING", "STOPPING"):
+            break
+        time.sleep(0.01)
+    snapshot = skill._runtime.snapshot()
+    assert snapshot is not None
+    assert snapshot.state not in ("RUNNING", "STOPPING"), (
+        "VLN background task did not finish")
+
+
 def _skill(world: FakeWorld, answers: list[str]) -> NativeVlnSkill:
     skill = NativeVlnSkill(
         base_url="http://127.0.0.1:1/v1", model="fake",
@@ -171,11 +185,15 @@ def test_two_tasks_continue_from_actual_pose(tmp_path: Path) -> None:
         skill = _skill(world, ["move forward 25cm", "stop",
                                "turn left 15 degrees", "stop"])
         try:
-            assert skill.navigate_with_vln("first route") == "Policy said stop."
+            assert "Started navigate_with_vln" in skill.navigate_with_vln(
+                "first route")
+            _wait_idle(skill)
             first_pose = world.get_pose()
             assert first_pose["x"] == pytest.approx(1.25)
 
-            assert skill.navigate_with_vln("second route") == "Policy said stop."
+            assert "Started navigate_with_vln" in skill.navigate_with_vln(
+                "second route")
+            _wait_idle(skill)
             # The second task started from the pose left by the first task;
             # the skill never resets the world.
             second_pose = world.get_pose()
@@ -193,29 +211,18 @@ def test_stop_vln_cancels_background_task() -> None:
     world = FakeWorld()
     world.block = True
     skill = _skill(world, ["move forward 25cm", "stop"])
-    errors: list[BaseException] = []
-
-    def run() -> None:
-        try:
-            skill.navigate_with_vln("walk")
-        except BaseException as exc:  # pragma: no cover - failure evidence
-            errors.append(exc)
-
-    thread = threading.Thread(target=run)
-    thread.start()
     try:
+        skill.navigate_with_vln("walk")
         assert world.entered.wait(timeout=2.0)
         skill.stop_vln()
         world.release.set()
-        thread.join(timeout=5.0)
-        assert not errors
+        _wait_idle(skill)
         assert world.stops >= 1
         status = json.loads(skill.get_vln_status())
         assert status["state"] == "CANCELLED"
         assert status["termination_reason"] == "USER_CANCELLED"
     finally:
         world.release.set()
-        thread.join(timeout=5.0)
         skill.stop()
 
 
@@ -248,6 +255,8 @@ def test_blueprint_has_native_stack_and_continuous_stream() -> None:
     assert getattr(
         NativeVlnSkill.navigate_with_vln, "__skill_lifecycle__",
         "instant") == "background"
+    from dimos.agents.mcp.mcp_server import _HOLDER_STOP_TOOLS
+    assert _HOLDER_STOP_TOOLS["navigate_with_vln"] == "stop_vln"
     agent = atoms["agent"]
     assert agent.kwargs["max_retries"] == 0
     assert "base_url" in agent.kwargs
