@@ -161,15 +161,49 @@ class NativeVlnSkill(ActiveVlnSkill):
         """Legacy name for stop_vln; prefer stop_vln."""
         return self._stop_impl()
 
+    def _recovery_authorization_error(
+        self, run_id: str | None
+    ) -> dict[str, Any] | None:
+        if not run_id:
+            return {"error": "run_id_required"}
+        snapshot = self._runtime.snapshot(run_id)
+        if snapshot is None:
+            return {"error": "unknown_vln_run", "run_id": run_id}
+        current_state = self._runtime.current_state()
+        if current_state in ("RUNNING", "STOPPING"):
+            return {
+                "error": "vln_task_active",
+                "state": current_state,
+                "run_id": run_id,
+                "note": "wait for the VLN task to terminate before recovery.",
+            }
+        if self._running.is_set():
+            return {
+                "error": "recovery_not_ready",
+                "state": snapshot.state,
+                "run_id": run_id,
+                "note": "the background task has not fully released CAP_MOVEMENT.",
+            }
+        latest = self._runtime.snapshot()
+        if latest is not None and latest.run_id != run_id:
+            return {
+                "error": "stale_vln_run",
+                "run_id": run_id,
+                "latest_run_id": latest.run_id,
+            }
+        if snapshot.state != FAILED or snapshot.termination_reason != "BLOCKED":
+            return {
+                "error": "recovery_not_authorized",
+                "run_id": run_id,
+                "state": snapshot.state,
+                "termination_reason": snapshot.termination_reason,
+                "required_termination_reason": "BLOCKED",
+            }
+        return None
+
     @skill
     def get_vln_recovery_options(self, run_id: str | None = None) -> str:
-        """List bounded, map-checked recovery options after a BLOCKED task.
-
-        Only the reference backend can offer these options: they are derived
-        from the static reference collision map and the robot's current pose,
-        not from live perception or the navigation goal. The Agent must choose
-        one option_id; it cannot submit coordinates, speeds or action lists.
-        """
+        """List map-checked options only for the latest, fully stopped BLOCKED run."""
         if self.config.motion_backend != "reference":
             return json.dumps({
                 "supported": False,
@@ -181,28 +215,25 @@ class NativeVlnSkill(ActiveVlnSkill):
             return json.dumps({"supported": False,
                                "reason": "reference_world_unavailable",
                                "options": []}, sort_keys=True)
-        state = self._runtime.current_state()
-        if state in ("RUNNING", "STOPPING"):
-            return json.dumps({
-                "error": "vln_task_active",
-                "state": state,
-                "note": "stop_vln first; recovery must not share CAP_MOVEMENT.",
-            }, sort_keys=True)
-        return json.dumps(world.get_recovery_options(run_id or ""),
+        error = self._recovery_authorization_error(run_id)
+        if error is not None:
+            return json.dumps(error, sort_keys=True)
+        return json.dumps(world.get_recovery_options(str(run_id)),
                           sort_keys=True)
 
     @skill(uses=[CAP_MOVEMENT])
-    def execute_vln_recovery_option(self, option_id: str,
-                                    run_id: str | None = None) -> str:
-        """Execute one listed recovery option and return the new observation.
+    def execute_vln_recovery_option(
+        self, option_id: str, plan_id: str, run_id: str
+    ) -> str:
+        """Execute one option from a short-lived plan for a BLOCKED VLN run.
 
-        The world regenerates the option at the current pose and re-sweeps the
-        footprint before moving. A stale/unknown option is refused. The Agent
-        must call navigate_with_vln afterwards to resume policy control; this
-        skill never publishes cmd_vel directly.
+        The plan is bound to its run, map revision and start pose, and may be
+        consumed once. Each primitive is swept again before it is applied.
         """
-        if not option_id:
-            return json.dumps({"error": "option_id_required"})
+        if not option_id or not plan_id or not run_id:
+            return json.dumps({
+                "error": "option_id_plan_id_and_run_id_required"
+            }, sort_keys=True)
         if self.config.motion_backend != "reference":
             return json.dumps({
                 "supported": False,
@@ -213,13 +244,11 @@ class NativeVlnSkill(ActiveVlnSkill):
             return json.dumps({"supported": False,
                                "reason": "reference_world_unavailable"},
                               sort_keys=True)
-        if self._runtime.current_state() in ("RUNNING", "STOPPING"):
-            return json.dumps({
-                "error": "vln_task_active",
-                "note": "stop_vln first; recovery must not share CAP_MOVEMENT.",
-            }, sort_keys=True)
+        error = self._recovery_authorization_error(run_id)
+        if error is not None:
+            return json.dumps(error, sort_keys=True)
         return json.dumps(
-            world.execute_recovery_option(option_id, run_id or ""),
+            world.execute_recovery_option(plan_id, option_id, run_id),
             sort_keys=True)
 
     # -- skill body ---------------------------------------------------------
@@ -265,8 +294,9 @@ class NativeVlnSkill(ActiveVlnSkill):
             handle.finish(FAILED, "BLOCKED", blocked.reason)
             self.tool_update(
                 tool_name,
-                f"BLOCKED: {blocked.reason}. Call get_vln_recovery_options "
-                "for map-checked options; do not repeat the blocked action.")
+                f"BLOCKED (run_id={handle.run_id}): {blocked.reason}. "
+                "Call get_vln_recovery_options with this run_id, then execute "
+                "one returned plan_id/option_id; do not repeat the blocked action.")
         except Exception as exc:
             logger.exception("navigate_with_vln crashed")
             handle.finish(FAILED, EXECUTION_ERROR, repr(exc))
