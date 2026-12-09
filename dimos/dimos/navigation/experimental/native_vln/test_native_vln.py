@@ -346,7 +346,7 @@ def test_canonical_native_blueprint_reuses_agentic_stack() -> None:
     assert "referenceworld" not in atoms
     assert "spatialmemory" in atoms
     assert "navigationskillcontainer" in atoms
-    assert "observeskill" in atoms
+    assert atoms["observeskill"].kwargs["encode_image"] is True
 
     # Default real-robot blueprint is unchanged.
     default_modules = {atom.module for atom in unitree_go2_agentic_vln.blueprints}

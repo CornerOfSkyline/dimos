@@ -26,8 +26,11 @@ selection unchanged. This blueprint is opt-in:
         --nativevlnskill.base-url http://127.0.0.1:8003/v1
 """
 
+from dataclasses import replace
+
 from dimos.agents.agent import Agent
 from dimos.agents.mcp.mcp_server import McpServer
+from dimos.agents.skills.observe_skill import ObserveSkill
 from dimos.core.coordination.blueprints import autoconnect
 from dimos.navigation.experimental.native_vln.skill import NativeVlnSkill
 from dimos.robot.unitree.go2.blueprints.agentic._common_agentic import (
@@ -37,11 +40,23 @@ from dimos.robot.unitree.go2.blueprints.smart.unitree_go2_spatial import (
     unitree_go2_spatial,
 )
 
+# Reuse the canonical common stack but let its Observe skill return the actual
+# MCP image content; the old bare-Image return would only reach the Agent as a
+# text repr.
+_common_agentic_with_images = replace(
+    _common_agentic,
+    blueprints=tuple(
+        replace(atom, kwargs={**atom.kwargs, "encode_image": True})
+        if atom.module is ObserveSkill else atom
+        for atom in _common_agentic.blueprints
+    ),
+)
+
 unitree_go2_agentic_native = autoconnect(
     unitree_go2_spatial,
     McpServer.blueprint(),
     Agent.blueprint(),
-    _common_agentic,
+    _common_agentic_with_images,
     NativeVlnSkill.blueprint(
         motion_backend="planner_pd",
         # No reference collision map in this composition: keep the policy's
