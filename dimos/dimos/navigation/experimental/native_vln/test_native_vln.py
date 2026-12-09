@@ -124,13 +124,15 @@ def _wait_idle(skill: NativeVlnSkill, timeout: float = 5.0) -> None:
     while time.monotonic() < deadline:
         snapshot = skill._runtime.snapshot()
         state = snapshot.state if snapshot is not None else None
-        if state not in ("RUNNING", "STOPPING"):
+        if state not in ("RUNNING", "STOPPING") and not skill._running.is_set():
             break
         time.sleep(0.01)
     snapshot = skill._runtime.snapshot()
     assert snapshot is not None
     assert snapshot.state not in ("RUNNING", "STOPPING"), (
         "VLN background task did not finish")
+    assert not skill._running.is_set(), (
+        "VLN background thread did not exit")
 
 
 def _skill(world: FakeWorld, answers: list[str]) -> NativeVlnSkill:
