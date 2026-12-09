@@ -3,11 +3,11 @@
   "task_id": "M3-05-NATIVE-VLN",
   "issue_number": null,
   "issue_url": null,
-  "pr_number": null,
-  "pr_url": null,
+  "pr_number": 34,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/34",
   "base_branch": "main",
   "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
-  "head_sha": "fae84a6651f25a70dc931d8a78354b01fac0923a",
+  "head_sha": "7d5c4101b7895a46ba9d3b2c31cb06b22c0ca1ed",
   "implementation_sha": "a8c2dc1fb3999da79165cee787bf9caa37d79d81",
   "branch": "task/m3-05-native-vln-integration",
   "executor": "claude-code",
@@ -38,10 +38,22 @@
     "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md"
   ],
   "commits": [
-    {"sha": "381845c", "subject": "feat(vln): native DimOS VLN integration with continuous reference observation"},
-    {"sha": "978e482", "subject": "feat(vln): trace native VLN policy requests"},
-    {"sha": "a8c2dc1", "subject": "fix(vln): native observe image content, async skill and stop preemption"},
-    {"sha": "fae84a6", "subject": "docs(vln): M3-05 native VLN execution report"}
+    {
+      "sha": "381845c",
+      "subject": "feat(vln): native DimOS VLN integration with continuous reference observation"
+    },
+    {
+      "sha": "978e482",
+      "subject": "feat(vln): trace native VLN policy requests"
+    },
+    {
+      "sha": "a8c2dc1",
+      "subject": "fix(vln): native observe image content, async skill and stop preemption"
+    },
+    {
+      "sha": "fae84a6",
+      "subject": "docs(vln): M3-05 native VLN execution report"
+    }
   ],
   "tests": [
     {
@@ -124,7 +136,7 @@
   ],
   "known_issues": [
     "Cockpit color_image panel stayed at 'waiting for data' in headless Chromium despite a subscribed relay viewer; MCP observe and continuous captures prove the stream.",
-    "The frozen policy still hits the known occupied_footprint pinch at (x≈0.18, y≈1.97); the native skill reports BLOCKED but has no Agent-facing local-recovery option tool.",
+    "The frozen policy still hits the known occupied_footprint pinch at (x\u22480.18, y\u22481.97); the native skill reports BLOCKED but has no Agent-facing local-recovery option tool.",
     "Agent LLM requests across all live integration attempts totalled 41, one above the suggested 40; the final demo session itself used 14.",
     "Physical primitive/trajectory backends were not migrated into this reference blueprint; planner_pd remains available only in a stack with _navigation and cmd_vel."
   ],
