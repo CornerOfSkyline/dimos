@@ -103,16 +103,14 @@ test passes under the same environment.
 
 ## 7. Known gaps / next steps
 
-1. **Cockpit image panel**: the relay bridge reports a `color_image` viewer
-   and starts encoding, but the panel receives no frame in headless Chromium.
-   The underlying stream is proven by `observe` and continuous captures. Next
-   task should instrument `RelayBridgeModule`/the browser WebTransport path;
-   do not treat the screenshot as a successful image display.
-2. **VLN task blocker**: the frozen policy still drives into the known
-   `(x≈0.18, y≈1.97)` pinch. The native skill reports BLOCKED but has no
-   Agent-facing local-recovery option tool. E2 therefore ended on the turn
-   budget, not on goal success. This is a real policy/scene limitation, not
-   a fabricated success.
+1. **Cockpit image panel (resolved in M3-05.1)**: the M3-05 screenshot was
+   taken before the first WebTransport frame. A real Chromium CDP run decodes
+   the fixture canvas at 4.5–5.0 fps, and `color_image` now resends its last
+   frame on viewer attach. See `M3_05_1_NATIVE_VLN_REPORT.md`.
+2. **VLN task blocker (recovery interface added in M3-05.1)**: the frozen
+   policy still drives into the known `(x≈0.18, y≈1.97)` pinch. The native
+   skill now ends the task on BLOCKED and exposes map-checked recovery
+   options; it does not claim goal success.
 3. **Physical backends** (Native Isaac Go2 primitive/trajectory execution) were
    not migrated into this blueprint. The `planner_pd` backend remains available
    for a stack that provides `_navigation` and `cmd_vel`; physical execution
