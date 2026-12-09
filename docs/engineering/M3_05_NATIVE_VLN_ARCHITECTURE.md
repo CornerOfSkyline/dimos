@@ -123,22 +123,25 @@ The reference composition remains `native_vln_reference` (with
 
 `ReferenceWorld` exposes two RPCs:
 
-- `get_recovery_options(run_id)` — uses `LocalRecoveryPlanner` on the static
-  reference collision map and current pose; returns body-frame options of at
-  most two frozen primitives, with start/end poses, `REFERENCE_MAP_ASSISTED`
-  sectors and `safe_recovery_exists`. It never sees the instruction, goal,
-  expert path or prior actions.
-- `execute_recovery_option(option_id, run_id)` — regenerates the option at the
-  current pose, re-sweeps the same footprint, and executes only that bounded
-  sequence. Unknown/stale IDs are refused; a first blocked action returns
-  `BLOCKED`, a later block returns `PARTIAL`.
+- `get_recovery_options(run_id)` — requires a non-empty run identity and
+  returns one stable `plan_id` for that run. The plan records the map SHA256,
+  observation identity and start pose, and contains body-frame options of at
+  most two frozen primitives plus `REFERENCE_MAP_ASSISTED` sectors. It never
+  sees the instruction, goal, expert path or prior actions.
+- `execute_recovery_option(plan_id, option_id, run_id)` — executes only the
+  exact option stored in that plan. It rejects a mismatched run, changed map,
+  expired/unknown plan, or a start-pose change greater than 5 mm / 0.5°.
+  Every primitive is swept again immediately before application. A valid plan
+  is consumed before motion begins and can be executed only once per run.
 
 `NativeVlnSkill` exposes `get_vln_recovery_options` and
-`execute_vln_recovery_option`. On the reference backend a `BLOCKED`
-primitive ends the task (`FAILED` / reason `BLOCKED`) and releases
-`CAP_MOVEMENT` before the Agent can list options. The recovery skill refuses
-to run while a VLN task is RUNNING/STOPPING, so the two motion owners can
-never overlap. On planner_pd the options report
+`execute_vln_recovery_option`. Recovery is authorized only when the exact
+latest run has terminated as `FAILED` with `termination_reason=BLOCKED`,
+the background worker has exited, and `CAP_MOVEMENT` has been released.
+Completed, cancelled, active and superseded runs are rejected. A plan expires
+after 60 seconds; a stale pose invalidates it and requires a fresh plan for
+the same still-eligible run. A successful or partial execution consumes the
+run's one recovery allowance. On planner_pd the options report
 `recovery_requires_reference_collision_map`; no unverified recovery motion is
 invented.
 
