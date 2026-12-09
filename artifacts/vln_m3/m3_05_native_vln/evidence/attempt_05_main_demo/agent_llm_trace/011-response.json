@@ -1,0 +1,55 @@
+{
+  "status": 200,
+  "latency_s": 0.7988998220534995,
+  "headers": {
+    "date": "Wed, 09 Dec 2026 02:24:51 GMT",
+    "content-type": "application/json",
+    "content-length": "342",
+    "connection": "keep-alive",
+    "content-encoding": "gzip",
+    "traceresponse": "00-2612091024502a251bef0d5572a7b983-615aa189b1cf6141-01",
+    "vary": "Accept-Encoding",
+    "strict-transport-security": "max-age=31536000; includeSubDomains"
+  },
+  "body": {
+    "id": "bb80d25680c5f4f513a01732cfab64cd",
+    "created": 1796783091,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_00_folhkfhzbylellttahn10rn6",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "stop_vln",
+                "arguments": "{}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 4674,
+      "total_tokens": 4697,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 4480,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

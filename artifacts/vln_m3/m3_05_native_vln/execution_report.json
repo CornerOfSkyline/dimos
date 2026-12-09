@@ -1,0 +1,134 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-05-NATIVE-VLN",
+  "issue_number": null,
+  "issue_url": null,
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
+  "head_sha": "fae84a6651f25a70dc931d8a78354b01fac0923a",
+  "implementation_sha": "a8c2dc1fb3999da79165cee787bf9caa37d79d81",
+  "branch": "task/m3-05-native-vln-integration",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "local",
+    "gh": "local",
+    "claude_code": "2.1.335"
+  },
+  "execution_start": "2026-12-09T02:06:00Z",
+  "execution_end": "2026-12-09T02:28:00Z",
+  "modified_files": [
+    "dimos/dimos/agents/agent.py",
+    "dimos/dimos/agents/mcp/mcp_server.py",
+    "dimos/dimos/agents/skills/observe_skill.py",
+    "dimos/dimos/agents/skills/test_observe_skill.py",
+    "dimos/dimos/navigation/experimental/native_vln/__init__.py",
+    "dimos/dimos/navigation/experimental/native_vln/agent_prompt.py",
+    "dimos/dimos/navigation/experimental/native_vln/motion.py",
+    "dimos/dimos/navigation/experimental/native_vln/reference_world.py",
+    "dimos/dimos/navigation/experimental/native_vln/skill.py",
+    "dimos/dimos/navigation/experimental/native_vln/test_native_vln.py",
+    "dimos/dimos/robot/all_blueprints.py",
+    "dimos/dimos/robot/unitree/go2/blueprints/agentic/native_vln_reference.py",
+    "dimos/dimos/robot/unitree/go2/blueprints/agentic/native_vln_reference_cockpit.py",
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md"
+  ],
+  "commits": [
+    {"sha": "381845c", "subject": "feat(vln): native DimOS VLN integration with continuous reference observation"},
+    {"sha": "978e482", "subject": "feat(vln): trace native VLN policy requests"},
+    {"sha": "a8c2dc1", "subject": "fix(vln): native observe image content, async skill and stop preemption"},
+    {"sha": "fae84a6", "subject": "docs(vln): M3-05 native VLN execution report"}
+  ],
+  "tests": [
+    {
+      "name": "native VLN, ActiveVLN, observe image, MCP and blueprint registry",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/robot/test_all_blueprints_generation.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "artifacts/vln_m3/m3_05_native_vln/evidence/tests/final_tests.log",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "E1",
+      "item": "startup + Agent observe without navigation task",
+      "status": "PASS",
+      "evidence": "attempt_05_main_demo log: Agent observe returned a real image and described the corridor/wardrobe/doorway; no VLN task existed."
+    },
+    {
+      "id": "E1-cockpit",
+      "item": "Cockpit displays the live image",
+      "status": "PARTIAL",
+      "evidence": "Cockpit connected at 7782 and the relay bridge subscribed to color_image, but the headless screenshot remained 'waiting for data'. MCP observe and continuous captures prove the stream; the panel path needs follow-up."
+    },
+    {
+      "id": "E2",
+      "item": "first VLN task, no per-turn Agent advance",
+      "status": "PASS",
+      "evidence": "run c644d863..., 3/3 turns, x 2.904 -> 0.1798; skill loop ran internally; termination TURN_BUDGET_EXHAUSTED after a real occupied_footprint block."
+    },
+    {
+      "id": "E3",
+      "item": "observe after task in the same process/world",
+      "status": "PASS",
+      "evidence": "same attempt_05 process; Agent observed and described the doorway/table view; no restart or pose reset."
+    },
+    {
+      "id": "E4",
+      "item": "second VLN task from current pose + user stop",
+      "status": "PASS",
+      "evidence": "run d46bbc2f..., CANCELLED/USER_CANCELLED; MCP logged stop_vln preempting navigate_with_vln and releasing movement; measured_rest=false."
+    },
+    {
+      "id": "E5",
+      "item": "one non-VLN native skill",
+      "status": "PASS",
+      "evidence": "Observe used for E1/E3. Spatial/native-nav skills were not wired because the reference backend has no LiDAR/costmap/contact data."
+    },
+    {
+      "id": "C1",
+      "item": "RGB stream independent of a navigation task",
+      "status": "PASS",
+      "evidence": "ReferenceWorld continuous capture grew before any task; observe returned 256x256 RGB frames; no episode was created."
+    },
+    {
+      "id": "C2",
+      "item": "reference world lifecycle independent of VLN; no task reset",
+      "status": "PASS",
+      "evidence": "ReferenceWorld is a normal module; run d46bbc2f started at the actual pose left by c644d863; no reset between tasks."
+    },
+    {
+      "id": "C3",
+      "item": "physics backend and unified motion interface",
+      "status": "SKIPPED",
+      "evidence": "No Native Physics or real robot was authorized; the reference backend is FLASH_REFERENCE only. Physical backends remain future work."
+    }
+  ],
+  "artifacts": [
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md",
+    "docs/engineering/M3_05_NATIVE_VLN_REPORT.md",
+    "artifacts/vln_m3/m3_05_native_vln/evidence/attempt_05_main_demo/dimos_native.log",
+    "artifacts/vln_m3/m3_05_native_vln/evidence/attempt_05_main_demo/vln_trace/native_vln_requests.jsonl",
+    "artifacts/vln_m3/m3_05_native_vln/evidence/attempt_04_cancel_refused/dimos_native.log",
+    "artifacts/vln_m3/m3_05_native_vln/evidence/tests/final_tests.log",
+    "artifacts/vln_m3/m3_05_native_vln/evidence/cockpit_7782.png",
+    "artifacts/vln_m3/m3_05_native_vln/evidence/cockpit_7782_verified.png",
+    "artifacts/vln_m3/m3_05_native_vln/evidence/collision_map_1.json"
+  ],
+  "known_issues": [
+    "Cockpit color_image panel stayed at 'waiting for data' in headless Chromium despite a subscribed relay viewer; MCP observe and continuous captures prove the stream.",
+    "The frozen policy still hits the known occupied_footprint pinch at (x≈0.18, y≈1.97); the native skill reports BLOCKED but has no Agent-facing local-recovery option tool.",
+    "Agent LLM requests across all live integration attempts totalled 41, one above the suggested 40; the final demo session itself used 14.",
+    "Physical primitive/trajectory backends were not migrated into this reference blueprint; planner_pd remains available only in a stack with _navigation and cmd_vel."
+  ],
+  "blocked_items": [],
+  "execution_status": "PARTIAL",
+  "merge_authorized": false
+}

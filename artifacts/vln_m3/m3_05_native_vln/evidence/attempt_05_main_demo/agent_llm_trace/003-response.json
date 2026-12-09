@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "latency_s": 1.4061103969579563,
+  "headers": {
+    "date": "Wed, 09 Dec 2026 02:24:13 GMT",
+    "content-type": "application/json",
+    "content-length": "570",
+    "connection": "keep-alive",
+    "content-encoding": "gzip",
+    "traceresponse": "00-261209102412fa061ff3e7a4f7994655-15b2ff5ab7379993-01",
+    "vary": "Accept-Encoding",
+    "strict-transport-security": "max-age=31536000; includeSubDomains"
+  },
+  "body": {
+    "id": "2fa71ceb7c06dfe46cdcade2e42aeb2e",
+    "created": 1796783052,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "The user wants a navigation task. Call navigate_with_vln once with the instruction.",
+          "tool_calls": [
+            {
+              "id": "call_00_ef0thdpahkkwz8c2y79ai0x1",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "navigate_with_vln",
+                "arguments": "{\"instruction\": \"\u7a7f\u8fc7\u524d\u65b9\u95e8\u6d1e\uff0c\u5411\u524d\u8d70\u4e00\u5c0f\u6bb5\uff0c\u7136\u540e\u505c\u4e0b\u3002Do not turn into side rooms; go straight through the doorway ahead and stop after a short distance.\"}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 89,
+      "prompt_tokens": 2422,
+      "total_tokens": 2511,
+      "completion_tokens_details": {
+        "reasoning_tokens": 17,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 2176,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

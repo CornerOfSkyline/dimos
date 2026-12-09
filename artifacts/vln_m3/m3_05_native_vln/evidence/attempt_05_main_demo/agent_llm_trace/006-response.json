@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "latency_s": 0.803262479021214,
+  "headers": {
+    "date": "Wed, 09 Dec 2026 02:24:28 GMT",
+    "content-type": "application/json",
+    "content-length": "368",
+    "connection": "keep-alive",
+    "content-encoding": "gzip",
+    "traceresponse": "00-261209102427246b547cc7d5328e1bc3-ab9278ee4567515a-01",
+    "vary": "Accept-Encoding",
+    "strict-transport-security": "max-age=31536000; includeSubDomains"
+  },
+  "body": {
+    "id": "013eeca81d2e52256e90da49a5d463e5",
+    "created": 1796783067,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "reasoning_content": "Now observe current frame.",
+          "tool_calls": [
+            {
+              "id": "call_00_jiytk0ngxkpbe0ksbu1f4685",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "observe",
+                "arguments": "{}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 27,
+      "prompt_tokens": 3350,
+      "total_tokens": 3377,
+      "completion_tokens_details": {
+        "reasoning_tokens": 5,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 2560,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

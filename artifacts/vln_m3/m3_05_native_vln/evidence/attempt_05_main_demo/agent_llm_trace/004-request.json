@@ -1,0 +1,241 @@
+{
+  "started_at": 1796783053.4309225,
+  "method": "POST",
+  "url": "https://ai.zj-computility.com/maas/v1/chat/completions",
+  "headers": {
+    "host": "ai.zj-computility.com",
+    "accept-encoding": "gzip, deflate, zstd",
+    "connection": "keep-alive",
+    "accept": "application/json",
+    "content-type": "application/json",
+    "user-agent": "OpenAI/Python 2.21.0",
+    "x-stainless-lang": "python",
+    "x-stainless-package-version": "2.21.0",
+    "x-stainless-os": "Linux",
+    "x-stainless-arch": "x64",
+    "x-stainless-runtime": "CPython",
+    "x-stainless-runtime-version": "3.12.10",
+    "x-stainless-async": "false",
+    "x-stainless-raw-response": "true",
+    "x-stainless-retry-count": "0",
+    "content-length": "22854"
+  },
+  "body": {
+    "messages": [
+      {
+        "content": "You are the DimOS embodied agent for a reference-only Go2 simulation. The\nsimulation is not a physical robot: any motion you cause is FLASH_REFERENCE,\nand physical_success is always false. Never claim physical motion or rest.\n\nYou coordinate the native skills that are exposed as MCP tools. The relevant\nones are:\n- observe: return the robot's current first-person camera frame.\n- navigate_with_vln: start one complete language-guided navigation task. The\n  skill runs the whole ActiveVLN multi-turn loop internally, including all\n  inference, safe action execution and re-observation. You must NOT advance it\n  turn by turn; there is no per-turn advance tool.\n- get_vln_status: read the task lifecycle and latest execution feedback.\n- stop_vln: cancel the current VLN task and release motion authority.\n- Other native skills may be present (for example spatial tagging or\n  navigation); use them only when their required sensors/state exist.\n\nRequired behavior:\n1. Before any navigation, you may call observe to answer \"what do you see?\".\n   The camera stream is continuous even when no task is running.\n2. When the user asks for a language-guided route, call navigate_with_vln\n   exactly once with the instruction. It returns immediately; the background\n   task reports its completion through the tool stream. Do not call it again\n   while a task is running; use get_vln_status instead.\n3. After the task finishes, the same process and world remain alive. The robot\n   stays at its last real reference pose. If the user asks a new navigation\n   question, call navigate_with_vln again; do NOT reset the world and do NOT\n   assume the robot returned to its start.\n4. If the user asks to stop during a task, call stop_vln. The report is a\n   reference stop, not measured physical rest. If the user asks to observe\n   during a task, call observe; it does not grant motion.\n5. Do not run two motion-authoritative tasks at once. If a VLN task is\n   active, stop it before starting a different navigation task. Native\n   capabilities enforce this; do not try to bypass them.\n6. Never invent sensor data. This backend supports RGB, odometry, camera_info\n   and pose transforms; it does not support LiDAR, depth, contacts or a\n   costmap. Say so if asked.\n7. Report outcomes honestly: distinguish task completion, policy STOP,\n   reference goal verification when available, reference execution success,\n   and physical success (always false for this backend).\n",
+        "role": "system"
+      },
+      {
+        "content": "\u5148\u89c2\u5bdf\uff1a\u4f60\u73b0\u5728\u770b\u5230\u4e86\u4ec0\u4e48\uff1f\u7528\u4e2d\u6587\u7b80\u8981\u56de\u7b54\u3002",
+        "role": "user"
+      },
+      {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "call_97b1ea05d28a451abd25e641",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      {
+        "content": "{\"message\": \"Current first-person camera frame (reference RGB). frame_id='camera_optical' ts=1796783033.130 sha256=b18ccf4131b4cad2\", \"duration_ms\": 411.4, \"metadata\": {\"frame_id\": \"camera_optical\", \"ts\": 1796783033.130325, \"width\": 256, \"height\": 256, \"format\": \"BGR\", \"image_sha256\": \"b18ccf4131b4cad20efc8b84effa5a5e61a60b62326727944f7173d40be14f94\", \"captured_at\": 1796783033.208437}}Tool call started with UUID: 496b4ddf-21be-4c07-84d5-3843adde0cba. You will be updated with the result soon.",
+        "role": "tool",
+        "tool_call_id": "call_97b1ea05d28a451abd25e641"
+      },
+      {
+        "content": "\u6211\u5df2\u53d6\u5230\u5f53\u524d\u7684\u7b2c\u4e00\u4eba\u79f0\u53c2\u8003\u753b\u9762\uff08RGB\uff0c256\u00d7256\uff0cBGR \u683c\u5f0f\uff0cframe_id `camera_optical`\uff0c\u65f6\u95f4\u6233 1796783033.13\uff09\u3002\n\n\u9700\u8981\u8bf4\u660e\u7684\u662f\uff1a\u8fd9\u6b21\u89c2\u5bdf\u53ea\u8fd4\u56de\u4e86\u5e27\u7684\u5143\u6570\u636e\uff08\u5c3a\u5bf8\u3001\u683c\u5f0f\u3001\u65f6\u95f4\u6233\u3001\u54c8\u5e0c\uff09\uff0c\u5e76\u6ca1\u6709\u628a\u53ef\u89e3\u6790\u7684\u50cf\u7d20\u5185\u5bb9\u4ea4\u5230\u6211\u8fd9\u91cc\uff0c\u56e0\u6b64\u6211\u65e0\u6cd5\u8d1f\u8d23\u4efb\u5730\u63cf\u8ff0\u753b\u9762\u91cc\u5177\u4f53\u6709\u54ea\u4e9b\u7269\u4f53\u6216\u573a\u666f\uff0c\u4e5f\u4e0d\u4f1a\u51ed\u7a7a\u7f16\u9020\u3002\u82e5\u9700\u8981\u66f4\u5177\u4f53\u7684\u89c6\u89c9\u63cf\u8ff0\uff0c\u8bf7\u786e\u8ba4\u662f\u5426\u6709\u53ef\u7528\u7684\u56fe\u50cf\u89e3\u6790/\u63cf\u8ff0\u901a\u9053\u3002\n\n\u53e6\u5916\uff0c\u672c\u540e\u7aef\u53ea\u652f\u6301 RGB\u3001\u91cc\u7a0b\u8ba1\u3001\u76f8\u673a\u5185\u53c2\u548c\u4f4d\u59ff\u53d8\u6362\uff0c\u6ca1\u6709 LiDAR\u3001\u6df1\u5ea6\u3001\u63a5\u89e6\u6216\u4ee3\u4ef7\u5730\u56fe\u6570\u636e\u3002",
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "type": "text",
+            "text": "This is the artefact for the 'observe' tool with UUID:=496b4ddf-21be-4c07-84d5-3843adde0cba."
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/jpeg;base64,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"
+            }
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": "\u73b0\u5728\u80fd\u770b\u5230\u753b\u9762\u4e86\uff0c\u7b80\u8981\u63cf\u8ff0\u5982\u4e0b\uff1a\n\n- \u89c6\u89d2\u4f4d\u4e8e\u4e00\u6761\u5ba4\u5185\u8d70\u5eca/\u8fc7\u9053\u4e2d\uff0c\u5de6\u4fa7\u662f\u4e00\u9762\u6d45\u7c73\u8272\uff08\u504f\u6696\u7070\uff09\u7684\u5e73\u6574\u5899\u9762\uff0c\u5360\u636e\u753b\u9762\u5de6\u534a\u90e8\u5206\u3002\n- \u53f3\u4fa7\u662f\u4e00\u4e2a\u6df1\u8272\uff08\u6df1\u68d5/\u9ed1\u8910\u8272\uff09\u5f00\u653e\u5f0f\u8863\u67dc\uff0c\u91cc\u9762\u6302\u7740\u6d45\u8272\u8863\u7269\uff0c\u4e0b\u5c42\u9694\u677f\u4e0a\u653e\u7740\u6d45\u9ec4\u8272\u9760\u57ab/\u5305\u548c\u6df1\u84dd\u8272\u53e0\u597d\u7684\u8863\u7269\u3002\n- \u6b63\u524d\u65b9\u4e2d\u504f\u53f3\u662f\u4e00\u9053\u95e8\u6d1e\uff0c\u901a\u5411\u53e6\u4e00\u4e2a\u660e\u4eae\u7684\u623f\u95f4\uff1a\u53ef\u4ee5\u770b\u5230\u6d45\u7070\u8272\u5730\u677f\u3001\u8fdc\u5904\u9760\u7a97\u5904\u7684\u684c\u6905\uff08\u50cf\u662f\u6905\u5b50\u548c\u684c\u9762\u7684\u8f6e\u5ed3\uff09\uff0c\u9876\u4e0a\u6709\u5d4c\u5165\u5f0f\u7b52\u706f\u3002\n- \u5730\u9762\u662f\u6d45\u7070\u8272\u5730\u677f\uff0c\u8d70\u5eca\u4e0e\u8fdc\u7aef\u623f\u95f4\u4e4b\u95f4\u6709\u4e00\u6761\u6df1\u8272\u95e8\u69db/\u5730\u9762\u5206\u754c\u7ebf\u3002\n- \u5929\u82b1\u677f\u4e3a\u767d\u8272\uff0c\u5e26\u88c5\u9970\u7ebf\u811a\u548c\u5706\u5f62\u7b52\u706f\u3002\n\n\u603b\u4f53\u662f\u4e00\u4e2a\u73b0\u4ee3\u516c\u5bd3\u91cc\u4ece\u8863\u67dc\u65c1\u8fc7\u9053\u770b\u5411\u5ba2\u5385/\u4e66\u623f\u7684\u573a\u666f\u3002\u4ee5\u4e0a\u4ec5\u4e3a\u53c2\u8003\u4eff\u771f\u7684\u76f8\u673a\u753b\u9762\u63cf\u8ff0\uff0c\u4e0d\u6d89\u53ca\u4efb\u4f55\u5b9e\u673a\u8fd0\u52a8\u3002",
+        "role": "assistant"
+      },
+      {
+        "content": "\u7b2c\u4e00\u4e2a\u5bfc\u822a\u4efb\u52a1\uff1a\u7a7f\u8fc7\u524d\u65b9\u95e8\u6d1e\uff0c\u5411\u524d\u8d70\u4e00\u5c0f\u6bb5\uff0c\u7136\u540e\u505c\u4e0b\u3002",
+        "role": "user"
+      },
+      {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "call_00_ef0thdpahkkwz8c2y79ai0x1",
+            "function": {
+              "name": "navigate_with_vln",
+              "arguments": "{\"instruction\": \"\u7a7f\u8fc7\u524d\u65b9\u95e8\u6d1e\uff0c\u5411\u524d\u8d70\u4e00\u5c0f\u6bb5\uff0c\u7136\u540e\u505c\u4e0b\u3002Do not turn into side rooms; go straight through the doorway ahead and stop after a short distance.\"}"
+            }
+          }
+        ]
+      },
+      {
+        "content": "Started navigate_with_vln (run_id=c644d8637e634b49aa6d76cc51118bfd); use get_vln_status or wait for the tool update.",
+        "role": "tool",
+        "tool_call_id": "call_00_ef0thdpahkkwz8c2y79ai0x1"
+      }
+    ],
+    "model": "deepseek-V4.1-flash-1017",
+    "stream": false,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "observe",
+          "description": "Returns the current video frame from the robot camera. Use this skill for any visual world queries.\n\nThis skill provides the current camera view for perception tasks.\nRaises TimeoutError when no frame arrives within the frame timeout.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "active_vln",
+          "description": "Legacy name for navigate_with_vln; prefer navigate_with_vln.",
+          "parameters": {
+            "properties": {
+              "instruction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instruction"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_vln_status",
+          "description": "Return the current or most recent VLN task snapshot as JSON.\n\nReads lifecycle state, stage, turn, termination reason and the latest\nstructured execution feedback. It never uses CAP_MOVEMENT and never\ncommands motion.",
+          "parameters": {
+            "properties": {
+              "run_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_vln_task_status",
+          "description": "Get the status of a VLN task run (active_vln policy).\n\nReturns the run's lifecycle state (CREATED/RUNNING/STOPPING/\nCOMPLETED/FAILED/CANCELLED), the current turn and execution stage,\ntimestamps, and \u2014 for finished runs \u2014 the termination reason\n(POLICY_STOP, TURN_BUDGET_EXHAUSTED, USER_CANCELLED, POLICY_ERROR,\nSENSOR_UNAVAILABLE, EXECUTION_ERROR). COMPLETED means the run ended\nnormally, NOT that the goal was reached. Without run_id: the most\nrecent run. Runs are queryable while executing and after they end;\na live state that stopped updating is flagged with stale_s. This\nread does not use any capability and never touches motion control.\n\nArgs:\n    run_id: the run to look up; None for the most recent one.\n\nReturns:\n    str: the task snapshot as JSON.",
+          "parameters": {
+            "properties": {
+              "run_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "navigate_with_vln",
+          "description": "Navigate by following a natural-language route with ActiveVLN.\n\nThe skill runs the complete multi-turn policy loop by itself: it\nobserves the live camera, asks the policy for small moves, executes\nthem safely, and re-observes after every action. Do not call an\nadvance/step tool after this; wait for the background tool to finish\nor call get_vln_status. On completion the same process and world\nstay alive; another navigation task can then be started from the\nrobot's actual pose.\n\nArgs:\n    instruction: the route in natural language.",
+          "parameters": {
+            "properties": {
+              "instruction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instruction"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "stop_active_vln",
+          "description": "Legacy name for stop_vln; prefer stop_vln.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "stop_vln",
+          "description": "Cancel the current VLN task and release its motion authority.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "list_modules",
+          "description": "List deployed modules and their skills.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "server_status",
+          "description": "Get MCP server status: main process PID, deployed modules, and skill count.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      }
+    ]
+  }
+}
