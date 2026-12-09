@@ -84,6 +84,8 @@ class FakeWorld:
         self.release = threading.Event()
         self.block = False
         self.block_action = False
+        self.recovery_requests: list[str] = []
+        self.recovery_execs: list[tuple[str, str, str]] = []
 
     def execute_action(self, action_id: int, magnitude: float, unit: str,
                        run_id: str = "", turn_id: int = 0,
@@ -93,6 +95,7 @@ class FakeWorld:
         if self.block:
             self.release.wait(timeout=5.0)
         if self.block_action:
+            self.block_action = False
             return {
                 "status": "BLOCKED",
                 "collision_reason": "occupied_footprint",
@@ -111,6 +114,34 @@ class FakeWorld:
             "final_pose": {"x": self.pose["x"], "y": self.pose["y"],
                            "yaw_deg": math.degrees(self.pose["yaw"])},
             "capture_id": f"cap-{len(self.calls)}",
+        }
+
+    def get_recovery_options(self, run_id: str) -> dict[str, Any]:
+        self.recovery_requests.append(run_id)
+        return {
+            "supported": True,
+            "run_id": run_id,
+            "plan_id": f"fake-plan-{run_id}",
+            "options": [{
+                "option_id": "LR-01",
+                "actions": [{"action_id": 1, "magnitude": 25.0, "unit": "cm"}],
+            }],
+            "safe_recovery_exists": True,
+            "physical_success": False,
+        }
+
+    def execute_recovery_option(
+        self, plan_id: str, option_id: str, run_id: str
+    ) -> dict[str, Any]:
+        self.recovery_execs.append((plan_id, option_id, run_id))
+        self.pose["x"] += 0.1
+        return {
+            "status": "COMPLETED",
+            "plan_id": plan_id,
+            "option_id": option_id,
+            "run_id": run_id,
+            "final_pose": dict(self.pose),
+            "physical_success": False,
         }
 
     def stop_reference(self) -> dict[str, Any]:
@@ -234,6 +265,9 @@ def test_stop_vln_cancels_background_task() -> None:
         status = json.loads(skill.get_vln_status())
         assert status["state"] == "CANCELLED"
         assert status["termination_reason"] == "USER_CANCELLED"
+        recovery = json.loads(
+            skill.get_vln_recovery_options(status["run_id"]))
+        assert recovery["error"] == "recovery_not_authorized"
     finally:
         world.release.set()
         skill.stop()
@@ -289,6 +323,13 @@ def test_reference_blocked_ends_task_and_releases_motion() -> None:
         assert status["last_feedback"]["status"] == "BLOCKED"
         assert status["last_feedback"]["collision_reason"] == "occupied_footprint"
         assert not skill._running.is_set()
+        options = json.loads(skill.get_vln_recovery_options(status["run_id"]))
+        assert options["supported"] is True
+        assert options["run_id"] == status["run_id"]
+        assert options["plan_id"]
+        repeated = json.loads(
+            skill.get_vln_recovery_options(status["run_id"]))
+        assert repeated["plan_id"] == options["plan_id"]
     finally:
         skill.stop()
 
@@ -302,25 +343,57 @@ def test_world_recovery_options_are_bounded_and_map_checked(
         capture_hz=50.0, image_width=8, image_height=8)
     world.start()
     try:
-        options = world.get_recovery_options()
+        options = world.get_recovery_options("run-1")
         assert options["supported"] is True
         assert options["goal_used"] is False
         assert options["instruction_used"] is False
         assert options["safe_recovery_exists"] is True
+        assert options["plan_id"]
         first = options["options"][0]
         assert first["option_id"].startswith("LR-")
         assert 1 <= len(first["actions"]) <= 2
+
+        # Repeated reads at the same pose return the same immutable plan.
+        repeated = world.get_recovery_options("run-1")
+        assert repeated["plan_id"] == options["plan_id"]
+
+        wrong_run = world.execute_recovery_option(
+            options["plan_id"], first["option_id"], "different-run")
+        assert wrong_run["status"] == "RUN_ID_MISMATCH"
+
+        # A pose change invalidates the exact plan; the old option ID is not
+        # reinterpreted as the first option of a newly generated plan.
+        world.execute_action(2, 15.0, "deg", run_id="external")
+        stale = world.execute_recovery_option(
+            options["plan_id"], first["option_id"], "run-1")
+        assert stale["status"] == "STALE_POSE"
+
+        fresh = world.get_recovery_options("run-1")
+        assert fresh["plan_id"] != options["plan_id"]
+        invalid = world.execute_recovery_option(
+            fresh["plan_id"], "LR-999", "run-1")
+        assert invalid["status"] == "STALE_OR_UNKNOWN_OPTION"
+
+        chosen = fresh["options"][0]
         start = world.get_pose()
-        executed = world.execute_recovery_option(first["option_id"])
+        executed = world.execute_recovery_option(
+            fresh["plan_id"], chosen["option_id"], "run-1")
         assert executed["status"] in ("COMPLETED", "PARTIAL")
         assert executed["execution_kind"] == "AGENT_LOCAL_RECOVERY"
         assert executed["capture_id"]
-        assert (executed["final_pose"]["x"], executed["final_pose"]["y"]) != (
-            start["x"], start["y"]) or abs(
-                executed["final_pose"]["yaw_deg"] - start["yaw"]) > 1e-3
+        assert executed["plan_id"] == fresh["plan_id"]
+        assert executed["physical_success"] is False
+        assert (
+            executed["final_pose"]["x"], executed["final_pose"]["y"]
+        ) != (start["x"], start["y"]) or abs(
+            executed["final_pose"]["yaw_deg"] - math.degrees(start["yaw"])
+        ) > 1e-3
 
-        rejected = world.execute_recovery_option("LR-999")
-        assert rejected["status"] == "STALE_OR_UNKNOWN_OPTION"
+        repeated_execution = world.execute_recovery_option(
+            fresh["plan_id"], chosen["option_id"], "run-1")
+        assert repeated_execution["status"] == "RECOVERY_ALREADY_CONSUMED"
+        after_consumption = world.get_recovery_options("run-1")
+        assert after_consumption["reason"] == "recovery_already_consumed"
     finally:
         world.stop()
 
@@ -373,7 +446,8 @@ def test_recovery_options_refuse_to_share_motion_with_active_vln() -> None:
     try:
         assert "Started navigate_with_vln" in skill.navigate_with_vln("walk")
         assert world.entered.wait(timeout=2.0)
-        result = json.loads(skill.get_vln_recovery_options())
+        run_id = skill._runtime.snapshot().run_id
+        result = json.loads(skill.get_vln_recovery_options(run_id))
         assert result["error"] == "vln_task_active"
         assert "stop_vln" in result["note"]
     finally:
@@ -387,11 +461,161 @@ def test_planner_backend_reports_recovery_unsupported() -> None:
         base_url="http://127.0.0.1:1/v1", model="fake",
         motion_backend="planner_pd", max_turns=2)
     try:
-        result = json.loads(skill.get_vln_recovery_options())
+        result = json.loads(skill.get_vln_recovery_options("unused"))
         assert result["supported"] is False
         assert result["reason"] == "recovery_requires_reference_collision_map"
     finally:
         skill.stop()
+
+
+def test_recovery_rejected_after_completed_or_superseded_run() -> None:
+    world = FakeWorld()
+    skill = _skill(world, ["stop", "move forward 25cm", "stop"])
+    try:
+        skill.navigate_with_vln("first route")
+        _wait_idle(skill)
+        completed = json.loads(skill.get_vln_status())
+        assert completed["state"] == "COMPLETED"
+        rejected = json.loads(
+            skill.get_vln_recovery_options(completed["run_id"]))
+        assert rejected["error"] == "recovery_not_authorized"
+
+        # A later run supersedes the first run's recovery eligibility even if
+        # the caller still knows its run_id.
+        world.block_action = True
+        skill.navigate_with_vln("second route")
+        _wait_idle(skill)
+        blocked = json.loads(skill.get_vln_status())
+        assert blocked["termination_reason"] == "BLOCKED"
+        skill.navigate_with_vln("third route")
+        _wait_idle(skill)
+        stale = json.loads(
+            skill.get_vln_recovery_options(blocked["run_id"]))
+        assert stale["error"] == "stale_vln_run"
+    finally:
+        skill.stop()
+
+
+def test_mock_model_agent_dialogue_observe_vln_recovery_and_resume(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Exercise the complete native tool sequence with the offline MockModel."""
+    from types import SimpleNamespace
+
+    from langchain.agents import create_agent
+    from langchain_core.messages import AIMessage, HumanMessage
+    from langchain_core.tools import tool
+
+    from dimos.agents.testing.mock_model import MockModel
+    import dimos.navigation.experimental.vln_task as vln_task_module
+
+    world = FakeWorld()
+    world.block_action = True
+    native_skill = _skill(world, ["move forward 25cm", "stop"])
+    run_ids = iter(["blocked-run", "resumed-run"])
+    calls: list[str] = []
+
+    @tool
+    def observe() -> str:
+        """Return the current first-person frame."""
+        calls.append("observe")
+        return "mock RGB frame"
+
+    @tool
+    def navigate_with_vln(instruction: str) -> str:
+        """Start a complete VLN task and wait for its offline fixture to settle."""
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                vln_task_module.uuid,
+                "uuid4",
+                lambda: SimpleNamespace(hex=next(run_ids)),
+            )
+            result = native_skill.navigate_with_vln(instruction)
+        _wait_idle(native_skill)
+        calls.append("navigate_with_vln")
+        return result
+
+    @tool
+    def get_vln_status(run_id: str) -> str:
+        """Read a specific VLN run's terminal status."""
+        calls.append("get_vln_status")
+        return native_skill.get_vln_status(run_id)
+
+    @tool
+    def get_vln_recovery_options(run_id: str) -> str:
+        """Request the map-checked recovery plan for a blocked run."""
+        calls.append("get_vln_recovery_options")
+        return native_skill.get_vln_recovery_options(run_id)
+
+    @tool
+    def execute_vln_recovery_option(
+        option_id: str, plan_id: str, run_id: str
+    ) -> str:
+        """Execute one exact option from the returned plan."""
+        calls.append("execute_vln_recovery_option")
+        return native_skill.execute_vln_recovery_option(
+            option_id, plan_id, run_id
+        )
+
+    def tool_response(name: str, args: dict[str, Any], call_id: str) -> AIMessage:
+        return AIMessage(
+            content="",
+            tool_calls=[{"name": name, "args": args, "id": call_id}],
+        )
+
+    model = MockModel(responses=[
+        tool_response("observe", {}, "call-1"),
+        tool_response("navigate_with_vln", {"instruction": "walk to the door"}, "call-2"),
+        tool_response("get_vln_status", {"run_id": "blocked-run"}, "call-3"),
+        tool_response("get_vln_recovery_options", {"run_id": "blocked-run"}, "call-4"),
+        tool_response(
+            "execute_vln_recovery_option",
+            {
+                "option_id": "LR-01",
+                "plan_id": "fake-plan-blocked-run",
+                "run_id": "blocked-run",
+            },
+            "call-5",
+        ),
+        tool_response("observe", {}, "call-6"),
+        tool_response("navigate_with_vln", {"instruction": "continue to the door"}, "call-7"),
+        AIMessage(content="The reference route is complete."),
+    ])
+    agent = create_agent(
+        model=model,
+        tools=[
+            observe,
+            navigate_with_vln,
+            get_vln_status,
+            get_vln_recovery_options,
+            execute_vln_recovery_option,
+        ],
+        system_prompt=(
+            "Use observe, navigate, status, and the exact recovery plan returned "
+            "by the tools. Never invent a plan or claim physical success."
+        ),
+    )
+    try:
+        result = agent.invoke({
+            "messages": [HumanMessage(content="Navigate to the door safely.")]
+        })
+        assert calls == [
+            "observe",
+            "navigate_with_vln",
+            "get_vln_status",
+            "get_vln_recovery_options",
+            "execute_vln_recovery_option",
+            "observe",
+            "navigate_with_vln",
+        ]
+        assert world.recovery_requests == ["blocked-run"]
+        assert world.recovery_execs == [
+            ("fake-plan-blocked-run", "LR-01", "blocked-run")
+        ]
+        assert "complete" in result["messages"][-1].content.lower()
+        assert json.loads(native_skill.get_vln_status())["state"] == "COMPLETED"
+    finally:
+        native_skill.stop()
 
 
 def test_planner_pd_backend_does_not_require_reference_world(
