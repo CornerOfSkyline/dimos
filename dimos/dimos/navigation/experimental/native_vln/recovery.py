@@ -89,6 +89,8 @@ class LocalRecoveryOption:
 
 @dataclass
 class LocalRecoveryPlan:
+    plan_id: str
+    run_id: str
     observation_id: str
     map_revision: str
     pose: dict[str, Any]
@@ -97,6 +99,8 @@ class LocalRecoveryPlan:
 
     def as_dict(self) -> dict[str, Any]:
         return {
+            "plan_id": self.plan_id,
+            "run_id": self.run_id,
             "observation_id": self.observation_id,
             "map_revision": self.map_revision,
             "pose": self.pose,
@@ -183,8 +187,8 @@ class LocalRecoveryPlanner:
         }
 
     def plan(self, grid: GridCollisionMap, pose: Pose2D, *,
-             observation_id: str, map_revision: str
-             ) -> LocalRecoveryPlan:
+             plan_id: str, run_id: str, observation_id: str,
+             map_revision: str) -> LocalRecoveryPlan:
         options: list[LocalRecoveryOption] = []
         counter = 0
 
@@ -225,6 +229,8 @@ class LocalRecoveryPlanner:
                 f"turn {direction} {deg:g} degrees in place")
 
         return LocalRecoveryPlan(
+            plan_id=plan_id,
+            run_id=run_id,
             observation_id=observation_id,
             map_revision=map_revision,
             pose=pose.as_dict(),
