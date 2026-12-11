@@ -190,9 +190,10 @@ capability tests remain the transport/authority coverage.
 
 Final test run: **85 passed** across native VLN, ActiveVLN, StreamVLN,
 Agent provider, Observe image content, MCP server, relay image resend, real
-Chromium cockpit and blueprint registry. CI `infra-check` run `48708642113`
-is SUCCESS on code head `4e140caa`; this docs/report binding is revalidated by
-the same PR gate.
+Chromium cockpit and blueprint registry. CI `infra-check` run `48709077931` is SUCCESS on PR head
+`38b0013f70c0b50186b61c7f1e9ef1d567ecd96f` (code implementation
+`a58033d03baaab119c4874abff9026cbc0920af9`); this docs-only report binding
+is revalidated by the same PR gate.
 
 ## 7. Remaining issues
 
