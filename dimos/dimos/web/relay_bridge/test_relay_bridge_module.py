@@ -1837,3 +1837,11 @@ def test_replay_in_flight_when_session_dies_is_dropped(costmap_bridge) -> None:
         )
     finally:
         release_replay.set()
+
+
+def test_color_image_resends_last_frame_on_viewer_attach() -> None:
+    from dimos.web.relay_bridge.channels import BUILTIN_CHANNELS
+
+    camera = next(channel for channel in BUILTIN_CHANNELS
+                  if channel.ch == "color_image")
+    assert camera.resend_on_subscribe is True

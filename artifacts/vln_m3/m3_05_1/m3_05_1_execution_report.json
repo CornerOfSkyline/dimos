@@ -1,0 +1,145 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-05.1",
+  "issue_number": null,
+  "issue_url": null,
+  "pr_number": 34,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/34",
+  "base_branch": "main",
+  "base_sha": "7d5c4101b7895a46ba9d3b2c31cb06b22c0ca1ed",
+  "head_sha": "9d43d58d5812ea9d71b82edbefc09d44a4a8e108",
+  "implementation_sha": "16067a9590f64102fa609bb1b5acf92cf3c8f272",
+  "branch": "task/m3-05-native-vln-integration",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "local",
+    "gh": "local",
+    "claude_code": "2.1.335"
+  },
+  "execution_start": "2026-12-09T14:30:00Z",
+  "execution_end": "2026-12-09T15:30:00Z",
+  "modified_files": [
+    "dimos/dimos/navigation/experimental/native_vln/reference_world.py",
+    "dimos/dimos/navigation/experimental/native_vln/skill.py",
+    "dimos/dimos/navigation/experimental/native_vln/recovery.py",
+    "dimos/dimos/navigation/experimental/native_vln/test_native_vln.py",
+    "dimos/dimos/robot/unitree/go2/blueprints/agentic/native_vln_reference.py",
+    "dimos/dimos/robot/unitree/go2/blueprints/agentic/unitree_go2_agentic_native.py",
+    "dimos/dimos/robot/all_blueprints.py",
+    "dimos/dimos/web/relay_bridge/channels.py",
+    "dimos/dimos/web/relay_bridge/test_relay_bridge_module.py",
+    "dimos/dimos/agents/test_agent_provider.py",
+    "dimos/dimos/e2e_tests/test_native_vln_cockpit_cdp.py",
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md",
+    "docs/engineering/M3_05_NATIVE_VLN_REPORT.md"
+  ],
+  "commits": [
+    {
+      "sha": "4a585dc",
+      "subject": "feat(vln): canonical agentic native skill, recovery options and cockpit verification"
+    },
+    {
+      "sha": "ca36ca8",
+      "subject": "test(vln): cover canonical native composition, recovery gating and cockpit status"
+    }
+  ],
+  "tests": [
+    {
+      "name": "M3-05.1 offline integration and real-browser cockpit",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; real Chromium CDP for cockpit",
+      "exit_code": 0,
+      "result": "PASS",
+      "log": "artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_1_final.log",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A1",
+      "item": "canonical unitree-go2-agentic-vln remains activevln/streamvln and generates",
+      "status": "PASS",
+      "evidence": "test_canonical_native_blueprint_reuses_agentic_stack"
+    },
+    {
+      "id": "A2",
+      "item": "native skill reuses one Agent/MCP/SpatialMemory/common stack",
+      "status": "PASS",
+      "evidence": "unitree_go2_agentic_native structure test; ReferenceWorld absent"
+    },
+    {
+      "id": "A3",
+      "item": "NativeVlnSkill is an opt-in implementation option; ReferenceWorld optional",
+      "status": "PASS",
+      "evidence": "planner_pd test and optional module ref"
+    },
+    {
+      "id": "B1",
+      "item": "BLOCKED ends task with structured feedback and releases movement",
+      "status": "PASS",
+      "evidence": "test_reference_blocked_ends_task_and_releases_motion"
+    },
+    {
+      "id": "B2",
+      "item": "recovery options are bounded and map-checked; stale IDs refused",
+      "status": "PASS",
+      "evidence": "test_world_recovery_options_are_bounded_and_map_checked"
+    },
+    {
+      "id": "B3",
+      "item": "recovery never shares CAP_MOVEMENT with a running VLN task",
+      "status": "PASS",
+      "evidence": "test_recovery_options_refuse_to_share_motion_with_active_vln"
+    },
+    {
+      "id": "C1",
+      "item": "cockpit real browser receives live frames",
+      "status": "PASS",
+      "evidence": "test_cockpit_receives_real_video_frames (64x64 canvas, fps badge)"
+    },
+    {
+      "id": "D1",
+      "item": "credentials are file-injected, not on the command line",
+      "status": "PASS",
+      "evidence": "test_runbook_injects_credentials_by_file_not_command_line"
+    },
+    {
+      "id": "D2",
+      "item": "provider compatibility for OpenAI-compatible and Ollama",
+      "status": "PASS",
+      "evidence": "test_agent_provider.py"
+    },
+    {
+      "id": "D3",
+      "item": "stop reports released only after background termination",
+      "status": "PASS",
+      "evidence": "test_stop_vln_cancels_background_task"
+    },
+    {
+      "id": "E1",
+      "item": "new task starts from actual pose after a completed task",
+      "status": "PASS",
+      "evidence": "test_two_tasks_continue_from_actual_pose"
+    }
+  ],
+  "artifacts": [
+    "docs/engineering/M3_05_1_NATIVE_VLN_REPORT.md",
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md",
+    "artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_1_final.log",
+    "artifacts/vln_m3/m3_05_1/evidence/cockpit_browser.png",
+    "artifacts/vln_m3/m3_05_1/evidence/cockpit_cpu_stack.log"
+  ],
+  "known_issues": [
+    "planner_pd has no reference collision map, so map-checked recovery options are unavailable on that backend.",
+    "Physical primitive/trajectory backends remain outside this blueprint.",
+    "A fully offline MockModel Agent conversation covering Observe -> VLN -> recovery is still desirable; the live M3-05 Agent run and the MCP/skill tests cover the surfaces.",
+    "CI has not yet run on the M3-05.1 head."
+  ],
+  "blocked_items": [],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

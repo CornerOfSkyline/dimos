@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "latency_s": 0.869253559038043,
+  "headers": {
+    "date": "Wed, 09 Dec 2026 02:23:52 GMT",
+    "content-type": "application/json",
+    "content-length": "319",
+    "connection": "keep-alive",
+    "set-cookie": "acw_tc=2f5f466c17967830319768501ee8f07f79d18bd54e4bf306551cda91e30de0;path=/;HttpOnly;Max-Age=1800",
+    "content-encoding": "gzip",
+    "traceresponse": "00-261209102351bac7edb57ce982ece650-4d63f4cc38e563e1-01",
+    "vary": "Accept-Encoding",
+    "strict-transport-security": "max-age=31536000; includeSubDomains"
+  },
+  "body": {
+    "id": "chatcmpl-9316631d-b417-9ff3-b721-39b8857c57bc",
+    "created": 1796783032,
+    "object": "chat.completion",
+    "model": "deepseek-v4.1-flash-1017",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "call_97b1ea05d28a451abd25e641",
+              "index": 0,
+              "type": "function",
+              "function": {
+                "name": "observe",
+                "arguments": "{}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 23,
+      "prompt_tokens": 1606,
+      "total_tokens": 1629,
+      "completion_tokens_details": {},
+      "prompt_tokens_details": {
+        "cached_tokens": 1536
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "status": 200,
+  "latency_s": 1.5179798930184916,
+  "headers": {
+    "date": "Wed, 09 Dec 2026 02:24:14 GMT",
+    "content-type": "application/json",
+    "content-length": "634",
+    "connection": "keep-alive",
+    "content-encoding": "gzip",
+    "traceresponse": "00-261209102413bdcd67ec78d81c6f0527-8ab7366c1baf4923-01",
+    "vary": "Accept-Encoding",
+    "strict-transport-security": "max-age=31536000; includeSubDomains"
+  },
+  "body": {
+    "id": "fcef080bd8d40a1fc376f0cc1784f496",
+    "created": 1796783054,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "\u4efb\u52a1\u5df2\u542f\u52a8\uff08run_id `c644d8637e634b49aa6d76cc51118bfd`\uff09\uff0c\u6307\u4ee4\u4e3a\uff1a\u7a7f\u8fc7\u524d\u65b9\u95e8\u6d1e\u3001\u5411\u524d\u8d70\u4e00\u5c0f\u6bb5\u540e\u505c\u4e0b\u3002ActiveVLN \u4f1a\u5728\u540e\u53f0\u81ea\u884c\u5b8c\u6210\u591a\u8f6e\u611f\u77e5\u2014\u51b3\u7b56\u2014\u5b89\u5168\u6267\u884c\u5faa\u73af\uff0c\u6211\u4e0d\u4f1a\u9010\u8f6e\u63a8\u8fdb\u5b83\u3002\u7b49\u5b83\u7ed3\u675f\u6211\u518d\u6c47\u62a5\u7ed3\u679c\u3002",
+          "reasoning_content": "Task started. Wait for completion \u2014 I should probably wait for the tool update. Let me report."
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 94,
+      "prompt_tokens": 2545,
+      "total_tokens": 2639,
+      "completion_tokens_details": {
+        "reasoning_tokens": 20,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 2304,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

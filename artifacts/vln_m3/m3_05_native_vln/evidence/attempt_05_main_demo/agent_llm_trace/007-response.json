@@ -1,0 +1,45 @@
+{
+  "status": 200,
+  "latency_s": 2.7544646440073848,
+  "headers": {
+    "date": "Wed, 09 Dec 2026 02:24:31 GMT",
+    "content-type": "application/json",
+    "content-length": "1241",
+    "connection": "keep-alive",
+    "content-encoding": "gzip",
+    "traceresponse": "00-2612091024289d40116cb1eef463fc58-2564093af3055c87-01",
+    "vary": "Accept-Encoding",
+    "strict-transport-security": "max-age=31536000; includeSubDomains"
+  },
+  "body": {
+    "id": "3553041084c827f40b6f4474f327b1d1",
+    "created": 1796783069,
+    "object": "chat.completion",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "\u5148\u8bf4\u4efb\u52a1\u7ed3\u679c\uff0c\u518d\u770b\u753b\u9762\uff08\u753b\u9762\u5e27\u6b63\u5728\u8fd4\u56de\uff09\uff1a\n\n**\u4efb\u52a1\u72b6\u6001\uff08run `c644d863\u2026`\uff09**\n- \u751f\u547d\u5468\u671f\uff1aCOMPLETED\uff0c\u4f46\u7ec8\u6b62\u539f\u56e0\u662f **TURN_BUDGET_EXHAUSTED**\uff083/3 \u8f6e\u9884\u7b97\u7528\u5c3d\uff09\uff0c\u4e0d\u662f\u7b56\u7565\u4e3b\u52a8 STOP\uff0c\u4e5f\u4e0d\u4ee3\u8868\u5230\u8fbe\u76ee\u6807\u3002\n- \u6700\u540e\u4e00\u6761\u6267\u884c\u53cd\u9988\uff1a**BLOCKED**\uff0c\u78b0\u649e\u539f\u56e0 `occupied_footprint`\uff08\u7b2c 3 \u8f6e\u52a8\u4f5c\u88ab\u5b89\u5168\u5c42\u62e6\u622a\uff09\u3002\n- \u4f4d\u59ff\uff1a\u521d\u59cb `x=0.17983, y=1.969179, yaw=-169.54\u00b0`\uff0c\u6700\u7ec8\u5b8c\u5168\u76f8\u540c \u2014\u2014 \u53c2\u8003\u4f4d\u59ff\u6ca1\u6709\u53d8\u5316\uff0c\u4e5f\u5c31\u662f\u8bf4\u8fd9\u6bb5\u5bfc\u822a\u6ca1\u6709\u4ea7\u751f\u4efb\u4f55\u4f4d\u79fb\u3002\n- `physical_success: false`\uff0c`measured_rest: false`\uff0c\u6a21\u5f0f FLASH_REFERENCE\u3002\u8fd9\u53ea\u662f\u53c2\u8003\u6267\u884c\u7684\u201c\u7ed3\u675f\u201d\uff0c\u4e0d\u662f\u5b9e\u673a\u5230\u8fbe\u6216\u9759\u6b62\u3002\n\n\u6240\u4ee5\u4ece\u53c2\u8003\u6570\u636e\u770b\uff1a\u673a\u5668\u4eba\u4ecd\u505c\u5728\u539f\u5730\uff08\u8863\u67dc\u65c1\u7684\u8fc7\u9053\u53e3\uff09\uff0c\u6ca1\u6709\u7a7f\u8fc7\u95e8\u6d1e\u3002\n\n\u73b0\u5728\u7b49\u8fd9\u6b21 observe \u7684\u50cf\u7d20\u5e27\u56de\u6765\uff0c\u6211\u518d\u636e\u5b9e\u63cf\u8ff0\u770b\u5230\u7684\u5185\u5bb9\u3002",
+          "reasoning_content": "Wait for the artefact image. I should report status meanwhile? The frame metadata appears; image will come. Let me report honestly: the run ended with TURN_BUDGET_EXHAUSTED, last feedback BLOCKED by occupied_footprint, pose unchanged (initial == final), so robot did not move. Then wait for image."
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 296,
+      "prompt_tokens": 3582,
+      "total_tokens": 3878,
+      "completion_tokens_details": {
+        "reasoning_tokens": 70,
+        "audio_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 3328,
+        "audio_tokens": 0,
+        "cache_write_tokens": 0
+      }
+    }
+  }
+}

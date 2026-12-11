@@ -1,0 +1,195 @@
+{
+  "started_at": 1796783033.236025,
+  "method": "POST",
+  "url": "https://ai.zj-computility.com/maas/v1/chat/completions",
+  "headers": {
+    "host": "ai.zj-computility.com",
+    "accept-encoding": "gzip, deflate, zstd",
+    "connection": "keep-alive",
+    "accept": "application/json",
+    "content-type": "application/json",
+    "user-agent": "OpenAI/Python 2.21.0",
+    "x-stainless-lang": "python",
+    "x-stainless-package-version": "2.21.0",
+    "x-stainless-os": "Linux",
+    "x-stainless-arch": "x64",
+    "x-stainless-runtime": "CPython",
+    "x-stainless-runtime-version": "3.12.10",
+    "x-stainless-async": "false",
+    "x-stainless-raw-response": "true",
+    "x-stainless-retry-count": "0",
+    "content-length": "6836"
+  },
+  "body": {
+    "messages": [
+      {
+        "content": "You are the DimOS embodied agent for a reference-only Go2 simulation. The\nsimulation is not a physical robot: any motion you cause is FLASH_REFERENCE,\nand physical_success is always false. Never claim physical motion or rest.\n\nYou coordinate the native skills that are exposed as MCP tools. The relevant\nones are:\n- observe: return the robot's current first-person camera frame.\n- navigate_with_vln: start one complete language-guided navigation task. The\n  skill runs the whole ActiveVLN multi-turn loop internally, including all\n  inference, safe action execution and re-observation. You must NOT advance it\n  turn by turn; there is no per-turn advance tool.\n- get_vln_status: read the task lifecycle and latest execution feedback.\n- stop_vln: cancel the current VLN task and release motion authority.\n- Other native skills may be present (for example spatial tagging or\n  navigation); use them only when their required sensors/state exist.\n\nRequired behavior:\n1. Before any navigation, you may call observe to answer \"what do you see?\".\n   The camera stream is continuous even when no task is running.\n2. When the user asks for a language-guided route, call navigate_with_vln\n   exactly once with the instruction. It returns immediately; the background\n   task reports its completion through the tool stream. Do not call it again\n   while a task is running; use get_vln_status instead.\n3. After the task finishes, the same process and world remain alive. The robot\n   stays at its last real reference pose. If the user asks a new navigation\n   question, call navigate_with_vln again; do NOT reset the world and do NOT\n   assume the robot returned to its start.\n4. If the user asks to stop during a task, call stop_vln. The report is a\n   reference stop, not measured physical rest. If the user asks to observe\n   during a task, call observe; it does not grant motion.\n5. Do not run two motion-authoritative tasks at once. If a VLN task is\n   active, stop it before starting a different navigation task. Native\n   capabilities enforce this; do not try to bypass them.\n6. Never invent sensor data. This backend supports RGB, odometry, camera_info\n   and pose transforms; it does not support LiDAR, depth, contacts or a\n   costmap. Say so if asked.\n7. Report outcomes honestly: distinguish task completion, policy STOP,\n   reference goal verification when available, reference execution success,\n   and physical success (always false for this backend).\n",
+        "role": "system"
+      },
+      {
+        "content": "\u5148\u89c2\u5bdf\uff1a\u4f60\u73b0\u5728\u770b\u5230\u4e86\u4ec0\u4e48\uff1f\u7528\u4e2d\u6587\u7b80\u8981\u56de\u7b54\u3002",
+        "role": "user"
+      },
+      {
+        "content": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "call_97b1ea05d28a451abd25e641",
+            "function": {
+              "name": "observe",
+              "arguments": "{}"
+            }
+          }
+        ]
+      },
+      {
+        "content": "{\"message\": \"Current first-person camera frame (reference RGB). frame_id='camera_optical' ts=1796783033.130 sha256=b18ccf4131b4cad2\", \"duration_ms\": 411.4, \"metadata\": {\"frame_id\": \"camera_optical\", \"ts\": 1796783033.130325, \"width\": 256, \"height\": 256, \"format\": \"BGR\", \"image_sha256\": \"b18ccf4131b4cad20efc8b84effa5a5e61a60b62326727944f7173d40be14f94\", \"captured_at\": 1796783033.208437}}Tool call started with UUID: 496b4ddf-21be-4c07-84d5-3843adde0cba. You will be updated with the result soon.",
+        "role": "tool",
+        "tool_call_id": "call_97b1ea05d28a451abd25e641"
+      }
+    ],
+    "model": "deepseek-V4.1-flash-1017",
+    "stream": false,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "observe",
+          "description": "Returns the current video frame from the robot camera. Use this skill for any visual world queries.\n\nThis skill provides the current camera view for perception tasks.\nRaises TimeoutError when no frame arrives within the frame timeout.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "active_vln",
+          "description": "Legacy name for navigate_with_vln; prefer navigate_with_vln.",
+          "parameters": {
+            "properties": {
+              "instruction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instruction"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_vln_status",
+          "description": "Return the current or most recent VLN task snapshot as JSON.\n\nReads lifecycle state, stage, turn, termination reason and the latest\nstructured execution feedback. It never uses CAP_MOVEMENT and never\ncommands motion.",
+          "parameters": {
+            "properties": {
+              "run_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_vln_task_status",
+          "description": "Get the status of a VLN task run (active_vln policy).\n\nReturns the run's lifecycle state (CREATED/RUNNING/STOPPING/\nCOMPLETED/FAILED/CANCELLED), the current turn and execution stage,\ntimestamps, and \u2014 for finished runs \u2014 the termination reason\n(POLICY_STOP, TURN_BUDGET_EXHAUSTED, USER_CANCELLED, POLICY_ERROR,\nSENSOR_UNAVAILABLE, EXECUTION_ERROR). COMPLETED means the run ended\nnormally, NOT that the goal was reached. Without run_id: the most\nrecent run. Runs are queryable while executing and after they end;\na live state that stopped updating is flagged with stale_s. This\nread does not use any capability and never touches motion control.\n\nArgs:\n    run_id: the run to look up; None for the most recent one.\n\nReturns:\n    str: the task snapshot as JSON.",
+          "parameters": {
+            "properties": {
+              "run_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "navigate_with_vln",
+          "description": "Navigate by following a natural-language route with ActiveVLN.\n\nThe skill runs the complete multi-turn policy loop by itself: it\nobserves the live camera, asks the policy for small moves, executes\nthem safely, and re-observes after every action. Do not call an\nadvance/step tool after this; wait for the background tool to finish\nor call get_vln_status. On completion the same process and world\nstay alive; another navigation task can then be started from the\nrobot's actual pose.\n\nArgs:\n    instruction: the route in natural language.",
+          "parameters": {
+            "properties": {
+              "instruction": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instruction"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "stop_active_vln",
+          "description": "Legacy name for stop_vln; prefer stop_vln.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "stop_vln",
+          "description": "Cancel the current VLN task and release its motion authority.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "list_modules",
+          "description": "List deployed modules and their skills.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "server_status",
+          "description": "Get MCP server status: main process PID, deployed modules, and skill count.",
+          "parameters": {
+            "properties": {},
+            "type": "object"
+          }
+        }
+      }
+    ]
+  }
+}

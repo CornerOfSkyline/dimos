@@ -133,6 +133,7 @@ def _handle_tools_list(req_id: Any, skills: list[SkillInfo]) -> dict[str, Any]:
 _HOLDER_STOP_TOOLS: dict[str, str] = {
     "stream_vln": "stop_stream_vln",
     "active_vln": "stop_active_vln",
+    "navigate_with_vln": "stop_vln",
     "navigate_with_text": "stop_navigation",
     "begin_exploration": "end_exploration",
     "start_patrol": "stop_patrol",

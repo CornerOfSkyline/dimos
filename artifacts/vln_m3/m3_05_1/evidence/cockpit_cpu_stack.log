@@ -1,0 +1,34 @@
+15:09:46.512 [inf][imos/cli/commands/lifecycle.py] Starting DimOS
+15:09:47.546 [inf][dination/module_coordinator.py] Building the blueprint
+15:09:47.548 [inf][dination/module_coordinator.py] Starting the modules
+15:09:47.631 [inf][ation/worker_manager_python.py] Worker pool started. n_workers=6
+15:09:48.823 [inf][/coordination/python_worker.py] Deployed module. module=ObserveSkill module_id=1 worker_id=1
+15:09:48.890 [inf][/coordination/python_worker.py] Deployed module. module=ReferenceWorld module_id=0 worker_id=0
+15:09:48.894 [inf][/coordination/python_worker.py] Deployed module. module=NativeVlnSkill module_id=2 worker_id=2
+15:09:49.088 [inf][/coordination/python_worker.py] Deployed module. module=McpServer module_id=3 worker_id=3
+15:09:49.110 [inf][/coordination/python_worker.py] Deployed module. module=DynamicRelayBridge_95fbcecda4 module_id=5 worker_id=5
+15:09:49.326 [inf][/coordination/python_worker.py] Deployed module. module=Agent module_id=4 worker_id=4
+15:09:49.486 [inf][/relay_bridge/relay_process.py] starting relay: /home/zjf/.cache/dimos/deno/v2.9.8/deno run --v8-flags=--expose-gc --frozen --node-modules-dir=none --allow-read=/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/web,/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/web/cockpit/dist,/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/web/sdk/dist --allow-net --config /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/web/deno.json /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/web/relay/main.ts --cockpit-dir /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/web/cockpit/dist --sdk-dir /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/web/sdk/dist --port 7782 --host 127.0.0.1
+15:09:49.804 [inf][/relay_bridge/relay_process.py] relay ready: RelayReadyInfo(http_port=7782, wt_url='https://127.0.0.1:34422', cert_hash='AVrdB5F/xzvvLX4Xd86WV/6KGblJw4Dzq4MGU7M8/CI=', v=8, cockpit=True)
+15:09:49.805 [inf][_bridge/relay_bridge_module.py] local relay ready: http://127.0.0.1:7782/
+15:09:49.850 [inf][/web/relay_bridge/wt_client.py] WebTransport session established: https://127.0.0.1:34422 path=/robot
+15:09:49.876 [inf][_bridge/relay_bridge_module.py] relay bridge up: robot=zjf-4090 relay=http://127.0.0.1:7782/ wt=https://127.0.0.1:34422
+15:09:50.266 [inf][dimos/agents/agent.py         ] Discovered tools from MCP server. n_tools=11 tools=['observe', 'active_vln', 'execute_vln_recovery_option', 'get_vln_recovery_options', 'get_vln_status', 'get_vln_task_status', 'navigate_with_vln', 'stop_active_vln', 'stop_vln', 'list_modules', 'server_status']
+15:09:52.729 [inf][dimos/agents/agent.py         ] Agent model ready. backend=MockModel model=/home/zjf/.claude/jobs/35a88957/tmp/cockpit_fixture/agent_fixture.json trace_dir=/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/artifacts/vln_m3/m3_05_native_vln/live_run/agent_llm_trace
+15:09:52.795 [inf][dination/module_coordinator.py] Blueprint started build_s=0.011 deploy_s=1.641 slowest_starts={'dynamicrelaybridge_95fbcecda4': 0.448, 'referenceworld': 0.067, 'mcpserver': 0.008, 'nativevlnskill': 0.007, 'observeskill': 0.006} start_s=3.334 wire_s=0.086
+15:09:52.796 [inf][dination/module_coordinator.py] serve_coordinator_rpc is off; not claiming the Coordinator name
+15:09:52.803 [inf][dination/module_coordinator.py] serve_coordinator_rpc is off; not claiming the Coordinator name
+15:10:12.578 [inf][_bridge/relay_bridge_module.py] relay bridge: viewer subscribed to resource_stats; encoding started
+15:10:12.622 [inf][_bridge/relay_bridge_module.py] relay bridge: viewer subscribed to color_image; encoding started
+15:10:12.624 [inf][_bridge/relay_bridge_module.py] relay bridge: viewer subscribed to agent; encoding started
+15:10:12.626 [inf][_bridge/relay_bridge_module.py] relay bridge: viewer subscribed to agent_idle; encoding started
+15:11:09.936 [inf][_bridge/relay_bridge_module.py] relay bridge: no viewers on color_image; encoding stopped
+15:11:09.937 [inf][_bridge/relay_bridge_module.py] relay bridge: no viewers on resource_stats; encoding stopped
+15:11:09.938 [inf][_bridge/relay_bridge_module.py] relay bridge: no viewers on agent; encoding stopped
+15:11:09.939 [inf][_bridge/relay_bridge_module.py] relay bridge: no viewers on agent_idle; encoding stopped
+[2m2026-12-09T07:11:49.899986Z[0m [33m WARN[0m net-0 ThreadId(03) [2mzenoh::net::routing::dispatcher::queries[0m[2m:[0m north/420dd241:7:7 Didn't receive final reply for query local/a4454cc6:0:36: Timeout(119.99998011s)!
+[2m2026-12-09T07:11:49.900468Z[0m [33m WARN[0m  rx-1 ThreadId(08) [2mzenoh::net::routing::dispatcher::queries[0m[2m:[0m north/420dd241:7:7 Route reply: Query not found!
+[2m2026-12-09T07:11:49.900675Z[0m [33m WARN[0m  rx-1 ThreadId(08) [2mzenoh::net::routing::dispatcher::queries[0m[2m:[0m north/420dd241:7:7 Route final reply: Query not found!
+15:13:04.055 [inf][dimos/core/daemon.py          ] Received signal, shutting down run_id=20261209-150947-b445-native-vln-reference-cockpit signal=15
+15:13:04.060 [inf][ation/worker_manager_python.py] Shutting down all workers...
+15:13:04.111 [inf][ation/worker_manager_python.py] All workers shut down
