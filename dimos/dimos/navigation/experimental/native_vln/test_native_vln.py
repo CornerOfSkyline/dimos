@@ -173,6 +173,12 @@ def _skill(world: FakeWorld, answers: list[str]) -> NativeVlnSkill:
     skill.reference_world = world  # type: ignore[assignment]
     skill._latest_image = _image()
     skill._latest_odom = _pose()
+    # The real module subscribes to ReferenceWorld.color_image in start();
+    # keep the same path in this direct-unit harness so capture-freshness is
+    # exercised rather than bypassed.
+    if hasattr(world, "color_image"):
+        world.color_image.subscribe(
+            lambda image: setattr(skill, "_latest_image", image))
     iterator = iter(answers)
     skill._chat = lambda client, messages: next(iterator)  # type: ignore[method-assign]
     return skill
@@ -512,7 +518,7 @@ def test_mock_model_agent_dialogue_observe_vln_recovery_and_resume(
     world = FakeWorld()
     world.block_action = True
     native_skill = _skill(world, ["move forward 25cm", "stop"])
-    run_ids = iter(["blocked-run", "resumed-run"])
+    run_ids = iter(["blocked-run", "resumed-run", "extra-run-1", "extra-run-2"])
     calls: list[str] = []
 
     @tool
@@ -616,6 +622,111 @@ def test_mock_model_agent_dialogue_observe_vln_recovery_and_resume(
         assert json.loads(native_skill.get_vln_status())["state"] == "COMPLETED"
     finally:
         native_skill.stop()
+
+
+def test_no_collision_map_refuses_nonzero_motion(tmp_path: Path) -> None:
+    world = ReferenceWorld(offline_fixture=str(_fixture(tmp_path)),
+                           capture_hz=50.0, image_width=8, image_height=8)
+    world.start()
+    try:
+        world._fixture = None  # simulate a live world with no map loaded
+        result = world.execute_action(1, 25.0, "cm")
+        assert result["status"] == "EXECUTION_ERROR"
+        assert result["collision_reason"] == (
+            "reference_collision_map_unavailable")
+        assert (world.get_pose()["x"], world.get_pose()["y"]) == (1.0, 2.0)
+    finally:
+        world.stop()
+
+
+def test_capture_failure_after_motion_preserves_partial_pose(
+    tmp_path: Path,
+) -> None:
+    world = ReferenceWorld(offline_fixture=str(_fixture(tmp_path)),
+                           capture_hz=50.0, image_width=8, image_height=8)
+    world.start()
+    try:
+        world._fixture = {"captures": []}  # capture now raises
+        result = world.execute_action(1, 25.0, "cm")
+        assert result["status"] == "PARTIAL"
+        assert result["final_pose"]["x"] == pytest.approx(1.25)
+        assert "capture_failed" in (result["error"] or "")
+    finally:
+        world.stop()
+
+
+def test_recovery_plan_identity_and_one_shot_consumption(
+    tmp_path: Path,
+) -> None:
+    world = ReferenceWorld(
+        offline_fixture=str(_fixture(tmp_path)),
+        map_npz=str(_map_with_wall(tmp_path)),
+        capture_hz=50.0, image_width=8, image_height=8)
+    world.start()
+    try:
+        options = world.get_recovery_options("blocked-run")
+        assert options["run_id"] == "blocked-run"
+        assert options["plan_id"]
+        assert options["world_id"]
+        assert options["created_at"] > 0
+        first = options["options"][0]
+        executed = world.execute_recovery_option(
+            options["plan_id"], first["option_id"], "blocked-run")
+        assert executed["status"] in ("COMPLETED", "PARTIAL")
+        repeat = world.execute_recovery_option(
+            options["plan_id"], first["option_id"], "blocked-run")
+        assert repeat["status"] == "RECOVERY_ALREADY_CONSUMED"
+    finally:
+        world.stop()
+
+
+def test_recovery_plan_is_stale_after_pose_change(tmp_path: Path) -> None:
+    world = ReferenceWorld(
+        offline_fixture=str(_fixture(tmp_path)),
+        map_npz=str(_map_with_wall(tmp_path)),
+        capture_hz=50.0, image_width=8, image_height=8)
+    world.start()
+    try:
+        options = world.get_recovery_options("blocked-run")
+        world._pose = type(world._pose)(  # deterministic pose drift
+            world._pose.x + 0.5, world._pose.y, world._pose.yaw)
+        stale = world.execute_recovery_option(
+            options["plan_id"], options["options"][0]["option_id"],
+            "blocked-run")
+        assert stale["status"] == "STALE_POSE"
+    finally:
+        world.stop()
+
+
+def test_fresh_observation_is_required_after_action() -> None:
+    from dimos.navigation.experimental.native_vln.skill import (
+        ReferenceObservationUnavailable,
+    )
+
+    skill = NativeVlnSkill(
+        base_url="http://127.0.0.1:1/v1", model="fake",
+        motion_backend="reference", max_turns=2,
+        observation_timeout_s=0.05)
+    skill._latest_image = _image()
+    skill._latest_image.ts = 0.0
+    try:
+        with pytest.raises(ReferenceObservationUnavailable):
+            skill._require_fresh_observation({
+                "capture": {"capture_id": "future-cap",
+                            "captured_at": time.time() + 10.0}})
+    finally:
+        skill.stop()
+
+
+def test_recovery_requires_a_known_blocked_run() -> None:
+    skill = _skill(FakeWorld(), ["stop"])
+    try:
+        unknown = json.loads(skill.get_vln_recovery_options("unknown-run"))
+        assert unknown["error"] == "unknown_vln_run"
+        assert json.loads(skill.get_vln_recovery_options())["error"] == (
+            "run_id_required")
+    finally:
+        skill.stop()
 
 
 def test_planner_pd_backend_does_not_require_reference_world(

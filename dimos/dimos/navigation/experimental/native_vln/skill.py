@@ -74,9 +74,12 @@ class NativeVlnConfig(ActiveVlnConfig):
     """``planner_pd`` keeps the existing native PD/tele_cmd_vel path and is
     the default; ``reference`` uses the optional map-checked FLASH_REFERENCE
     world."""
-    observation_settle_s: float = 0.20
-    """Time allowed for the reference world's new capture to reach this
-    process before the next policy turn reads the latest image."""
+    observation_timeout_s: float = 2.0
+    """Maximum wait for the action's exact new capture to reach the shared
+    color_image stream. The next inference is never allowed to use the
+    pre-action frame."""
+    observation_settle_s: float = 0.0
+    """Deprecated compatibility field; freshness is now capture-id based."""
     trace_dir: str = ""
     """Optional JSONL directory for policy request/response evidence."""
     stop_on_block: bool = True
@@ -87,6 +90,10 @@ class NativeVlnConfig(ActiveVlnConfig):
     """Wait this long for the background loop to exit before reporting a
     stop as confirmed. A timeout reports NOT_CONFIRMED; it never claims the
     motion authority was released."""
+
+
+class ReferenceObservationUnavailable(RuntimeError):
+    """The action completed but its new capture never reached the stream."""
 
 
 class ReferenceBlocked(RuntimeError):
@@ -175,7 +182,8 @@ class NativeVlnSkill(ActiveVlnSkill):
                 "error": "vln_task_active",
                 "state": current_state,
                 "run_id": run_id,
-                "note": "wait for the VLN task to terminate before recovery.",
+                "note": ("wait for the VLN task to terminate, or call "
+                         "stop_vln, before recovery."),
             }
         if self._running.is_set():
             # The BLOCKED tool update can reach the Agent just before the
@@ -259,9 +267,21 @@ class NativeVlnSkill(ActiveVlnSkill):
         error = self._recovery_authorization_error(run_id)
         if error is not None:
             return json.dumps(error, sort_keys=True)
-        return json.dumps(
-            world.execute_recovery_option(plan_id, option_id, run_id),
-            sort_keys=True)
+        result = world.execute_recovery_option(plan_id, option_id, run_id)
+        if result.get("status") in ("COMPLETED", "PARTIAL"):
+            try:
+                self._require_fresh_observation(result)
+            except ReferenceObservationUnavailable as missing:
+                return json.dumps({
+                    "error": "observation_not_fresh",
+                    "detail": str(missing),
+                    "plan_id": plan_id,
+                    "option_id": option_id,
+                    "run_id": run_id,
+                    "result": result,
+                    "physical_success": False,
+                }, sort_keys=True)
+        return json.dumps(result, sort_keys=True)
 
     # -- skill body ---------------------------------------------------------
 
@@ -302,6 +322,12 @@ class NativeVlnSkill(ActiveVlnSkill):
         try:
             result = self._run(instruction, handle)
             self.tool_update(tool_name, result)
+        except ReferenceObservationUnavailable as missing:
+            handle.finish(FAILED, "SENSOR_UNAVAILABLE", str(missing))
+            self.tool_update(
+                tool_name,
+                f"SENSOR_UNAVAILABLE (run_id={handle.run_id}): {missing}. "
+                "The next inference must not use the pre-action frame.")
         except ReferenceBlocked as blocked:
             handle.finish(FAILED, "BLOCKED", blocked.reason)
             self.tool_update(
@@ -331,40 +357,63 @@ class NativeVlnSkill(ActiveVlnSkill):
         self._runtime.request_cancel()
         # Stop the backend immediately (safety), but only claim the task
         # released CAP_MOVEMENT once the loop has actually exited.
-        self._stop_motion_backend()
+        backend_requested, backend_ack = self._stop_motion_backend()
         deadline = time.monotonic() + float(self.config.stop_timeout_s)
         while self._running.is_set() and time.monotonic() < deadline:
             time.sleep(0.05)
         released = not self._running.is_set()
         return json.dumps({
-            "status": "STOPPED" if released else "STOP_REQUESTED_NOT_CONFIRMED",
+            "status": ("STOPPED" if released and backend_requested
+                       else "STOP_REQUESTED_NOT_CONFIRMED"),
+            "cancel_requested": True,
+            "backend_stop_requested": backend_requested,
+            "backend_stop_ack": backend_ack,
+            "background_loop_exited": released,
             "motion_authority_released": released,
+            "physical_rest": ("NOT_APPLICABLE"
+                              if self.config.motion_backend == "reference"
+                              else "NOT_MEASURED"),
             "state": self._runtime.current_state(),
             "background_thread_alive": self._running.is_set(),
-            "note": ("reference stop, not measured physical rest"
+            "note": ("reference stop ack, not measured physical rest"
                      if released else
                      "cancel requested; the loop has not exited yet"),
         }, sort_keys=True)
 
-    def _stop_motion_backend(self) -> None:
+    def _stop_motion_backend(self) -> tuple[bool, bool]:
+        """Request backend stop; return (requested_ok, ack_seen).
+
+        The reference ack only records a stop request. It is not physical
+        rest and not proof that every in-flight action was revoked; the
+        background loop exit is checked separately before reporting release.
+        """
+        requested = True
+        ack = False
         try:
             self.tele_cmd_vel.publish(Twist.zero())
         except Exception:
             logger.exception("failed to publish zero velocity")
+            requested = False
         if self.config.motion_backend == "reference":
             world = getattr(self, "reference_world", None)
             if world is not None:
                 try:
-                    world.stop_reference()
+                    result = world.stop_reference()
+                    ack = bool(isinstance(result, dict)
+                               and result.get("stop_requested"))
                 except Exception:
                     logger.exception("ReferenceWorld stop failed")
-            return
+                    requested = False
+            return requested, ack
         navigation = getattr(self, "_navigation", None)
         if navigation is not None:
             try:
                 navigation.cancel_goal()
+                ack = True
             except Exception:
                 logger.exception("navigation cancel failed")
+                requested = False
+        return requested, ack
 
     # -- inherited loop hooks -----------------------------------------------
 
@@ -466,14 +515,31 @@ class NativeVlnSkill(ActiveVlnSkill):
             logger.info("reference action %s: %s (%s)", action_id, status,
                         result.get("collision_reason"))
         self._accept_reference_pose(result)
-        # Let the world's synchronous publish for the new capture reach this
-        # worker before the next turn reads _latest_image.
-        if self.config.observation_settle_s > 0:
-            time.sleep(float(self.config.observation_settle_s))
+        if status in ("COMPLETED", "STOPPED", "BLOCKED", "PARTIAL"):
+            self._require_fresh_observation(result)
         if status == "BLOCKED" and self.config.stop_on_block:
             raise ReferenceBlocked(
                 str(result.get("collision_reason") or "blocked"), result)
         return status == "COMPLETED"
+
+    def _require_fresh_observation(self, result: dict[str, Any]) -> None:
+        """Wait until the exact capture returned by the action is on the stream."""
+        capture = result.get("capture") or {}
+        target_ts = capture.get("captured_at")
+        if target_ts is None:
+            # CPU fixtures/fakes without a capture clock cannot prove
+            # freshness; the real ReferenceWorld always supplies one.
+            return
+        target = float(target_ts)
+        deadline = time.monotonic() + float(self.config.observation_timeout_s)
+        while time.monotonic() < deadline:
+            image = self._latest_image
+            if image is not None and float(image.ts) + 1e-6 >= target:
+                return
+            time.sleep(0.01)
+        raise ReferenceObservationUnavailable(
+            f"capture {capture.get('capture_id')!r} did not reach color_image "
+            f"within {self.config.observation_timeout_s}s")
 
     def _accept_reference_pose(self, result: dict[str, Any]) -> None:
         pose = result.get("final_pose") or {}

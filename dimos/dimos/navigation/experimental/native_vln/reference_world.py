@@ -100,6 +100,9 @@ class ReferenceWorldConfig(ModuleConfig):
     aperture_mm: float = 36.0
     camera_height_m: float = 1.25
     collision_margin_m: float = 0.01
+    recovery_pose_tolerance_m: float = 0.005
+    recovery_yaw_tolerance_deg: float = 0.5
+    """Pose match tolerance for a recovery plan (1/4 map cell, 0.5 deg)."""
 
 
 class ReferenceWorld(Module):
@@ -130,6 +133,7 @@ class ReferenceWorld(Module):
         self._recovery_plans: dict[str, tuple[LocalRecoveryPlan, float]] = {}
         self._recovery_plan_by_run: dict[str, str] = {}
         self._recovery_consumed_runs: dict[str, float] = {}
+        self._world_id = uuid.uuid4().hex
 
     # -- lifecycle -----------------------------------------------------------
 
@@ -230,13 +234,29 @@ class ReferenceWorld(Module):
                     f"reference service error: {response.get('error')}")
             return response
 
-    def _apply_pose(self, pose: Pose2D) -> None:
+    def _apply_pose(self, pose: Pose2D) -> Pose2D:
+        """Apply and return the pose the service actually reports.
+
+        The requested target is not trusted as the achieved pose: the
+        service's response is used when present, otherwise a get_pose
+        read-back is required.
+        """
         with self._lock:
-            self._pose = pose
-            if self._fixture is None:
-                self._rpc({"cmd": "set_pose",
-                           "pose": {"x": pose.x, "y": pose.y,
-                                    "yaw": pose.yaw}})
+            if self._fixture is not None:
+                self._pose = pose
+                return pose
+            response = self._rpc({"cmd": "set_pose",
+                                  "pose": {"x": pose.x, "y": pose.y,
+                                           "yaw": pose.yaw}})
+            actual = response.get("pose")
+            if not isinstance(actual, dict):
+                actual = self._rpc({"cmd": "get_pose"}).get("pose")
+            if not isinstance(actual, dict):
+                raise RuntimeError("reference service did not return pose")
+            self._pose = Pose2D(
+                float(actual["x"]), float(actual["y"]),
+                float(actual.get("yaw", actual.get("yaw_rad", 0.0))))
+            return self._pose
 
     # -- capture / publication ----------------------------------------------
 
@@ -384,8 +404,9 @@ class ReferenceWorld(Module):
         planned_yaw = math.radians(float(planned["yaw_deg"]))
         dyaw = abs(wrap_rad(self._pose.yaw - planned_yaw))
         return (
-            math.hypot(dx, dy) <= 0.005
-            and dyaw <= math.radians(0.5)
+            math.hypot(dx, dy) <= self.config.recovery_pose_tolerance_m
+            and dyaw <= math.radians(
+                self.config.recovery_yaw_tolerance_deg)
         )
 
     @rpc
@@ -453,6 +474,8 @@ class ReferenceWorld(Module):
                 self._pose,
                 plan_id=uuid.uuid4().hex,
                 run_id=run_id,
+                world_id=self._world_id,
+                created_at=time.time(),
                 observation_id=observation_id,
                 map_revision=map_revision,
             )
@@ -628,6 +651,11 @@ class ReferenceWorld(Module):
                     stop_ack={"status": "reference_stop_recorded",
                               "measured_rest": False,
                               "measured_rest_status": "NOT_APPLICABLE"})
+            if self._collision_map is None and self._fixture is None:
+                return self._result(
+                    "EXECUTION_ERROR", start, start,
+                    "reference_collision_map_unavailable", None, run_id,
+                    turn_id, action_index)
             reason = None
             if self._collision_map is not None:
                 reason = self._collision_map.swept_reason(
@@ -635,23 +663,49 @@ class ReferenceWorld(Module):
                                          compiled.end_pose.y),
                     start.yaw, compiled.end_pose.yaw)
             if reason is not None:
-                capture = self._capture_once()
-                self._publish_state(capture)
+                try:
+                    capture = self._capture_once()
+                    self._publish_state(capture)
+                except Exception as exc:
+                    logger.exception("blocked reference capture failed")
+                    return self._result(
+                        "BLOCKED", start, start, reason, None, run_id,
+                        turn_id, action_index,
+                        error=f"capture_failed: {type(exc).__name__}: {exc}")
                 return self._result(
                     "BLOCKED", start, start, reason, capture, run_id,
                     turn_id, action_index)
-            self._apply_pose(compiled.end_pose)
-            capture = self._capture_once()
-            self._publish_state(capture)
+            try:
+                actual = self._apply_pose(compiled.end_pose)
+            except Exception as exc:
+                logger.exception("reference set_pose failed")
+                return self._result(
+                    "EXECUTION_ERROR", start, self._pose,
+                    f"set_pose_failed: {type(exc).__name__}: {exc}", None,
+                    run_id, turn_id, action_index,
+                    requested_pose=compiled.end_pose)
+            try:
+                capture = self._capture_once()
+                self._publish_state(capture)
+            except Exception as exc:
+                logger.exception("reference capture after motion failed")
+                return self._result(
+                    "PARTIAL", start, actual, None, None,
+                    run_id, turn_id, action_index,
+                    error=f"capture_failed: {type(exc).__name__}: {exc}",
+                    requested_pose=compiled.end_pose)
             return self._result(
-                "COMPLETED", start, compiled.end_pose, None, capture,
-                run_id, turn_id, action_index)
+                "COMPLETED", start, actual, None, capture,
+                run_id, turn_id, action_index,
+                requested_pose=compiled.end_pose)
 
     def _result(self, status: str, start: Pose2D | None,
                 end: Pose2D | None, reason: str | None,
                 capture: dict[str, Any] | None, run_id: str,
                 turn_id: int, action_index: int,
-                stop_ack: dict[str, Any] | None = None) -> dict[str, Any]:
+                stop_ack: dict[str, Any] | None = None,
+                *, error: str | None = None,
+                requested_pose: Pose2D | None = None) -> dict[str, Any]:
         return {
             "status": status,
             "run_id": run_id,
@@ -659,7 +713,10 @@ class ReferenceWorld(Module):
             "action_index": action_index,
             "initial_pose": start.as_dict() if start else None,
             "final_pose": end.as_dict() if end else None,
+            "requested_pose": (requested_pose.as_dict()
+                               if requested_pose else None),
             "collision_reason": reason,
+            "error": error,
             "capture": capture,
             "capture_id": (capture or {}).get("capture_id"),
             "stop_ack": stop_ack,

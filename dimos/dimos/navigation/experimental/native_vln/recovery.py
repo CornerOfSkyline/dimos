@@ -91,6 +91,8 @@ class LocalRecoveryOption:
 class LocalRecoveryPlan:
     plan_id: str
     run_id: str
+    world_id: str
+    created_at: float
     observation_id: str
     map_revision: str
     pose: dict[str, Any]
@@ -101,6 +103,8 @@ class LocalRecoveryPlan:
         return {
             "plan_id": self.plan_id,
             "run_id": self.run_id,
+            "world_id": self.world_id,
+            "created_at": self.created_at,
             "observation_id": self.observation_id,
             "map_revision": self.map_revision,
             "pose": self.pose,
@@ -187,8 +191,8 @@ class LocalRecoveryPlanner:
         }
 
     def plan(self, grid: GridCollisionMap, pose: Pose2D, *,
-             plan_id: str, run_id: str, observation_id: str,
-             map_revision: str) -> LocalRecoveryPlan:
+             plan_id: str, run_id: str, world_id: str, created_at: float,
+             observation_id: str, map_revision: str) -> LocalRecoveryPlan:
         options: list[LocalRecoveryOption] = []
         counter = 0
 
@@ -231,6 +235,8 @@ class LocalRecoveryPlanner:
         return LocalRecoveryPlan(
             plan_id=plan_id,
             run_id=run_id,
+            world_id=world_id,
+            created_at=created_at,
             observation_id=observation_id,
             map_revision=map_revision,
             pose=pose.as_dict(),
