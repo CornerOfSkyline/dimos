@@ -4,8 +4,8 @@
 - Branch: `task/m3-05-native-vln-integration` (continuing PR #34)
 - Phase base: `7d5c4101b7895a46ba9d3b2c31cb06b22c0ca1ed`
 - M3-05.1 baseline implementation/test SHA: `ca36ca8b88b0e14cd4eb8069a6b57943f3ed2eb8`
-- M3-05.2 implementation: current PR #34 head (see GitHub for exact SHA)
-- Result: **M3-05.1 offline baseline PASS; M3-05.2 implementation added, final CI pending**
+- M3-05.2 implementation/test SHA: `a58033d03baaab119c4874abff9026cbc0920af9`
+- Result: **M3-05.2 REVIEW_READY — offline integration PASS**
 - Merge: **NOT_AUTHORIZED**
 - No new ActiveVLN model calls, GPU physics runs, real robot, training, PPO,
   RLinf or V2.
@@ -163,6 +163,37 @@ The MockModel dialogue uses the real `NativeVlnSkill` methods and offline
 `FakeWorld` fixture through a LangChain Agent tool loop. It does not exercise
 live MCP transport or any physical robot path; the existing MCP and
 capability tests remain the transport/authority coverage.
+### 6.1 Final hardening (M3-05.2)
+
+- Each recovery plan carries `plan_id`, `run_id`, `world_id`, `created_at`,
+  map revision, observation id, generation pose and the full frozen option
+  action sequences. Option IDs are valid only inside that plan.
+- Execution requires the exact plan/option/run tuple, rejects map or pose
+  drift, and consumes the plan before the first primitive. Repeat requests
+  return `RECOVERY_ALREADY_CONSUMED`; stale pose returns `STALE_POSE`; an
+  unknown plan/option is refused.
+- The skill now waits for the action's own `capture.captured_at` on the
+  shared `color_image` stream before inference. A missing frame ends the run
+  with `SENSOR_UNAVAILABLE`; it never reuses the pre-action image.
+- ReferenceWorld refuses nonzero motion when no collision map is loaded,
+  reads back the actual pose returned by `set_pose` (does not trust the
+  requested target), and returns `PARTIAL` with the real final pose when a
+  capture fails after motion.
+- `stop_vln` reports `cancel_requested`, `backend_stop_requested`,
+  `backend_stop_ack`, `background_loop_exited`, `motion_authority_released`
+  and `physical_rest` separately. Reference stop is `NOT_APPLICABLE`, not
+  measured physical rest; a backend exception prevents a full-stop claim.
+- Tests cover plan one-shot consumption, stale pose, no-map refusal, partial
+  capture, freshness failure, unknown run IDs and the MockModel dialogue
+  Observe -> VLN -> BLOCKED -> status -> options -> recovery -> Observe ->
+  resume.
+
+Final test run: **85 passed** across native VLN, ActiveVLN, StreamVLN,
+Agent provider, Observe image content, MCP server, relay image resend, real
+Chromium cockpit and blueprint registry. CI `infra-check` run `48708642113`
+is SUCCESS on code head `4e140caa`; this docs/report binding is revalidated by
+the same PR gate.
+
 ## 7. Remaining issues
 
 1. `planner_pd` has no reference collision map, so map-checked recovery
