@@ -227,6 +227,8 @@ def test_fit_box_keeps_even_sides_and_never_upscales() -> None:
 async def test_one_encode_feeds_every_peer_and_a_joiner_starts_from_an_idr(
     harness: Harness, mocker: MockerFixture
 ) -> None:
+    clock = mocker.patch.object(topic_video, "time", wraps=time)
+    clock.monotonic.return_value = 100.0
     encode = mocker.spy(SharedEncoder, "encode")
     first = await harness.offer("r1")
     second = await harness.offer("r2")
@@ -260,6 +262,8 @@ async def test_one_encode_feeds_every_peer_and_a_joiner_starts_from_an_idr(
 async def test_pli_from_one_viewer_forces_the_shared_encoder_within_the_force_window(
     harness: Harness, mocker: MockerFixture
 ) -> None:
+    clock = mocker.patch.object(topic_video, "time", wraps=time)
+    clock.monotonic.return_value = 100.0
     pc = await harness.offer("r1")
     pc.connect()
     track = pc.transceivers[0].track
@@ -279,6 +283,8 @@ async def test_pli_from_one_viewer_forces_the_shared_encoder_within_the_force_wi
 async def test_overflowing_peer_drops_its_queue_and_waits_for_the_next_idr(
     harness: Harness, mocker: MockerFixture
 ) -> None:
+    clock = mocker.patch.object(topic_video, "time", wraps=time)
+    clock.monotonic.return_value = 100.0
     mocker.patch.object(topic_video, "KEYFRAME_FORCE_S", 0.0)
     pc = await harness.offer("r1")
     pc.connect()
