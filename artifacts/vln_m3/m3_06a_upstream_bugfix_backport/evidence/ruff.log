@@ -1,0 +1,13 @@
+=== ruff changed files (all except pre-existing agent.py RUF001) ===
+All checks passed!
+ruff_exit=0
+=== ruff agent.py current (pre-existing RUF001 lines) ===
+dimos/dimos/agents/agent.py:1097:61: RUF001 String contains ambiguous `！` (FULLWIDTH EXCLAMATION MARK). Did you mean `!` (EXCLAMATION MARK)?
+dimos/dimos/agents/agent.py:1097:82: RUF001 String contains ambiguous `？` (FULLWIDTH QUESTION MARK). Did you mean `?` (QUESTION MARK)?
+Found 2 errors.
+ruff_exit=1
+=== ruff agent.py baseline d25907c (same 2 pre-existing RUF001) ===
+dimos/dimos/agents/agent.py:1094:61: RUF001 String contains ambiguous `！` (FULLWIDTH EXCLAMATION MARK). Did you mean `!` (EXCLAMATION MARK)?
+dimos/dimos/agents/agent.py:1094:82: RUF001 String contains ambiguous `？` (FULLWIDTH QUESTION MARK). Did you mean `?` (QUESTION MARK)?
+Found 2 errors.
+ruff_exit=1

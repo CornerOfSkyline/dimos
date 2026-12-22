@@ -1,0 +1,42 @@
+changed_paths_total 18
+non_task_evidence_or_unexpected []
+PASS scope paths
+PASS no-change active_vln []
+PASS no-change stream_vln []
+PASS no-change reference_world []
+PASS no-change all_blueprints []
+PASS no-change unitree_go2 []
+PASS no-change MovementManager []
+PASS no-change runner []
+PASS no-change m3_05 []
+PASS no-change isaac []
+added lines 105 deleted lines 5
+PASS no-new pytest.mark.skip []
+PASS no-new pytest.mark.xfail []
+PASS no-new skipif []
+PASS no-new xfail( []
+PASS unchanged dimos/dimos/navigation/experimental/active_vln/skill.py
+PASS unchanged dimos/dimos/navigation/experimental/stream_vln/skill.py
+PASS unchanged dimos/dimos/navigation/experimental/native_vln/reference_world.py
+PASS unchanged dimos/dimos/navigation/experimental/native_vln/skill.py
+PASS unchanged dimos/dimos/robot/unitree/go2/blueprints/agentic/unitree_go2_agentic_activevln.py
+PASS unchanged dimos/dimos/robot/unitree/go2/blueprints/agentic/unitree_go2_agentic_native.py
+--- full changed paths ---
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/a2_navigation_full_suite_lcm_env.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a1_position_tracker.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a2_tag_location_heading.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a3_mcp_keepalive.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/red_a1_position_tracker.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/red_a2_tag_location_heading.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/red_a3_mcp_keepalive.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_a4_a5_topic_video_selected.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_a6_rate_test_repeated.log
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_topic_video_full.log
+dimos/dimos/agents/agent.py
+dimos/dimos/agents/mcp/test_mcp_client_unit.py
+dimos/dimos/agents/skills/navigation.py
+dimos/dimos/agents/skills/test_navigation.py
+dimos/dimos/navigation/go2/replanning_a_star/position_tracker.py
+dimos/dimos/navigation/go2/replanning_a_star/test_position_tracker.py
+dimos/dimos/web/relay_bridge/test_topic_relay_e2e.py
+dimos/dimos/web/relay_bridge/test_topic_video.py
