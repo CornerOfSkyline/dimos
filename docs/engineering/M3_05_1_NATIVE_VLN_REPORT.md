@@ -188,12 +188,25 @@ capability tests remain the transport/authority coverage.
   Observe -> VLN -> BLOCKED -> status -> options -> recovery -> Observe ->
   resume.
 
-Final test run: **85 passed** across native VLN, ActiveVLN, StreamVLN,
-Agent provider, Observe image content, MCP server, relay image resend, real
-Chromium cockpit and blueprint registry. CI `infra-check` run `48709077931` is SUCCESS on PR head
-`38b0013f70c0b50186b61c7f1e9ef1d567ecd96f` (code implementation
-`a58033d03baaab119c4874abff9026cbc0920af9`); this docs-only report binding
-is revalidated by the same PR gate.
+### 6.2 CDP test navigation hardening (pre-review fix)
+
+A fresh rerun of the documented M3-05.2 command at head `a39fb61` reproduced
+one failure: `test_cockpit_receives_real_video_frames` raised `KeyError:
+'status'` because the headless Chromium target stayed at `about:blank` when
+the test relied on startup URL navigation; the RED log is
+`artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_2_cdp_navigation_red.log`
+(84 passed, 1 failed). The test now enables the Page domain, explicitly calls
+`Page.navigate` with the cockpit URL, and polls up to 60 s for the connected
+status, a 64×64 canvas, an `fps` badge and a PNG data URL instead of using a
+fixed sleep. Only the E2E test changed; no runtime code changed.
+
+Final test run after the fix: **85 passed** across native VLN, ActiveVLN,
+StreamVLN, Agent provider, Observe image content, MCP server, relay image
+resend, real Chromium cockpit and blueprint registry
+(`artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_2_final.log`). The earlier
+77-pass run remains archived as `m3_05_1_final.log`; prior docs head
+`38b0013` had CI `infra-check` run `48709077931` SUCCESS. CI at the final PR
+head is revalidated by the same PR gate and reported in the PR handoff.
 
 ## 7. Remaining issues
 
@@ -207,6 +220,8 @@ is revalidated by the same PR gate.
 ## 8. Evidence
 
 - `artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_1_final.log`
+- `artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_2_cdp_navigation_red.log`
+- `artifacts/vln_m3/m3_05_1/evidence/tests/m3_05_2_final.log`
 - `artifacts/vln_m3/m3_05_1/evidence/cockpit_browser.png` (real Chromium
   frame; 4.5–5.0 fps, 64×64 canvas)
 - `artifacts/vln_m3/m3_05_1/evidence/cockpit_cpu_stack.log`

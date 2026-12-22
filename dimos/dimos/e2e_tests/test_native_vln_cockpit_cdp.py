@@ -154,10 +154,13 @@ def test_cockpit_receives_real_video_frames(fixture_stack: Path) -> None:
         ws = websocket.create_connection(target["webSocketDebuggerUrl"],
                                          timeout=30)
 
-        def call(method: str) -> dict:
+        def call(method: str, params: dict | None = None) -> dict:
             nonlocal request_id
             request_id += 1
-            ws.send(json.dumps({"id": request_id, "method": method}))
+            payload: dict = {"id": request_id, "method": method}
+            if params is not None:
+                payload["params"] = params
+            ws.send(json.dumps(payload))
             while True:
                 message = json.loads(ws.recv())
                 if message.get("id") == request_id:
@@ -165,7 +168,8 @@ def test_cockpit_receives_real_video_frames(fixture_stack: Path) -> None:
 
         request_id = 0
         call("Runtime.enable")
-        time.sleep(8)
+        call("Page.enable")
+        call("Page.navigate", {"url": COCKPIT})
         expression = """(() => {
           const canvas = document.querySelector(
             '[data-testid="video-color_image-canvas"]');
@@ -179,20 +183,23 @@ def test_cockpit_receives_real_video_frames(fixture_stack: Path) -> None:
             png: canvas ? canvas.toDataURL() : '',
           };
         })()"""
-        request_id += 1
-        ws.send(json.dumps({"id": request_id,
-                            "method": "Runtime.evaluate",
-                            "params": {"expression": expression,
-                                       "returnByValue": True}}))
-        while True:
-            message = json.loads(ws.recv())
-            if message.get("id") == request_id:
+        deadline = time.monotonic() + 60
+        value: dict = {}
+        while time.monotonic() < deadline:
+            time.sleep(1)
+            message = call("Runtime.evaluate",
+                           {"expression": expression, "returnByValue": True})
+            value = message["result"]["result"].get("value") or {}
+            if (value.get("status") == "connected"
+                    and value.get("w") == 64 and value.get("h") == 64
+                    and "fps" in (value.get("badge") or "")
+                    and (value.get("png") or "").startswith(
+                        "data:image/png;base64,")):
                 break
-        value = message["result"]["result"]["value"]
-        assert value["status"] == "connected"
-        assert value["w"] == 64 and value["h"] == 64
-        assert "fps" in value["badge"]
-        assert value["png"].startswith("data:image/png;base64,")
+        assert value.get("status") == "connected", value
+        assert value.get("w") == 64 and value.get("h") == 64, value
+        assert "fps" in value.get("badge", ""), value
+        assert value.get("png", "").startswith("data:image/png;base64,"), value
         (fixture_stack / "browser_frame.png").write_bytes(
             base64.b64decode(value["png"].split(",", 1)[1]))
     finally:
