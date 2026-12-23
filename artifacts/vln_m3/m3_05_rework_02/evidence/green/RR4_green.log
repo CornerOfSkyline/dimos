@@ -1,0 +1,31 @@
+# command: PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_02.py -k test_rr4_ -q
+# timestamp: 2026-12-23T07:13:34Z
+# implementation_sha: c63505f92289dc8179faed18ce3d8316177f7055
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1928979 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 20 items / 13 deselected / 7 selected
+
+dimos/navigation/experimental/native_vln/test_rework_02.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m       [100%][0m
+
+============================= slowest 10 durations =============================
+1.06s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_same_old_image_timestamp_capture_rejected
+0.22s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_recovery_final_capture_failure_preserves_partial_evidence
+0.10s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_capture_metadata_without_published_frame_times_out
+0.05s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_genuine_post_action_frame_passes
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_capture_older_than_action_start_rejected
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_action_identity_mismatch_rejected
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_reused_old_capture_id_without_new_frame_rejected
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m======================= [32m[1m7 passed[0m, [33m13 deselected[0m[32m in 1.76s[0m[32m =======================[0m
+# exit_code: 0
