@@ -7,7 +7,7 @@
   "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/34",
   "base_branch": "main",
   "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
-  "head_sha": "294184107443805acf9a7ec50f1faab991ba429f",
+  "head_sha": "8686c8992356ea4c12076005779661669420253f",
   "implementation_sha": "086f685e927c8c42d168f51acc9e171241baf5f7",
   "branch": "task/m3-05-native-vln-integration",
   "executor": "claude-code",
@@ -326,7 +326,8 @@
     "Strict R1 observation identity conflicts with multi-turn agent plan/execute usability under 50 Hz continuous capture; requires separate design approval for an observation snapshot/pin mechanism.",
     "ReferenceWorld backend acknowledgement does not prove physical rest; physical_rest is explicitly unverified.",
     "Fully following imports in mypy exposes two pre-existing errors in unmodified dimos/navigation/experimental/active_vln/skill.py (840, 1002); changed files are clean under scoped mypy.",
-    "PR #36 old acceptance binds only to its original Head/Base; PR #36 was not modified during this rework and requires separate authorization for retarget/merge after PR #34."
+    "PR #36 old acceptance binds only to its original Head/Base; PR #36 was not modified during this rework and requires separate authorization for retarget/merge after PR #34.",
+    "The historical M3-05 report was renamed from artifacts/vln_m3/m3_05_native_vln/execution_report.json to m3_05_execution_report.json (content unchanged) so the PR gate has a single canonical changed execution_report.json, following the existing M3-05.1 auxiliary-report convention; this rework report is the canonical PR report."
   ],
   "blocked_items": [
     "PR #34 merge awaits independent Gate re-review on the new head and explicit user authorization.",

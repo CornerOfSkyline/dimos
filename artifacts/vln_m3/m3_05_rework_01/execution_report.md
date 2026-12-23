@@ -10,7 +10,7 @@
 - **Original task baseline (`base_sha`):** `634fb48e4807d61c56f72dc9d1b9873aa9b3b42b`
 - **Rework starting head (reviewed):** `d25907cbea5d1d12831f2d5244b04a4b5348e065`
 - **Implementation SHA:** `086f685e927c8c42d168f51acc9e171241baf5f7`
-- **Evidence SHA (`head_sha` in JSON):** `294184107443805acf9a7ec50f1faab991ba429f`
+- **Evidence SHA (`head_sha` in JSON):** `8686c8992356ea4c12076005779661669420253f`
 - **Final PR head:** the report-binding commit on top of the evidence SHA
   (stated in the handoff; changes only files inside this task evidence dir).
 - **Execution status:** REVIEW_READY (independent Gate re-review required)
@@ -84,3 +84,8 @@ approval.
 - Live tests ended with no background task left running; all tests are
   offline/CPU fixture tests and the CDP fixture shuts down its browser.
 - Evidence manifest: `MANIFEST.sha256`.
+- The historical M3-05 report was renamed to
+  `artifacts/vln_m3/m3_05_native_vln/m3_05_execution_report.json` (content
+  unchanged) to keep one canonical changed `execution_report.json` for the
+  PR report gate, matching the existing M3-05.1 auxiliary-report convention.
+  This rework report is the canonical PR report.
