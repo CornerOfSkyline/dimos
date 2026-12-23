@@ -1,0 +1,28 @@
+# M3-05-REWORK-05 GREEN evidence
+implementation_sha=bbdf65f18c6a5c21e72a12161d111ca5d53a290a
+captured_at=2026-12-23T10:21:22Z
+cwd=/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+command=env PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q -k test_ac3 
+
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2145540 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 5 items / 4 deselected / 1 selected
+
+dimos/agents/mcp/test_rework_05_mcp.py [32m.[0m[32m                                 [100%][0m
+
+============================= slowest 10 durations =============================
+0.57s call     dimos/agents/mcp/test_rework_05_mcp.py::test_ac3_cancel_while_waiting_holder_release_no_late_orphan
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m======================= [32m[1m1 passed[0m, [33m4 deselected[0m[32m in 0.72s[0m[32m ========================[0m
+exit_code=0
