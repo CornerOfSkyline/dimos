@@ -664,9 +664,11 @@ def test_r3_normal_stop_confirmed_and_repeat_is_idle() -> None:
     world.release_on_stop = True
     original_stop = world.stop_reference
 
-    def stop_and_release(cleanup: bool = False) -> dict[str, Any]:
+    def stop_and_release(
+        cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
         cap.release("tok-1")
-        return original_stop(cleanup=cleanup)
+        return original_stop(cleanup=cleanup, run_id=run_id)
 
     world.stop_reference = stop_and_release  # type: ignore[method-assign]
     skill = _skill(world, ["move forward 25cm", "stop"], cap_server=cap)
@@ -752,7 +754,9 @@ def test_r4_stop_waits_for_confirmed_release_when_frame_delayed() -> None:
     cap = FakeCapabilityServer(held={"tok-1"})
     timer: threading.Timer | None = None
 
-    def schedule_release(cleanup: bool = False) -> dict[str, Any]:
+    def schedule_release(
+        cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
         nonlocal timer
         world.release.set()
         timer = threading.Timer(0.05, cap.release, args=("tok-1",))

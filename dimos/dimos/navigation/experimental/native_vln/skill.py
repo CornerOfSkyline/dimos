@@ -148,6 +148,7 @@ class NativeVlnSkill(ActiveVlnSkill):
         self._lifecycle_lock = threading.RLock()
         self._active_invocation: _InvocationRecord | None = None
         self._recovery_invocation: _InvocationRecord | None = None
+        self._pending_stop_barriers: set[object] = set()
         self._run_acquire_tokens: dict[str, str | None] = {}
         self._observation_lock = threading.Lock()
         self._observation_seq = 0
@@ -245,6 +246,7 @@ class NativeVlnSkill(ActiveVlnSkill):
         uses=[CAP_MOVEMENT],
         lifecycle="background",
         background_commit_required=True,
+        allow_same_tool_takeover=False,
     )
     def navigate_with_vln(self, instruction: str) -> str:
         """Navigate by following a natural-language route with ActiveVLN.
@@ -266,6 +268,7 @@ class NativeVlnSkill(ActiveVlnSkill):
         uses=[CAP_MOVEMENT],
         lifecycle="background",
         background_commit_required=True,
+        allow_same_tool_takeover=False,
     )
     def active_vln(self, instruction: str) -> str:
         """Legacy name for navigate_with_vln; prefer navigate_with_vln."""
@@ -317,11 +320,18 @@ class NativeVlnSkill(ActiveVlnSkill):
         with self._lifecycle_lock:
             active = self._active_invocation
             recovery_active = self._recovery_invocation
+            stop_in_progress = bool(self._pending_stop_barriers)
         if recovery_active is not None and recovery_active is not ignore_recovery:
             return {
                 "error": "recovery_in_progress",
                 "run_id": run_id,
                 "note": "another recovery invocation is still running.",
+            }
+        if stop_in_progress:
+            return {
+                "error": "recovery_not_ready",
+                "run_id": run_id,
+                "note": "a VLN stop is in progress; wait for it to finish.",
             }
         if active is not None or self._running.is_set():
             # The BLOCKED tool update can reach the Agent just before the
@@ -405,7 +415,7 @@ class NativeVlnSkill(ActiveVlnSkill):
         return json.dumps(world.get_recovery_options(str(run_id)),
                           sort_keys=True)
 
-    @skill(uses=[CAP_MOVEMENT])
+    @skill(uses=[CAP_MOVEMENT], allow_same_tool_takeover=False)
     def execute_vln_recovery_option(
         self, option_id: str, plan_id: str, run_id: str
     ) -> str:
@@ -432,6 +442,11 @@ class NativeVlnSkill(ActiveVlnSkill):
         acquire_raw = context.get("acquire_token")
         acquire_token = str(acquire_raw) if acquire_raw else None
         with self._lifecycle_lock:
+            if self._pending_stop_barriers:
+                return json.dumps({
+                    "error": "stop_in_progress",
+                    "run_id": run_id,
+                }, sort_keys=True)
             if self._active_invocation is not None or self._recovery_invocation is not None:
                 return json.dumps({
                     "error": "recovery_in_progress",
@@ -488,6 +503,11 @@ class NativeVlnSkill(ActiveVlnSkill):
         acquire_token = str(acquire_raw) if acquire_raw else None
         require_commit = bool(context.get("require_background_commit"))
         with self._lifecycle_lock:
+            if self._pending_stop_barriers:
+                return (
+                    "A VLN stop is in progress; wait for it to finish before "
+                    "starting a new task."
+                )
             if (
                 self._active_invocation is not None
                 or self._recovery_invocation is not None
@@ -693,6 +713,56 @@ class NativeVlnSkill(ActiveVlnSkill):
             return False
         return True
 
+    def _stop_exact_invocation_backend(
+        self, record: _InvocationRecord, kind: str
+    ) -> _BackendStopResult:
+        """Revoke an exact invocation and stop its backend under an admission
+        barrier.
+
+        The barrier is registered before any potentially blocking revoke RPC
+        and held until the backend decision completes. New native
+        navigation/recovery admission is refused meanwhile. Because worker
+        teardown can retire the record during the revoke, the backend stop is
+        issued only when the exact record is still active and while holding
+        the lifecycle lock (a short serialization boundary, never waiting for
+        worker teardown inside the lock). If the record retired first, no
+        backend side effect is issued against whatever runs next.
+        """
+        with self._lifecycle_lock:
+            current = (
+                self._active_invocation
+                if kind == "active" else self._recovery_invocation
+            )
+            still_active = current is record
+            marker: object | None = None
+            if still_active:
+                marker = object()
+                self._pending_stop_barriers.add(marker)
+        try:
+            self._revoke_recovery_for_explicit_stop(record.run_id)
+            if kind == "active" and record.handle is not None:
+                self._runtime.request_cancel(record.handle)
+            if not still_active:
+                return _BackendStopResult(
+                    False, False, False, "target invocation already finished"
+                )
+            with self._lifecycle_lock:
+                current_now = (
+                    self._active_invocation
+                    if kind == "active" else self._recovery_invocation
+                )
+                if current_now is record:
+                    return self._stop_motion_backend(
+                        cleanup=False, run_id=record.run_id
+                    )
+            return _BackendStopResult(
+                False, False, False, "target invocation already finished"
+            )
+        finally:
+            if marker is not None:
+                with self._lifecycle_lock:
+                    self._pending_stop_barriers.discard(marker)
+
     def _stop_impl(self) -> str:
         context = current_skill_context() or {}
         target_raw = context.get("target_acquire_token") if context else None
@@ -768,34 +838,10 @@ class NativeVlnSkill(ActiveVlnSkill):
 
         assert record is not None
         deadline = time.monotonic() + float(self.config.stop_timeout_s)
-        if kind == "active":
-            with self._lifecycle_lock:
-                still_active = self._active_invocation is record
-            self._revoke_recovery_for_explicit_stop(record.run_id)
-            if record.handle is not None:
-                self._runtime.request_cancel(record.handle)
-            if still_active:
-                attempt = self._stop_motion_backend(
-                    cleanup=False, run_id=record.run_id
-                )
-            else:
-                attempt = _BackendStopResult(
-                    False, False, False, "target invocation already finished"
-                )
-        else:
-            with self._lifecycle_lock:
-                still_active = self._recovery_invocation is record
-            # Explicit stop must revoke recovery authorization BEFORE waiting
-            # for any in-flight uninterruptible primitive to finish.
-            self._revoke_recovery_for_explicit_stop(record.run_id)
-            if still_active:
-                attempt = self._stop_motion_backend(
-                    cleanup=False, run_id=record.run_id
-                )
-            else:
-                attempt = _BackendStopResult(
-                    False, False, False, "recovery invocation already finished"
-                )
+        # Explicit stop must revoke recovery authorization BEFORE waiting for
+        # any in-flight uninterruptible primitive, and must isolate backend
+        # side effects from a newer invocation via the pending-stop barrier.
+        attempt = self._stop_exact_invocation_backend(record, kind)
 
         record.teardown_done.wait(
             timeout=max(0.0, deadline - time.monotonic())
@@ -901,6 +947,15 @@ class NativeVlnSkill(ActiveVlnSkill):
                     else:
                         result = world.stop_reference(cleanup=cleanup)
                 except TypeError:
+                    if run_id is not None and not cleanup:
+                        # Never degrade an exact-target explicit stop to an
+                        # unscoped stop_reference(cleanup=False), which could
+                        # revoke all recovery runs. Exact run revocation was
+                        # already applied by the skill; fail closed instead.
+                        return _BackendStopResult(
+                            False, False, False,
+                            "reference_stop_run_id_unsupported",
+                        )
                     try:
                         result = world.stop_reference(cleanup=cleanup)
                     except TypeError:

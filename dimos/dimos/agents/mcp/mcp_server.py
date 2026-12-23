@@ -248,6 +248,9 @@ async def _handle_tools_call(
     background_commit_required = bool(
         getattr(skill_info, "background_commit_required", False)
     )
+    allow_same_tool_takeover = bool(
+        getattr(skill_info, "allow_same_tool_takeover", True)
+    )
     cap_registry: CapabilityRegistry = app.state.cap_registry
 
     # A per-invocation token scopes the capability hold, so a stale invocation's
@@ -265,16 +268,13 @@ async def _handle_tools_call(
         }
 
         def _can_wait(holder: str) -> bool:
-            # A stop/end tool must be able to preempt its paired holder instead
-            # of waiting for an instant recovery action to finish.
-            if (
-                name.startswith(("stop_", "end_"))
-                and holder in _HOLDER_STOP_TOOLS
-            ):
+            # Holders with a paired stop tool (background tasks and the
+            # long-running instant recovery invocation) must be explicitly
+            # stopped/waited by the caller; refusing immediately avoids a
+            # 30 s conflict timeout and lets stop tools enter preemption.
+            if holder in _HOLDER_STOP_TOOLS:
                 return False
-            # Wait only on instant holders; they release when they return.
-            # Background holders run until explicitly stopped, so refuse instead
-            # of blocking until the timeout.
+            # Wait only on short self-completing instant holders.
             info = app.state.skills_by_name.get(holder)
             return (info.lifecycle if info is not None else "instant") != "background"
 
@@ -285,7 +285,7 @@ async def _handle_tools_call(
                 token=acquire_token,
                 timeout=app.state.cap_acquire_timeout,
                 can_wait=_can_wait,
-                allow_same_tool_takeover=not background_commit_required,
+                allow_same_tool_takeover=allow_same_tool_takeover,
                 committed=not background_commit_required,
             )
 
@@ -337,7 +337,7 @@ async def _handle_tools_call(
             # waited on above, so reaching here means it outlasted the timeout.
             holder_info = app.state.skills_by_name.get(holder)
             holder_lifecycle = holder_info.lifecycle if holder_info is not None else "instant"
-            if background_commit_required and holder == name:
+            if not allow_same_tool_takeover and holder == name:
                 return _jsonrpc_result_text(
                     req_id,
                     f"Cannot start '{name}': a {name} invocation is already in "
@@ -397,6 +397,25 @@ async def _handle_tools_call(
                     tool=name,
                     duration=f"{time.monotonic() - t0:.3f}s",
                 )
+                if (
+                    lifecycle == "background"
+                    and background_commit_required
+                    and uses
+                    and cap_registry.is_committed(uses[0], acquire_token)
+                ):
+                    # The worker positively committed the exact invocation
+                    # before the caller's RPC response was lost/timed out.
+                    # Preserve authoritative motion authority until explicit
+                    # worker rollback/lifecycle teardown; an RPC error is not
+                    # evidence that the accepted task did not execute.
+                    caps_held = False
+                    return _jsonrpc_tool_error(
+                        req_id,
+                        f"Error running tool '{name}': {type(e).__name__}: {e}; "
+                        "the background invocation was accepted and may still "
+                        "be running under its committed capability; query "
+                        "status or call the stop tool instead of restarting.",
+                    )
                 return _jsonrpc_tool_error(
                     req_id, f"Error running tool '{name}': {type(e).__name__}: {e}"
                 )

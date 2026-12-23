@@ -348,9 +348,11 @@ def test_stop_vln_cancels_background_task() -> None:
     cap = _CapabilityState()
     original_stop = world.stop_reference
 
-    def stop_and_release(cleanup: bool = False) -> dict[str, Any]:
+    def stop_and_release(
+        cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
         cap.held = ""
-        return original_stop(cleanup=cleanup)
+        return original_stop(cleanup=cleanup, run_id=run_id)
 
     world.stop_reference = stop_and_release  # type: ignore[method-assign]
     skill = _skill(world, ["move forward 25cm", "stop"])

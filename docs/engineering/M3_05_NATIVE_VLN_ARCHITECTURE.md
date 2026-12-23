@@ -185,8 +185,24 @@ skill opens its tool stream and positively commits that exact token through
 Rejected duplicates, missing sensors, initialization errors and thread-start
 failures either never replace the original holder or release only their own
 provisional token; they leave no zombie hold and never create a fictional
-active invocation. Legacy background skills keep their existing same-tool
-takeover path unless they opt into `background_commit_required`.
+active invocation.
+
+Same-tool exclusivity is an independent skill property
+(`allow_same_tool_takeover=False`) rather than a side effect of
+`background_commit_required`. The instant `execute_vln_recovery_option`
+skill also opts out: a duplicate recovery invocation is refused at the MCP
+admission boundary without replacing the active recovery token, and any
+other movement skill is refused while that token is held. Legacy skills
+retain their existing legitimate same-tool takeover by default.
+
+If a background RPC returns an error or times out after the worker has
+positively committed its exact token, MCP does not release that live token
+or claim the task did not execute. It preserves the committed hold until
+explicit worker rollback or normal lifecycle teardown/stop; only a
+provisional uncommitted token is released on a definitely failed admission.
+The error reports that the accepted invocation may still be running.
+Hostile/uncertain responses still use exact-token release paths, so a stale
+old handler cannot clear a newer holder.
 
 ### Observation safety
 
@@ -235,12 +251,26 @@ returns `STOP_TARGET_MISMATCH` without stopping or revoking any newer task.
 Invocation lifecycle is serialized: a runner's terminal state commit does
 not make the skill admissible for a new task until backend cleanup and
 tool-stream close complete; old teardown cannot clear or stop a newer
-invocation. MCP stop preemption invokes the stop tool at most once, preserves
-the first stop tool's structured RPC result, verifies the original holder
-token was actually held before stopping (skipping a replaced holder), waits
-for that exact token to be released, and never performs a second stop
-invocation on the same-tool preemption path. Delayed or duplicate old
-`tool_stopped` frames are token-scoped and cannot release a newer hold.
+invocation. A stop targeting an active or recovery invocation registers a
+pending-stop admission barrier before any potentially blocking revocation RPC
+and holds it until the backend-stop decision completes. New native
+navigation/recovery admission and recovery planning are refused while that
+barrier is present. After revocation the backend stop side effect runs only
+if the exact captured record is still active, and is serialized under a
+short lifecycle boundary so worker teardown cannot release authority/new
+admission during the side effect; the stop never waits for worker teardown
+while holding that lock. If the old record retired during revocation, no
+zero-velocity/cancel_goal/revoke side effect is issued against a newer task.
+An exact-target explicit stop whose backend does not accept a `run_id` fails
+closed instead of falling back to an unscoped `stop_reference` that could
+revoke all recovery runs.
+
+MCP stop preemption invokes the stop tool at most once, preserves the first
+stop tool's structured RPC result, verifies the original holder token was
+actually held before stopping (skipping a replaced holder), waits for that
+exact token to be released, and never performs a second stop invocation on
+the same-tool preemption path. Delayed or duplicate old `tool_stopped`
+frames are token-scoped and cannot release a newer hold.
 
 ### Cockpit image
 

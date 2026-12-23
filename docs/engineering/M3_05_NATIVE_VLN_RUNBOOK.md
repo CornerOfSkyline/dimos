@@ -151,21 +151,32 @@ original task with a new VLN run. Local recovery alone is not route success.
 `navigate_with_vln` (and the `active_vln` alias) use an exclusive background
 admission boundary: a duplicate MCP call while a run is active is rejected
 without replacing the original capability token, and failed starts release
-only their own provisional hold. Wait for `STOPPED` or the terminal status
-before retrying.
+only their own provisional hold. `execute_vln_recovery_option` is likewise
+exclusive: a duplicate recovery call is refused without replacing the active
+recovery token and other movement tools are refused while recovery holds
+CAP_MOVEMENT. If a background RPC response is lost/timed out after positive
+commit, the committed token remains held until stop/teardown; MCP reports the
+uncertainty instead of claiming the task did not run, and the caller should
+query status or stop rather than restarting. Wait for `STOPPED` or the
+terminal status before retrying.
 
 `stop_vln` reports independent backend request/handled/ack fields,
 background-loop teardown, capability and motion-authority state, target
 kind/run identity, and proves capability release for the exact acquire token
 via `McpServer.capability_held_by_token`. A reference stop is acknowledged
 only with a valid `stop_ack`; planner_pd requires a literal `True` from
-`cancel_goal()`. `STOPPED` is returned only when all required fields are
-confirmed; otherwise the result is `STOP_REQUESTED_NOT_CONFIRMED`. An idle
-stop reports `NO_ACTIVE_TASK` without claiming release and revokes only the
-exact run captured at stop entry. `physical_rest` is not proven by the
-reference world. The reference blueprint's default capture rate is 2 Hz; the
-50 Hz setting in tests is a dedicated continuous-capture stress case. Strict
-observation identity means separate Agent plan/execute RPCs can be
+`cancel_goal()`. A pending stop blocks new task admission until its backend
+side-effect decision completes; stale stops after the old invocation has
+retired do not publish zero velocity, cancel a newer planner goal, revoke a
+newer run, or close a newer tool stream. Exact-target stops fail closed when
+the backend lacks a `run_id` API rather than falling back to an unscoped stop
+or global recovery revocation. `STOPPED` is returned only when all required
+fields are confirmed; otherwise the result is `STOP_REQUESTED_NOT_CONFIRMED`.
+An idle stop reports `NO_ACTIVE_TASK` without claiming release and revokes
+only the exact run captured at stop entry. `physical_rest` is not proven by
+the reference world. The reference blueprint's default capture rate is 2 Hz;
+the 50 Hz setting in tests is a dedicated continuous-capture stress case.
+Strict observation identity means separate Agent plan/execute RPCs can be
 invalidated by a new frame between them; no snapshot/pin relaxation is
 implemented without separate design approval.
 
