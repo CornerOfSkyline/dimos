@@ -248,6 +248,10 @@ async def _handle_tools_call(
     background_commit_required = bool(
         getattr(skill_info, "background_commit_required", False)
     )
+    authority_commit_required = bool(
+        getattr(skill_info, "authority_commit_required", False)
+        or background_commit_required
+    )
     allow_same_tool_takeover = bool(
         getattr(skill_info, "allow_same_tool_takeover", True)
     )
@@ -286,7 +290,7 @@ async def _handle_tools_call(
                 timeout=app.state.cap_acquire_timeout,
                 can_wait=_can_wait,
                 allow_same_tool_takeover=allow_same_tool_takeover,
-                committed=not background_commit_required,
+                committed=not authority_commit_required,
             )
 
         # Run the (possibly blocking) acquire off the event loop so waiting for a
@@ -375,18 +379,22 @@ async def _handle_tools_call(
         mcp_context["acquire_token"] = acquire_token
     if background_commit_required:
         mcp_context["require_background_commit"] = True
+    if authority_commit_required:
+        mcp_context["require_authority_commit"] = True
     call_kwargs["_mcp_context"] = mcp_context
 
-    # Track whether we still hold the caps so we can release on failure even
-    # for background skills. On success the background skill keeps them until
-    # its tool-stream closes.
-    caps_held = False
+    # Capability holds acquired by this handler start provisional for skills
+    # with an authority-commit protocol. Only the worker's positive commit (or
+    # an ordinary legacy/stream lifecycle) transfers ownership; every handler
+    # exit path finalizes a still-provisional hold through one atomic registry
+    # operation so a late worker commit and this cleanup are mutually exclusive.
+    caps_provisional = False
     try:
         if preempt_outcome is not None:
             result = preempt_outcome.result
-            caps_held = preempt_acquired
+            caps_provisional = preempt_acquired
         else:
-            caps_held = bool(uses)
+            caps_provisional = bool(uses)
             try:
                 result = await asyncio.get_event_loop().run_in_executor(
                     None, lambda: rpc_call(**call_kwargs)
@@ -397,40 +405,24 @@ async def _handle_tools_call(
                     tool=name,
                     duration=f"{time.monotonic() - t0:.3f}s",
                 )
-                if (
-                    lifecycle == "background"
-                    and background_commit_required
-                    and uses
-                    and cap_registry.is_committed(uses[0], acquire_token)
-                ):
-                    # The worker positively committed the exact invocation
-                    # before the caller's RPC response was lost/timed out.
-                    # Preserve authoritative motion authority until explicit
-                    # worker rollback/lifecycle teardown; an RPC error is not
-                    # evidence that the accepted task did not execute.
-                    caps_held = False
+                if authority_commit_required:
+                    # An RPC failure (timeout/transport error) is not evidence
+                    # that actual motion ended. Leave the atomic disposition to
+                    # the finally block and report honest uncertainty.
                     return _jsonrpc_tool_error(
                         req_id,
                         f"Error running tool '{name}': {type(e).__name__}: {e}; "
-                        "the background invocation was accepted and may still "
-                        "be running under its committed capability; query "
-                        "status or call the stop tool instead of restarting.",
+                        "the invocation outcome is uncertain: authority was not "
+                        "released by this RPC failure and the task may still be "
+                        "running. Query status or call the stop tool instead of "
+                        "restarting.",
                     )
                 return _jsonrpc_tool_error(
                     req_id, f"Error running tool '{name}': {type(e).__name__}: {e}"
                 )
-            if lifecycle == "background":
-                if background_commit_required:
-                    # Never treat an arbitrary normal RPC return as ownership
-                    # transfer. The skill must positively commit this exact
-                    # provisional token after accepting the invocation.
-                    if cap_registry.is_committed(uses[0], acquire_token):
-                        caps_held = False
-                    else:
-                        caps_held = True
-                else:
-                    # Legacy background skills hand ownership to their stream.
-                    caps_held = False
+            if lifecycle == "background" and not authority_commit_required:
+                # Legacy background skills hand ownership to their stream.
+                caps_provisional = False
 
         duration = f"{time.monotonic() - t0:.3f}s"
         logger.info(
@@ -441,8 +433,14 @@ async def _handle_tools_call(
         )
         return _encode_tool_result(req_id, result)
     finally:
-        if caps_held:
-            cap_registry.release_by_token(acquire_token)
+        if caps_provisional and uses:
+            if authority_commit_required:
+                # Mutually exclusive with a concurrent worker commit: preserves
+                # a committed exact token, removes a provisional exact token,
+                # and never touches a newer holder token.
+                cap_registry.abort_if_uncommitted(uses[0], acquire_token)
+            else:
+                cap_registry.release_by_token(acquire_token)
 
 async def handle_request(
     request: dict[str, Any],

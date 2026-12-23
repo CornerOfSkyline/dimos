@@ -415,7 +415,11 @@ class NativeVlnSkill(ActiveVlnSkill):
         return json.dumps(world.get_recovery_options(str(run_id)),
                           sort_keys=True)
 
-    @skill(uses=[CAP_MOVEMENT], allow_same_tool_takeover=False)
+    @skill(
+        uses=[CAP_MOVEMENT],
+        allow_same_tool_takeover=False,
+        authority_commit_required=True,
+    )
     def execute_vln_recovery_option(
         self, option_id: str, plan_id: str, run_id: str
     ) -> str:
@@ -441,6 +445,10 @@ class NativeVlnSkill(ActiveVlnSkill):
         context = current_skill_context() or {}
         acquire_raw = context.get("acquire_token")
         acquire_token = str(acquire_raw) if acquire_raw else None
+        require_authority_commit = bool(
+            context.get("require_authority_commit")
+            or context.get("require_background_commit")
+        )
         with self._lifecycle_lock:
             if self._pending_stop_barriers:
                 return json.dumps({
@@ -458,6 +466,7 @@ class NativeVlnSkill(ActiveVlnSkill):
                 acquire_token=acquire_token,
             )
             self._recovery_invocation = record
+        committed = False
         try:
             error = self._recovery_authorization_error(
                 run_id, ignore_recovery=record
@@ -465,6 +474,22 @@ class NativeVlnSkill(ActiveVlnSkill):
             if error is not None:
                 return json.dumps(error, sort_keys=True)
             baseline = self._snapshot_observation()
+            if require_authority_commit:
+                # Positive exact-token commit before any recovery motion. A
+                # failed/late commit can never move the world.
+                if not acquire_token or not self._commit_background_capability(
+                    acquire_token
+                ):
+                    self._release_own_capability(acquire_token)
+                    return json.dumps({
+                        "error": "capability_commit_failed",
+                        "run_id": run_id,
+                        "note": (
+                            "recovery motion was not started because capability "
+                            "ownership could not be confirmed."
+                        ),
+                    }, sort_keys=True)
+                committed = True
             result = world.execute_recovery_option(plan_id, option_id, run_id)
             if result.get("status") in ("COMPLETED", "PARTIAL"):
                 try:
@@ -482,10 +507,18 @@ class NativeVlnSkill(ActiveVlnSkill):
                     }, sort_keys=True)
             return json.dumps(result, sort_keys=True)
         finally:
-            with self._lifecycle_lock:
-                if self._recovery_invocation is record:
-                    self._recovery_invocation = None
-            record.teardown_done.set()
+            try:
+                # Release the exact worker-owned token only after the actual
+                # recovery execution/validation has reached this terminal
+                # boundary (including exceptions); never on caller RPC
+                # timeout/cancellation.
+                if committed:
+                    self._release_own_capability(acquire_token)
+            finally:
+                with self._lifecycle_lock:
+                    if self._recovery_invocation is record:
+                        self._recovery_invocation = None
+                record.teardown_done.set()
 
     # -- skill body ---------------------------------------------------------
 
@@ -501,7 +534,10 @@ class NativeVlnSkill(ActiveVlnSkill):
         context = current_skill_context() or {}
         acquire_raw = context.get("acquire_token")
         acquire_token = str(acquire_raw) if acquire_raw else None
-        require_commit = bool(context.get("require_background_commit"))
+        require_commit = bool(
+            context.get("require_background_commit")
+            or context.get("require_authority_commit")
+        )
         with self._lifecycle_lock:
             if self._pending_stop_barriers:
                 return (
@@ -544,6 +580,7 @@ class NativeVlnSkill(ActiveVlnSkill):
                 stream_opened = True
                 if require_commit:
                     if not self._commit_background_capability(acquire_token):
+                        self._release_own_capability(acquire_token)
                         self.stop_tool(tool_name)
                         stream_opened = False
                         self._fail_unstarted_handle(

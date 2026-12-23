@@ -200,9 +200,40 @@ positively committed its exact token, MCP does not release that live token
 or claim the task did not execute. It preserves the committed hold until
 explicit worker rollback or normal lifecycle teardown/stop; only a
 provisional uncommitted token is released on a definitely failed admission.
-The error reports that the accepted invocation may still be running.
-Hostile/uncertain responses still use exact-token release paths, so a stale
-old handler cannot clear a newer holder.
+The error reports that the invocation outcome is uncertain and may still be
+running. Hostile/uncertain responses still use exact-token release paths, so
+a stale old handler cannot clear a newer holder.
+
+### Atomic authority finalization
+
+Authority commit is an explicit protocol independent of admission lifecycle.
+`@skill(authority_commit_required=True)` (and the legacy
+`background_commit_required=True`, which implies it) makes MCP acquire the
+`CAP_MOVEMENT` token in the provisional state. `navigate_with_vln` /
+`active_vln` require the worker to positively commit the exact token before
+starting background motion; the instant `execute_vln_recovery_option` (still
+instant, not an async Agent-facing tool) likewise commits the exact token
+before `world.execute_recovery_option` and releases only its own exact token
+in its terminal `finally` after the actual recovery execution/validation ends.
+
+`CapabilityRegistry.abort_if_uncommitted(capability, token)` is the single
+atomic cleanup operation under the registry condition lock. If the exact
+token has already committed, abort returns false and preserves it; if still
+provisional, it removes all holds of that exact token in the same critical
+section so a concurrent late `commit` observes no holder and fails. Both
+operations are idempotent and token-exact, so a stale token can never remove
+a newer holder.
+
+Every MCP tool-call exit path—normal return, RPC `TimeoutError`, transport
+exception, `asyncio.CancelledError`, and `finally` cleanup—uses this atomic
+finalization instead of a split `is_committed -> release_by_token` check.
+`CancelledError` is never swallowed. A committed token survives caller
+timeout/cancellation/transport failure and is released only by the actual
+worker/task terminal state, normal tool-stream closure, or explicit confirmed
+stop reaching that terminal state. An uncommitted provisional token is
+removed atomically. RPC failures return honest uncertainty text and never
+claim motion stopped or retry/restart; legacy non-authority skills keep their
+default capability and same-tool takeover behavior.
 
 ### Observation safety
 

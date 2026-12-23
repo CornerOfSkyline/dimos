@@ -154,11 +154,16 @@ without replacing the original capability token, and failed starts release
 only their own provisional hold. `execute_vln_recovery_option` is likewise
 exclusive: a duplicate recovery call is refused without replacing the active
 recovery token and other movement tools are refused while recovery holds
-CAP_MOVEMENT. If a background RPC response is lost/timed out after positive
-commit, the committed token remains held until stop/teardown; MCP reports the
-uncertainty instead of claiming the task did not run, and the caller should
-query status or stop rather than restarting. Wait for `STOPPED` or the
-terminal status before retrying.
+CAP_MOVEMENT. Both background navigation and the instant recovery skill use
+the explicit authority-commit protocol: the worker positively commits the
+exact token before motion, and MCP's normal/error/cancellation/finally exits
+atomically abort only an uncommitted provisional token; a committed token is
+released only by actual task/recovery completion or confirmed stop teardown.
+If a background or recovery RPC response is lost/timed out/cancelled after
+positive commit, the committed token remains held until stop/teardown; MCP
+reports the uncertainty instead of claiming the task did not run, never
+swallows cancellation, and the caller should query status or stop rather than
+restarting. Wait for `STOPPED` or the terminal status before retrying.
 
 `stop_vln` reports independent backend request/handled/ack fields,
 background-loop teardown, capability and motion-authority state, target

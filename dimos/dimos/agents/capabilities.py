@@ -188,6 +188,30 @@ class CapabilityRegistry:
                 self._cond.notify_all()
         return released
 
+    def abort_if_uncommitted(self, capability: str, token: str) -> bool:
+        """Atomically abort this exact token only if it is still provisional.
+
+        Commit and abort are mutually exclusive under the registry lock: if the
+        worker has already positively committed `token` (or the token no longer
+        holds `capability`), this is a no-op returning ``False``. Otherwise all
+        holds owned by this exact provisional token are removed in one critical
+        section, so a concurrent/late `commit` observes the token gone and fails.
+        A stale token can never remove a newer holder's capabilities.
+        """
+        if not token:
+            return False
+        with self._cond:
+            holder = self._holders.get(capability)
+            if holder is None or holder.token != token or token in self._committed:
+                return False
+            released = [cap for cap, h in self._holders.items() if h.token == token]
+            for cap in released:
+                del self._holders[cap]
+            self._committed.discard(token)
+            if released:
+                self._cond.notify_all()
+            return bool(released)
+
     def holds(self, capability: str, token: str) -> bool:
         """Whether `capability` is currently held by this exact invocation token.
 

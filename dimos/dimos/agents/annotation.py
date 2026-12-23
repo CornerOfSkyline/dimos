@@ -76,6 +76,7 @@ def _make_skill(
     lifecycle: SkillLifecycle,
     background_commit_required: bool,
     allow_same_tool_takeover: bool,
+    authority_commit_required: bool = False,
 ) -> F:
     if inspect.iscoroutinefunction(func):
 
@@ -122,6 +123,7 @@ def _make_skill(
     wrapped.__skill_lifecycle__ = lifecycle  # type: ignore[attr-defined]
     wrapped.__skill_background_commit_required__ = background_commit_required  # type: ignore[attr-defined]
     wrapped.__skill_allow_same_tool_takeover__ = allow_same_tool_takeover  # type: ignore[attr-defined]
+    wrapped.__skill_authority_commit_required__ = authority_commit_required  # type: ignore[attr-defined]
     return cast("F", wrapped)
 
 
@@ -134,6 +136,7 @@ def skill(
     lifecycle: SkillLifecycle = ...,
     background_commit_required: bool = ...,
     allow_same_tool_takeover: bool = ...,
+    authority_commit_required: bool = ...,
 ) -> Callable[[F], F]: ...
 
 
@@ -144,6 +147,7 @@ def skill(
     lifecycle: SkillLifecycle = "instant",
     background_commit_required: bool = False,
     allow_same_tool_takeover: bool = True,
+    authority_commit_required: bool = False,
 ) -> F | Callable[[F], F]:
     """Mark a method as an agent-callable skill.
 
@@ -165,6 +169,7 @@ def skill(
             func, uses=[], lifecycle="instant",
             background_commit_required=background_commit_required,
             allow_same_tool_takeover=allow_same_tool_takeover,
+            authority_commit_required=authority_commit_required,
         )
 
     def decorator(f: F) -> F:
@@ -172,6 +177,7 @@ def skill(
             f, uses=list(uses or []), lifecycle=lifecycle,
             background_commit_required=background_commit_required,
             allow_same_tool_takeover=allow_same_tool_takeover,
+            authority_commit_required=authority_commit_required,
         )
 
     return decorator

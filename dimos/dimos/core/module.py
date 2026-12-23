@@ -82,6 +82,7 @@ class SkillInfo:
     lifecycle: str = "instant"
     background_commit_required: bool = False
     allow_same_tool_takeover: bool = True
+    authority_commit_required: bool = False
 
 
 # Skill metadata derives from the class, so one build serves every instance.
@@ -537,6 +538,10 @@ class ModuleBase(Configurable, CompositeResource):
             background_commit_required = bool(
                 getattr(attr, "__skill_background_commit_required__", False)
             )
+            authority_commit_required = bool(
+                getattr(attr, "__skill_authority_commit_required__", False)
+                or background_commit_required
+            )
             allow_same_tool_takeover = bool(
                 getattr(attr, "__skill_allow_same_tool_takeover__", True)
             )
@@ -549,6 +554,7 @@ class ModuleBase(Configurable, CompositeResource):
                     lifecycle=lifecycle,
                     background_commit_required=background_commit_required,
                     allow_same_tool_takeover=allow_same_tool_takeover,
+                    authority_commit_required=authority_commit_required,
                 )
             )
         return skills
