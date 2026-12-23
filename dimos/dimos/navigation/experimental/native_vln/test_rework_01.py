@@ -128,13 +128,18 @@ class ReworkWorld:
         self.color_image = _FakeStream()
         self._capture_index = 0
 
-    def _capture(self) -> dict[str, Any]:
+    def _capture(
+        self, run_id: str = "", turn_id: int = 0, action_index: int = 0
+    ) -> dict[str, Any]:
         self._capture_index += 1
         ts = time.time()
         capture = {
             "capture_id": f"rw-cap-{self._capture_index}",
             "captured_at": ts,
             "pose": dict(self.pose),
+            "run_id": run_id,
+            "turn_id": turn_id,
+            "action_index": action_index,
         }
         image = _image()
         image.ts = ts
@@ -156,10 +161,13 @@ class ReworkWorld:
             self.release.wait(timeout=5.0)
         if self.block_action:
             self.block_action = False
-            capture = self._capture()
+            capture = self._capture(run_id, turn_id, action_index)
             return {
                 "status": "BLOCKED",
                 "collision_reason": "occupied_footprint",
+                "run_id": run_id,
+                "turn_id": turn_id,
+                "action_index": action_index,
                 "final_pose": dict(self.pose),
                 "capture": capture,
                 "capture_id": capture["capture_id"],
@@ -171,16 +179,21 @@ class ReworkWorld:
             self.pose["yaw_deg"] += magnitude
         elif action_id == 3:
             self.pose["yaw_deg"] -= magnitude
-        capture = self._capture()
+        capture = self._capture(run_id, turn_id, action_index)
         return {
             "status": "COMPLETED",
+            "run_id": run_id,
+            "turn_id": turn_id,
+            "action_index": action_index,
             "final_pose": dict(self.pose),
             "capture": capture,
             "capture_id": capture["capture_id"],
             "physical_success": False,
         }
 
-    def stop_reference(self, cleanup: bool = False) -> dict[str, Any]:
+    def stop_reference(
+        self, cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
         self.stops += 1
         self.stop_cleanup_args.append(cleanup)
         if self.stop_raises:
@@ -228,7 +241,17 @@ class ReworkWorld:
     ) -> dict[str, Any]:
         self.recovery_execs.append((plan_id, option_id, run_id))
         self.pose["x"] += 0.1
-        capture = self._capture()
+        capture = self._capture(run_id, 0, 0)
+        action_result = {
+            "status": "COMPLETED",
+            "run_id": run_id,
+            "turn_id": 0,
+            "action_index": 0,
+            "final_pose": dict(self.pose),
+            "capture": capture,
+            "capture_id": capture["capture_id"],
+            "physical_success": False,
+        }
         return {
             "status": "COMPLETED",
             "plan_id": plan_id,
@@ -237,6 +260,8 @@ class ReworkWorld:
             "final_pose": dict(self.pose),
             "capture": capture,
             "capture_id": capture["capture_id"],
+            "executed_actions": [action_result],
+            "last_action_status": "COMPLETED",
             "physical_success": False,
         }
 
@@ -283,9 +308,9 @@ def _skill(
     if cap_server is not None:
         skill._mcp_server = cap_server  # type: ignore[assignment]
     skill._latest_image = _image()
-    skill._latest_image.ts = time.time()
+    skill._latest_image.ts = time.time() - 1.0
     skill._latest_odom = _pose()
-    world.color_image.subscribe(lambda image: setattr(skill, "_latest_image", image))
+    world.color_image.subscribe(skill._on_color_image)
     iterator = iter(answers)
     skill._chat = lambda client, messages: next(iterator)  # type: ignore[method-assign]
     return skill

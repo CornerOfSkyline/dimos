@@ -80,6 +80,7 @@ class SkillInfo:
     args_schema: str
     uses: tuple[str, ...] = ()
     lifecycle: str = "instant"
+    background_commit_required: bool = False
 
 
 # Skill metadata derives from the class, so one build serves every instance.
@@ -532,6 +533,9 @@ class ModuleBase(Configurable, CompositeResource):
             schema = json.dumps(tool(attr).args_schema.model_json_schema())
             uses = tuple(getattr(attr, "__skill_uses__", ()) or ())
             lifecycle = getattr(attr, "__skill_lifecycle__", "instant")
+            background_commit_required = bool(
+                getattr(attr, "__skill_background_commit_required__", False)
+            )
             skills.append(
                 SkillInfo(
                     class_name=cls.__name__,
@@ -539,6 +543,7 @@ class ModuleBase(Configurable, CompositeResource):
                     args_schema=schema,
                     uses=uses,
                     lifecycle=lifecycle,
+                    background_commit_required=background_commit_required,
                 )
             )
         return skills

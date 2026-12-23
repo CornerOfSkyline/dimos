@@ -143,62 +143,104 @@ The reference composition remains `native_vln_reference` (with
 - `revoke_recovery(run_id=None)` — non-blocking revocation marker used by an
   explicit stop. It revokes a known run, or all known runs when `run_id` is
   `None`, and prevents plan issuance, plan reuse and consumption after a stop.
-  `stop_reference(cleanup=False)` invokes this revocation; the normal
-  background-loop cleanup path calls `stop_reference(cleanup=True)` and does
-  not revoke recovery.
+  `stop_reference(cleanup=False, run_id=None)` invokes this revocation for the
+  exact targeted run when given (legacy calls without a run ID revoke all
+  known runs); the normal background-loop cleanup path calls
+  `stop_reference(cleanup=True)` and does not revoke recovery.
 
 `NativeVlnSkill` exposes `get_vln_recovery_options` and
 `execute_vln_recovery_option`. Recovery is authorized only when the exact
 latest run has terminated as `FAILED` with `termination_reason=BLOCKED`,
-the background worker has exited, and `CAP_MOVEMENT` has been released.
-Completed, cancelled, active and superseded runs are rejected. A plan expires
-after 60 seconds; a stale pose or changed observation invalidates it and
-requires a fresh plan for the same still-eligible run. A successful or partial
-execution consumes the run's one recovery allowance. An explicit `stop_vln`
-(or `stop_reference(cleanup=False)`) revokes recovery for the current/latest
-run: subsequent options are refused and previously issued plans cannot be
-executed or reissued, even if the stopped run was `BLOCKED`. Idle stop does
-not block a future task's recovery. On planner_pd the options report
-`recovery_requires_reference_collision_map`; no unverified recovery motion is
-invented.
+the background worker and invocation teardown have fully exited, and
+`CAP_MOVEMENT` release is proven for the run's exact capability token via
+`McpServer.capability_held_by_token` (not merely because the local `_running`
+event was cleared). Completed, cancelled, active and superseded runs are
+rejected. A plan expires after 60 seconds; a stale pose or changed observation
+invalidates it and requires a fresh plan for the same still-eligible run. A
+successful or partial execution consumes the run's one recovery allowance.
+
+`execute_vln_recovery_option` registers an explicit recovery invocation with
+its exact acquire token before executing, and pairs the instant recovery
+holder with `stop_vln` in MCP preemption. An explicit `stop_vln` targeting
+that invocation (or the world's `stop_reference(cleanup=False)`) revokes the
+recovery run at both skill and world layers immediately, before waiting for
+an in-flight uninterruptible primitive to finish. The already-started
+primitive is reported truthfully, no later primitive runs after revocation,
+the recovery invocation eventually returns `RECOVERY_REVOKED`/partial
+evidence, and its exact capability token is released only when the
+invocation actually exits. Subsequent options are refused and previously
+issued plans cannot be executed or reissued, even if the stopped run was
+`BLOCKED`. An idle stop revokes only the latest run captured at stop entry
+and does not block or revoke a later task's recovery. On planner_pd the
+options report `recovery_requires_reference_collision_map`; no unverified
+recovery motion is invented.
+
+### Startup admission and capability ownership
+
+Native background navigation uses an explicit capability commit boundary.
+`navigate_with_vln` and the `active_vln` alias acquire their per-invocation
+`CAP_MOVEMENT` token provisionally with same-tool takeover disabled; the
+skill opens its tool stream and positively commits that exact token through
+`McpServer.commit_background_capability` only after accepting the run.
+Rejected duplicates, missing sensors, initialization errors and thread-start
+failures either never replace the original holder or release only their own
+provisional token; they leave no zombie hold and never create a fictional
+active invocation. Legacy background skills keep their existing same-tool
+takeover path unless they opt into `background_commit_required`.
 
 ### Observation safety
 
-Observation-dependent decisions fail closed. A capture is accepted only when
-it is a non-empty dictionary with a numeric, non-boolean, finite `captured_at`
-timestamp; missing, malformed or non-finite captures are rejected rather than
-treated as fresh. Pre-action freshness waits for an image frame at or after
-the action start and raises `ReferenceObservationUnavailable` on timeout;
-post-action checks reject a capture older than the action's start. A partial
-recovery run reports the actual capture of the last executed primitive, so a
-failed final capture is surfaced as stale instead of silently falling back to
-an older capture.
+Observation-dependent decisions fail closed and are action-associated. A
+capture is accepted only when it is a non-empty dictionary with a numeric,
+non-boolean, finite `captured_at` timestamp; missing, malformed or
+non-finite captures are rejected rather than treated as fresh. Action results
+and their capture metadata must carry the exact `run_id`, `turn_id` and
+`action_index`; the capture ID must be new (not previously accepted) and the
+capture timestamp must be strictly newer than the pre-action image and at or
+after the action-start lower bound. The skill snapshots the pre-action image,
+its publish sequence and wall-clock start before dispatch, and waits for a
+newly published frame (new publish sequence, not the same image object) whose
+timestamp reaches the capture timestamp. This accepts either the exact
+action capture or a strictly later verified post-action frame; it never
+reuses a pre-action frame or a re-stamped existing image object. Recovery
+execution additionally verifies that the aggregate capture/status equals the
+last executed action's actual capture, preserving partial status, executed
+action count, final pose, actual error and `SENSOR_UNAVAILABLE` termination
+evidence.
 
 ### Stop lifecycle
 
-`stop_vln` requests cancellation, publishes zero velocity/stop to the backend
-immediately, then waits (bounded by `stop_timeout_s`) for the background loop
-to exit. Its result reports six independent dimensions:
-`backend_stop_requested`, `backend_stop_acknowledged`,
-`background_loop_exited`, `capability_released`,
-`motion_authority_released`, and `physical_rest` (explicitly unverified for
-the reference world). Release is proven for the exact acquire token:
-`NativeVlnSkill` obtains the acquire token from the skill context and queries
-`McpServer.capability_held_by_token(capability, token)` while waiting for the
-token-scoped MCP release; absence of a token, MCP server or query error is
-reported as unknown/unconfirmed. It returns `STOPPED` only when every
-required dimension is confirmed true; otherwise it returns
+`stop_vln` binds its target to the exact invocation record captured at stop
+entry (active navigator or active recovery invocation), requests cancellation
+of that exact handle, publishes zero velocity/stop immediately, and waits
+(bounded by `stop_timeout_s`) for that invocation's teardown barrier, not a
+mutable global `_running` flag. Its result reports independent dimensions:
+`backend_stop_requested`, `backend_stop_handled`, `backend_stop_ack`,
+`backend_stop_error`, `background_loop_exited`, `motion_authority_released`,
+`motion_authority_release_status`, `physical_rest`, `target_kind` and
+`run_id`. Reference stop acknowledgement requires `stop_requested is True`
+and a well-formed `stop_ack` with status `reference_stop_recorded`; missing,
+malformed or negative acknowledgements are not success. planner_pd treats
+only a literal `True` from `cancel_goal()` as acknowledgement; `False` or a
+malformed result is reported separately from request delivery. Release is
+proven for the exact acquire token by polling
+`McpServer.capability_held_by_token`; absence of a token, MCP server, query
+error or timeout is reported as unknown/not released. It returns `STOPPED`
+only when every required dimension is confirmed true; otherwise it returns
 `STOP_REQUESTED_NOT_CONFIRMED` and never claims release. An idle stop returns
-`NO_ACTIVE_TASK` with no capability or motion release claimed. An explicit
-stop applies only to the invocation matching its context's
-`target_acquire_token`; a mismatched target returns `STOP_TARGET_MISMATCH`
-without stopping a newer same-tool invocation.
+`NO_ACTIVE_TASK` with no capability or motion release claimed and revokes
+only the exact run captured at entry. A mismatched `target_acquire_token`
+returns `STOP_TARGET_MISMATCH` without stopping or revoking any newer task.
 
-MCP stop preemption invokes the stop tool at most once, preserves the first
-stop tool's structured RPC result, verifies the original holder token was
-actually held before stopping (skipping a replaced holder), waits for that
-exact token to be released, and never performs a second stop invocation on
-the same-tool preemption path.
+Invocation lifecycle is serialized: a runner's terminal state commit does
+not make the skill admissible for a new task until backend cleanup and
+tool-stream close complete; old teardown cannot clear or stop a newer
+invocation. MCP stop preemption invokes the stop tool at most once, preserves
+the first stop tool's structured RPC result, verifies the original holder
+token was actually held before stopping (skipping a replaced holder), waits
+for that exact token to be released, and never performs a second stop
+invocation on the same-tool preemption path. Delayed or duplicate old
+`tool_stopped` frames are token-scoped and cannot release a newer hold.
 
 ### Cockpit image
 

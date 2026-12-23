@@ -110,13 +110,18 @@ class FakeWorld:
         self.color_image = FakeColorImage()
         self._capture_index = 0
 
-    def _capture(self) -> dict[str, Any]:
+    def _capture(
+        self, run_id: str = "", turn_id: int = 0, action_index: int = 0
+    ) -> dict[str, Any]:
         self._capture_index += 1
         ts = time.time()
         capture = {
             "capture_id": f"cap-{len(self.calls)}-{self._capture_index}",
             "captured_at": ts,
             "pose": dict(self.pose),
+            "run_id": run_id,
+            "turn_id": turn_id,
+            "action_index": action_index,
         }
         image = _image()
         image.ts = ts
@@ -132,10 +137,13 @@ class FakeWorld:
             self.release.wait(timeout=5.0)
         if self.block_action:
             self.block_action = False
-            capture = self._capture()
+            capture = self._capture(run_id, turn_id, action_index)
             return {
                 "status": "BLOCKED",
                 "collision_reason": "occupied_footprint",
+                "run_id": run_id,
+                "turn_id": turn_id,
+                "action_index": action_index,
                 "final_pose": {"x": self.pose["x"], "y": self.pose["y"],
                                "yaw_deg": math.degrees(self.pose["yaw"])},
                 "capture": capture,
@@ -148,9 +156,12 @@ class FakeWorld:
             self.pose["yaw"] += math.radians(magnitude)
         elif action_id == 3:
             self.pose["yaw"] -= math.radians(magnitude)
-        capture = self._capture()
+        capture = self._capture(run_id, turn_id, action_index)
         return {
             "status": "COMPLETED",
+            "run_id": run_id,
+            "turn_id": turn_id,
+            "action_index": action_index,
             "final_pose": {"x": self.pose["x"], "y": self.pose["y"],
                            "yaw_deg": math.degrees(self.pose["yaw"])},
             "capture": capture,
@@ -177,7 +188,17 @@ class FakeWorld:
     ) -> dict[str, Any]:
         self.recovery_execs.append((plan_id, option_id, run_id))
         self.pose["x"] += 0.1
-        capture = self._capture()
+        capture = self._capture(run_id, 0, 0)
+        action_result = {
+            "status": "COMPLETED",
+            "run_id": run_id,
+            "turn_id": 0,
+            "action_index": 0,
+            "final_pose": dict(self.pose),
+            "capture": capture,
+            "capture_id": capture["capture_id"],
+            "physical_success": False,
+        }
         return {
             "status": "COMPLETED",
             "plan_id": plan_id,
@@ -186,10 +207,14 @@ class FakeWorld:
             "final_pose": dict(self.pose),
             "capture": capture,
             "capture_id": capture["capture_id"],
+            "executed_actions": [action_result],
+            "last_action_status": "COMPLETED",
             "physical_success": False,
         }
 
-    def stop_reference(self, cleanup: bool = False) -> dict[str, Any]:
+    def stop_reference(
+        self, cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
         self.stops += 1
         self.release.set()
         return {
@@ -227,13 +252,13 @@ def _skill(world: FakeWorld, answers: list[str]) -> NativeVlnSkill:
         motion_backend="reference", max_turns=5, observation_settle_s=0.0)
     skill.reference_world = world  # type: ignore[assignment]
     skill._latest_image = _image()
+    skill._latest_image.ts = time.time() - 1.0
     skill._latest_odom = _pose()
     # The real module subscribes to ReferenceWorld.color_image in start();
     # keep the same path in this direct-unit harness so capture-freshness is
     # exercised rather than bypassed.
     if hasattr(world, "color_image"):
-        world.color_image.subscribe(
-            lambda image: setattr(skill, "_latest_image", image))
+        world.color_image.subscribe(skill._on_color_image)
     iterator = iter(answers)
     skill._chat = lambda client, messages: next(iterator)  # type: ignore[method-assign]
     return skill

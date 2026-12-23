@@ -119,30 +119,55 @@ for map-checked recovery.
 
 After a reference `BLOCKED`, first call `get_vln_status` and verify that
 the same latest `run_id` has state `FAILED` and
-`termination_reason=BLOCKED`. Wait until the background task has exited and
-`CAP_MOVEMENT` is released. Then call `get_vln_recovery_options(run_id)`.
+`termination_reason=BLOCKED`. Wait until the background task teardown has
+exited and `CAP_MOVEMENT` release is actually proven for the run's exact
+acquire token (`get_vln_recovery_options` fails closed with
+`recovery_not_ready` if release cannot be verified; it never infers release
+from `_running` alone). Then call `get_vln_recovery_options(run_id)`.
 The response contains a short-lived `plan_id` and bounded `option_id` values.
 Call `execute_vln_recovery_option(option_id, plan_id, run_id)` using those
 exact identifiers. A plan is bound to its run, map SHA256, current exact
 `observation_id` and start pose, expires after 60 seconds, is re-swept before
 every primitive, rechecks revocation between primitives, and can be consumed
-only once per run. Observation freshness fails closed: a missing or malformed
-capture, a pre-action frame timeout, or a post-action stale frame rejects the
-action rather than being accepted. If the pose or observation changed, the
-plan expired, or the execution is refused, do not reuse the old IDs. An
-explicit `stop_vln` (or `stop_reference(cleanup=False)`) revokes recovery for
-the current/latest run; after a stop, options and old plans are refused and a
+only once per run. Observation freshness is action-associated and fails
+closed: the result/capture must match the exact run/turn/action identity, the
+capture ID must be new, its timestamp must be newer than the pre-action image
+and at or after action start, and a newly published post-action frame must
+reach the stream at or after that timestamp (a strictly later verified
+post-action frame is accepted). A missing or malformed capture, an old
+capture ID/time, a pre-action-only frame, or an unpublished frame rejects the
+action and stops the run as `SENSOR_UNAVAILABLE` without a next inference.
+If the pose or observation changed, the plan expired, or the execution is
+refused, do not reuse the old IDs. An explicit `stop_vln` (or
+`stop_reference(cleanup=False, run_id=...)`) revokes recovery for the exact
+current/latest run; if recovery is executing, stop revokes authorization
+before waiting for an in-flight uninterruptible primitive and prevents all
+later primitives. After a stop, options and old plans are refused and a
 reissue is not allowed. The normal background cleanup uses
 `stop_reference(cleanup=True)` and does not revoke. After a successful local
 recovery, observe the new scene; only then decide whether to continue the
 original task with a new VLN run. Local recovery alone is not route success.
 
-`stop_vln` reports independent backend, background-loop, capability and
-motion-authority fields and proves capability release for the exact acquire
-token via `McpServer.capability_held_by_token`. `STOPPED` is returned only
-when all required fields are confirmed; otherwise the result is
-`STOP_REQUESTED_NOT_CONFIRMED`. An idle stop reports `NO_ACTIVE_TASK` without
-claiming release. `physical_rest` is not proven by the reference world.
+`navigate_with_vln` (and the `active_vln` alias) use an exclusive background
+admission boundary: a duplicate MCP call while a run is active is rejected
+without replacing the original capability token, and failed starts release
+only their own provisional hold. Wait for `STOPPED` or the terminal status
+before retrying.
+
+`stop_vln` reports independent backend request/handled/ack fields,
+background-loop teardown, capability and motion-authority state, target
+kind/run identity, and proves capability release for the exact acquire token
+via `McpServer.capability_held_by_token`. A reference stop is acknowledged
+only with a valid `stop_ack`; planner_pd requires a literal `True` from
+`cancel_goal()`. `STOPPED` is returned only when all required fields are
+confirmed; otherwise the result is `STOP_REQUESTED_NOT_CONFIRMED`. An idle
+stop reports `NO_ACTIVE_TASK` without claiming release and revokes only the
+exact run captured at stop entry. `physical_rest` is not proven by the
+reference world. The reference blueprint's default capture rate is 2 Hz; the
+50 Hz setting in tests is a dedicated continuous-capture stress case. Strict
+observation identity means separate Agent plan/execute RPCs can be
+invalidated by a new frame between them; no snapshot/pin relaxation is
+implemented without separate design approval.
 
 ## 4c. Cockpit image check
 

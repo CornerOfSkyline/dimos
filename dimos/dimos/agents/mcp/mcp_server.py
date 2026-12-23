@@ -150,6 +150,7 @@ _HOLDER_STOP_TOOLS: dict[str, str] = {
     "stream_vln": "stop_stream_vln",
     "active_vln": "stop_active_vln",
     "navigate_with_vln": "stop_vln",
+    "execute_vln_recovery_option": "stop_vln",
     "navigate_with_text": "stop_navigation",
     "begin_exploration": "end_exploration",
     "start_patrol": "stop_patrol",
@@ -244,6 +245,9 @@ async def _handle_tools_call(
     skill_info = app.state.skills_by_name.get(name)
     uses: list[str] = list(skill_info.uses) if skill_info is not None else []
     lifecycle = skill_info.lifecycle if skill_info is not None else "instant"
+    background_commit_required = bool(
+        getattr(skill_info, "background_commit_required", False)
+    )
     cap_registry: CapabilityRegistry = app.state.cap_registry
 
     # A per-invocation token scopes the capability hold, so a stale invocation's
@@ -261,6 +265,13 @@ async def _handle_tools_call(
         }
 
         def _can_wait(holder: str) -> bool:
+            # A stop/end tool must be able to preempt its paired holder instead
+            # of waiting for an instant recovery action to finish.
+            if (
+                name.startswith(("stop_", "end_"))
+                and holder in _HOLDER_STOP_TOOLS
+            ):
+                return False
             # Wait only on instant holders; they release when they return.
             # Background holders run until explicitly stopped, so refuse instead
             # of blocking until the timeout.
@@ -274,6 +285,8 @@ async def _handle_tools_call(
                 token=acquire_token,
                 timeout=app.state.cap_acquire_timeout,
                 can_wait=_can_wait,
+                allow_same_tool_takeover=not background_commit_required,
+                committed=not background_commit_required,
             )
 
         # Run the (possibly blocking) acquire off the event loop so waiting for a
@@ -324,6 +337,13 @@ async def _handle_tools_call(
             # waited on above, so reaching here means it outlasted the timeout.
             holder_info = app.state.skills_by_name.get(holder)
             holder_lifecycle = holder_info.lifecycle if holder_info is not None else "instant"
+            if background_commit_required and holder == name:
+                return _jsonrpc_result_text(
+                    req_id,
+                    f"Cannot start '{name}': a {name} invocation is already in "
+                    f"progress and capability '{cap}' is held by '{holder}'. "
+                    "Call the appropriate stop tool first, then retry.",
+                )
             if holder_lifecycle == "background":
                 advice = "Call the appropriate stop tool first, then retry."
             else:
@@ -353,6 +373,8 @@ async def _handle_tools_call(
         mcp_context["progress_token"] = progress_token
     if uses:
         mcp_context["acquire_token"] = acquire_token
+    if background_commit_required:
+        mcp_context["require_background_commit"] = True
     call_kwargs["_mcp_context"] = mcp_context
 
     # Track whether we still hold the caps so we can release on failure even
@@ -379,8 +401,17 @@ async def _handle_tools_call(
                     req_id, f"Error running tool '{name}': {type(e).__name__}: {e}"
                 )
             if lifecycle == "background":
-                # Hand ownership of the caps off to the tool-stream lifecycle.
-                caps_held = False
+                if background_commit_required:
+                    # Never treat an arbitrary normal RPC return as ownership
+                    # transfer. The skill must positively commit this exact
+                    # provisional token after accepting the invocation.
+                    if cap_registry.is_committed(uses[0], acquire_token):
+                        caps_held = False
+                    else:
+                        caps_held = True
+                else:
+                    # Legacy background skills hand ownership to their stream.
+                    caps_held = False
 
         duration = f"{time.monotonic() - t0:.3f}s"
         logger.info(
@@ -638,6 +669,28 @@ class McpServer(Module):
         if registry is None:
             raise RuntimeError("capability registry unavailable")
         return bool(registry.holds(capability, token))
+
+    @rpc
+    def commit_background_capability(self, capability: str, token: str) -> bool:
+        """Confirm that a background invocation accepted its provisional hold."""
+        if not capability or not token:
+            raise ValueError("capability and token are required")
+        registry = getattr(app.state, "cap_registry", None)
+        if registry is None:
+            raise RuntimeError("capability registry unavailable")
+        return bool(registry.commit(capability, token))
+
+    @rpc
+    def release_capability_token(self, capability: str, token: str) -> bool:
+        """Release only this exact invocation's own capability hold."""
+        if not capability or not token:
+            raise ValueError("capability and token are required")
+        registry = getattr(app.state, "cap_registry", None)
+        if registry is None:
+            raise RuntimeError("capability registry unavailable")
+        if not registry.holds(capability, token):
+            return False
+        return capability in registry.release_by_token(token)
 
     def _start_server(self) -> None:
         config = uvicorn.Config(

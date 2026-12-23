@@ -80,13 +80,18 @@ class _MCPWorld:
         self._cap = 0
         self.color_image = _FakeStream()
 
-    def _capture(self) -> dict[str, Any]:
+    def _capture(
+        self, run_id: str = "", turn_id: int = 0, action_index: int = 0
+    ) -> dict[str, Any]:
         self._cap += 1
         ts = time.time()
         capture = {
             "capture_id": f"mcp-cap-{self._cap}",
             "captured_at": ts,
             "pose": dict(self.pose),
+            "run_id": run_id,
+            "turn_id": turn_id,
+            "action_index": action_index,
         }
         image = Image(data=np.zeros((8, 8, 3), dtype=np.uint8), format=ImageFormat.RGB)
         image.ts = ts
@@ -104,16 +109,21 @@ class _MCPWorld:
     ) -> dict[str, Any]:
         self.entered.set()
         self.release.wait(timeout=5.0)
-        capture = self._capture()
+        capture = self._capture(run_id, turn_id, action_index)
         return {
             "status": "COMPLETED",
+            "run_id": run_id,
+            "turn_id": turn_id,
+            "action_index": action_index,
             "final_pose": dict(self.pose),
             "capture": capture,
             "capture_id": capture["capture_id"],
             "physical_success": False,
         }
 
-    def stop_reference(self, cleanup: bool = False) -> dict[str, Any]:
+    def stop_reference(
+        self, cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
         self.stops += 1
         self.stop_cleanup_args.append(cleanup)
         self.release.set()
@@ -216,13 +226,13 @@ def test_r5_mcp_stop_preemption_executes_stop_once_and_preserves_result(
     skill._latest_image = Image(
         data=np.zeros((8, 8, 3), dtype=np.uint8), format=ImageFormat.RGB
     )
-    skill._latest_image.ts = time.time()
+    skill._latest_image.ts = time.time() - 1.0
     skill._latest_odom = PoseStamped(
         position=Vector3(0.0, 0.0, 0.0),
         orientation=Quaternion.from_euler(Vector3(0.0, 0.0, 0.0)),
         frame_id="odom",
     )
-    world.color_image.subscribe(lambda image: setattr(skill, "_latest_image", image))
+    world.color_image.subscribe(skill._on_color_image)
     skill._chat = lambda client, messages: "move forward 25cm"  # type: ignore[method-assign]
 
     skills = _skills([
@@ -350,13 +360,13 @@ def test_r5_stop_target_token_mismatch_does_not_stop_new_task() -> None:
     skill._latest_image = Image(
         data=np.zeros((8, 8, 3), dtype=np.uint8), format=ImageFormat.RGB
     )
-    skill._latest_image.ts = time.time()
+    skill._latest_image.ts = time.time() - 1.0
     skill._latest_odom = PoseStamped(
         position=Vector3(0.0, 0.0, 0.0),
         orientation=Quaternion.from_euler(Vector3(0.0, 0.0, 0.0)),
         frame_id="odom",
     )
-    world.color_image.subscribe(lambda image: setattr(skill, "_latest_image", image))
+    world.color_image.subscribe(skill._on_color_image)
     skill._chat = lambda client, messages: "move forward 25cm"  # type: ignore[method-assign]
     try:
         skill.navigate_with_vln(

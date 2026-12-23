@@ -82,7 +82,9 @@ class ReferenceWorldSpec(Spec, Protocol):
     def execute_recovery_option(self, plan_id: str, option_id: str,
                                 run_id: str) -> dict[str, Any]: ...
     def revoke_recovery(self, run_id: str | None = None) -> dict[str, Any]: ...
-    def stop_reference(self, cleanup: bool = False) -> dict[str, Any]: ...
+    def stop_reference(
+        self, cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]: ...
     def get_world_status(self) -> dict[str, Any]: ...
 
 
@@ -365,6 +367,17 @@ class ReferenceWorld(Module):
         self._publish_image(capture)
         self._publish_pose()
         self._publish_camera_info()
+
+    def _capture_for_action(
+        self, run_id: str, turn_id: int, action_index: int
+    ) -> dict[str, Any]:
+        """Capture, stamp action identity, then publish the post-action state."""
+        capture = self._capture_once()
+        capture["run_id"] = run_id
+        capture["turn_id"] = int(turn_id)
+        capture["action_index"] = int(action_index)
+        self._publish_state(capture)
+        return capture
 
     def _capture_loop(self) -> None:
         period = 1.0 / max(0.1, float(self.config.capture_hz))
@@ -798,8 +811,9 @@ class ReferenceWorld(Module):
                     "EXECUTION_ERROR", None, None, str(exc), None,
                     run_id, turn_id, action_index)
             if compiled.stop:
-                capture = self._capture_once()
-                self._publish_state(capture)
+                capture = self._capture_for_action(
+                    run_id, turn_id, action_index
+                )
                 return self._result(
                     "STOPPED", start, start, None, capture, run_id,
                     turn_id, action_index,
@@ -819,8 +833,9 @@ class ReferenceWorld(Module):
                     start.yaw, compiled.end_pose.yaw)
             if reason is not None:
                 try:
-                    capture = self._capture_once()
-                    self._publish_state(capture)
+                    capture = self._capture_for_action(
+                        run_id, turn_id, action_index
+                    )
                 except Exception as exc:
                     logger.exception("blocked reference capture failed")
                     return self._result(
@@ -840,8 +855,9 @@ class ReferenceWorld(Module):
                     run_id, turn_id, action_index,
                     requested_pose=compiled.end_pose)
             try:
-                capture = self._capture_once()
-                self._publish_state(capture)
+                capture = self._capture_for_action(
+                    run_id, turn_id, action_index
+                )
             except Exception as exc:
                 logger.exception("reference capture after motion failed")
                 return self._result(
@@ -884,12 +900,16 @@ class ReferenceWorld(Module):
         }
 
     @rpc
-    def stop_reference(self, cleanup: bool = False) -> dict[str, Any]:
+    def stop_reference(
+        self, cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
         if not cleanup:
-            # Public/explicit stop revokes recovery authorization for known
-            # blocked runs. Normal background task-end cleanup (cleanup=True)
-            # must not revoke a legitimate BLOCKED run's recovery.
-            self.revoke_recovery(None)
+            # Public/explicit stop revokes recovery authorization for the exact
+            # targeted run when known (never a newer run); legacy direct calls
+            # without run_id still revoke all known recovery runs. Normal
+            # background task-end cleanup (cleanup=True) must not revoke a
+            # legitimate BLOCKED run's recovery.
+            self.revoke_recovery(run_id)
         return {
             "stop_requested": True,
             "stop_ack": {"status": "reference_stop_recorded"},
