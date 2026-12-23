@@ -1,0 +1,32 @@
+# command: PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py -k test_rr2_ -q
+# timestamp: 2026-12-23T07:13:22Z
+# implementation_sha: c63505f92289dc8179faed18ce3d8316177f7055
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1928132 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 32 items / 25 deselected / 7 selected
+
+dimos/agents/mcp/test_rework_02_mcp.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                            [ 85%][0m
+dimos/navigation/experimental/native_vln/test_rework_02.py [32m.[0m[32m             [100%][0m
+
+============================= slowest 10 durations =============================
+2.14s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_recovery_planning_requires_actual_capability_release
+1.26s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_mcp_stop_during_recovery_revokes_without_early_release
+0.15s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_mcp_stop_before_recovery_consumption_prevents_any_action
+0.08s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_delayed_tool_stopped_frame_cannot_release_or_corrupt_new_task
+0.07s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_completed_old_task_allows_normal_next_mcp_task
+0.07s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr2_idle_stop_target_does_not_revoke_newly_started_task
+0.07s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_terminal_commit_with_pending_teardown_blocks_new_start
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m======================= [32m[1m7 passed[0m, [33m25 deselected[0m[32m in 4.06s[0m[32m =======================[0m
+# exit_code: 0

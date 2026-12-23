@@ -1,0 +1,30 @@
+# command: PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py -k test_rr1_ -q
+# timestamp: 2026-12-23T07:13:17Z
+# implementation_sha: c63505f92289dc8179faed18ce3d8316177f7055
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1927877 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 12 items / 6 deselected / 6 selected
+
+dimos/agents/mcp/test_rework_02_mcp.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                            [100%][0m
+
+============================= slowest 10 durations =============================
+1.14s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_duplicate_navigate_keeps_original_token_and_recovers
+0.55s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_missing_pre_start_sensor_releases_token_without_run[image]
+0.08s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_active_vln_alias_duplicate_token_and_stop
+0.06s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_concurrent_duplicate_start_preserves_winner_token
+0.05s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_initialization_exception_rolls_back_handle_and_token
+0.05s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_missing_pre_start_sensor_releases_token_without_run[odom]
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m======================= [32m[1m6 passed[0m, [33m6 deselected[0m[32m in 2.10s[0m[32m ========================[0m
+# exit_code: 0

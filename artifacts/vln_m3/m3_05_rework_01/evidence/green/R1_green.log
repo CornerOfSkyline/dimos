@@ -1,0 +1,30 @@
+# command: PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py -k test_r1_ -q
+# timestamp: 2026-12-23T01:43:48Z
+# implementation_sha: 086f685e927c8c42d168f51acc9e171241baf5f7
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1767907 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 34 items / 29 deselected / 5 selected
+
+dimos/navigation/experimental/native_vln/test_rework_01.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m         [100%][0m
+
+============================= slowest 10 durations =============================
+0.74s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_stale_observation_rejected_after_capture_change
+0.07s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_new_plan_invalidates_old_plan_id
+0.05s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_fresh_plan_success_with_continuous_capture
+0.05s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_continuous_capture_invalidates_existing_plan
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_missing_observation_rejected
+0.01s setup    dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_stale_observation_rejected_after_capture_change
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m======================= [32m[1m5 passed[0m, [33m29 deselected[0m[32m in 1.10s[0m[32m =======================[0m
+# exit_code: 0

@@ -1,0 +1,252 @@
+# M3-05-REWORK-04 RED evidence (frozen starting head)
+starting_head_sha=6a0f54e41ac28514eede8946b31f45805aa51212
+worktree=/tmp/m3_05_rework_04_red
+command=PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py -q --tb=short
+captured_at=2026-12-23T09:38:51Z
+
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2079380 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_05_rework_04_red/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 11 items
+
+dimos/agents/mcp/test_rework_04_mcp.py [31mF[0m[31mF[0m[32m.[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[31m                       [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m____________ test_f1_commit_wins_abort_race_preserves_worker_token _____________[0m
+[1m[31mdimos/agents/mcp/test_rework_04_mcp.py[0m:244: in test_f1_commit_wins_abort_race_preserves_worker_token
+    [0m[94massert[39;49;00m registry.holder_token(CAP_MOVEMENT) == token[90m[39;49;00m
+[1m[31mE   AssertionError: assert None == '18d17f531fc5406e86ef476ccc305a59'[0m
+[1m[31mE    +  where None = holder_token('movement')[0m
+[1m[31mE    +    where holder_token = <dimos.agents.mcp.test_rework_04_mcp._CommitAbortRaceRegistry object at 0x7aac6bbc7620>.holder_token[0m
+        gated_commit = <function test_f1_commit_wins_abort_race_preserves_worker_token.<locals>.gated_commit at 0x7aac6bf7f9c0>
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate..."}', uses=('movement',), lifecycle='background', background_commit_required=True, allow_same_tool_takeover=False), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac6bbc7650>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aac6bbc7170>
+        original_commit = <bound method NativeVlnSkill._commit_background_capability of <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7aac6bbc7bc0>>
+        other_calls = []
+        precommit  = <threading.Event at 0x7aac6bbd29c0: set>
+        racing_rpc = <function test_f1_commit_wins_abort_race_preserves_worker_token.<locals>.racing_rpc at 0x7aac6bf7f880>
+        registry   = <dimos.agents.mcp.test_rework_04_mcp._CommitAbortRaceRegistry object at 0x7aac6bbc7620>
+        response   = {'id': 701, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Error running tool 'navigate_with_vln': TimeoutError: simulated RPC timeout while worker commits", 'type': 'text'}], 'isError': True}}
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac6bbc7950>, 'execute_vln_recovery_opt...t 0x7aac6bbc7da0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac6bbc7d70>, ...}
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7aac6bbc7bc0>
+        token      = '18d17f531fc5406e86ef476ccc305a59'
+        tokens     = {'token': '18d17f531fc5406e86ef476ccc305a59'}
+        worker_done = <threading.Event at 0x7aac6bbd01d0: set>
+        worker_result = {'value': 'Started navigate_with_vln (run_id=0b86d16cfcdd4347bc101bb306630387); use get_vln_status or wait for the tool update.'}
+        world      = <dimos.agents.mcp.test_rework_03_mcp._BlockingWorld object at 0x7aac6bbc74d0>
+----------------------------- Captured stdout call -----------------------------
+17:38:54.892 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'walk'} progress_token=None tool=navigate_with_vln
+17:38:54.894 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.001s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/tmp/m3_05_rework_04_red/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: simulated RPC timeout while worker commits
+17:38:54.898 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=4.3
+17:38:55.428 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+17:38:55.430 [war][dimos/core/module.py          ] tool_update on unknown tool module=NativeVlnSkill tool=navigate_with_vln
+[31m[1m_____________ test_f2_registry_abort_wins_late_commit_fails_atomic _____________[0m
+[1m[31mdimos/agents/mcp/test_rework_04_mcp.py[0m:279: in test_f2_registry_abort_wins_late_commit_fails_atomic
+    [0m[94massert[39;49;00m registry.abort_if_uncommitted([33m"[39;49;00m[33mmovement[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mT1[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+[1m[31mE   AttributeError: 'CapabilityRegistry' object has no attribute 'abort_if_uncommitted'[0m
+        registry   = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac6bbc2c30>
+[31m[1m________ test_f3_committed_background_rpc_cancellation_preserves_token _________[0m
+[1m[31mdimos/agents/mcp/test_rework_04_mcp.py[0m:413: in test_f3_committed_background_rpc_cancellation_preserves_token
+    [0m[94massert[39;49;00m mcp_state.holder_token(CAP_MOVEMENT) == token[90m[39;49;00m
+[1m[31mE   AssertionError: assert None == '6ca65da0643647d992b24a79a5fb8001'[0m
+[1m[31mE    +  where None = holder_token('movement')[0m
+[1m[31mE    +    where holder_token = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac6bbc0500>.holder_token[0m
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate..."}', uses=('movement',), lifecycle='background', background_commit_required=True, allow_same_tool_takeover=False), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac6bbc0500>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aac6bbc05f0>
+        other_calls = []
+        release_rpc = <threading.Event at 0x7aac447c0350: set>
+        request    = {'id': 721, 'method': 'tools/call', 'params': {'arguments': {'instruction': 'walk'}, 'name': 'navigate_with_vln'}}
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac447c3890>, 'execute_vln_recovery_opt...t 0x7aac447c3f20>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac447c1be0>, ...}
+        rpc_started = <threading.Event at 0x7aac447c03e0: set>
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7aac6bbc1640>
+        slow_rpc   = <function test_f3_committed_background_rpc_cancellation_preserves_token.<locals>.slow_rpc at 0x7aac69b6fec0>
+        token      = '6ca65da0643647d992b24a79a5fb8001'
+        tokens     = {'token': '6ca65da0643647d992b24a79a5fb8001'}
+        world      = <dimos.agents.mcp.test_rework_03_mcp._BlockingWorld object at 0x7aac6bbc1c10>
+----------------------------- Captured stdout call -----------------------------
+17:38:55.675 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'walk'} progress_token=None tool=navigate_with_vln
+17:38:55.677 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+17:38:55.699 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+17:38:55.701 [war][dimos/core/module.py          ] tool_update on unknown tool module=NativeVlnSkill tool=navigate_with_vln
+[31m[1m_ test_f5_instant_recovery_rpc_timeout_preserves_token_until_actual_completion _[0m
+[1m[31mdimos/agents/mcp/test_rework_04_mcp.py[0m:583: in test_f5_instant_recovery_rpc_timeout_preserves_token_until_actual_completion
+    [0m[94massert[39;49;00m mcp_state.holder_token(CAP_MOVEMENT) == token[90m[39;49;00m
+[1m[31mE   AssertionError: assert None == 'ddd19f75d53e48bfbe0a9632ea0f6547'[0m
+[1m[31mE    +  where None = holder_token('movement')[0m
+[1m[31mE    +    where holder_token = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac447bdeb0>.holder_token[0m
+        action_calls = 2
+        action_entered = <threading.Event at 0x7aac69a13650: set>
+        gated_execute = <function test_f5_instant_recovery_rpc_timeout_preserves_token_until_actual_completion.<locals>.gated_execute at 0x7aac69a48720>
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate..."}', uses=('movement',), lifecycle='background', background_commit_required=True, allow_same_tool_takeover=False), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac447bdeb0>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aac447be930>
+        option     = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+        options    = {'created_at': 1798018735.9720876, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+        other_calls = []
+        real_execute = <bound method ReferenceWorld.execute_action of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6b518230>>
+        release_action = <threading.Event at 0x7aac69a13800: set>
+        response   = {'id': 741, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Error running tool 'execute_vln_recovery_option': TimeoutError: simulated recovery RPC timeout while recovery runs", 'type': 'text'}], 'isError': True}}
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac69a12d50>, 'execute_vln_recovery_opt...t 0x7aac69a12db0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac69a12de0>, ...}
+        run_id     = '965dfa4a815f4f5ea4cb30ae27222ef3'
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7aac447c3e60>
+        timing_out_recovery = <function test_f5_instant_recovery_rpc_timeout_preserves_token_until_actual_completion.<locals>.timing_out_recovery at 0x7aac69a48f40>
+        tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-97/test_f5_instant_recovery_rpc_t0')
+        token      = 'ddd19f75d53e48bfbe0a9632ea0f6547'
+        tokens     = {'token': 'ddd19f75d53e48bfbe0a9632ea0f6547'}
+        worker_done = <threading.Event at 0x7aac69a13770: set>
+        worker_result = {'value': '{"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 17980...e990a0c45f495c758ac95b3941b", "run_id": "965dfa4a815f4f5ea4cb30ae27222ef3", "status": "COMPLETED", "supported": true}'}
+        world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6b518230>
+----------------------------- Captured stdout call -----------------------------
+17:38:55.925 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+17:38:55.927 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.9
+17:38:55.928 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=965dfa4a815f4f5ea4cb30ae27222ef3); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+17:38:55.963 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+17:38:55.964 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+17:38:55.967 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=47659337a52c4b5fbd9e98592f2726ce
+17:38:55.970 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+17:38:55.971 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': '965dfa4a815f4f5ea4cb30ae27222ef3'} progress_token=None tool=get_vln_recovery_options
+17:38:56.013 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=41.1
+17:38:56.013 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.042s response={"created_at": 1798018735.9720876, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY tool=get_vln_recovery_options
+17:38:56.016 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': '14b5ee990a0c45f495c758ac95b3941b', 'run_id': '965dfa4a815f4f5ea4cb30ae27222ef3'} progress_token=None tool=execute_vln_recovery_option
+17:38:56.018 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.001s tool=execute_vln_recovery_option
+Traceback (most recent call last):
+  File "/tmp/m3_05_rework_04_red/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: simulated recovery RPC timeout while recovery runs
+17:38:56.027 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=9.6
+[31m[1m_____ test_f6_instant_recovery_rpc_cancellation_preserves_token_until_stop _____[0m
+[1m[31mdimos/agents/mcp/test_rework_04_mcp.py[0m:698: in test_f6_instant_recovery_rpc_cancellation_preserves_token_until_stop
+    [0m[94massert[39;49;00m mcp_state.holder_token(CAP_MOVEMENT) == token[90m[39;49;00m
+[1m[31mE   AssertionError: assert None == 'd3f5d35071464d14907c76a7e0fe7e4b'[0m
+[1m[31mE    +  where None = holder_token('movement')[0m
+[1m[31mE    +    where holder_token = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac447b9d60>.holder_token[0m
+        action_calls = 2
+        action_entered = <threading.Event at 0x7aac69a127e0: set>
+        cancellable_recovery = <function test_f6_instant_recovery_rpc_cancellation_preserves_token_until_stop.<locals>.cancellable_recovery at 0x7aac69b6e160>
+        gated_execute = <function test_f6_instant_recovery_rpc_cancellation_preserves_token_until_stop.<locals>.gated_execute at 0x7aac69b6db20>
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate..."}', uses=('movement',), lifecycle='background', background_commit_required=True, allow_same_tool_takeover=False), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac447b9d60>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aac6bbc7770>
+        option     = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+        options    = {'created_at': 1798018736.1315835, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+        other_calls = []
+        real_execute = <bound method ReferenceWorld.execute_action of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6bbc7da0>>
+        real_revoke = <bound method ReferenceWorld.revoke_recovery of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6bbc7da0>>
+        release_action = <threading.Event at 0x7aac69a127b0: set>
+        release_rpc = <threading.Event at 0x7aac69a10da0: set>
+        request    = {'id': 751, 'method': 'tools/call', 'params': {'arguments': {'option_id': 'LR-01', 'plan_id': 'fc3a9bbc24b7481db525384a9888011d', 'run_id': '2a70fe41ab034a4eaeda3055c8940001'}, 'name': 'execute_vln_recovery_option'}}
+        revoked_entries = []
+        revoked_event = <threading.Event at 0x7aac69a12cc0: unset>
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac69a12090>, 'execute_vln_recovery_opt...t 0x7aac69a11f40>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac69a124b0>, ...}
+        rpc_started = <threading.Event at 0x7aac69a12720: set>
+        run_id     = '2a70fe41ab034a4eaeda3055c8940001'
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7aac69a12030>
+        stop_thread = None
+        tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-97/test_f6_instant_recovery_rpc_c0')
+        token      = 'd3f5d35071464d14907c76a7e0fe7e4b'
+        tokens     = {'token': 'd3f5d35071464d14907c76a7e0fe7e4b'}
+        tracking_revoke = <function test_f6_instant_recovery_rpc_cancellation_preserves_token_until_stop.<locals>.tracking_revoke at 0x7aac69b6f1a0>
+        worker_done = <threading.Event at 0x7aac69a123c0: set>
+        worker_result = {'value': '{"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 17980...bbc24b7481db525384a9888011d", "run_id": "2a70fe41ab034a4eaeda3055c8940001", "status": "COMPLETED", "supported": true}'}
+        world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6bbc7da0>
+----------------------------- Captured stdout call -----------------------------
+17:38:56.092 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+17:38:56.094 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+17:38:56.095 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=2a70fe41ab034a4eaeda3055c8940001); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+17:38:56.117 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+17:38:56.119 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+17:38:56.120 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=045376aec99e43e9beec5bbab2c4a380
+17:38:56.129 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+17:38:56.130 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': '2a70fe41ab034a4eaeda3055c8940001'} progress_token=None tool=get_vln_recovery_options
+17:38:56.186 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=55.2
+17:38:56.187 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.056s response={"created_at": 1798018736.1315835, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY tool=get_vln_recovery_options
+17:38:56.191 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': 'fc3a9bbc24b7481db525384a9888011d', 'run_id': '2a70fe41ab034a4eaeda3055c8940001'} progress_token=None tool=execute_vln_recovery_option
+17:38:56.200 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=7.5
+[31m[1m_____ test_f10_stop_during_uncertain_recovery_timeout_revokes_and_releases _____[0m
+[1m[31mdimos/agents/mcp/test_rework_04_mcp.py[0m:823: in test_f10_stop_during_uncertain_recovery_timeout_revokes_and_releases
+    [0m[94massert[39;49;00m mcp_state.holder_token(CAP_MOVEMENT) == token[90m[39;49;00m
+[1m[31mE   AssertionError: assert None == '8e48f7e0fe834d509b667b972f515e8f'[0m
+[1m[31mE    +  where None = holder_token('movement')[0m
+[1m[31mE    +    where holder_token = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac6bbc2000>.holder_token[0m
+        action_calls = 2
+        action_entered = <threading.Event at 0x7aac447c02c0: set>
+        gated_execute = <function test_f10_stop_during_uncertain_recovery_timeout_revokes_and_releases.<locals>.gated_execute at 0x7aac69b6f880>
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate..."}', uses=('movement',), lifecycle='background', background_commit_required=True, allow_same_tool_takeover=False), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7aac6bbc2000>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aac6bbc2e10>
+        option     = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+        options    = {'created_at': 1798018736.2866802, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+        real_execute = <bound method ReferenceWorld.execute_action of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6bbc1e80>>
+        real_revoke = <bound method ReferenceWorld.revoke_recovery of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6bbc1e80>>
+        release_action = <threading.Event at 0x7aac447c11f0: set>
+        response   = {'id': 761, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Error running tool 'execute_vln_recovery_option': TimeoutError: simulated recovery RPC timeout before stop", 'type': 'text'}], 'isError': True}}
+        revoked_entries = []
+        revoked_event = <threading.Event at 0x7aac447c00b0: unset>
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac447c2a50>, 'execute_vln_recovery_opt...t 0x7aac447c37a0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7aac447c0500>, ...}
+        run_id     = '3441e741164e496da5c627fe5cae5c3a'
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7aac447c3320>
+        stop_thread = None
+        timing_out_recovery = <function test_f10_stop_during_uncertain_recovery_timeout_revokes_and_releases.<locals>.timing_out_recovery at 0x7aac69b6d080>
+        tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-97/test_f10_stop_during_uncertain0')
+        token      = '8e48f7e0fe834d509b667b972f515e8f'
+        tokens     = {'token': '8e48f7e0fe834d509b667b972f515e8f'}
+        tracking_revoke = <function test_f10_stop_during_uncertain_recovery_timeout_revokes_and_releases.<locals>.tracking_revoke at 0x7aac69b6f920>
+        worker_done = <threading.Event at 0x7aac447c2660: set>
+        worker_result = {'value': '{"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 17980...fbbde6e413d984f6c4e567efbc5", "run_id": "3441e741164e496da5c627fe5cae5c3a", "status": "COMPLETED", "supported": true}'}
+        world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7aac6bbc1e80>
+----------------------------- Captured stdout call -----------------------------
+17:38:56.269 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+17:38:56.270 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.9
+17:38:56.271 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=3441e741164e496da5c627fe5cae5c3a); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+17:38:56.279 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+17:38:56.281 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+17:38:56.282 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=70616dc849be4be09e4e26f7bfd949e1
+17:38:56.284 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+17:38:56.285 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': '3441e741164e496da5c627fe5cae5c3a'} progress_token=None tool=get_vln_recovery_options
+17:38:56.327 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=41.3
+17:38:56.328 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.042s response={"created_at": 1798018736.2866802, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY tool=get_vln_recovery_options
+17:38:56.332 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': 'a809dfbbde6e413d984f6c4e567efbc5', 'run_id': '3441e741164e496da5c627fe5cae5c3a'} progress_token=None tool=execute_vln_recovery_option
+17:38:56.334 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.001s tool=execute_vln_recovery_option
+Traceback (most recent call last):
+  File "/tmp/m3_05_rework_04_red/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: simulated recovery RPC timeout before stop
+17:38:56.340 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=6.4
+============================= slowest 10 durations =============================
+1.10s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f1_commit_wins_abort_race_preserves_worker_token
+0.25s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f5_instant_recovery_rpc_timeout_preserves_token_until_actual_completion
+0.18s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f7_normal_background_and_recovery_completion_release_exact_token
+0.14s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f6_instant_recovery_rpc_cancellation_preserves_token_until_stop
+0.10s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f10_stop_during_uncertain_recovery_timeout_revokes_and_releases
+0.09s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f8_old_token_cleanup_cannot_release_new_token
+0.05s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f9_competing_motion_request_rejected_while_authority_held
+0.04s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f4_uncommitted_background_rpc_cancellation_aborts_provisional
+0.04s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f3_committed_background_rpc_cancellation_preserves_token
+0.04s call     dimos/agents/mcp/test_rework_04_mcp.py::test_f2_mcp_abort_wins_late_worker_commit_no_motion_and_next_starts
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/mcp/test_rework_04_mcp.py::[1mtest_f1_commit_wins_abort_race_preserves_worker_token[0m - AssertionError: assert None == '18d17f531fc5406e86ef476ccc305a59'
+[31mFAILED[0m dimos/agents/mcp/test_rework_04_mcp.py::[1mtest_f2_registry_abort_wins_late_commit_fails_atomic[0m - AttributeError: 'CapabilityRegistry' object has no attribute 'abort_if_unco...
+[31mFAILED[0m dimos/agents/mcp/test_rework_04_mcp.py::[1mtest_f3_committed_background_rpc_cancellation_preserves_token[0m - AssertionError: assert None == '6ca65da0643647d992b24a79a5fb8001'
+[31mFAILED[0m dimos/agents/mcp/test_rework_04_mcp.py::[1mtest_f5_instant_recovery_rpc_timeout_preserves_token_until_actual_completion[0m - AssertionError: assert None == 'ddd19f75d53e48bfbe0a9632ea0f6547'
+[31mFAILED[0m dimos/agents/mcp/test_rework_04_mcp.py::[1mtest_f6_instant_recovery_rpc_cancellation_preserves_token_until_stop[0m - AssertionError: assert None == 'd3f5d35071464d14907c76a7e0fe7e4b'
+[31mFAILED[0m dimos/agents/mcp/test_rework_04_mcp.py::[1mtest_f10_stop_during_uncertain_recovery_timeout_revokes_and_releases[0m - AssertionError: assert None == '8e48f7e0fe834d509b667b972f515e8f'
+[31m========================= [31m[1m6 failed[0m, [32m5 passed[0m[31m in 2.71s[0m[31m ==========================[0m
+exit_code=1

@@ -1,0 +1,39 @@
+# command: PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_native_vln.py -q
+# timestamp: 2026-12-23T07:15:15Z
+# implementation_sha: c63505f92289dc8179faed18ce3d8316177f7055
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1933649 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 90 items
+
+dimos/agents/mcp/test_rework_02_mcp.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                      [ 13%][0m
+dimos/navigation/experimental/native_vln/test_rework_02.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 27%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                  [ 35%][0m
+dimos/navigation/experimental/native_vln/test_rework_01.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 50%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                    [ 73%][0m
+dimos/agents/mcp/test_stop_preemption.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                           [ 78%][0m
+dimos/navigation/experimental/native_vln/test_native_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 92%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                  [100%][0m
+
+============================= slowest 10 durations =============================
+3.33s call     dimos/navigation/experimental/native_vln/test_native_vln.py::test_mock_model_agent_dialogue_observe_vln_recovery_and_resume
+2.14s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_recovery_planning_requires_actual_capability_release
+1.06s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_duplicate_navigate_keeps_original_token_and_recovers
+0.88s call     dimos/navigation/experimental/native_vln/test_native_vln.py::test_canonical_native_blueprint_reuses_agentic_stack
+0.56s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr1_missing_pre_start_sensor_releases_token_without_run[image]
+0.53s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_planner_cancel_goal_false_not_confirmed
+0.25s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_backend_unavailable_reported
+0.24s call     dimos/agents/mcp/test_rework_02_mcp.py::test_rr2_mcp_stop_during_recovery_revokes_without_early_release
+0.14s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r4_stop_not_confirmed_when_holder_token_still_held
+0.14s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r3_background_loop_timeout_returns_not_confirmed
+[32m============================= [32m[1m90 passed[0m[32m in 13.73s[0m[32m ==============================[0m
+# exit_code: 0

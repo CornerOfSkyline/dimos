@@ -1,0 +1,30 @@
+# command: PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py -k test_r2_ -q
+# timestamp: 2026-12-23T01:43:52Z
+# implementation_sha: 086f685e927c8c42d168f51acc9e171241baf5f7
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1768261 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 34 items / 28 deselected / 6 selected
+
+dimos/navigation/experimental/native_vln/test_rework_01.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m        [100%][0m
+
+============================= slowest 10 durations =============================
+1.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_explicit_stop_revokes_blocked_recovery_skill_layer
+0.17s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_world_stop_reference_revokes_plan_and_reissue
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_stop_during_recovery_prevents_unauthorized_new_actions
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_explicit_stop_does_not_block_new_task
+0.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_backend_cleanup_preserves_blocked_recovery
+0.05s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_explicit_stop_prevents_reissuance_skill_layer
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m======================= [32m[1m6 passed[0m, [33m28 deselected[0m[32m in 1.68s[0m[32m =======================[0m
+# exit_code: 0

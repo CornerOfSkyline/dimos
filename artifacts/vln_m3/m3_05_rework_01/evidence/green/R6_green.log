@@ -1,0 +1,33 @@
+# command: PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py -k test_r6_ or test_duplicate_start -q
+# timestamp: 2026-12-23T01:44:13Z
+# implementation_sha: 086f685e927c8c42d168f51acc9e171241baf5f7
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1769489 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 34 items / 20 deselected / 14 selected
+
+dimos/navigation/experimental/native_vln/test_rework_01.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 92%]
+[0m[32m.[0m[32m                                                                        [100%][0m
+
+============================= slowest 10 durations =============================
+0.61s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_partial_capture_failure_terminates_run_without_next_inference
+0.52s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_capture_none_fails_closed
+0.19s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_recovery_partial_final_capture_failure_not_stale_success
+0.09s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_capture_metadata_present_but_frame_never_published_fails_run
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_duplicate_start_is_refused_while_task_active
+0.07s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_preaction_frame_only_times_out
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_recovery_skill_partial_final_capture_failure_returns_error
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_valid_new_frame_passes
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_invalid_timestamp_fails_closed[True]
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_invalid_timestamp_fails_closed[-1.0]
+[32m====================== [32m[1m14 passed[0m, [33m20 deselected[0m[32m in 1.87s[0m[32m =======================[0m
+# exit_code: 0

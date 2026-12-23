@@ -1,0 +1,184 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1732658 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 4 items / 1 deselected / 3 selected
+
+dimos/agents/mcp/test_stop_preemption.py [31mF[0m[32m.[0m[31mF[0m[31m                             [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_____ test_r5_mcp_stop_preemption_executes_stop_once_and_preserves_result ______[0m
+
+mcp_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x7cda340511f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cda34051130>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r5_mcp_stop_preemption_executes_stop_once_and_preserves_result[39;49;00m([90m[39;49;00m
+        mcp_state: CapabilityRegistry,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        monkeypatch.setattr([90m[39;49;00m
+            tool_stream, [33m"[39;49;00m[33mmake_transport[39;49;00m[33m"[39;49;00m, [94mlambda[39;49;00m topic: _FakeTransport(topic)[90m[39;49;00m
+        )[90m[39;49;00m
+        world = _MCPWorld()[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mreference[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m5[39;49;00m,[90m[39;49;00m
+            observation_settle_s=[94m0.0[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill.reference_world = world  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        skill._mcp_server = _RegistryCapabilityServer(mcp_state)  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        skill._latest_image = Image([90m[39;49;00m
+            data=np.zeros(([94m8[39;49;00m, [94m8[39;49;00m, [94m3[39;49;00m), dtype=np.uint8), [96mformat[39;49;00m=ImageFormat.RGB[90m[39;49;00m
+        )[90m[39;49;00m
+        skill._latest_image.ts = time.time()[90m[39;49;00m
+        skill._latest_odom = PoseStamped([90m[39;49;00m
+            position=Vector3([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m),[90m[39;49;00m
+            orientation=Quaternion.from_euler(Vector3([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m)),[90m[39;49;00m
+            frame_id=[33m"[39;49;00m[33modom[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        world.color_image.subscribe([94mlambda[39;49;00m image: [96msetattr[39;49;00m(skill, [33m"[39;49;00m[33m_latest_image[39;49;00m[33m"[39;49;00m, image))[90m[39;49;00m
+        skill._chat = [94mlambda[39;49;00m client, messages: [33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        skills = _skills([[90m[39;49;00m
+            ([33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mbackground[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33mstop_vln[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33minstant[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ])[90m[39;49;00m
+        app.state.skills_by_name = {s.func_name: s [94mfor[39;49;00m s [95min[39;49;00m skills}[90m[39;49;00m
+        navigate_rpc = _RecordingRpc(skill.navigate_with_vln)[90m[39;49;00m
+        stop_rpc = _RecordingRpc(skill.stop_vln)[90m[39;49;00m
+        rpc_calls = {[33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m: navigate_rpc, [33m"[39;49;00m[33mstop_vln[39;49;00m[33m"[39;49;00m: stop_rpc}[90m[39;49;00m
+        app.state.rpc_calls = rpc_calls[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            started = asyncio.run(handle_request([90m[39;49;00m
+                {[90m[39;49;00m
+                    [33m"[39;49;00m[33mmethod[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtools/call[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                    [33m"[39;49;00m[33mid[39;49;00m[33m"[39;49;00m: [94m1[39;49;00m,[90m[39;49;00m
+                    [33m"[39;49;00m[33mparams[39;49;00m[33m"[39;49;00m: {[90m[39;49;00m
+                        [33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                        [33m"[39;49;00m[33marguments[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                        [33m"[39;49;00m[33m_meta[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mprogressToken[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mpt-nav[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                    },[90m[39;49;00m
+                },[90m[39;49;00m
+                skills,[90m[39;49;00m
+                rpc_calls,[90m[39;49;00m
+            ))[90m[39;49;00m
+            [94massert[39;49;00m started [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m world.entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m mcp_state.snapshot() == {[33m"[39;49;00m[33mmovement[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m}[90m[39;49;00m
+            holder_token = navigate_rpc.calls[[94m0[39;49;00m][[94m1[39;49;00m][[33m"[39;49;00m[33m_mcp_context[39;49;00m[33m"[39;49;00m][[33m"[39;49;00m[33macquire_token[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+            [94massert[39;49;00m holder_token[90m[39;49;00m
+    [90m[39;49;00m
+            stopped_response = asyncio.run(handle_request([90m[39;49;00m
+                {[90m[39;49;00m
+                    [33m"[39;49;00m[33mmethod[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtools/call[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                    [33m"[39;49;00m[33mid[39;49;00m[33m"[39;49;00m: [94m2[39;49;00m,[90m[39;49;00m
+                    [33m"[39;49;00m[33mparams[39;49;00m[33m"[39;49;00m: {[90m[39;49;00m
+                        [33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mstop_vln[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                        [33m"[39;49;00m[33marguments[39;49;00m[33m"[39;49;00m: {},[90m[39;49;00m
+                        [33m"[39;49;00m[33m_meta[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mprogressToken[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mpt-stop[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                    },[90m[39;49;00m
+                },[90m[39;49;00m
+                skills,[90m[39;49;00m
+                rpc_calls,[90m[39;49;00m
+            ))[90m[39;49;00m
+            [94massert[39;49;00m stopped_response [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+            [90m# Exactly one logical stop invocation across preemption + delivery.[39;49;00m[90m[39;49;00m
+>           [94massert[39;49;00m [96mlen[39;49;00m(stop_rpc.calls) == [94m1[39;49;00m, stop_rpc.calls[90m[39;49;00m
+[1m[31mE           AssertionError: [((), {}), ((), {'_mcp_context': {'acquire_token': '3fd407fab360479e86e66506f8b0c036', 'meta': {'progressToken': 'pt-stop'}, 'progress_token': 'pt-stop'}})][0m
+[1m[31mE           assert 2 == 1[0m
+[1m[31mE            +  where 2 = len([((), {}), ((), {'_mcp_context': {'acquire_token': '3fd407fab360479e86e66506f8b0c036', 'meta': {'progressToken': 'pt-stop'}, 'progress_token': 'pt-stop'}})])[0m
+[1m[31mE            +    where [((), {}), ((), {'_mcp_context': {'acquire_token': '3fd407fab360479e86e66506f8b0c036', 'meta': {'progressToken': 'pt-stop'}, 'progress_token': 'pt-stop'}})] = <dimos.agents.mcp.test_stop_preemption._RecordingRpc object at 0x7cda340512b0>.calls[0m
+
+holder_token = 'e5292a9983ea44de9d4fb238d91f1fa3'
+mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7cda340511f0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cda34051130>
+navigate_rpc = <dimos.agents.mcp.test_stop_preemption._RecordingRpc object at 0x7cda34050b60>
+rpc_calls  = {'navigate_with_vln': <dimos.agents.mcp.test_stop_preemption._RecordingRpc object at 0x7cda34050b60>, 'stop_vln': <dimos.agents.mcp.test_stop_preemption._RecordingRpc object at 0x7cda340512b0>}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7cda34050860>
+skills     = [SkillInfo(class_name='TestSkills', func_name='navigate_with_vln', args_schema='{"type": "object", "properties": {}}',...s', func_name='stop_vln', args_schema='{"type": "object", "properties": {}}', uses=('movement',), lifecycle='instant')]
+started    = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=d19a49354ebc47e7b4f515c9c36ee868); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+stop_rpc   = <dimos.agents.mcp.test_stop_preemption._RecordingRpc object at 0x7cda340512b0>
+stopped_response = {'id': 2, 'jsonrpc': '2.0', 'result': {'content': [{'text': '{"motion_authority_released": true, "state": null, "status": "NO_ACTIVE_TASK"}', 'type': 'text'}]}}
+world      = <dimos.agents.mcp.test_stop_preemption._MCPWorld object at 0x7cda34aafe30>
+
+[1m[31mdimos/agents/mcp/test_stop_preemption.py[0m:272: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:24:11.040 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'walk'} progress_token=pt-nav tool=navigate_with_vln
+09:24:11.042 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.0
+09:24:11.044 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response=Started navigate_with_vln (run_id=d19a49354ebc47e7b4f515c9c36ee868); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+09:24:11.511 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:24:11.513 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+09:24:11.515 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=e5292a9983ea44de9d4fb238d91f1fa3
+09:24:11.564 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+09:24:11.566 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=pt-stop tool=stop_vln
+09:24:11.567 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=0.1
+09:24:11.568 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response={"motion_authority_released": true, "state": null, "status": "NO_ACTIVE_TASK"} tool=stop_vln
+[31m[1m__________ test_r5_stop_target_token_mismatch_does_not_stop_new_task ___________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r5_stop_target_token_mismatch_does_not_stop_new_task[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _MCPWorld()[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mreference[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m5[39;49;00m,[90m[39;49;00m
+            observation_settle_s=[94m0.0[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill.reference_world = world  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        skill._latest_image = Image([90m[39;49;00m
+            data=np.zeros(([94m8[39;49;00m, [94m8[39;49;00m, [94m3[39;49;00m), dtype=np.uint8), [96mformat[39;49;00m=ImageFormat.RGB[90m[39;49;00m
+        )[90m[39;49;00m
+        skill._latest_image.ts = time.time()[90m[39;49;00m
+        skill._latest_odom = PoseStamped([90m[39;49;00m
+            position=Vector3([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m),[90m[39;49;00m
+            orientation=Quaternion.from_euler(Vector3([94m0.0[39;49;00m, [94m0.0[39;49;00m, [94m0.0[39;49;00m)),[90m[39;49;00m
+            frame_id=[33m"[39;49;00m[33modom[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        world.color_image.subscribe([94mlambda[39;49;00m image: [96msetattr[39;49;00m(skill, [33m"[39;49;00m[33m_latest_image[39;49;00m[33m"[39;49;00m, image))[90m[39;49;00m
+        skill._chat = [94mlambda[39;49;00m client, messages: [33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            skill.navigate_with_vln([90m[39;49;00m
+                [33m"[39;49;00m[33mnew task[39;49;00m[33m"[39;49;00m, _mcp_context={[33m"[39;49;00m[33macquire_token[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtok-new[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmeta[39;49;00m[33m"[39;49;00m: {}}[90m[39;49;00m
+            )[90m[39;49;00m
+            [94massert[39;49;00m world.entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            result = json.loads(skill.stop_vln([90m[39;49;00m
+                _mcp_context={[90m[39;49;00m
+                    [33m"[39;49;00m[33mmeta[39;49;00m[33m"[39;49;00m: {},[90m[39;49;00m
+                    [33m"[39;49;00m[33mtarget_acquire_token[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtok-old[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                }[90m[39;49;00m
+            ))[90m[39;49;00m
+>           [94massert[39;49;00m result[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_TARGET_MISMATCH[39;49;00m[33m"[39;49;00m, result[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_TARGET_MISMATCH'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_TARGET_MISMATCH[0m
+[1m[31mE             + STOPPED[0m
+
+result     = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7cda340530b0>
+world      = <dimos.agents.mcp.test_stop_preemption._MCPWorld object at 0x7cda34053c50>
+
+[1m[31mdimos/agents/mcp/test_stop_preemption.py[0m:372: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:24:11.820 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.1
+09:24:11.833 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:24:11.884 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+============================= slowest 10 durations =============================
+1.05s call     dimos/agents/mcp/test_stop_preemption.py::test_r5_mcp_stop_preemption_executes_stop_once_and_preserves_result
+0.08s call     dimos/agents/mcp/test_stop_preemption.py::test_r5_stop_target_token_mismatch_does_not_stop_new_task
+
+(7 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/mcp/test_stop_preemption.py::[1mtest_r5_mcp_stop_preemption_executes_stop_once_and_preserves_result[0m - AssertionError: [((), {}), ((), {'_mcp_context': {'acquire_token': '3fd407f...
+[31mFAILED[0m dimos/agents/mcp/test_stop_preemption.py::[1mtest_r5_stop_target_token_mismatch_does_not_stop_new_task[0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31m================== [31m[1m2 failed[0m, [32m1 passed[0m, [33m1 deselected[0m[31m in 1.60s[0m[31m ===================[0m

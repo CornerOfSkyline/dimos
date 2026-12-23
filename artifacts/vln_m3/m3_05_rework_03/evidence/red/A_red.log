@@ -1,0 +1,197 @@
+# M3-05-REWORK-03 exact RED evidence on frozen starting head bfcf053494cc0d704d2b9c507d6b8809fcda19ed
+# command: PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_03_mcp.py -k test_a_ -q
+# timestamp: 2026-12-23T08:38:22Z
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1990012 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_05_rework_03_red2_1989812/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 9 items / 8 deselected / 1 selected
+
+dimos/agents/mcp/test_rework_03_mcp.py [31mF[0m[31m                                 [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m__ test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases ___[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-73/test_a_duplicate_recovery_pres0')
+mcp_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x728117e8cda0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x728117e8cbf0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+        mcp_state: CapabilityRegistry,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        monkeypatch.setattr(tool_stream, [33m"[39;49;00m[33mmake_transport[39;49;00m[33m"[39;49;00m, [94mlambda[39;49;00m topic: _SyncTransport(topic))[90m[39;49;00m
+        fixture, map_path = _reference_fixture(tmp_path, with_map=[94mTrue[39;49;00m)[90m[39;49;00m
+        world = ReferenceWorld([90m[39;49;00m
+            offline_fixture=[96mstr[39;49;00m(fixture),[90m[39;49;00m
+            map_npz=[96mstr[39;49;00m(map_path),[90m[39;49;00m
+            capture_hz=[94m0.1[39;49;00m,[90m[39;49;00m
+            image_width=[94m8[39;49;00m,[90m[39;49;00m
+            image_height=[94m6[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        world.start()[90m[39;49;00m
+        skill = _make_skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        infos, rpc_calls = _wire_mcp(skill)[90m[39;49;00m
+        third_calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+        _add_other_motion_skill(infos, rpc_calls, third_calls)[90m[39;49;00m
+        recovery_thread: threading.Thread | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        stop_thread: threading.Thread | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        release_action = threading.Event()[90m[39;49;00m
+        release_revoke = threading.Event()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            started = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mblocked[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m _text(started), _text(started)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+            [94massert[39;49;00m status[[33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+            run_id = status[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+            _wait_until([94mlambda[39;49;00m: mcp_state.snapshot() == {}, timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            options = _json_text(_call([90m[39;49;00m
+                infos, rpc_calls, [33m"[39;49;00m[33mget_vln_recovery_options[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: run_id}[90m[39;49;00m
+            ))[90m[39;49;00m
+            [94massert[39;49;00m options.get([33m"[39;49;00m[33msupported[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m, options[90m[39;49;00m
+            option = [96mnext[39;49;00m([90m[39;49;00m
+                item [94mfor[39;49;00m item [95min[39;49;00m options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m] [94mif[39;49;00m [96mlen[39;49;00m(item[[33m"[39;49;00m[33mactions[39;49;00m[33m"[39;49;00m]) >= [94m2[39;49;00m[90m[39;49;00m
+            )[90m[39;49;00m
+    [90m[39;49;00m
+            real_execute = world.execute_action[90m[39;49;00m
+            action_entered = threading.Event()[90m[39;49;00m
+            action_count = [94m0[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mgated_execute[39;49;00m(*args: Any, **kwargs: Any) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+                [94mnonlocal[39;49;00m action_count[90m[39;49;00m
+                action_count += [94m1[39;49;00m[90m[39;49;00m
+                [94mif[39;49;00m action_count == [94m1[39;49;00m:[90m[39;49;00m
+                    action_entered.set()[90m[39;49;00m
+                    [94massert[39;49;00m release_action.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+                [94mreturn[39;49;00m real_execute(*args, **kwargs)[90m[39;49;00m
+    [90m[39;49;00m
+            real_revoke = world.revoke_recovery[90m[39;49;00m
+            revoked_calls: [96mlist[39;49;00m[[96mstr[39;49;00m | [94mNone[39;49;00m] = [][90m[39;49;00m
+            revoked_event = threading.Event()[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mtracking_revoke[39;49;00m(run_id_arg: [96mstr[39;49;00m | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+                revoked_calls.append(run_id_arg)[90m[39;49;00m
+                revoked_event.set()[90m[39;49;00m
+                [94mreturn[39;49;00m real_revoke(run_id_arg)[90m[39;49;00m
+    [90m[39;49;00m
+            world.execute_action = gated_execute  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+            world.revoke_recovery = tracking_revoke  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+            world.stop_reference = [94mlambda[39;49;00m cleanup=[94mFalse[39;49;00m, run_id=[94mNone[39;49;00m: {  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+                [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mreference_stop_recorded[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                [33m"[39;49;00m[33mphysical_success[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m,[90m[39;49;00m
+            }[90m[39;49;00m
+    [90m[39;49;00m
+            recovery_response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] = {}[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrun_recovery[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+                recovery_response[[33m"[39;49;00m[33mvalue[39;49;00m[33m"[39;49;00m] = _call([90m[39;49;00m
+                    infos,[90m[39;49;00m
+                    rpc_calls,[90m[39;49;00m
+                    [33m"[39;49;00m[33mexecute_vln_recovery_option[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                    {[90m[39;49;00m
+                        [33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m: option[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                        [33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m: options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                        [33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: run_id,[90m[39;49;00m
+                    },[90m[39;49;00m
+                    req_id=[94m501[39;49;00m,[90m[39;49;00m
+                )[90m[39;49;00m
+    [90m[39;49;00m
+            recovery_thread = threading.Thread(target=run_recovery, daemon=[94mTrue[39;49;00m)[90m[39;49;00m
+            recovery_thread.start()[90m[39;49;00m
+            [94massert[39;49;00m action_entered.wait(timeout=[94m3.0[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m [96mlen[39;49;00m(rpc_calls[[33m"[39;49;00m[33mexecute_vln_recovery_option[39;49;00m[33m"[39;49;00m].calls) == [94m1[39;49;00m[90m[39;49;00m
+            t1 = rpc_calls[[33m"[39;49;00m[33mexecute_vln_recovery_option[39;49;00m[33m"[39;49;00m].calls[[94m0[39;49;00m][[94m1[39;49;00m][[90m[39;49;00m
+                [33m"[39;49;00m[33m_mcp_context[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            ][[33m"[39;49;00m[33macquire_token[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+            [94massert[39;49;00m mcp_state.holder_token(CAP_MOVEMENT) == t1[90m[39;49;00m
+    [90m[39;49;00m
+            duplicate = _call([90m[39;49;00m
+                infos,[90m[39;49;00m
+                rpc_calls,[90m[39;49;00m
+                [33m"[39;49;00m[33mexecute_vln_recovery_option[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                {[90m[39;49;00m
+                    [33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m: option[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                    [33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m: options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                    [33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: run_id,[90m[39;49;00m
+                },[90m[39;49;00m
+                req_id=[94m502[39;49;00m,[90m[39;49;00m
+            )[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95mnot[39;49;00m [95min[39;49;00m _text(duplicate), _text(duplicate)[90m[39;49;00m
+>           [94massert[39;49;00m [96mlen[39;49;00m(rpc_calls[[33m"[39;49;00m[33mexecute_vln_recovery_option[39;49;00m[33m"[39;49;00m].calls) == [94m1[39;49;00m, ([90m[39;49;00m
+                rpc_calls[[33m"[39;49;00m[33mexecute_vln_recovery_option[39;49;00m[33m"[39;49;00m].calls[90m[39;49;00m
+            )[90m[39;49;00m
+[1m[31mE           AssertionError: [((), {'_mcp_context': {'acquire_token': '1c4f564518d64af3bd62916b95082b45', 'meta': {}}, 'option_id': 'LR-01', 'plan_...}, 'option_id': 'LR-01', 'plan_id': '4bc6fa2ea4334179b3c83b2a7340d126', 'run_id': '1b9a3c4a62f44c0a93cbd8536221242f'})][0m
+[1m[31mE           assert 2 == 1[0m
+[1m[31mE            +  where 2 = len([((), {'_mcp_context': {'acquire_token': '1c4f564518d64af3bd62916b95082b45', 'meta': {}}, 'option_id': 'LR-01', 'plan_...}, 'option_id': 'LR-01', 'plan_id': '4bc6fa2ea4334179b3c83b2a7340d126', 'run_id': '1b9a3c4a62f44c0a93cbd8536221242f'})])[0m
+[1m[31mE            +    where [((), {'_mcp_context': {'acquire_token': '1c4f564518d64af3bd62916b95082b45', 'meta': {}}, 'option_id': 'LR-01', 'plan_...}, 'option_id': 'LR-01', 'plan_id': '4bc6fa2ea4334179b3c83b2a7340d126', 'run_id': '1b9a3c4a62f44c0a93cbd8536221242f'})] = <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x728117bc7d40>.calls[0m
+
+action_count = 2
+action_entered = <threading.Event at 0x72809f960740: set>
+duplicate  = {'id': 502, 'jsonrpc': '2.0', 'result': {'content': [{'text': '{"error": "recovery_in_progress", "run_id": "1b9a3c4a62f44c0a93cbd8536221242f"}', 'type': 'text'}]}}
+fixture    = PosixPath('/tmp/pytest-of-zjf/pytest-73/test_a_duplicate_recovery_pres0/fixture.json')
+gated_execute = <function test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases.<locals>.gated_execute at 0x728117bb37e0>
+infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...igate_with_vln", "type": "object"}', uses=('movement',), lifecycle='background', background_commit_required=True), ...]
+map_path   = PosixPath('/tmp/pytest-of-zjf/pytest-73/test_a_duplicate_recovery_pres0/collision_map.npz')
+mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x728117e8cda0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x728117e8cbf0>
+option     = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1798015106.9549792, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+real_execute = <bound method ReferenceWorld.execute_action of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x72811882b3e0>>
+real_revoke = <bound method ReferenceWorld.revoke_recovery of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x72811882b3e0>>
+recovery_response = {'value': {'id': 501, 'jsonrpc': '2.0', 'result': {'content': [{'text': '{"blocked_action": null, "capture": {"action_...340d126", "run_id": "1b9a3c4a62f44c0a93cbd8536221242f", "status": "COMPLETED", "supported": true}', 'type': 'text'}]}}}
+recovery_thread = <Thread(Thread-41 (run_recovery), stopped daemon 125879292249664)>
+release_action = <threading.Event at 0x728117bc51c0: set>
+release_revoke = <threading.Event at 0x728117bc7890: set>
+revoked_calls = []
+revoked_event = <threading.Event at 0x7280a2fa6690: unset>
+rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x728117bc77a0>, 'execute_vln_recovery_opt...t 0x728117bc7860>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x728117bc79e0>, ...}
+run_id     = '1b9a3c4a62f44c0a93cbd8536221242f'
+run_recovery = <function test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases.<locals>.run_recovery at 0x72809f966980>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x728117a4fb30>
+started    = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=1b9a3c4a62f44c0a93cbd8536221242f); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+status     = {'current_stage': None, 'current_turn': 1, 'error_message': 'occupied_footprint', 'finished_at': 1798015106.9497101, ...}
+stop_thread = None
+t1         = '1c4f564518d64af3bd62916b95082b45'
+third_calls = []
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-73/test_a_duplicate_recovery_pres0')
+tracking_revoke = <function test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases.<locals>.tracking_revoke at 0x728117bb0e00>
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x72811882b3e0>
+
+[1m[31mdimos/agents/mcp/test_rework_03_mcp.py[0m:482: AssertionError
+----------------------------- Captured stdout call -----------------------------
+16:38:26.286 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+16:38:26.287 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.5
+16:38:26.288 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response=Started navigate_with_vln (run_id=1b9a3c4a62f44c0a93cbd8536221242f); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:26.947 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:38:26.949 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+16:38:26.950 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=1dda8d41f6944dfc92c14cba597b73c1
+16:38:26.952 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.2
+16:38:26.953 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': '1b9a3c4a62f44c0a93cbd8536221242f'} progress_token=None tool=get_vln_recovery_options
+16:38:27.011 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=56.4
+16:38:27.011 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.058s response={"created_at": 1798015106.9549792, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY tool=get_vln_recovery_options
+16:38:27.015 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': '4bc6fa2ea4334179b3c83b2a7340d126', 'run_id': '1b9a3c4a62f44c0a93cbd8536221242f'} progress_token=None tool=execute_vln_recovery_option
+16:38:27.018 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': '4bc6fa2ea4334179b3c83b2a7340d126', 'run_id': '1b9a3c4a62f44c0a93cbd8536221242f'} progress_token=None tool=execute_vln_recovery_option
+16:38:27.019 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=0.1
+16:38:27.020 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response={"error": "recovery_in_progress", "run_id": "1b9a3c4a62f44c0a93cbd8536221242f"} tool=execute_vln_recovery_option
+16:38:27.029 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=13.4
+16:38:27.030 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.014s response={"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 1798015107.02899, "height": 6, "path": "/tmp/pytest-of-zjf/pytest-73/test_a_duplicate_recovery_pre tool=execute_vln_recovery_option
+============================= slowest 10 durations =============================
+1.40s call     dimos/agents/mcp/test_rework_03_mcp.py::test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases
+0.01s setup    dimos/agents/mcp/test_rework_03_mcp.py::test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/mcp/test_rework_03_mcp.py::[1mtest_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases[0m - AssertionError: [((), {'_mcp_context': {'acquire_token': '1c4f564518d64af3b...
+[31m======================= [31m[1m1 failed[0m, [33m8 deselected[0m[31m in 1.99s[0m[31m ========================[0m
+# expected RED (defects reproduced)

@@ -1,0 +1,164 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1731662 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 30 items / 25 deselected / 5 selected
+
+dimos/navigation/experimental/native_vln/test_rework_01.py [31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[31m         [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_______________ test_r3_backend_ack_false_returns_not_confirmed ________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r3_backend_ack_false_returns_not_confirmed[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = ReworkWorld()[90m[39;49;00m
+        world.block = [94mTrue[39;49;00m[90m[39;49;00m
+        world.stop_ack = [94mFalse[39;49;00m[90m[39;49;00m
+        cap = FakeCapabilityServer(held={[33m"[39;49;00m[33mtok-1[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+        skill = _skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m], cap_server=cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            skill.navigate_with_vln([90m[39;49;00m
+                [33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m, _mcp_context={[33m"[39;49;00m[33macquire_token[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtok-1[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmeta[39;49;00m[33m"[39;49;00m: {}}[90m[39;49;00m
+            )[90m[39;49;00m
+            [94massert[39;49;00m world.entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            stopped = json.loads(skill.stop_vln())[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': False, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+cap        = <native_vln.test_rework_01.FakeCapabilityServer object at 0x75746786e750>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x75746786eed0>
+stopped    = {'backend_stop_ack': False, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_01.ReworkWorld object at 0x75746786c980>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:576: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:23:57.003 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=3.5
+09:23:57.522 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:23:57.574 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.4
+[31m[1m_____________ test_r3_backend_stop_exception_returns_not_confirmed _____________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r3_backend_stop_exception_returns_not_confirmed[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = ReworkWorld()[90m[39;49;00m
+        world.block = [94mTrue[39;49;00m[90m[39;49;00m
+        world.stop_raises = [94mTrue[39;49;00m[90m[39;49;00m
+        skill = _skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m world.entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            stopped = json.loads(skill.stop_vln())[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_requested[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mFalse[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_ack[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mFalse[39;49;00m[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mmotion_authority_released[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mFalse[39;49;00m[90m[39;49;00m
+[1m[31mE           assert True is False[0m
+
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7574678e2d50>
+stopped    = {'backend_stop_ack': False, 'backend_stop_requested': False, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_01.ReworkWorld object at 0x7574678e2ed0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:601: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:23:57.804 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+09:23:57.824 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:23:57.825 [err][perimental/native_vln/skill.py] ReferenceWorld stop failed
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 401, in _stop_motion_backend
+    result = world.stop_reference()
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/test_rework_01.py", line 190, in stop_reference
+    raise RuntimeError("backend stop failed")
+RuntimeError: backend stop failed
+09:23:57.826 [err][perimental/native_vln/skill.py] ReferenceWorld stop failed
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 401, in _stop_motion_backend
+    result = world.stop_reference()
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/test_rework_01.py", line 190, in stop_reference
+    raise RuntimeError("backend stop failed")
+RuntimeError: backend stop failed
+09:23:57.879 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=53.5
+[31m[1m_______________ test_r3_normal_stop_confirmed_and_repeat_is_idle _______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r3_normal_stop_confirmed_and_repeat_is_idle[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = ReworkWorld()[90m[39;49;00m
+        world.block = [94mTrue[39;49;00m[90m[39;49;00m
+        cap = FakeCapabilityServer(held={[33m"[39;49;00m[33mtok-1[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+        world.release_on_stop = [94mTrue[39;49;00m[90m[39;49;00m
+        original_stop = world.stop_reference[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mstop_and_release[39;49;00m(cleanup: [96mbool[39;49;00m = [94mFalse[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            cap.release([33m"[39;49;00m[33mtok-1[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [94mreturn[39;49;00m original_stop(cleanup=cleanup)[90m[39;49;00m
+    [90m[39;49;00m
+        world.stop_reference = stop_and_release  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        skill = _skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m], cap_server=cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            skill.navigate_with_vln([90m[39;49;00m
+                [33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m, _mcp_context={[33m"[39;49;00m[33macquire_token[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtok-1[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmeta[39;49;00m[33m"[39;49;00m: {}}[90m[39;49;00m
+            )[90m[39;49;00m
+            [94massert[39;49;00m world.entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            stopped = json.loads(skill.stop_vln())[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOPPED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mcancel_requested[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_requested[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_ack[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackground_loop_exited[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mmotion_authority_released[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mmotion_authority_release_status[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mconfirmed[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE           KeyError: 'motion_authority_release_status'[0m
+
+cap        = <native_vln.test_rework_01.FakeCapabilityServer object at 0x75743c11fc20>
+original_stop = <bound method ReworkWorld.stop_reference of <native_vln.test_rework_01.ReworkWorld object at 0x75743c11fe30>>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x75743c11fb30>
+stop_and_release = <function test_r3_normal_stop_confirmed_and_repeat_is_idle.<locals>.stop_and_release at 0x75743c1e9a80>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_01.ReworkWorld object at 0x75743c11fe30>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:654: KeyError
+----------------------------- Captured stdout call -----------------------------
+09:23:58.065 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+09:23:58.087 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:23:58.138 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[31m[1m______________ test_r3_no_active_task_stop_does_not_claim_release ______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r3_no_active_task_stop_does_not_claim_release[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = ReworkWorld()[90m[39;49;00m
+        skill = _skill(world, [[33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            stopped = json.loads(skill.stop_vln())[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mNO_ACTIVE_TASK[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mmotion_authority_released[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [95mnot[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+[1m[31mE           assert True is not True[0m
+
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x75743c11eb40>
+stopped    = {'motion_authority_released': True, 'state': None, 'status': 'NO_ACTIVE_TASK'}
+world      = <native_vln.test_rework_01.ReworkWorld object at 0x75743c11cef0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:670: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:23:58.180 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=0.1
+============================= slowest 10 durations =============================
+1.10s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r3_backend_ack_false_returns_not_confirmed
+0.14s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r3_background_loop_timeout_returns_not_confirmed
+0.09s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r3_normal_stop_confirmed_and_repeat_is_idle
+0.09s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r3_backend_stop_exception_returns_not_confirmed
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r3_no_active_task_stop_does_not_claim_release
+
+(5 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r3_backend_ack_false_returns_not_confirmed[0m - AssertionError: {'backend_stop_ack': False, 'backend_stop_requested': True,...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r3_backend_stop_exception_returns_not_confirmed[0m - assert True is False
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r3_normal_stop_confirmed_and_repeat_is_idle[0m - KeyError: 'motion_authority_release_status'
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r3_no_active_task_stop_does_not_claim_release[0m - assert True is not True
+[31m================== [31m[1m4 failed[0m, [32m1 passed[0m, [33m25 deselected[0m[31m in 1.92s[0m[31m ==================[0m

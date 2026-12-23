@@ -1,0 +1,130 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 371311 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 85 items
+
+dimos/navigation/experimental/native_vln/test_native_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 14%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                  [ 22%][0m
+dimos/navigation/experimental/active_vln/test_active_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 36%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                            [ 51%][0m
+dimos/navigation/experimental/stream_vln/test_stream_vln.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 65%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                 [ 75%][0m
+dimos/agents/test_agent_provider.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                 [ 80%][0m
+dimos/agents/skills/test_observe_skill.py [32m.[0m[32m                              [ 81%][0m
+dimos/agents/mcp/test_mcp_server.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                            [ 91%][0m
+dimos/web/relay_bridge/test_relay_bridge_module.py [32m.[0m[32m                     [ 92%][0m
+dimos/e2e_tests/test_native_vln_cockpit_cdp.py [31mF[0m[31m                         [ 94%][0m
+dimos/robot/test_all_blueprints_generation.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31m                      [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m___________________ test_cockpit_receives_real_video_frames ____________________[0m
+
+fixture_stack = PosixPath('/tmp/pytest-of-zjf/pytest-0/test_cockpit_receives_real_vid0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_cockpit_receives_real_video_frames[39;49;00m(fixture_stack: Path) -> [94mNone[39;49;00m:[90m[39;49;00m
+        chrome = _chrome()[90m[39;49;00m
+        [94mif[39;49;00m chrome [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+            pytest.skip([33m"[39;49;00m[33mno Chrome/Chromium binary; set M3_05_CHROME[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        profile = fixture_stack / [33m"[39;49;00m[33mprofile[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        browser = subprocess.Popen([[90m[39;49;00m
+            chrome, [33m"[39;49;00m[33m--headless=new[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m--no-sandbox[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m--disable-gpu[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33m--ignore-certificate-errors[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m--remote-allow-origins=*[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m--remote-debugging-port=[39;49;00m[33m{[39;49;00mCDP_PORT[33m}[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            [33mf[39;49;00m[33m"[39;49;00m[33m--user-data-dir=[39;49;00m[33m{[39;49;00mprofile[33m}[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m--window-size=1600,900[39;49;00m[33m"[39;49;00m, COCKPIT,[90m[39;49;00m
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)[90m[39;49;00m
+        ws = [94mNone[39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            target = [94mNone[39;49;00m[90m[39;49;00m
+            deadline = time.monotonic() + [94m30[39;49;00m[90m[39;49;00m
+            [94mwhile[39;49;00m time.monotonic() < deadline [95mand[39;49;00m target [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+                [94mtry[39;49;00m:[90m[39;49;00m
+                    [94mwith[39;49;00m urllib.request.urlopen([90m[39;49;00m
+                            [33mf[39;49;00m[33m"[39;49;00m[33mhttp://127.0.0.1:[39;49;00m[33m{[39;49;00mCDP_PORT[33m}[39;49;00m[33m/json/list[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                            timeout=[94m2[39;49;00m) [94mas[39;49;00m response:[90m[39;49;00m
+                        pages = json.loads(response.read())[90m[39;49;00m
+                    target = [96mnext[39;49;00m([90m[39;49;00m
+                        (page [94mfor[39;49;00m page [95min[39;49;00m pages [94mif[39;49;00m page.get([33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m) == [33m"[39;49;00m[33mpage[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+                        [94mNone[39;49;00m)[90m[39;49;00m
+                [94mexcept[39;49;00m [96mException[39;49;00m:[90m[39;49;00m
+                    time.sleep([94m0.5[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m target [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+            ws = websocket.create_connection(target[[33m"[39;49;00m[33mwebSocketDebuggerUrl[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                                             timeout=[94m30[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mcall[39;49;00m(method: [96mstr[39;49;00m) -> [96mdict[39;49;00m:[90m[39;49;00m
+                [94mnonlocal[39;49;00m request_id[90m[39;49;00m
+                request_id += [94m1[39;49;00m[90m[39;49;00m
+                ws.send(json.dumps({[33m"[39;49;00m[33mid[39;49;00m[33m"[39;49;00m: request_id, [33m"[39;49;00m[33mmethod[39;49;00m[33m"[39;49;00m: method}))[90m[39;49;00m
+                [94mwhile[39;49;00m [94mTrue[39;49;00m:[90m[39;49;00m
+                    message = json.loads(ws.recv())[90m[39;49;00m
+                    [94mif[39;49;00m message.get([33m"[39;49;00m[33mid[39;49;00m[33m"[39;49;00m) == request_id:[90m[39;49;00m
+                        [94mreturn[39;49;00m message[90m[39;49;00m
+    [90m[39;49;00m
+            request_id = [94m0[39;49;00m[90m[39;49;00m
+            call([33m"[39;49;00m[33mRuntime.enable[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            time.sleep([94m8[39;49;00m)[90m[39;49;00m
+            expression = [33m"""[39;49;00m[33m(() => [39;49;00m[33m{[39;49;00m[33m[39;49;00m
+    [33m          const canvas = document.querySelector([39;49;00m[33m[39;49;00m
+    [33m            [39;49;00m[33m'[39;49;00m[33m[data-testid=[39;49;00m[33m"[39;49;00m[33mvideo-color_image-canvas[39;49;00m[33m"[39;49;00m[33m][39;49;00m[33m'[39;49;00m[33m);[39;49;00m[33m[39;49;00m
+    [33m          return [39;49;00m[33m{[39;49;00m[33m[39;49;00m
+    [33m            status: document.querySelector([39;49;00m[33m[39;49;00m
+    [33m              [39;49;00m[33m'[39;49;00m[33m[data-testid=[39;49;00m[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m[33m][39;49;00m[33m'[39;49;00m[33m)?.dataset.phase,[39;49;00m[33m[39;49;00m
+    [33m            w: canvas ? canvas.width : 0,[39;49;00m[33m[39;49;00m
+    [33m            h: canvas ? canvas.height : 0,[39;49;00m[33m[39;49;00m
+    [33m            badge: document.querySelector([39;49;00m[33m[39;49;00m
+    [33m              [39;49;00m[33m'[39;49;00m[33m[data-testid=[39;49;00m[33m"[39;49;00m[33mvideo-color_image-badge[39;49;00m[33m"[39;49;00m[33m][39;49;00m[33m'[39;49;00m[33m)?.innerText || [39;49;00m[33m'[39;49;00m[33m'[39;49;00m[33m,[39;49;00m[33m[39;49;00m
+    [33m            png: canvas ? canvas.toDataURL() : [39;49;00m[33m'[39;49;00m[33m'[39;49;00m[33m,[39;49;00m[33m[39;49;00m
+    [33m          };[39;49;00m[33m[39;49;00m
+    [33m        })()[39;49;00m[33m"""[39;49;00m[90m[39;49;00m
+            request_id += [94m1[39;49;00m[90m[39;49;00m
+            ws.send(json.dumps({[33m"[39;49;00m[33mid[39;49;00m[33m"[39;49;00m: request_id,[90m[39;49;00m
+                                [33m"[39;49;00m[33mmethod[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mRuntime.evaluate[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                                [33m"[39;49;00m[33mparams[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mexpression[39;49;00m[33m"[39;49;00m: expression,[90m[39;49;00m
+                                           [33m"[39;49;00m[33mreturnByValue[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m}}))[90m[39;49;00m
+            [94mwhile[39;49;00m [94mTrue[39;49;00m:[90m[39;49;00m
+                message = json.loads(ws.recv())[90m[39;49;00m
+                [94mif[39;49;00m message.get([33m"[39;49;00m[33mid[39;49;00m[33m"[39;49;00m) == request_id:[90m[39;49;00m
+                    [94mbreak[39;49;00m[90m[39;49;00m
+            value = message[[33m"[39;49;00m[33mresult[39;49;00m[33m"[39;49;00m][[33m"[39;49;00m[33mresult[39;49;00m[33m"[39;49;00m][[33m"[39;49;00m[33mvalue[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+>           [94massert[39;49;00m value[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mconnected[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE           KeyError: 'status'[0m
+
+browser    = <Popen: returncode: 0 args: ['/home/zjf/.cache/ms-playwright/chromium-1181/c...>
+call       = <function test_cockpit_receives_real_video_frames.<locals>.call at 0x7d234090e020>
+chrome     = '/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome'
+deadline   = 17097.20807976
+expression = '(() => {\n          const canvas = document.querySelector(\n            \'[data-testid="video-color_image-canvas"]\')...image-badge"]\')?.innerText || \'\',\n            png: canvas ? canvas.toDataURL() : \'\',\n          };\n        })()'
+fixture_stack = PosixPath('/tmp/pytest-of-zjf/pytest-0/test_cockpit_receives_real_vid0')
+message    = {'id': 2, 'result': {'result': {'type': 'object', 'value': {'badge': '', 'h': 0, 'png': '', 'w': 0}}}}
+pages      = [{'description': '', 'devtoolsFrontendUrl': 'https://chrome-devtools-frontend.appspot.com/serve_rev/@fbf9452ec20f07852....0.1:9223/devtools/page/9606D47C1F00BC0190A8F657527936AE', 'id': '9606D47C1F00BC0190A8F657527936AE', 'title': '', ...}]
+profile    = PosixPath('/tmp/pytest-of-zjf/pytest-0/test_cockpit_receives_real_vid0/profile')
+request_id = 2
+response   = <http.client.HTTPResponse object at 0x7d2340920670>
+target     = {'description': '', 'devtoolsFrontendUrl': 'https://chrome-devtools-frontend.appspot.com/serve_rev/@fbf9452ec20f078528...0.0.1:9223/devtools/page/9606D47C1F00BC0190A8F657527936AE', 'id': '9606D47C1F00BC0190A8F657527936AE', 'title': '', ...}
+value      = {'badge': '', 'h': 0, 'png': '', 'w': 0}
+ws         = <websocket._core.WebSocket object at 0x7d23409226c0>
+
+[1m[31mdimos/e2e_tests/test_native_vln_cockpit_cdp.py[0m:192: KeyError
+============================= slowest 10 durations =============================
+8.56s call     dimos/e2e_tests/test_native_vln_cockpit_cdp.py::test_cockpit_receives_real_video_frames
+6.80s call     dimos/robot/test_all_blueprints_generation.py::test_all_blueprints_is_current
+4.04s setup    dimos/e2e_tests/test_native_vln_cockpit_cdp.py::test_cockpit_receives_real_video_frames
+2.61s call     dimos/navigation/experimental/native_vln/test_native_vln.py::test_mock_model_agent_dialogue_observe_vln_recovery_and_resume
+1.63s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_converges_on_a_plant_tracking_faster_than_commanded
+0.91s call     dimos/navigation/experimental/native_vln/test_native_vln.py::test_canonical_native_blueprint_reuses_agentic_stack
+0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_turns_in_place_and_rests
+0.81s call     dimos/navigation/experimental/active_vln/test_active_vln.py::test_pd_drive_homes_a_forward_goal_and_rests
+0.67s call     dimos/navigation/experimental/native_vln/test_native_vln.py::test_two_tasks_continue_from_actual_pose
+0.65s call     dimos/navigation/experimental/native_vln/test_native_vln.py::test_world_publishes_rgb_before_any_navigation_task
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/e2e_tests/test_native_vln_cockpit_cdp.py::[1mtest_cockpit_receives_real_video_frames[0m - KeyError: 'status'
+[31m======================== [31m[1m1 failed[0m, [32m84 passed[0m[31m in 30.27s[0m[31m =========================[0m

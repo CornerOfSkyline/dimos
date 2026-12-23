@@ -1,0 +1,109 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1730889 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 30 items / 26 deselected / 4 selected
+
+dimos/navigation/experimental/native_vln/test_rework_01.py [31mF[0m[31mF[0m[31mF[0m[32m.[0m[31m          [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m___________ test_r1_stale_observation_rejected_after_capture_change ____________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-12/test_r1_stale_observation_reje0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r1_stale_observation_rejected_after_capture_change[39;49;00m(tmp_path: Path) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _world(tmp_path)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                options = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            first = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+            [90m# A new capture changes the world observation identity.[39;49;00m[90m[39;49;00m
+            world.capture_now()[90m[39;49;00m
+            stale = world.execute_recovery_option([90m[39;49;00m
+                options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m], first[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            )[90m[39;49;00m
+>           [94massert[39;49;00m stale[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTALE_OBSERVATION[39;49;00m[33m"[39;49;00m, stale[90m[39;49;00m
+[1m[31mE           AssertionError: {'blocked_action': None, 'capture': {'capture_id': 'fixture-cap-5', 'captured_at': 1797989026.860197, 'height': 8, 'pa...test-12/test_r1_stale_observation_reje0/frame.png', ...}, 'capture_id': 'fixture-cap-5', 'collision_reason': None, ...}[0m
+[1m[31mE           assert 'COMPLETED' == 'STALE_OBSERVATION'[0m
+[1m[31mE             [0m
+[1m[31mE             - STALE_OBSERVATION[0m
+[1m[31mE             + COMPLETED[0m
+
+first      = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1797989026.8150535, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+stale      = {'blocked_action': None, 'capture': {'capture_id': 'fixture-cap-5', 'captured_at': 1797989026.860197, 'height': 8, 'pa...test-12/test_r1_stale_observation_reje0/frame.png', ...}, 'capture_id': 'fixture-cap-5', 'collision_reason': None, ...}
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-12/test_r1_stale_observation_reje0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7fb054223110>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:322: AssertionError
+[31m[1m_____________________ test_r1_missing_observation_rejected _____________________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-12/test_r1_missing_observation_re0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r1_missing_observation_rejected[39;49;00m(tmp_path: Path) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _world(tmp_path)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                options = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                first = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+                world._last_capture = [94mNone[39;49;00m[90m[39;49;00m
+                result = world.execute_recovery_option([90m[39;49;00m
+                    options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m], first[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                )[90m[39;49;00m
+>           [94massert[39;49;00m result[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mOBSERVATION_UNAVAILABLE[39;49;00m[33m"[39;49;00m, result[90m[39;49;00m
+[1m[31mE           AssertionError: {'blocked_action': None, 'capture': {'capture_id': 'fixture-cap-3', 'captured_at': 1797989027.0915015, 'height': 8, 'p...test-12/test_r1_missing_observation_re0/frame.png', ...}, 'capture_id': 'fixture-cap-3', 'collision_reason': None, ...}[0m
+[1m[31mE           assert 'COMPLETED' == 'OBSERVATION_UNAVAILABLE'[0m
+[1m[31mE             [0m
+[1m[31mE             - OBSERVATION_UNAVAILABLE[0m
+[1m[31mE             + COMPLETED[0m
+
+first      = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1797989027.047837, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+result     = {'blocked_action': None, 'capture': {'capture_id': 'fixture-cap-3', 'captured_at': 1797989027.0915015, 'height': 8, 'p...test-12/test_r1_missing_observation_re0/frame.png', ...}, 'capture_id': 'fixture-cap-3', 'collision_reason': None, ...}
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-12/test_r1_missing_observation_re0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7fb0538beb10>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:339: AssertionError
+[31m[1m___________________ test_r1_new_plan_invalidates_old_plan_id ___________________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-12/test_r1_new_plan_invalidates_o0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r1_new_plan_invalidates_old_plan_id[39;49;00m(tmp_path: Path) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _world(tmp_path)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                options = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                first = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+            world.capture_now()[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                fresh = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>           [94massert[39;49;00m fresh[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m] != options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+[1m[31mE           AssertionError: assert '749e6d07bca24886bfc5798f8a55e868' != '749e6d07bca24886bfc5798f8a55e868'[0m
+
+first      = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+fresh      = {'created_at': 1797989027.124754, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+options    = {'created_at': 1797989027.124754, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-12/test_r1_new_plan_invalidates_o0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7fb0538c2d50>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:354: AssertionError
+============================= slowest 10 durations =============================
+0.74s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_stale_observation_rejected_after_capture_change
+0.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_missing_observation_rejected
+0.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_fresh_plan_success_with_continuous_capture
+0.05s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r1_new_plan_invalidates_old_plan_id
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r1_stale_observation_rejected_after_capture_change[0m - AssertionError: {'blocked_action': None, 'capture': {'capture_id': 'fixture...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r1_missing_observation_rejected[0m - AssertionError: {'blocked_action': None, 'capture': {'capture_id': 'fixture...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r1_new_plan_invalidates_old_plan_id[0m - AssertionError: assert '749e6d07bca24886bfc5798f8a55e868' != '749e6d07bca24...
+[31m================== [31m[1m3 failed[0m, [32m1 passed[0m, [33m26 deselected[0m[31m in 1.38s[0m[31m ==================[0m
