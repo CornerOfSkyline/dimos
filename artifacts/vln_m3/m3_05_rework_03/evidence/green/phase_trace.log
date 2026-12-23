@@ -1,0 +1,237 @@
+# deterministic phase trace log with MCP runtime diagnostics (-s)
+# implementation_sha: 498ba8528b0a0e2dbe082e3f73cb746b25a902f7
+# timestamp: 2026-12-23T08:44:23Z
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2007699 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 9 items
+
+dimos/agents/mcp/test_rework_03_mcp.py 16:44:27.044 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+16:44:27.045 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.7
+16:44:27.046 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=bdb550da7d4743c886c15c48d29349dd); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:27.495 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:27.496 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+16:44:27.497 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=2d5da22a110040ec81d266bd61e9693e
+16:44:27.502 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.2
+16:44:27.503 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': 'bdb550da7d4743c886c15c48d29349dd'} progress_token=None tool=get_vln_recovery_options
+16:44:27.560 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=56.1
+16:44:27.561 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.057s response={"created_at": 1798015467.504858, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY" tool=get_vln_recovery_options
+16:44:27.565 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': 'be9e6d90b5ce4f35929ab35b7e73587e', 'run_id': 'bdb550da7d4743c886c15c48d29349dd'} progress_token=None tool=execute_vln_recovery_option
+16:44:27.567 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=execute_vln_recovery_option snapshot={'movement': 'execute_vln_recovery_option'} tool=execute_vln_recovery_option
+16:44:27.570 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=execute_vln_recovery_option snapshot={'movement': 'execute_vln_recovery_option'} tool=other_motion
+16:44:27.573 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=execute_vln_recovery_option tool=stop_vln
+16:44:27.576 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=9.8
+16:44:27.577 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.011s response={"blocked_action": null, "capture": {"action_index": 0, "capture_id": "fixture-cap-3", "captured_at": 1798015467.5755982, "height": 6, "path": "/tmp/pytest-of-zjf/pytest-87/test_a_duplicate_recovery_p tool=execute_vln_recovery_option
+16:44:27.587 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=12.8
+16:44:27.588 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:44:27.589 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+16:44:27.591 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+16:44:27.594 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+16:44:27.595 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=44426785eef94ac0b6763f296608765e); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:27.615 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+16:44:27.617 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=6f027f11616a43598c899e3c414fb42b
+[32m.[0m16:44:27.650 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'one'} progress_token=None tool=navigate_with_vln
+16:44:27.651 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln result=EXCEPTION duration_ms=0.2
+16:44:27.652 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.001s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 392, in <lambda>
+    None, lambda: rpc_call(**call_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 199, in __call__
+    return self.fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/annotation.py", line 108, in sync_context_wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 265, in navigate_with_vln
+    return self._navigate_impl(instruction, "navigate_with_vln")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 543, in _navigate_impl
+    self.start_tool(tool_name)
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 553, in <lambda>
+    skill.start_tool = lambda name: (_ for _ in ()).throw(RuntimeError("init fail"))  # type: ignore[method-assign]
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 553, in <genexpr>
+    skill.start_tool = lambda name: (_ for _ in ()).throw(RuntimeError("init fail"))  # type: ignore[method-assign]
+RuntimeError: init fail
+16:44:27.659 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'two'} progress_token=None tool=navigate_with_vln
+16:44:27.661 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.3
+16:44:27.662 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=f859ab3ab71a4a7aa1959eb337c42040); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:27.682 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+16:44:27.683 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=a6167cffb96c48d1b9d59c0955343bc1
+[32m.[0m16:44:27.703 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'one'} progress_token=None tool=navigate_with_vln
+16:44:27.704 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=17da1b5932044ca5b935076948bf9ecb
+16:44:27.704 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln result=EXCEPTION duration_ms=1.0
+16:44:27.705 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.002s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 392, in <lambda>
+    None, lambda: rpc_call(**call_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 199, in __call__
+    return self.fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/annotation.py", line 108, in sync_context_wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 265, in navigate_with_vln
+    return self._navigate_impl(instruction, "navigate_with_vln")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 566, in _navigate_impl
+    self._runtime.mark_running(handle)
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 587, in flaky_mark_running
+    raise RuntimeError("pre-thread rollback injection")
+RuntimeError: pre-thread rollback injection
+16:44:27.708 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:44:27.710 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'two'} progress_token=None tool=navigate_with_vln
+16:44:27.712 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+16:44:27.713 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=36f132da4a3c45d3ae885b10c6644a68); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:27.731 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+16:44:27.733 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=c44976ae5c174562ab683524c8f5fbdd
+[32m.[0m16:44:27.751 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'walk'} progress_token=None tool=navigate_with_vln
+16:44:27.753 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+16:44:27.754 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.003s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: simulated RPC response loss after commit
+16:44:27.774 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:27.776 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=navigate_with_vln snapshot={'movement': 'navigate_with_vln'} tool=other_motion
+16:44:27.778 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:44:27.780 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=bd15c777215541919e87b6b25ed4a6bc
+16:44:27.781 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=2.3
+16:44:27.782 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:44:27.783 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+16:44:27.785 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m16:44:27.801 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+16:44:27.803 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+16:44:27.823 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+16:44:27.824 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=855db4ff61bc45da8f890dc2aa9ac446
+16:44:27.836 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+16:44:27.838 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+16:44:27.839 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=c397e0099e6c45b4980fd13092883c97); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:27.841 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.039s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: old response lost after replacement holder
+16:44:27.860 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:27.862 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:44:27.864 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=1b517e097284434c8a54c63d8e5ccf00
+16:44:27.865 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=2.2
+16:44:27.866 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:44:27.867 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+[32m.[0m16:44:27.896 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+16:44:27.898 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.9
+16:44:27.899 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=ee4c313754ae4334ba013b8e4f55cfdc); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:27.911 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:27.911 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:44:27.913 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:44:27.915 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+16:44:27.916 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=6a11a26ea105469185963a7e9c6fd738
+16:44:27.926 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+16:44:27.926 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.0
+16:44:27.927 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response=A VLN stop is in progress; wait for it to finish before starting a new task. tool=navigate_with_vln
+16:44:27.929 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=14.5
+16:44:27.930 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:44:27.931 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "target invocation already finished", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": true, "background_thre tool=stop_vln
+16:44:27.934 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+16:44:27.936 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.1
+16:44:27.936 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=8385393115704c18869f444a5228b55e); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:27.956 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:27.957 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+16:44:27.958 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=100572bd850e4b2180ff8324b336f5fb
+16:44:27.967 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m16:44:27.999 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+16:44:28.000 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.9
+16:44:28.001 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=44f6dd0b7b0b4bcaa584f1b700ea9dc6); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:28.011 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:28.012 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+16:44:28.013 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=332b5bb17c8940d08b0d2987382e2194
+16:44:28.014 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:44:28.015 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': '44f6dd0b7b0b4bcaa584f1b700ea9dc6'} progress_token=None tool=get_vln_recovery_options
+16:44:28.058 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=41.9
+16:44:28.058 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.043s response={"created_at": 1798015468.0162745, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY tool=get_vln_recovery_options
+16:44:28.062 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': '367af7162e424f6e8ea727067ff3d3d2', 'run_id': '44f6dd0b7b0b4bcaa584f1b700ea9dc6'} progress_token=None tool=execute_vln_recovery_option
+16:44:28.064 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=execute_vln_recovery_option tool=stop_vln
+16:44:28.071 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=8.2
+16:44:28.072 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.009s response={"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 1798015468.070602, "height": 6, "path": "/tmp/pytest-of-zjf/pytest-87/test_c_recovery_stale_stop_b tool=execute_vln_recovery_option
+16:44:28.075 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+16:44:28.076 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.0
+16:44:28.077 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response=A VLN stop is in progress; wait for it to finish before starting a new task. tool=navigate_with_vln
+16:44:28.078 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=13.5
+16:44:28.079 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:44:28.080 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "target invocation already finished", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": true, "background_thre tool=stop_vln
+16:44:28.082 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+16:44:28.084 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.0
+16:44:28.084 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=235856c54ecd4731ac830c0ee415a2f3); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:28.104 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+16:44:28.105 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=7960ed2cfe0145b9b3d2ab580cd5b3ee
+16:44:28.106 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m16:44:28.126 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+16:44:28.128 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+16:44:28.130 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=e86c76ad343745868c93f3862d9ea758); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:28.151 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:28.563 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:44:28.566 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:44:28.567 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+16:44:28.569 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=19d628c8bbdb430297270a7c8e4fffec
+16:44:28.578 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+16:44:28.579 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.0
+16:44:28.581 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response=A VLN stop is in progress; wait for it to finish before starting a new task. tool=navigate_with_vln
+16:44:28.583 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=16.3
+16:44:28.584 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:44:28.585 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "target invocation already finished", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": true, "background_thre tool=stop_vln
+16:44:28.589 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+16:44:28.591 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.8
+16:44:28.593 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=06b3f12127f346fe8322c7a76df5e715); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:28.612 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+16:44:28.614 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=5635f6645efb436aae6f544c4d907b55
+16:44:28.625 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m16:44:28.645 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+16:44:28.647 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.3
+16:44:28.648 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=a4d37214846744f0a76c0b2c7712b32a); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:44:28.668 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:44:28.670 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:44:28.721 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+16:44:28.871 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=b0f762efcae5411590628425052d27c7
+16:44:28.973 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:44:28.973 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "reference_stop_run_id_unsupported", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": false, "background_thre tool=stop_vln
+[32m.[0m
+
+============================= slowest 10 durations =============================
+1.33s call     dimos/agents/mcp/test_rework_03_mcp.py::test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases
+0.51s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_planner_stale_stop_does_not_cancel_new_goal
+0.35s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_exact_target_stop_rejects_unscoped_typeerror_fallback
+0.13s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new
+0.10s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect
+0.08s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b4_stale_rpc_exception_does_not_release_new_holder
+0.05s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b1_pre_commit_initialization_failure_releases_own_token_no_task
+0.05s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b3_post_commit_rpc_response_loss_preserves_token_until_stop
+0.04s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b2_post_commit_pre_thread_rollback_releases_exact_token
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m============================== [32m[1m9 passed[0m[32m in 2.79s[0m[32m ===============================[0m
+# exit_code: 0

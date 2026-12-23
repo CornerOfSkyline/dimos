@@ -1,0 +1,89 @@
+# M3-05-REWORK-03 exact RED evidence on frozen starting head bfcf053494cc0d704d2b9c507d6b8809fcda19ed
+# command: PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_03_mcp.py -k test_b -q
+# timestamp: 2026-12-23T08:38:28Z
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1990357 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_05_rework_03_red2_1989812/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 9 items / 5 deselected / 4 selected
+
+dimos/agents/mcp/test_rework_03_mcp.py [32m.[0m[32m.[0m[31mF[0m[32m.[0m[31m                              [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_______ test_b3_post_commit_rpc_response_loss_preserves_token_until_stop _______[0m
+
+mcp_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x715a692cb1a0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x715a692ca480>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b3_post_commit_rpc_response_loss_preserves_token_until_stop[39;49;00m([90m[39;49;00m
+        mcp_state: CapabilityRegistry, monkeypatch: pytest.MonkeyPatch[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        monkeypatch.setattr(tool_stream, [33m"[39;49;00m[33mmake_transport[39;49;00m[33m"[39;49;00m, [94mlambda[39;49;00m topic: _SyncTransport(topic))[90m[39;49;00m
+        world = _BlockingWorld()[90m[39;49;00m
+        world.arm(block=[94mTrue[39;49;00m)[90m[39;49;00m
+        skill = _make_skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        infos, rpc_calls = _wire_mcp(skill)[90m[39;49;00m
+        third_calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+        _add_other_motion_skill(infos, rpc_calls, third_calls)[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mlost_response[39;49;00m([90m[39;49;00m
+            instruction: [96mstr[39;49;00m, _mcp_context: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        ) -> [96mstr[39;49;00m:[90m[39;49;00m
+            result = skill.navigate_with_vln(instruction, _mcp_context=_mcp_context)[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m result, result[90m[39;49;00m
+            [94mraise[39;49;00m [96mTimeoutError[39;49;00m([33m"[39;49;00m[33msimulated RPC response loss after commit[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        rpc_calls[[33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m] = _RecordingRpc(lost_response)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            response = _call([90m[39;49;00m
+                infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m}, req_id=[94m531[39;49;00m[90m[39;49;00m
+            )[90m[39;49;00m
+            [94massert[39;49;00m response[[33m"[39;49;00m[33mresult[39;49;00m[33m"[39;49;00m].get([33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m, response[90m[39;49;00m
+>           [94massert[39;49;00m [33m"[39;49;00m[33mmay still be running[39;49;00m[33m"[39;49;00m [95min[39;49;00m _text(response).lower(), _text(response)[90m[39;49;00m
+[1m[31mE           AssertionError: Error running tool 'navigate_with_vln': TimeoutError: simulated RPC response loss after commit[0m
+[1m[31mE           assert 'may still be running' in "error running tool 'navigate_with_vln': timeouterror: simulated rpc response loss after commit"[0m
+[1m[31mE            +  where "error running tool 'navigate_with_vln': timeouterror: simulated rpc response loss after commit" = <built-in method lower of str object at 0x715a698e6ee0>()[0m
+[1m[31mE            +    where <built-in method lower of str object at 0x715a698e6ee0> = "Error running tool 'navigate_with_vln': TimeoutError: simulated RPC response loss after commit".lower[0m
+[1m[31mE            +      where "Error running tool 'navigate_with_vln': TimeoutError: simulated RPC response loss after commit" = _text({'id': 531, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Error running tool 'navigate_with_vln': TimeoutError: simulated RPC response loss after commit", 'type': 'text'}], 'isError': True}})[0m
+
+infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...igate_with_vln", "type": "object"}', uses=('movement',), lifecycle='background', background_commit_required=True), ...]
+lost_response = <function test_b3_post_commit_rpc_response_loss_preserves_token_until_stop.<locals>.lost_response at 0x715a34540680>
+mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x715a692cb1a0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x715a692ca480>
+response   = {'id': 531, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Error running tool 'navigate_with_vln': TimeoutError: simulated RPC response loss after commit", 'type': 'text'}], 'isError': True}}
+rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x715a3453c9e0>, 'execute_vln_recovery_opt...t 0x715a3453cbc0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x715a3453cb30>, ...}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x715a3451b260>
+third_calls = []
+world      = <dimos.agents.mcp.test_rework_03_mcp._BlockingWorld object at 0x715a692c9ee0>
+
+[1m[31mdimos/agents/mcp/test_rework_03_mcp.py[0m:637: AssertionError
+----------------------------- Captured stdout call -----------------------------
+16:38:32.184 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'walk'} progress_token=None tool=navigate_with_vln
+16:38:32.186 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+16:38:32.187 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.003s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/tmp/m3_05_rework_03_red2_1989812/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: simulated RPC response loss after commit
+--------------------------- Captured stdout teardown ---------------------------
+16:38:32.209 [war][dimos/core/module.py          ] tool_update on unknown tool module=NativeVlnSkill tool=navigate_with_vln
+============================= slowest 10 durations =============================
+1.05s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b1_pre_commit_initialization_failure_releases_own_token_no_task
+0.08s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b4_stale_rpc_exception_does_not_release_new_holder
+0.06s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b2_post_commit_pre_thread_rollback_releases_exact_token
+0.02s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b3_post_commit_rpc_response_loss_preserves_token_until_stop
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/mcp/test_rework_03_mcp.py::[1mtest_b3_post_commit_rpc_response_loss_preserves_token_until_stop[0m - AssertionError: Error running tool 'navigate_with_vln': TimeoutError: simul...
+[31m================== [31m[1m1 failed[0m, [32m3 passed[0m, [33m5 deselected[0m[31m in 1.67s[0m[31m ===================[0m
+# expected RED (defects reproduced)

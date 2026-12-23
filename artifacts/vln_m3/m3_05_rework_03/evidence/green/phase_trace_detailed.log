@@ -1,0 +1,387 @@
+# Detailed deterministic phase trace with registry/skill instrumentation
+# implementation_sha: 498ba8528b0a0e2dbe082e3f73cb746b25a902f7
+# timestamp: 2026-12-23T08:45:01Z
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2008991 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 9 items
+
+dimos/agents/mcp/test_rework_03_mcp.py [TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=71265378690544e4911b4b6cea44e8b0 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=71265378690544e4911b4b6cea44e8b0
+16:45:04.273 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='blocked' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=71265378690544e4911b4b6cea44e8b0 result=True holder={'movement': 'navigate_with_vln'} token=71265378690544e4911b4b6cea44e8b0
+[TRACE][navigate] result='Started navigate_with_vln (run_id=08a1554cdd4045d289e5817ad7b66c48); use get_vln_status or wait for the tool update.' active_run=08a1554cdd4045d289e5817ad7b66c48 active_token=71265378690544e4911b4b6cea44e8b0
+16:45:04.274 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.6
+16:45:04.277 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.004s response=Started navigate_with_vln (run_id=08a1554cdd4045d289e5817ad7b66c48); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:04.713 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:45:04.715 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+[TRACE][registry.release_by_token] token=71265378690544e4911b4b6cea44e8b0 released=['movement'] holder={} token=None
+16:45:04.716 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=71265378690544e4911b4b6cea44e8b0
+16:45:04.722 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:45:04.723 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': '08a1554cdd4045d289e5817ad7b66c48'} progress_token=None tool=get_vln_recovery_options
+16:45:04.780 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=55.7
+16:45:04.780 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.057s response={"created_at": 1798015504.7247486, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY tool=get_vln_recovery_options
+[TRACE][registry.acquire] caps=['movement'] tool=execute_vln_recovery_option token=93a51585f4c8402c9627f4f66e3d78e3 allow_takeover=False committed=True result=None holder={'movement': 'execute_vln_recovery_option'} token=93a51585f4c8402c9627f4f66e3d78e3
+16:45:04.785 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': '5b009d91baf84432bb01aa76acc5b61d', 'run_id': '08a1554cdd4045d289e5817ad7b66c48'} progress_token=None tool=execute_vln_recovery_option
+[TRACE][recovery] request run_id=08a1554cdd4045d289e5817ad7b66c48 recovery_active=False barriers=0
+[TRACE][registry.acquire] caps=['movement'] tool=execute_vln_recovery_option token=1ecbdc2d465d4d5cb20b2d44cba6dbca allow_takeover=False committed=True result=('movement', 'execute_vln_recovery_option') holder={'movement': 'execute_vln_recovery_option'} token=93a51585f4c8402c9627f4f66e3d78e3
+16:45:04.787 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=execute_vln_recovery_option snapshot={'movement': 'execute_vln_recovery_option'} tool=execute_vln_recovery_option
+[TRACE][registry.acquire] caps=['movement'] tool=other_motion token=60d82cc560e44b919f7055151dd22af7 allow_takeover=True committed=True result=('movement', 'execute_vln_recovery_option') holder={'movement': 'execute_vln_recovery_option'} token=93a51585f4c8402c9627f4f66e3d78e3
+16:45:04.790 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=execute_vln_recovery_option snapshot={'movement': 'execute_vln_recovery_option'} tool=other_motion
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=85418d3ce1a14015a34a485e4977f6ca allow_takeover=True committed=True result=('movement', 'execute_vln_recovery_option') holder={'movement': 'execute_vln_recovery_option'} token=93a51585f4c8402c9627f4f66e3d78e3
+16:45:04.793 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=execute_vln_recovery_option tool=stop_vln
+[TRACE][stop-target] kind=recovery run_id=08a1554cdd4045d289e5817ad7b66c48 target_token=93a51585f4c8402c9627f4f66e3d78e3 active_match=False recovery_match=True
+[TRACE][revoke] target_run_id=08a1554cdd4045d289e5817ad7b66c48
+[TRACE][stop-backend] run_id=08a1554cdd4045d289e5817ad7b66c48 target_token=93a51585f4c8402c9627f4f66e3d78e3 requested=True handled=True ack=True error=None barriers_after=0
+16:45:04.798 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=12.4
+[TRACE][recovery] result='{"blocked_action": null, "capture": {"action_index": 0, "capture_id": "fixture-cap-3", "captured_at": 1798015504.797619, "height": 6, "path": "/tmp/pytest-of-zj'
+16:45:04.799 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.014s response={"blocked_action": null, "capture": {"action_index": 0, "capture_id": "fixture-cap-3", "captured_at": 1798015504.797619, "height": 6, "path": "/tmp/pytest-of-zjf/pytest-88/test_a_duplicate_recovery_pr tool=execute_vln_recovery_option
+[TRACE][registry.release_by_token] token=93a51585f4c8402c9627f4f66e3d78e3 released=['movement'] holder={} token=None
+16:45:04.809 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=15.2
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=85418d3ce1a14015a34a485e4977f6ca allow_takeover=True committed=True result=None holder={'movement': 'stop_vln'} token=85418d3ce1a14015a34a485e4977f6ca
+16:45:04.810 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:45:04.810 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+[TRACE][registry.release_by_token] token=85418d3ce1a14015a34a485e4977f6ca released=['movement'] holder={} token=None
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=992a198f4235451bbb915d8614563644 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=992a198f4235451bbb915d8614563644
+16:45:04.814 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='new' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=992a198f4235451bbb915d8614563644 result=True holder={'movement': 'navigate_with_vln'} token=992a198f4235451bbb915d8614563644
+[TRACE][navigate] result='Started navigate_with_vln (run_id=b0bd8a7c70434daba7fa2556486ae37a); use get_vln_status or wait for the tool update.' active_run=b0bd8a7c70434daba7fa2556486ae37a active_token=992a198f4235451bbb915d8614563644
+16:45:04.816 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+16:45:04.816 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=b0bd8a7c70434daba7fa2556486ae37a); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:04.838 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+[TRACE][registry.release_by_token] token=992a198f4235451bbb915d8614563644 released=['movement'] holder={} token=None
+16:45:04.840 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=992a198f4235451bbb915d8614563644
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=a78f5f28664b44e386f9217c940d3c8c allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=a78f5f28664b44e386f9217c940d3c8c
+16:45:04.873 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'one'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='one' active=False recovery=False barriers=0
+16:45:04.874 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln result=EXCEPTION duration_ms=0.2
+16:45:04.875 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.001s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 392, in <lambda>
+    None, lambda: rpc_call(**call_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 199, in __call__
+    return self.fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/annotation.py", line 108, in sync_context_wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 265, in navigate_with_vln
+    return self._navigate_impl(instruction, "navigate_with_vln")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rr03_trace_plugin.py", line 30, in wrapper
+    result = orig(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 543, in _navigate_impl
+    self.start_tool(tool_name)
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 553, in <lambda>
+    skill.start_tool = lambda name: (_ for _ in ()).throw(RuntimeError("init fail"))  # type: ignore[method-assign]
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 553, in <genexpr>
+    skill.start_tool = lambda name: (_ for _ in ()).throw(RuntimeError("init fail"))  # type: ignore[method-assign]
+RuntimeError: init fail
+[TRACE][registry.release_by_token] token=a78f5f28664b44e386f9217c940d3c8c released=['movement'] holder={} token=None
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=43e8463fd8f9428fbb8105ad60ef4651 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=43e8463fd8f9428fbb8105ad60ef4651
+16:45:04.881 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'two'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='two' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=43e8463fd8f9428fbb8105ad60ef4651 result=True holder={'movement': 'navigate_with_vln'} token=43e8463fd8f9428fbb8105ad60ef4651
+[TRACE][navigate] result='Started navigate_with_vln (run_id=684a1bcbaa0647b0a25a8f2449ac52b7); use get_vln_status or wait for the tool update.' active_run=684a1bcbaa0647b0a25a8f2449ac52b7 active_token=43e8463fd8f9428fbb8105ad60ef4651
+16:45:04.883 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.3
+16:45:04.884 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=684a1bcbaa0647b0a25a8f2449ac52b7); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:04.904 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+[TRACE][registry.release_by_token] token=43e8463fd8f9428fbb8105ad60ef4651 released=['movement'] holder={} token=None
+16:45:04.905 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=43e8463fd8f9428fbb8105ad60ef4651
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=37f4eae72b62452ca42f4da983715063 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=37f4eae72b62452ca42f4da983715063
+16:45:04.925 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'one'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='one' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=37f4eae72b62452ca42f4da983715063 result=True holder={'movement': 'navigate_with_vln'} token=37f4eae72b62452ca42f4da983715063
+[TRACE][registry.release_by_token] token=37f4eae72b62452ca42f4da983715063 released=['movement'] holder={} token=None
+16:45:04.927 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=37f4eae72b62452ca42f4da983715063
+16:45:04.928 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln result=EXCEPTION duration_ms=1.2
+16:45:04.928 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.002s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 392, in <lambda>
+    None, lambda: rpc_call(**call_kwargs)
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 199, in __call__
+    return self.fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/annotation.py", line 108, in sync_context_wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 265, in navigate_with_vln
+    return self._navigate_impl(instruction, "navigate_with_vln")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rr03_trace_plugin.py", line 30, in wrapper
+    result = orig(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/skill.py", line 566, in _navigate_impl
+    self._runtime.mark_running(handle)
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/test_rework_03_mcp.py", line 587, in flaky_mark_running
+    raise RuntimeError("pre-thread rollback injection")
+RuntimeError: pre-thread rollback injection
+[TRACE][registry.release_by_token] token=37f4eae72b62452ca42f4da983715063 released=[] holder={} token=None
+16:45:04.932 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=acf0e014919d4f81b936c083e79b9cde allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=acf0e014919d4f81b936c083e79b9cde
+16:45:04.933 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'two'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='two' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=acf0e014919d4f81b936c083e79b9cde result=True holder={'movement': 'navigate_with_vln'} token=acf0e014919d4f81b936c083e79b9cde
+[TRACE][navigate] result='Started navigate_with_vln (run_id=3764c85b955f49c68579f22914ffdcf3); use get_vln_status or wait for the tool update.' active_run=3764c85b955f49c68579f22914ffdcf3 active_token=acf0e014919d4f81b936c083e79b9cde
+16:45:04.936 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.7
+16:45:04.937 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=3764c85b955f49c68579f22914ffdcf3); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:04.956 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+[TRACE][registry.release_by_token] token=acf0e014919d4f81b936c083e79b9cde released=['movement'] holder={} token=None
+16:45:04.958 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=acf0e014919d4f81b936c083e79b9cde
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=6a101446890748b19cb444415011c71e allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=6a101446890748b19cb444415011c71e
+16:45:04.979 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'walk'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='walk' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=6a101446890748b19cb444415011c71e result=True holder={'movement': 'navigate_with_vln'} token=6a101446890748b19cb444415011c71e
+[TRACE][navigate] result='Started navigate_with_vln (run_id=0bbff62fda52457c910b329955b68437); use get_vln_status or wait for the tool update.' active_run=0bbff62fda52457c910b329955b68437 active_token=6a101446890748b19cb444415011c71e
+16:45:04.981 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:45:04.982 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.003s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: simulated RPC response loss after commit
+16:45:05.003 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+[TRACE][registry.acquire] caps=['movement'] tool=other_motion token=c0ac091389ba460ba39000ef619e84e8 allow_takeover=True committed=True result=('movement', 'navigate_with_vln') holder={'movement': 'navigate_with_vln'} token=6a101446890748b19cb444415011c71e
+16:45:05.005 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=navigate_with_vln snapshot={'movement': 'navigate_with_vln'} tool=other_motion
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=f77f23af43e64592851d91b991c61fff allow_takeover=True committed=True result=('movement', 'navigate_with_vln') holder={'movement': 'navigate_with_vln'} token=6a101446890748b19cb444415011c71e
+16:45:05.008 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+[TRACE][stop-target] kind=active run_id=0bbff62fda52457c910b329955b68437 target_token=6a101446890748b19cb444415011c71e active_match=True recovery_match=False
+[TRACE][revoke] target_run_id=0bbff62fda52457c910b329955b68437
+[TRACE][stop-backend] run_id=0bbff62fda52457c910b329955b68437 target_token=6a101446890748b19cb444415011c71e requested=True handled=True ack=True error=None barriers_after=0
+[TRACE][registry.release_by_token] token=6a101446890748b19cb444415011c71e released=['movement'] holder={} token=None
+16:45:05.011 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=6a101446890748b19cb444415011c71e
+16:45:05.012 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=2.3
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=f77f23af43e64592851d91b991c61fff allow_takeover=True committed=True result=None holder={'movement': 'stop_vln'} token=f77f23af43e64592851d91b991c61fff
+16:45:05.013 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:45:05.013 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+[TRACE][registry.release_by_token] token=f77f23af43e64592851d91b991c61fff released=['movement'] holder={} token=None
+16:45:05.015 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=c35c995becc44cf7bb8b456646350a5e allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=c35c995becc44cf7bb8b456646350a5e
+16:45:05.035 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='old' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=c35c995becc44cf7bb8b456646350a5e result=True holder={'movement': 'navigate_with_vln'} token=c35c995becc44cf7bb8b456646350a5e
+[TRACE][navigate] result='Started navigate_with_vln (run_id=8bb36790c17b41dcb14a578cbf531ef8); use get_vln_status or wait for the tool update.' active_run=8bb36790c17b41dcb14a578cbf531ef8 active_token=c35c995becc44cf7bb8b456646350a5e
+16:45:05.038 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:45:05.058 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+[TRACE][registry.release_by_token] token=c35c995becc44cf7bb8b456646350a5e released=['movement'] holder={} token=None
+16:45:05.059 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=c35c995becc44cf7bb8b456646350a5e
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=4d8f103da2e34b7d9d9f5481b9e2342e allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=4d8f103da2e34b7d9d9f5481b9e2342e
+16:45:05.071 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='new' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=4d8f103da2e34b7d9d9f5481b9e2342e result=True holder={'movement': 'navigate_with_vln'} token=4d8f103da2e34b7d9d9f5481b9e2342e
+[TRACE][navigate] result='Started navigate_with_vln (run_id=f6d22081b5354b3b9aa5ee564c12cd67); use get_vln_status or wait for the tool update.' active_run=f6d22081b5354b3b9aa5ee564c12cd67 active_token=4d8f103da2e34b7d9d9f5481b9e2342e
+16:45:05.074 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+16:45:05.075 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=f6d22081b5354b3b9aa5ee564c12cd67); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:05.077 [err][dimos/agents/mcp/mcp_server.py] MCP tool error duration=0.041s tool=navigate_with_vln
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/agents/mcp/mcp_server.py", line 391, in _handle_tools_call
+    result = await asyncio.get_event_loop().run_in_executor(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: old response lost after replacement holder
+[TRACE][registry.release_by_token] token=c35c995becc44cf7bb8b456646350a5e released=[] holder={'movement': 'navigate_with_vln'} token=4d8f103da2e34b7d9d9f5481b9e2342e
+16:45:05.095 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=4a7536a32e1c497e8624da3bef5c3828 allow_takeover=True committed=True result=('movement', 'navigate_with_vln') holder={'movement': 'navigate_with_vln'} token=4d8f103da2e34b7d9d9f5481b9e2342e
+16:45:05.097 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+[TRACE][stop-target] kind=active run_id=f6d22081b5354b3b9aa5ee564c12cd67 target_token=4d8f103da2e34b7d9d9f5481b9e2342e active_match=True recovery_match=False
+[TRACE][revoke] target_run_id=f6d22081b5354b3b9aa5ee564c12cd67
+[TRACE][stop-backend] run_id=f6d22081b5354b3b9aa5ee564c12cd67 target_token=4d8f103da2e34b7d9d9f5481b9e2342e requested=True handled=True ack=True error=None barriers_after=0
+[TRACE][registry.release_by_token] token=4d8f103da2e34b7d9d9f5481b9e2342e released=['movement'] holder={} token=None
+16:45:05.099 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=4d8f103da2e34b7d9d9f5481b9e2342e
+16:45:05.100 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=2.4
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=4a7536a32e1c497e8624da3bef5c3828 allow_takeover=True committed=True result=None holder={'movement': 'stop_vln'} token=4a7536a32e1c497e8624da3bef5c3828
+16:45:05.101 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:45:05.102 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+[TRACE][registry.release_by_token] token=4a7536a32e1c497e8624da3bef5c3828 released=['movement'] holder={} token=None
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=24573bcb36634b0c945a0946773e0236 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=24573bcb36634b0c945a0946773e0236
+16:45:05.135 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='old' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=24573bcb36634b0c945a0946773e0236 result=True holder={'movement': 'navigate_with_vln'} token=24573bcb36634b0c945a0946773e0236
+[TRACE][navigate] result='Started navigate_with_vln (run_id=9c388487dd104948bb0255145fa6b1ca); use get_vln_status or wait for the tool update.' active_run=9c388487dd104948bb0255145fa6b1ca active_token=24573bcb36634b0c945a0946773e0236
+16:45:05.138 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.6
+16:45:05.139 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=9c388487dd104948bb0255145fa6b1ca); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:05.160 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:45:05.160 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=1345031fe0c340229ddef52768552ebb allow_takeover=True committed=True result=('movement', 'navigate_with_vln') holder={'movement': 'navigate_with_vln'} token=24573bcb36634b0c945a0946773e0236
+16:45:05.163 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+[TRACE][stop-target] kind=active run_id=9c388487dd104948bb0255145fa6b1ca target_token=24573bcb36634b0c945a0946773e0236 active_match=True recovery_match=False
+[TRACE][revoke] target_run_id=9c388487dd104948bb0255145fa6b1ca
+16:45:05.165 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+[TRACE][registry.release_by_token] token=24573bcb36634b0c945a0946773e0236 released=['movement'] holder={} token=None
+16:45:05.166 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=24573bcb36634b0c945a0946773e0236
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=57f5e16471bd41ef9f52cb4cd00e7d15 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=57f5e16471bd41ef9f52cb4cd00e7d15
+16:45:05.175 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='early' active=False recovery=False barriers=1
+[TRACE][navigate] result='A VLN stop is in progress; wait for it to finish before starting a new task.' active_run=None active_token=None
+16:45:05.176 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.1
+16:45:05.177 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response=A VLN stop is in progress; wait for it to finish before starting a new task. tool=navigate_with_vln
+[TRACE][registry.release_by_token] token=57f5e16471bd41ef9f52cb4cd00e7d15 released=['movement'] holder={} token=None
+[TRACE][stop-backend] run_id=9c388487dd104948bb0255145fa6b1ca target_token=24573bcb36634b0c945a0946773e0236 requested=False handled=False ack=False error=target invocation already finished barriers_after=0
+16:45:05.180 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=15.9
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=1345031fe0c340229ddef52768552ebb allow_takeover=True committed=True result=None holder={'movement': 'stop_vln'} token=1345031fe0c340229ddef52768552ebb
+16:45:05.181 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:45:05.182 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "target invocation already finished", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": true, "background_thre tool=stop_vln
+[TRACE][registry.release_by_token] token=1345031fe0c340229ddef52768552ebb released=['movement'] holder={} token=None
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=1c50175765834e2bacd1d50b163b1910 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=1c50175765834e2bacd1d50b163b1910
+16:45:05.185 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='new' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=1c50175765834e2bacd1d50b163b1910 result=True holder={'movement': 'navigate_with_vln'} token=1c50175765834e2bacd1d50b163b1910
+[TRACE][navigate] result='Started navigate_with_vln (run_id=c45973ba2d49486a8a2a32ea2a1cc245); use get_vln_status or wait for the tool update.' active_run=c45973ba2d49486a8a2a32ea2a1cc245 active_token=1c50175765834e2bacd1d50b163b1910
+16:45:05.187 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+16:45:05.188 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=c45973ba2d49486a8a2a32ea2a1cc245); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:05.208 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:45:05.209 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+[TRACE][registry.release_by_token] token=1c50175765834e2bacd1d50b163b1910 released=['movement'] holder={} token=None
+16:45:05.210 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=1c50175765834e2bacd1d50b163b1910
+16:45:05.219 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=52244f7b7e8d489f886201e5ff6c048f allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=52244f7b7e8d489f886201e5ff6c048f
+16:45:05.278 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='blocked' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=52244f7b7e8d489f886201e5ff6c048f result=True holder={'movement': 'navigate_with_vln'} token=52244f7b7e8d489f886201e5ff6c048f
+[TRACE][navigate] result='Started navigate_with_vln (run_id=b82393ff4736412fb38fdd23bbb361bd); use get_vln_status or wait for the tool update.' active_run=b82393ff4736412fb38fdd23bbb361bd active_token=52244f7b7e8d489f886201e5ff6c048f
+16:45:05.281 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:45:05.282 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=b82393ff4736412fb38fdd23bbb361bd); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:05.301 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:45:05.302 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+[TRACE][registry.release_by_token] token=52244f7b7e8d489f886201e5ff6c048f released=['movement'] holder={} token=None
+16:45:05.303 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=52244f7b7e8d489f886201e5ff6c048f
+16:45:05.305 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:45:05.306 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': 'b82393ff4736412fb38fdd23bbb361bd'} progress_token=None tool=get_vln_recovery_options
+16:45:05.363 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=56.2
+16:45:05.363 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.057s response={"created_at": 1798015505.3070567, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY tool=get_vln_recovery_options
+[TRACE][registry.acquire] caps=['movement'] tool=execute_vln_recovery_option token=deb51286cb2044fbbbe9ec3a2a7a5116 allow_takeover=False committed=True result=None holder={'movement': 'execute_vln_recovery_option'} token=deb51286cb2044fbbbe9ec3a2a7a5116
+16:45:05.367 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': 'c90c552e830e48e1a549c01fa6d1b3be', 'run_id': 'b82393ff4736412fb38fdd23bbb361bd'} progress_token=None tool=execute_vln_recovery_option
+[TRACE][recovery] request run_id=b82393ff4736412fb38fdd23bbb361bd recovery_active=False barriers=0
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=bb77787c4b93468ab3d3f5d130006557 allow_takeover=True committed=True result=('movement', 'execute_vln_recovery_option') holder={'movement': 'execute_vln_recovery_option'} token=deb51286cb2044fbbbe9ec3a2a7a5116
+16:45:05.369 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=execute_vln_recovery_option tool=stop_vln
+[TRACE][stop-target] kind=recovery run_id=b82393ff4736412fb38fdd23bbb361bd target_token=deb51286cb2044fbbbe9ec3a2a7a5116 active_match=False recovery_match=True
+[TRACE][revoke] target_run_id=b82393ff4736412fb38fdd23bbb361bd
+16:45:05.376 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=7.9
+[TRACE][recovery] result='{"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 1798015505.3757899, "height": 6, "path": "/tmp/pytest-of-z'
+16:45:05.377 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.009s response={"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 1798015505.3757899, "height": 6, "path": "/tmp/pytest-of-zjf/pytest-88/test_c_recovery_stale_stop_ tool=execute_vln_recovery_option
+[TRACE][registry.release_by_token] token=deb51286cb2044fbbbe9ec3a2a7a5116 released=['movement'] holder={} token=None
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=62d0f84c845b454d919f2a8ef6c1c15a allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=62d0f84c845b454d919f2a8ef6c1c15a
+16:45:05.381 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='early' active=False recovery=False barriers=1
+[TRACE][navigate] result='A VLN stop is in progress; wait for it to finish before starting a new task.' active_run=None active_token=None
+16:45:05.382 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.1
+16:45:05.383 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response=A VLN stop is in progress; wait for it to finish before starting a new task. tool=navigate_with_vln
+[TRACE][registry.release_by_token] token=62d0f84c845b454d919f2a8ef6c1c15a released=['movement'] holder={} token=None
+[TRACE][stop-backend] run_id=b82393ff4736412fb38fdd23bbb361bd target_token=deb51286cb2044fbbbe9ec3a2a7a5116 requested=False handled=False ack=False error=target invocation already finished barriers_after=0
+16:45:05.385 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=15.5
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=bb77787c4b93468ab3d3f5d130006557 allow_takeover=True committed=True result=None holder={'movement': 'stop_vln'} token=bb77787c4b93468ab3d3f5d130006557
+16:45:05.386 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:45:05.387 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "target invocation already finished", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": true, "background_thre tool=stop_vln
+[TRACE][registry.release_by_token] token=bb77787c4b93468ab3d3f5d130006557 released=['movement'] holder={} token=None
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=5a28d3d9d8184b17815c4deed506f6ca allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=5a28d3d9d8184b17815c4deed506f6ca
+16:45:05.389 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='new' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=5a28d3d9d8184b17815c4deed506f6ca result=True holder={'movement': 'navigate_with_vln'} token=5a28d3d9d8184b17815c4deed506f6ca
+[TRACE][navigate] result='Started navigate_with_vln (run_id=babcfcae50044d83a83ebc278c543a74); use get_vln_status or wait for the tool update.' active_run=babcfcae50044d83a83ebc278c543a74 active_token=5a28d3d9d8184b17815c4deed506f6ca
+16:45:05.391 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+16:45:05.392 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=babcfcae50044d83a83ebc278c543a74); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:05.412 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+[TRACE][registry.release_by_token] token=5a28d3d9d8184b17815c4deed506f6ca released=['movement'] holder={} token=None
+16:45:05.414 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=5a28d3d9d8184b17815c4deed506f6ca
+16:45:05.415 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=ad34d8d7cd60402ebb6726b88d042142 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=ad34d8d7cd60402ebb6726b88d042142
+16:45:05.437 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='old' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=ad34d8d7cd60402ebb6726b88d042142 result=True holder={'movement': 'navigate_with_vln'} token=ad34d8d7cd60402ebb6726b88d042142
+[TRACE][navigate] result='Started navigate_with_vln (run_id=00363d65bab845a0bb4b61a7af591f50); use get_vln_status or wait for the tool update.' active_run=00363d65bab845a0bb4b61a7af591f50 active_token=ad34d8d7cd60402ebb6726b88d042142
+16:45:05.440 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:45:05.441 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=00363d65bab845a0bb4b61a7af591f50); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:05.461 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:45:05.897 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=67df43148f9b4b26bc9749729fa5d364 allow_takeover=True committed=True result=('movement', 'navigate_with_vln') holder={'movement': 'navigate_with_vln'} token=ad34d8d7cd60402ebb6726b88d042142
+16:45:05.900 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+[TRACE][stop-target] kind=active run_id=00363d65bab845a0bb4b61a7af591f50 target_token=ad34d8d7cd60402ebb6726b88d042142 active_match=True recovery_match=False
+[TRACE][revoke] target_run_id=00363d65bab845a0bb4b61a7af591f50
+16:45:05.901 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+[TRACE][registry.release_by_token] token=ad34d8d7cd60402ebb6726b88d042142 released=['movement'] holder={} token=None
+16:45:05.903 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=ad34d8d7cd60402ebb6726b88d042142
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=31178ba20d6c4c1dae64e005d4f2f031 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=31178ba20d6c4c1dae64e005d4f2f031
+16:45:05.913 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='early' active=False recovery=False barriers=1
+[TRACE][navigate] result='A VLN stop is in progress; wait for it to finish before starting a new task.' active_run=None active_token=None
+16:45:05.914 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.1
+16:45:05.915 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.001s response=A VLN stop is in progress; wait for it to finish before starting a new task. tool=navigate_with_vln
+[TRACE][registry.release_by_token] token=31178ba20d6c4c1dae64e005d4f2f031 released=['movement'] holder={} token=None
+[TRACE][stop-backend] run_id=00363d65bab845a0bb4b61a7af591f50 target_token=ad34d8d7cd60402ebb6726b88d042142 requested=False handled=False ack=False error=target invocation already finished barriers_after=0
+16:45:05.917 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=16.5
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=67df43148f9b4b26bc9749729fa5d364 allow_takeover=True committed=True result=None holder={'movement': 'stop_vln'} token=67df43148f9b4b26bc9749729fa5d364
+16:45:05.919 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:45:05.920 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "target invocation already finished", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": true, "background_thre tool=stop_vln
+[TRACE][registry.release_by_token] token=67df43148f9b4b26bc9749729fa5d364 released=['movement'] holder={} token=None
+[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=0ce32ea5470d4e858c0c37de783c17bf allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=0ce32ea5470d4e858c0c37de783c17bf
+16:45:05.923 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'new'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='new' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=0ce32ea5470d4e858c0c37de783c17bf result=True holder={'movement': 'navigate_with_vln'} token=0ce32ea5470d4e858c0c37de783c17bf
+[TRACE][navigate] result='Started navigate_with_vln (run_id=7a23bdf9d93e4293a0555968ca3d6028); use get_vln_status or wait for the tool update.' active_run=7a23bdf9d93e4293a0555968ca3d6028 active_token=0ce32ea5470d4e858c0c37de783c17bf
+16:45:05.925 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.8
+16:45:05.927 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=7a23bdf9d93e4293a0555968ca3d6028); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:05.946 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: stop
+[TRACE][registry.release_by_token] token=0ce32ea5470d4e858c0c37de783c17bf released=['movement'] holder={} token=None
+16:45:05.948 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=0ce32ea5470d4e858c0c37de783c17bf
+16:45:05.959 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[32m.[0m[TRACE][registry.acquire] caps=['movement'] tool=navigate_with_vln token=625148f3585548cd92558bf0fd48a971 allow_takeover=False committed=False result=None holder={'movement': 'navigate_with_vln'} token=625148f3585548cd92558bf0fd48a971
+16:45:05.980 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+[TRACE][navigate] request instruction='old' active=False recovery=False barriers=0
+[TRACE][registry.commit] cap=movement token=625148f3585548cd92558bf0fd48a971 result=True holder={'movement': 'navigate_with_vln'} token=625148f3585548cd92558bf0fd48a971
+[TRACE][navigate] result='Started navigate_with_vln (run_id=12cff5cbcff8462680f7364fc5c44a9e); use get_vln_status or wait for the tool update.' active_run=12cff5cbcff8462680f7364fc5c44a9e active_token=625148f3585548cd92558bf0fd48a971
+16:45:05.983 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:45:05.984 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=12cff5cbcff8462680f7364fc5c44a9e); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:45:06.004 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=7f6f6d4647a54727b3a62ebbdc6ecd09 allow_takeover=True committed=True result=('movement', 'navigate_with_vln') holder={'movement': 'navigate_with_vln'} token=625148f3585548cd92558bf0fd48a971
+16:45:06.006 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+[TRACE][stop-target] kind=active run_id=12cff5cbcff8462680f7364fc5c44a9e target_token=625148f3585548cd92558bf0fd48a971 active_match=True recovery_match=False
+[TRACE][revoke] target_run_id=12cff5cbcff8462680f7364fc5c44a9e
+[TRACE][stop-backend] run_id=12cff5cbcff8462680f7364fc5c44a9e target_token=625148f3585548cd92558bf0fd48a971 requested=False handled=False ack=False error=reference_stop_run_id_unsupported barriers_after=0
+16:45:06.058 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[TRACE][registry.release_by_token] token=625148f3585548cd92558bf0fd48a971 released=['movement'] holder={} token=None
+16:45:06.207 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=625148f3585548cd92558bf0fd48a971
+[TRACE][registry.acquire] caps=['movement'] tool=stop_vln token=7f6f6d4647a54727b3a62ebbdc6ecd09 allow_takeover=True committed=True result=None holder={'movement': 'stop_vln'} token=7f6f6d4647a54727b3a62ebbdc6ecd09
+16:45:06.310 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:45:06.310 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": false, "backend_stop_error": "reference_stop_run_id_unsupported", "backend_stop_handled": false, "backend_stop_requested": false, "background_loop_exited": false, "background_thre tool=stop_vln
+[TRACE][registry.release_by_token] token=7f6f6d4647a54727b3a62ebbdc6ecd09 released=['movement'] holder={} token=None
+[32m.[0m
+
+============================= slowest 10 durations =============================
+0.78s call     dimos/agents/mcp/test_rework_03_mcp.py::test_a_duplicate_recovery_preserves_token_blocks_motion_and_stop_releases
+0.54s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_planner_stale_stop_does_not_cancel_new_goal
+0.35s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_exact_target_stop_rejects_unscoped_typeerror_fallback
+0.19s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new
+0.11s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect
+0.08s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b4_stale_rpc_exception_does_not_release_new_holder
+0.05s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b3_post_commit_rpc_response_loss_preserves_token_until_stop
+0.05s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b2_post_commit_pre_thread_rollback_releases_exact_token
+0.05s call     dimos/agents/mcp/test_rework_03_mcp.py::test_b1_pre_commit_initialization_failure_releases_own_token_no_task
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+[32m============================== [32m[1m9 passed[0m[32m in 2.35s[0m[32m ===============================[0m
+# exit_code: 0
