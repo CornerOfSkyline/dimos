@@ -133,6 +133,24 @@ class CapabilityRegistry:
                 self._cond.notify_all()
         return released
 
+    def holds(self, capability: str, token: str) -> bool:
+        """Whether `capability` is currently held by this exact invocation token.
+
+        Name-only checks cannot distinguish a stale invocation from a newer
+        same-tool takeover; release/stop confirmation must use the exact token.
+        """
+        if not token:
+            return False
+        with self._cond:
+            holder = self._holders.get(capability)
+            return holder is not None and holder.token == token
+
+    def holder_token(self, capability: str) -> str | None:
+        """Return the exact current holder token for `capability`, or None."""
+        with self._cond:
+            holder = self._holders.get(capability)
+            return holder.token if holder is not None else None
+
     def snapshot(self) -> dict[str, str]:
         """Map of capability -> holding tool name (for logging/diagnostics)."""
         with self._cond:

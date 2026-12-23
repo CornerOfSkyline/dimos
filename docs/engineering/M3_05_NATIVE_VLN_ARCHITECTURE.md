@@ -123,35 +123,82 @@ The reference composition remains `native_vln_reference` (with
 
 `ReferenceWorld` exposes two RPCs:
 
-- `get_recovery_options(run_id)` — requires a non-empty run identity and
-  returns one stable `plan_id` for that run. The plan records the map SHA256,
-  observation identity and start pose, and contains body-frame options of at
-  most two frozen primitives plus `REFERENCE_MAP_ASSISTED` sectors. It never
-  sees the instruction, goal, expert path or prior actions.
+- `get_recovery_options(run_id)` — requires a non-empty run identity and a
+  current observation identity and returns one stable `plan_id` for that run.
+  The plan records the map SHA256, exact `observation_id` and start pose, and
+  contains body-frame options of at most two frozen primitives plus
+  `REFERENCE_MAP_ASSISTED` sectors. It never sees the instruction, goal,
+  expert path or prior actions. A revoked run (`revoke_recovery`) is rejected
+  with `supported=false` and no plan is issued.
 - `execute_recovery_option(plan_id, option_id, run_id)` — executes only the
   exact option stored in that plan. It rejects a mismatched run, changed map,
-  expired/unknown plan, or a start-pose change greater than 5 mm / 0.5°.
-  Every primitive is swept again immediately before application. A valid plan
-  is consumed before motion begins and can be executed only once per run.
+  expired/unknown plan, start-pose change greater than 5 mm / 0.5°, a missing
+  or changed current observation (`OBSERVATION_UNAVAILABLE` /
+  `STALE_OBSERVATION`), or a revoked run (`RECOVERY_REVOKED`). Every primitive
+  is swept again immediately before application and revocation is rechecked
+  non-blockingly between primitives. A valid plan is consumed atomically with
+  a revocation recheck before motion begins and can be executed only once per
+  run. The execution aggregate reports the actual capture and terminal status
+  of the last executed primitive, never an older cached frame.
+- `revoke_recovery(run_id=None)` — non-blocking revocation marker used by an
+  explicit stop. It revokes a known run, or all known runs when `run_id` is
+  `None`, and prevents plan issuance, plan reuse and consumption after a stop.
+  `stop_reference(cleanup=False)` invokes this revocation; the normal
+  background-loop cleanup path calls `stop_reference(cleanup=True)` and does
+  not revoke recovery.
 
 `NativeVlnSkill` exposes `get_vln_recovery_options` and
 `execute_vln_recovery_option`. Recovery is authorized only when the exact
 latest run has terminated as `FAILED` with `termination_reason=BLOCKED`,
 the background worker has exited, and `CAP_MOVEMENT` has been released.
 Completed, cancelled, active and superseded runs are rejected. A plan expires
-after 60 seconds; a stale pose invalidates it and requires a fresh plan for
-the same still-eligible run. A successful or partial execution consumes the
-run's one recovery allowance. On planner_pd the options report
+after 60 seconds; a stale pose or changed observation invalidates it and
+requires a fresh plan for the same still-eligible run. A successful or partial
+execution consumes the run's one recovery allowance. An explicit `stop_vln`
+(or `stop_reference(cleanup=False)`) revokes recovery for the current/latest
+run: subsequent options are refused and previously issued plans cannot be
+executed or reissued, even if the stopped run was `BLOCKED`. Idle stop does
+not block a future task's recovery. On planner_pd the options report
 `recovery_requires_reference_collision_map`; no unverified recovery motion is
 invented.
+
+### Observation safety
+
+Observation-dependent decisions fail closed. A capture is accepted only when
+it is a non-empty dictionary with a numeric, non-boolean, finite `captured_at`
+timestamp; missing, malformed or non-finite captures are rejected rather than
+treated as fresh. Pre-action freshness waits for an image frame at or after
+the action start and raises `ReferenceObservationUnavailable` on timeout;
+post-action checks reject a capture older than the action's start. A partial
+recovery run reports the actual capture of the last executed primitive, so a
+failed final capture is surfaced as stale instead of silently falling back to
+an older capture.
 
 ### Stop lifecycle
 
 `stop_vln` requests cancellation, publishes zero velocity/stop to the backend
 immediately, then waits (bounded by `stop_timeout_s`) for the background loop
-to exit. It returns `STOPPED` with `motion_authority_released=true` only after
-the loop has exited and `stop_tool` has released the capability; a timeout
-returns `STOP_REQUESTED_NOT_CONFIRMED` and never claims release.
+to exit. Its result reports six independent dimensions:
+`backend_stop_requested`, `backend_stop_acknowledged`,
+`background_loop_exited`, `capability_released`,
+`motion_authority_released`, and `physical_rest` (explicitly unverified for
+the reference world). Release is proven for the exact acquire token:
+`NativeVlnSkill` obtains the acquire token from the skill context and queries
+`McpServer.capability_held_by_token(capability, token)` while waiting for the
+token-scoped MCP release; absence of a token, MCP server or query error is
+reported as unknown/unconfirmed. It returns `STOPPED` only when every
+required dimension is confirmed true; otherwise it returns
+`STOP_REQUESTED_NOT_CONFIRMED` and never claims release. An idle stop returns
+`NO_ACTIVE_TASK` with no capability or motion release claimed. An explicit
+stop applies only to the invocation matching its context's
+`target_acquire_token`; a mismatched target returns `STOP_TARGET_MISMATCH`
+without stopping a newer same-tool invocation.
+
+MCP stop preemption invokes the stop tool at most once, preserves the first
+stop tool's structured RPC result, verifies the original holder token was
+actually held before stopping (skipping a replaced holder), waits for that
+exact token to be released, and never performs a second stop invocation on
+the same-tool preemption path.
 
 ### Cockpit image
 

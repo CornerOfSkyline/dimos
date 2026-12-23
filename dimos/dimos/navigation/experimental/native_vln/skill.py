@@ -36,14 +36,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 import threading
 import time
 from typing import Any
 
-from dimos.agents.annotation import skill
+from dimos.agents.annotation import current_skill_context, skill
 from dimos.agents.capabilities import CAP_MOVEMENT
-from dimos.core.module import ModuleConfig
+from dimos.agents.mcp.spec import McpServerSpec
 from dimos.msgs.geometry_msgs.PoseStamped import PoseStamped
 from dimos.msgs.geometry_msgs.Quaternion import Quaternion
 from dimos.msgs.geometry_msgs.Twist import Twist
@@ -92,11 +93,11 @@ class NativeVlnConfig(ActiveVlnConfig):
     motion authority was released."""
 
 
-class ReferenceObservationUnavailable(RuntimeError):
+class ReferenceObservationUnavailable(RuntimeError):  # noqa: N818
     """The action completed but its new capture never reached the stream."""
 
 
-class ReferenceBlocked(RuntimeError):
+class ReferenceBlocked(RuntimeError):  # noqa: N818
     """A reference primitive was rejected by the collision map."""
 
     def __init__(self, reason: str, result: dict[str, Any]) -> None:
@@ -114,11 +115,18 @@ class NativeVlnSkill(ActiveVlnSkill):
     reference_world: ReferenceWorldSpec | None = None
     # The native PD backend uses the planner; the reference backend has no
     # planner, so the inherited ref must be optional here.
-    _navigation: NavigationInterfaceSpec | None = None
+    _navigation: NavigationInterfaceSpec | None = None  # type: ignore[assignment]
+    # Optional: lets stop_vln verify the exact holder token against the MCP
+    # CapabilityRegistry instead of treating the local thread flag as proof.
+    _mcp_server: McpServerSpec | None = None
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._active_tool_name: str | None = None
+        self._active_run_id: str | None = None
+        self._active_acquire_token: str | None = None
+        self._revoked_lock = threading.Lock()
+        self._revoked_recovery_runs: set[str] = set()
         self._trace_lock = threading.Lock()
 
     # -- Agent-facing names -------------------------------------------------
@@ -219,6 +227,12 @@ class NativeVlnSkill(ActiveVlnSkill):
                 "termination_reason": snapshot.termination_reason,
                 "required_termination_reason": "BLOCKED",
             }
+        with self._revoked_lock:
+            if run_id in self._revoked_recovery_runs:
+                return {
+                    "error": "recovery_revoked",
+                    "run_id": run_id,
+                }
         return None
 
     @skill
@@ -274,6 +288,7 @@ class NativeVlnSkill(ActiveVlnSkill):
             except ReferenceObservationUnavailable as missing:
                 return json.dumps({
                     "error": "observation_not_fresh",
+                    "status": "OBSERVATION_UNAVAILABLE",
                     "detail": str(missing),
                     "plan_id": plan_id,
                     "option_id": option_id,
@@ -302,7 +317,13 @@ class NativeVlnSkill(ActiveVlnSkill):
                 f"state={self._runtime.current_state()}); call stop_vln or "
                 "wait for it to finish.")
 
+        context = current_skill_context() or {}
+        acquire_token = context.get("acquire_token")
         self._active_tool_name = tool_name
+        self._active_run_id = handle.run_id
+        self._active_acquire_token = (
+            str(acquire_token) if acquire_token else None
+        )
         self.start_tool(tool_name)
         self._running.set()
         self._runtime.mark_running(handle)
@@ -340,52 +361,182 @@ class NativeVlnSkill(ActiveVlnSkill):
             handle.finish(FAILED, EXECUTION_ERROR, repr(exc))
             self.tool_update(tool_name, f"navigate_with_vln failed: {exc}")
         finally:
-            self._stop_motion_backend()
-            self.stop_tool(tool_name)
-            if self._active_tool_name == tool_name:
+            # Normal task-end backend cleanup must not revoke a legitimate
+            # BLOCKED run's recovery authorization.
+            self._stop_motion_backend(cleanup=True)
+            if self._active_run_id == handle.run_id:
+                self.stop_tool(tool_name)
                 self._active_tool_name = None
-            self._running.clear()
+                self._active_run_id = None
+                self._active_acquire_token = None
+                self._running.clear()
+
+    def _physical_rest_label(self) -> str:
+        return ("NOT_APPLICABLE"
+                if self.config.motion_backend == "reference"
+                else "NOT_MEASURED")
+
+    def _revoke_recovery_for_explicit_stop(self) -> None:
+        latest = self._runtime.snapshot()
+        run_ids = {
+            rid for rid in (
+                self._runtime.current_run_id(),
+                latest.run_id if latest is not None else None,
+            ) if rid
+        }
+        if not run_ids:
+            return
+        with self._revoked_lock:
+            self._revoked_recovery_runs.update(run_ids)
+        world = getattr(self, "reference_world", None)
+        revoke = getattr(world, "revoke_recovery", None)
+        if callable(revoke):
+            for run_id in run_ids:
+                try:
+                    revoke(run_id)
+                except Exception:
+                    logger.exception(
+                        "failed to revoke recovery authorization in world",
+                        run_id=run_id,
+                    )
+
+    def _confirm_motion_authority_released(
+        self, holder_token: str | None, deadline: float
+    ) -> tuple[str, bool]:
+        """Confirm actual registry release of the exact holder token."""
+        if not holder_token:
+            return "unknown", False
+        server = getattr(self, "_mcp_server", None)
+        if server is None:
+            return "unknown", False
+        while True:
+            try:
+                held = server.capability_held_by_token(
+                    CAP_MOVEMENT, holder_token
+                )
+            except Exception:
+                logger.exception(
+                    "capability release query failed", token=holder_token[:8]
+                )
+                return "unknown", False
+            if held is False:
+                return "confirmed", True
+            if held is not True:
+                return "unknown", False
+            if time.monotonic() >= deadline:
+                return "not_released", False
+            time.sleep(0.01)
 
     def _stop_impl(self) -> str:
+        context = current_skill_context() or {}
+        target_raw = context.get("target_acquire_token") if context else None
+        target_token = str(target_raw) if target_raw else None
         state = self._runtime.current_state()
-        if not self._running.is_set() and state not in ("RUNNING", "STOPPING"):
+        running = self._running.is_set()
+        active = running or state in ("RUNNING", "STOPPING")
+        holder_token = self._active_acquire_token
+        if target_token and holder_token != target_token:
+            return json.dumps({
+                "status": "STOP_TARGET_MISMATCH",
+                "cancel_requested": False,
+                "backend_stop_requested": False,
+                "backend_stop_ack": False,
+                "background_loop_exited": not running,
+                "motion_authority_released": False,
+                "motion_authority_release_status": "not_confirmed",
+                "physical_rest": self._physical_rest_label(),
+                "state": state,
+                "background_thread_alive": running,
+                "note": ("target acquire token does not match the active VLN "
+                         "invocation; no stop performed"),
+            }, sort_keys=True)
+
+        # An explicit stop (including idle stop after a BLOCKED run) revokes
+        # recovery authorization; normal background cleanup does not come
+        # through here.
+        self._revoke_recovery_for_explicit_stop()
+
+        if not active:
             return json.dumps({
                 "status": "NO_ACTIVE_TASK",
-                "motion_authority_released": True,
+                "cancel_requested": False,
+                "backend_stop_requested": False,
+                "backend_stop_ack": False,
+                "background_loop_exited": True,
+                "motion_authority_released": False,
+                "motion_authority_release_status": "unknown",
+                "physical_rest": self._physical_rest_label(),
                 "state": state,
+                "background_thread_alive": running,
+                "note": ("no active VLN task; no capability token available "
+                         "to confirm release; explicit stop revoked the "
+                         "latest recovery authorization"),
             }, sort_keys=True)
+
         self._runtime.request_cancel()
-        # Stop the backend immediately (safety), but only claim the task
-        # released CAP_MOVEMENT once the loop has actually exited.
-        backend_requested, backend_ack = self._stop_motion_backend()
+        backend_requested, backend_ack = self._stop_motion_backend(cleanup=False)
         deadline = time.monotonic() + float(self.config.stop_timeout_s)
         while self._running.is_set() and time.monotonic() < deadline:
             time.sleep(0.05)
         released = not self._running.is_set()
+        if released:
+            release_status, motion_released = (
+                self._confirm_motion_authority_released(holder_token, deadline)
+            )
+        else:
+            release_status, motion_released = "unknown", False
+        confirmed = (
+            backend_requested
+            and backend_ack
+            and released
+            and motion_released
+        )
+        reasons: list[str] = []
+        if not backend_requested:
+            reasons.append("backend stop request failed")
+        elif not backend_ack:
+            reasons.append("backend stop not acknowledged")
+        if not released:
+            reasons.append("background loop has not exited")
+        if not motion_released:
+            reasons.append(f"motion authority release {release_status}")
+        if confirmed:
+            note = (
+                "stop confirmed by backend acknowledgement and capability "
+                "release; reference backend physical_rest is NOT_APPLICABLE"
+                if self.config.motion_backend == "reference"
+                else "stop confirmed by backend acknowledgement and capability "
+                     "release; physical_rest is NOT_MEASURED"
+            )
+        else:
+            note = "; ".join(reasons) or "stop not confirmed"
+            if self.config.motion_backend == "reference":
+                note += "; reference stop does not prove physical rest"
         return json.dumps({
-            "status": ("STOPPED" if released and backend_requested
+            "status": ("STOPPED" if confirmed
                        else "STOP_REQUESTED_NOT_CONFIRMED"),
             "cancel_requested": True,
             "backend_stop_requested": backend_requested,
             "backend_stop_ack": backend_ack,
             "background_loop_exited": released,
-            "motion_authority_released": released,
-            "physical_rest": ("NOT_APPLICABLE"
-                              if self.config.motion_backend == "reference"
-                              else "NOT_MEASURED"),
+            "motion_authority_released": motion_released,
+            "motion_authority_release_status": release_status,
+            "physical_rest": self._physical_rest_label(),
             "state": self._runtime.current_state(),
             "background_thread_alive": self._running.is_set(),
-            "note": ("reference stop ack, not measured physical rest"
-                     if released else
-                     "cancel requested; the loop has not exited yet"),
+            "note": note,
         }, sort_keys=True)
 
-    def _stop_motion_backend(self) -> tuple[bool, bool]:
+    def _stop_motion_backend(
+        self, *, cleanup: bool = False
+    ) -> tuple[bool, bool]:
         """Request backend stop; return (requested_ok, ack_seen).
 
         The reference ack only records a stop request. It is not physical
         rest and not proof that every in-flight action was revoked; the
         background loop exit is checked separately before reporting release.
+        ``cleanup=True`` is normal task-end cleanup and must not revoke
+        recovery authorization.
         """
         requested = True
         ack = False
@@ -398,9 +549,12 @@ class NativeVlnSkill(ActiveVlnSkill):
             world = getattr(self, "reference_world", None)
             if world is not None:
                 try:
-                    result = world.stop_reference()
+                    try:
+                        result = world.stop_reference(cleanup=cleanup)
+                    except TypeError:
+                        result = world.stop_reference()
                     ack = bool(isinstance(result, dict)
-                               and result.get("stop_requested"))
+                               and result.get("stop_requested") is True)
                 except Exception:
                     logger.exception("ReferenceWorld stop failed")
                     requested = False
@@ -450,7 +604,7 @@ class NativeVlnSkill(ActiveVlnSkill):
     def _trace_message(message: dict[str, Any]) -> dict[str, Any]:
         content = message.get("content")
         parts = content if isinstance(content, list) else []
-        compact = []
+        compact: list[dict[str, Any]] = []
         for part in parts:
             if not isinstance(part, dict):
                 compact.append({"type": "text", "text": str(part)})
@@ -523,19 +677,43 @@ class NativeVlnSkill(ActiveVlnSkill):
         return status == "COMPLETED"
 
     def _require_fresh_observation(self, result: dict[str, Any]) -> None:
-        """Wait until the exact capture returned by the action is on the stream."""
-        capture = result.get("capture") or {}
-        target_ts = capture.get("captured_at")
-        if target_ts is None:
-            # CPU fixtures/fakes without a capture clock cannot prove
-            # freshness; the real ReferenceWorld always supplies one.
-            return
-        target = float(target_ts)
+        """Wait until the exact capture returned by the action is on the stream.
+
+        Missing capture metadata or an invalid/non-finite timestamp is a
+        fail-closed freshness error, never a silent bypass. A pre-action frame
+        (older timestamp) or an unpublished new frame times out.
+        """
+        capture = result.get("capture")
+        if not isinstance(capture, dict) or not capture:
+            raise ReferenceObservationUnavailable(
+                "post-action capture metadata is missing; refusing to infer "
+                "from a pre-action image"
+            )
+        raw_ts = capture.get("captured_at")
+        if (
+            isinstance(raw_ts, bool)
+            or not isinstance(raw_ts, (int, float))
+        ):
+            raise ReferenceObservationUnavailable(
+                f"capture {capture.get('capture_id')!r} has no valid "
+                "captured_at timestamp"
+            )
+        target = float(raw_ts)
+        if not math.isfinite(target) or target <= 0.0:
+            raise ReferenceObservationUnavailable(
+                f"capture {capture.get('capture_id')!r} has invalid "
+                f"captured_at timestamp {raw_ts!r}"
+            )
         deadline = time.monotonic() + float(self.config.observation_timeout_s)
         while time.monotonic() < deadline:
             image = self._latest_image
-            if image is not None and float(image.ts) + 1e-6 >= target:
-                return
+            if image is not None:
+                try:
+                    image_ts = float(image.ts)
+                except (TypeError, ValueError):
+                    image_ts = float("nan")
+                if math.isfinite(image_ts) and image_ts + 1e-6 >= target:
+                    return
             time.sleep(0.01)
         raise ReferenceObservationUnavailable(
             f"capture {capture.get('capture_id')!r} did not reach color_image "

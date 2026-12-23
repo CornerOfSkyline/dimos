@@ -123,12 +123,26 @@ the same latest `run_id` has state `FAILED` and
 `CAP_MOVEMENT` is released. Then call `get_vln_recovery_options(run_id)`.
 The response contains a short-lived `plan_id` and bounded `option_id` values.
 Call `execute_vln_recovery_option(option_id, plan_id, run_id)` using those
-exact identifiers. A plan is bound to its run, map SHA256 and start pose,
-expires after 60 seconds, is re-swept before every primitive, and can be
-consumed only once per run. If the pose changed, the plan expired, or the
-execution is refused, do not reuse the old IDs. After a successful local
+exact identifiers. A plan is bound to its run, map SHA256, current exact
+`observation_id` and start pose, expires after 60 seconds, is re-swept before
+every primitive, rechecks revocation between primitives, and can be consumed
+only once per run. Observation freshness fails closed: a missing or malformed
+capture, a pre-action frame timeout, or a post-action stale frame rejects the
+action rather than being accepted. If the pose or observation changed, the
+plan expired, or the execution is refused, do not reuse the old IDs. An
+explicit `stop_vln` (or `stop_reference(cleanup=False)`) revokes recovery for
+the current/latest run; after a stop, options and old plans are refused and a
+reissue is not allowed. The normal background cleanup uses
+`stop_reference(cleanup=True)` and does not revoke. After a successful local
 recovery, observe the new scene; only then decide whether to continue the
 original task with a new VLN run. Local recovery alone is not route success.
+
+`stop_vln` reports independent backend, background-loop, capability and
+motion-authority fields and proves capability release for the exact acquire
+token via `McpServer.capability_held_by_token`. `STOPPED` is returned only
+when all required fields are confirmed; otherwise the result is
+`STOP_REQUESTED_NOT_CONFIRMED`. An idle stop reports `NO_ACTIVE_TASK` without
+claiming release. `physical_rest` is not proven by the reference world.
 
 ## 4c. Cockpit image check
 

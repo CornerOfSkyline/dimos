@@ -75,6 +75,26 @@ def _pose(x: float = 0.0, y: float = 0.0, yaw: float = 0.0) -> PoseStamped:
         frame_id="odom")
 
 
+class FakeColorImage:
+    """Minimal color_image stream with the production capture contract."""
+
+    def __init__(self) -> None:
+        self._subs: list[Any] = []
+
+    def subscribe(self, callback: Any) -> Any:
+        self._subs.append(callback)
+
+        def unsubscribe() -> None:
+            if callback in self._subs:
+                self._subs.remove(callback)
+
+        return unsubscribe
+
+    def publish(self, image: Image) -> None:
+        for callback in list(self._subs):
+            callback(image)
+
+
 class FakeWorld:
     def __init__(self) -> None:
         self.pose = {"x": 0.0, "y": 0.0, "yaw": 0.0}
@@ -86,6 +106,22 @@ class FakeWorld:
         self.block_action = False
         self.recovery_requests: list[str] = []
         self.recovery_execs: list[tuple[str, str, str]] = []
+        self.revoked: list[str | None] = []
+        self.color_image = FakeColorImage()
+        self._capture_index = 0
+
+    def _capture(self) -> dict[str, Any]:
+        self._capture_index += 1
+        ts = time.time()
+        capture = {
+            "capture_id": f"cap-{len(self.calls)}-{self._capture_index}",
+            "captured_at": ts,
+            "pose": dict(self.pose),
+        }
+        image = _image()
+        image.ts = ts
+        self.color_image.publish(image)
+        return capture
 
     def execute_action(self, action_id: int, magnitude: float, unit: str,
                        run_id: str = "", turn_id: int = 0,
@@ -96,12 +132,15 @@ class FakeWorld:
             self.release.wait(timeout=5.0)
         if self.block_action:
             self.block_action = False
+            capture = self._capture()
             return {
                 "status": "BLOCKED",
                 "collision_reason": "occupied_footprint",
                 "final_pose": {"x": self.pose["x"], "y": self.pose["y"],
                                "yaw_deg": math.degrees(self.pose["yaw"])},
-                "capture_id": f"cap-{len(self.calls)}",
+                "capture": capture,
+                "capture_id": capture["capture_id"],
+                "physical_success": False,
             }
         if action_id == 1:
             self.pose["x"] += magnitude / 100.0
@@ -109,11 +148,14 @@ class FakeWorld:
             self.pose["yaw"] += math.radians(magnitude)
         elif action_id == 3:
             self.pose["yaw"] -= math.radians(magnitude)
+        capture = self._capture()
         return {
             "status": "COMPLETED",
             "final_pose": {"x": self.pose["x"], "y": self.pose["y"],
                            "yaw_deg": math.degrees(self.pose["yaw"])},
-            "capture_id": f"cap-{len(self.calls)}",
+            "capture": capture,
+            "capture_id": capture["capture_id"],
+            "physical_success": False,
         }
 
     def get_recovery_options(self, run_id: str) -> dict[str, Any]:
@@ -135,19 +177,32 @@ class FakeWorld:
     ) -> dict[str, Any]:
         self.recovery_execs.append((plan_id, option_id, run_id))
         self.pose["x"] += 0.1
+        capture = self._capture()
         return {
             "status": "COMPLETED",
             "plan_id": plan_id,
             "option_id": option_id,
             "run_id": run_id,
             "final_pose": dict(self.pose),
+            "capture": capture,
+            "capture_id": capture["capture_id"],
             "physical_success": False,
         }
 
-    def stop_reference(self) -> dict[str, Any]:
+    def stop_reference(self, cleanup: bool = False) -> dict[str, Any]:
         self.stops += 1
         self.release.set()
-        return {"stop_requested": True}
+        return {
+            "stop_requested": True,
+            "stop_ack": {"status": "reference_stop_recorded"},
+            "measured_rest": False,
+            "measured_rest_status": "NOT_APPLICABLE",
+            "physical_success": False,
+        }
+
+    def revoke_recovery(self, run_id: str | None = None) -> dict[str, Any]:
+        self.revoked.append(run_id)
+        return {"revoked": [run_id] if run_id else [], "physical_success": False}
 
 
 def _wait_idle(skill: NativeVlnSkill, timeout: float = 5.0) -> None:
@@ -256,11 +311,29 @@ def test_two_tasks_continue_from_actual_pose(tmp_path: Path) -> None:
 
 
 def test_stop_vln_cancels_background_task() -> None:
+    class _CapabilityState:
+        def __init__(self) -> None:
+            self.held = "tok-stop-1"
+
+        def capability_held_by_token(self, capability: str, token: str) -> bool:
+            return self.held == token
+
     world = FakeWorld()
     world.block = True
+    cap = _CapabilityState()
+    original_stop = world.stop_reference
+
+    def stop_and_release(cleanup: bool = False) -> dict[str, Any]:
+        cap.held = ""
+        return original_stop(cleanup=cleanup)
+
+    world.stop_reference = stop_and_release  # type: ignore[method-assign]
     skill = _skill(world, ["move forward 25cm", "stop"])
+    skill._mcp_server = cap  # type: ignore[assignment]
     try:
-        skill.navigate_with_vln("walk")
+        skill.navigate_with_vln(
+            "walk", _mcp_context={"acquire_token": "tok-stop-1", "meta": {}}
+        )
         assert world.entered.wait(timeout=2.0)
         stopped = json.loads(skill.stop_vln())
         world.release.set()
@@ -349,6 +422,7 @@ def test_world_recovery_options_are_bounded_and_map_checked(
         capture_hz=50.0, image_width=8, image_height=8)
     world.start()
     try:
+        world._lock.acquire()
         options = world.get_recovery_options("run-1")
         assert options["supported"] is True
         assert options["goal_used"] is False
@@ -401,6 +475,10 @@ def test_world_recovery_options_are_bounded_and_map_checked(
         after_consumption = world.get_recovery_options("run-1")
         assert after_consumption["reason"] == "recovery_already_consumed"
     finally:
+        try:
+            world._lock.release()
+        except RuntimeError:
+            pass
         world.stop()
 
 
@@ -411,11 +489,11 @@ def test_canonical_native_blueprint_reuses_agentic_stack() -> None:
     from dimos.robot.unitree.go2.blueprints.agentic.native_vln_reference import (
         native_vln_reference,
     )
-    from dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_native import (
-        unitree_go2_agentic_native,
-    )
     from dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_activevln import (
         unitree_go2_agentic_vln,
+    )
+    from dimos.robot.unitree.go2.blueprints.agentic.unitree_go2_agentic_native import (
+        unitree_go2_agentic_native,
     )
 
     atoms = {atom.name: atom for atom in unitree_go2_agentic_native.blueprints}
@@ -664,6 +742,7 @@ def test_recovery_plan_identity_and_one_shot_consumption(
         capture_hz=50.0, image_width=8, image_height=8)
     world.start()
     try:
+        world._lock.acquire()
         options = world.get_recovery_options("blocked-run")
         assert options["run_id"] == "blocked-run"
         assert options["plan_id"]
@@ -677,6 +756,10 @@ def test_recovery_plan_identity_and_one_shot_consumption(
             options["plan_id"], first["option_id"], "blocked-run")
         assert repeat["status"] == "RECOVERY_ALREADY_CONSUMED"
     finally:
+        try:
+            world._lock.release()
+        except RuntimeError:
+            pass
         world.stop()
 
 
@@ -687,6 +770,7 @@ def test_recovery_plan_is_stale_after_pose_change(tmp_path: Path) -> None:
         capture_hz=50.0, image_width=8, image_height=8)
     world.start()
     try:
+        world._lock.acquire()
         options = world.get_recovery_options("blocked-run")
         world._pose = type(world._pose)(  # deterministic pose drift
             world._pose.x + 0.5, world._pose.y, world._pose.yaw)
@@ -695,6 +779,10 @@ def test_recovery_plan_is_stale_after_pose_change(tmp_path: Path) -> None:
             "blocked-run")
         assert stale["status"] == "STALE_POSE"
     finally:
+        try:
+            world._lock.release()
+        except RuntimeError:
+            pass
         world.stop()
 
 
