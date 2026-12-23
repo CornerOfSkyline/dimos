@@ -165,6 +165,16 @@ reports the uncertainty instead of claiming the task did not run, never
 swallows cancellation, and the caller should query status or stop rather than
 restarting. Wait for `STOPPED` or the terminal status before retrying.
 
+If an authority-required call is cancelled while still acquiring its
+capability (including while waiting for another short holder), `CancelledError`
+propagates immediately without dispatching the skill RPC. The handler
+atomically aborts any provisional exact token it already owns, and the
+acquiring executor thread checks the same cancellation marker when a late
+acquire completes and atomically aborts that own token. No orphan provisional
+token remains, no acquiring thread is waited on indefinitely, committed
+workers are unaffected, and later legitimate movement requests acquire their
+own normal token; legacy non-authority skills keep their default behavior.
+
 `stop_vln` reports independent backend request/handled/ack fields,
 background-loop teardown, capability and motion-authority state, target
 kind/run identity, and proves capability release for the exact acquire token

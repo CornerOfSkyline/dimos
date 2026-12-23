@@ -18,6 +18,7 @@ from collections.abc import AsyncGenerator, Callable
 import concurrent.futures
 import json
 import os
+import threading
 import time
 from typing import TYPE_CHECKING, Any, NamedTuple
 import uuid
@@ -167,6 +168,43 @@ class _PreemptOutcome(NamedTuple):
     released: bool
 
 
+class _AdmissionCancellationGuard:
+    """Coordinate cancellation while an admission acquire runs in another thread.
+
+    ``run_in_executor`` cannot stop an already-running registry acquire when the
+    awaiting handler task is cancelled. The handler sets ``cancelled`` and
+    atomically aborts its provisional exact token immediately; if the executor
+    completes the acquire later, it checks the same cancellation marker and
+    aborts its own late provisional token. Both sides use the registry's exact
+    token atomic abort, so no orphan provisional hold survives either order and
+    a stale token cannot affect a newer holder.
+    """
+
+    def __init__(
+        self, registry: CapabilityRegistry, capability: str, token: str
+    ) -> None:
+        self._registry = registry
+        self._capability = capability
+        self._token = token
+        self._lock = threading.Lock()
+        self._cancelled = False
+
+    def cancel(self) -> None:
+        with self._lock:
+            self._cancelled = True
+        self._registry.abort_if_uncommitted(self._capability, self._token)
+
+    def finish_acquire(self, *, acquired: bool) -> None:
+        if not acquired:
+            return
+        with self._lock:
+            cancelled = self._cancelled
+        if cancelled:
+            self._registry.abort_if_uncommitted(
+                self._capability, self._token
+            )
+
+
 async def _preempt_capability_holders(
     stop_tool_name: str,
     holder: str,
@@ -260,6 +298,11 @@ async def _handle_tools_call(
     # A per-invocation token scopes the capability hold, so a stale invocation's
     # teardown can't release a hold that a newer same-tool invocation took over.
     acquire_token = uuid.uuid4().hex
+    admission_guard = (
+        _AdmissionCancellationGuard(cap_registry, uses[0], acquire_token)
+        if authority_commit_required and uses
+        else None
+    )
     preempt_outcome: _PreemptOutcome | None = None
     preempt_acquired = False
     if uses:
@@ -293,9 +336,34 @@ async def _handle_tools_call(
                 committed=not authority_commit_required,
             )
 
+        def _acquire_guarded() -> Any:
+            conflict = _acquire()
+            if admission_guard is not None:
+                admission_guard.finish_acquire(acquired=conflict is None)
+            return conflict
+
+        async def _await_acquire() -> Any:
+            try:
+                return await asyncio.get_event_loop().run_in_executor(
+                    None, _acquire_guarded
+                )
+            except asyncio.CancelledError:
+                if admission_guard is not None:
+                    try:
+                        admission_guard.cancel()
+                    except Exception:
+                        logger.exception(
+                            "MCP admission cancellation cleanup failed",
+                            tool=name,
+                            token=acquire_token[:8],
+                        )
+                raise
+
         # Run the (possibly blocking) acquire off the event loop so waiting for a
-        # busy capability doesn't stall the server.
-        conflict = await asyncio.get_event_loop().run_in_executor(None, _acquire)
+        # busy capability doesn't stall the server. The cancellation guard closes
+        # both races: the handler aborts an already-acquired provisional token,
+        # and the executor thread aborts a late acquisition it still completes.
+        conflict = await _await_acquire()
         if conflict is not None and name.startswith(("stop_", "end_")):
             # A stop tool exists to end what holds the capability; refusing it
             # for that conflict is the exact deadlock it should break. Stop the
@@ -313,9 +381,7 @@ async def _handle_tools_call(
                 # second invocation returning NO_ACTIVE_TASK.
                 preempt_outcome = outcome
                 if outcome.error is None and outcome.released:
-                    conflict = await asyncio.get_event_loop().run_in_executor(
-                        None, _acquire
-                    )
+                    conflict = await _await_acquire()
                     if conflict is None:
                         preempt_acquired = True
                     else:
@@ -325,9 +391,7 @@ async def _handle_tools_call(
                 else:
                     conflict = None
             else:
-                conflict = await asyncio.get_event_loop().run_in_executor(
-                    None, _acquire
-                )
+                conflict = await _await_acquire()
         if conflict is not None:
             cap, holder = conflict
             logger.info(

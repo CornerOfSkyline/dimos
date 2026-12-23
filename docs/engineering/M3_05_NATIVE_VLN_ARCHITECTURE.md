@@ -235,6 +235,29 @@ removed atomically. RPC failures return honest uncertainty text and never
 claim motion stopped or retry/restart; legacy non-authority skills keep their
 default capability and same-tool takeover behavior.
 
+### Admission cancellation closure
+
+Authority-required admission performs `CapabilityRegistry.acquire` in an
+executor thread. Cancelling the awaiting MCP handler cannot stop that thread,
+so an already-running or not-yet-started acquire could otherwise complete
+after the handler exits and leave an orphan provisional token. Each admission
+therefore has a thread-safe cancellation guard created before the executor
+call. If the handler receives `asyncio.CancelledError` while awaiting
+admission, it sets the guard's cancelled marker and atomically calls
+`abort_if_uncommitted` for its exact provisional token, then re-raises
+`CancelledError` without waiting for or joining the acquiring thread and
+without dispatching the skill RPC. If the executor later successfully
+acquires after cancellation, it observes the same marker and atomically
+aborts its own late provisional exact token before returning. This covers
+both orders (handler cleanup before executor return, and late acquire after
+handler cancellation) as well as cancellation while waiting for another short
+holder to release. The guard only aborts provisional state via the exact
+token atomic operation: committed tokens are preserved, stale old-token
+cleanup cannot affect a newer holder, normal acquisition/conflict/stop
+behavior is unchanged, and legacy non-authority skills keep their default
+takeover and lifecycle semantics. No force release, name-based release,
+automatic retry or TTL cleanup is used.
+
 ### Observation safety
 
 Observation-dependent decisions fail closed and are action-associated. A
