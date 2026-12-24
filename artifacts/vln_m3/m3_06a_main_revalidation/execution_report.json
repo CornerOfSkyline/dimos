@@ -1,0 +1,448 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-06A-MAIN-INTEGRATION",
+  "issue_number": 35,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/35",
+  "pr_number": 36,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/36",
+  "base_branch": "main",
+  "base_sha": "20ef7e177e1242ff036e9f958f35487ba41b4cdc",
+  "head_sha": "2cec297727d007f0acd9a52bbc18bfd96e0a8dcc",
+  "implementation_sha": "e30770043113aa71b769aa1b34543669f9cc92fc",
+  "branch": "task/m3-06a-upstream-bugfix-backport",
+  "local_candidate_branch": "task/m3-06a-main-integration-candidate",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0+dfsg1-1ubuntu0.2",
+    "claude_code": "2.1.353"
+  },
+  "execution_start": "2026-12-24T01:35:00Z",
+  "execution_end": "2026-12-24T02:15:00Z",
+  "execution_status": "PARTIAL",
+  "handoff_status": "LOCAL_VALIDATED_AWAITING_AUTHORIZATION",
+  "merge_authorized": false,
+  "modified_files": [
+    "dimos/dimos/navigation/go2/replanning_a_star/position_tracker.py",
+    "dimos/dimos/navigation/go2/replanning_a_star/test_position_tracker.py",
+    "dimos/dimos/agents/skills/navigation.py",
+    "dimos/dimos/agents/skills/test_navigation.py",
+    "dimos/dimos/agents/agent.py",
+    "dimos/dimos/agents/mcp/test_mcp_client_unit.py",
+    "dimos/dimos/web/relay_bridge/test_topic_video.py",
+    "dimos/dimos/web/relay_bridge/test_topic_relay_e2e.py",
+    "docs/engineering/M3_06A_UPSTREAM_BUGFIX_BACKPORT.md",
+    "artifacts/vln_m3/m3_06a_main_revalidation/integration_diff.md",
+    "artifacts/vln_m3/m3_06a_main_revalidation/compatibility_matrix.md",
+    "artifacts/vln_m3/m3_06a_main_revalidation/execution_report.md",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/m3_06a_execution_report.json"
+  ],
+  "commits": [
+    {
+      "sha": "e30770043113aa71b769aa1b34543669f9cc92fc",
+      "subject": "Merge main 20ef7e177e1242ff036e9f958f35487ba41b4cdc into M3-06A main baseline integration"
+    },
+    {
+      "sha": "2cec297727d007f0acd9a52bbc18bfd96e0a8dcc",
+      "subject": "docs(vln): M3-06A main baseline revalidation evidence and merge integration audit"
+    }
+  ],
+  "integration": {
+    "original_base_sha": "d25907cbea5d1d12831f2d5244b04a4b5348e065",
+    "original_pr36_head_sha": "ce9d47f81367a69256dcfd887de7f2589bbba764",
+    "new_frozen_base_sha": "20ef7e177e1242ff036e9f958f35487ba41b4cdc",
+    "integration_sha": "e30770043113aa71b769aa1b34543669f9cc92fc",
+    "integration_parents": [
+      "ce9d47f81367a69256dcfd887de7f2589bbba764",
+      "20ef7e177e1242ff036e9f958f35487ba41b4cdc"
+    ],
+    "merge_strategy": "ort; ordinary --no-ff merge commit; no conflicts; no rebase/squash/cherry-pick",
+    "original_pr36_commits": [
+      "b4206dd1cb1260a73d1707bcb5ceaa2abfa0fa3e",
+      "383327faef705c947a1a4f9a9f81183eadbc7e55",
+      "7a3291004ce2346479841c348d36cb69b86fbe5c",
+      "a49bb3d990bdcbe506e39690cd0b3c2dc484a005",
+      "753053926b5da6c53ff5a88450444c84da7c00f3",
+      "31c7fcd0f71392c2d2a1cea6edbd5a6eb28a7751",
+      "ce9d47f81367a69256dcfd887de7f2589bbba764"
+    ],
+    "original_pr36_delta_path_count": 36,
+    "integration_diff_path_count_vs_main": 36,
+    "m3_05_merge_readback": "PASS",
+    "historical_report_rename": {
+      "original_path": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/execution_report.json",
+      "auxiliary_path": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/m3_06a_execution_report.json",
+      "sha256": "1aa2b3b9398a6917f0fab702cfffeb027a9bd8d533eb66995c366e9f5b7c5149",
+      "historical_manifest_sha256": "cc6b5634dbd6a576a72f08f7b6a68c7d4a26f0fa1e29c75e4c308e7dbac25b90",
+      "content_identical": true,
+      "historical_manifest_bytes_unchanged": true,
+      "historical_report_head_sha_unchanged": "31c7fcd0f71392c2d2a1cea6edbd5a6eb28a7751"
+    },
+    "remote_update_authorized": false,
+    "phase5_remote_update_status": "NOT_EXECUTED_AWAITING_AUTHORIZATION"
+  },
+  "tests": [
+    {
+      "name": "A1 PositionTracker float64 timestamp regression",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/go2/replanning_a_star/test_position_tracker.py -q",
+      "environment": "local CPU sandbox; integration candidate e307700 on new frozen base 20ef7e",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a1_position_tracker.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 tag_location yaw heading 180/90/-90/0 round-trip",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q -k 'tag_location_round_trips_heading'",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "4 passed, 17 deselected",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a2_tag_location_heading.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A3 Agent MCP HTTP Connection: close and request path",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_mcp_client_unit.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "20 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a3_mcp_client_unit.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A4/A5 selected topic video stability tests (3 runs)",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -q -k 'one_encode_feeds_every_peer or pli_from_one_viewer or overflowing_peer'",
+      "environment": "local CPU sandbox; same command executed 3 times",
+      "exit_code": 0,
+      "result": "3 passed each of 3 runs",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_selected_run_1.log",
+      "logs": [
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_selected_run_1.log",
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_selected_run_2.log",
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_selected_run_3.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "A4/A5 full test_topic_video.py",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "17 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_full.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A6 direct video rate test (5 runs)",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -q -m self_hosted -k 'test_direct_video_viewers_receive_the_rate_each_requested'",
+      "environment": "local CPU sandbox with real relay/WebRTC; same command executed 5 times",
+      "exit_code": 0,
+      "result": "1 passed each of 5 runs",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_1.log",
+      "logs": [
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_1.log",
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_2.log",
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_3.log",
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_4.log",
+        "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_5.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "M3-05.2 85-test suite",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; real Chromium CDP for cockpit",
+      "exit_code": 0,
+      "result": "85 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/m3_05_2_85_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-01 39-test suite",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "39 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/rework_01_39_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "MCP/Capability 59-test suite",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/test_capabilities.py dimos/agents/mcp/test_mcp_server.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_rework_01.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "59 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/mcp_capability_59_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-02 32-test suite",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "32 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/rework_02_32_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-03 9-test suite",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_03_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "9 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/rework_03_9_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-04 11-test suite",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "11 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/rework_04_11_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-05 5-test suite",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "5 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/rework_05_5_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing 110-test lifecycle integration",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py dimos/agents/mcp/test_rework_03_mcp.py dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_native_vln.py -q",
+      "environment": "local CPU sandbox; overlapping subset, not extra unique tests",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/lifecycle_integration_110_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Original M3-06A combined regression (M3-05.2 + A1/A2/A3 tests)",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py dimos/navigation/go2/replanning_a_star/test_position_tracker.py dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading dimos/agents/mcp/test_mcp_client_unit.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; original M3-06A regression command",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/m3_06a_combined_110_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium cockpit CDP run 1",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/cdp_run_1.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium cockpit CDP run 2",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/cdp_run_2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium cockpit CDP run 3",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/cdp_run_3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Ruff changed Python files excluding pre-existing agent.py RUF001",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/navigation/go2/replanning_a_star/position_tracker.py dimos/navigation/go2/replanning_a_star/test_position_tracker.py dimos/agents/skills/navigation.py dimos/agents/skills/test_navigation.py dimos/agents/mcp/test_mcp_client_unit.py dimos/web/relay_bridge/test_topic_video.py dimos/web/relay_bridge/test_topic_relay_e2e.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "All checks passed!",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/static/ruff_changed_excluding_agent.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Scoped Mypy touched production files",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/mypy dimos/navigation/go2/replanning_a_star/position_tracker.py dimos/agents/skills/navigation.py dimos/agents/agent.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "Success: no issues found in 3 source files",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/static/mypy_scoped.log",
+      "status": "PASS"
+    }
+  ],
+  "baseline_environment_checks": [
+    {
+      "name": "A2 full test_navigation.py on integration candidate",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q",
+      "exit_code": 1,
+      "result": "18 passed, 3 failed (pre-existing LCM-environment failures)",
+      "failed_tests": [
+        "dimos/agents/skills/test_navigation.py::test_stop_movement",
+        "dimos/agents/skills/test_navigation.py::test_start_exploration",
+        "dimos/agents/skills/test_navigation.py::test_go_to_semantic_location"
+      ],
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a2_navigation_full_suite_lcm_env.log",
+      "status": "BASELINE_ENVIRONMENT_FAILURE"
+    },
+    {
+      "name": "A2 full test_navigation.py on New Frozen Base main 20ef7e (baseline)",
+      "command": "cd /tmp/m3_06a_newbase_baseline/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q",
+      "exit_code": 1,
+      "result": "14 passed, 3 failed (same three pre-existing LCM-environment failures)",
+      "failed_tests": [
+        "dimos/agents/skills/test_navigation.py::test_stop_movement",
+        "dimos/agents/skills/test_navigation.py::test_start_exploration",
+        "dimos/agents/skills/test_navigation.py::test_go_to_semantic_location"
+      ],
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/baseline_navigation_lcm_env.log",
+      "status": "BASELINE_ENVIRONMENT_FAILURE"
+    },
+    {
+      "name": "Ruff agent.py on integration candidate",
+      "command": "cd /tmp/m3_06a_main_candidate/dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/agents/agent.py",
+      "exit_code": 1,
+      "result": "Same 2 pre-existing RUF001 fullwidth punctuation findings (candidate lines 1097; baseline lines 1094)",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/static/ruff_agent_current.log",
+      "status": "BASELINE_LINT_ISSUE"
+    },
+    {
+      "name": "Ruff agent.py on New Frozen Base main 20ef7e (baseline)",
+      "command": "cd /tmp/m3_06a_newbase_baseline/dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/agents/agent.py",
+      "exit_code": 1,
+      "result": "Same 2 pre-existing RUF001 fullwidth punctuation findings at lines 1094",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/baseline_ruff_agent.log",
+      "status": "BASELINE_LINT_ISSUE"
+    },
+    {
+      "name": "Scoped Mypy on New Frozen Base main 20ef7e (baseline)",
+      "command": "cd /tmp/m3_06a_newbase_baseline/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/mypy dimos/navigation/go2/replanning_a_star/position_tracker.py dimos/agents/skills/navigation.py dimos/agents/agent.py",
+      "exit_code": 0,
+      "result": "Success: no issues found in 3 source files",
+      "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/baseline_mypy_scoped.log",
+      "status": "BASELINE_CLEAN"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A1",
+      "item": "PositionTracker float64 timestamp fix retained; short-window stuck detection test passes; thresholds/navigation parameters unchanged",
+      "status": "PASS",
+      "evidence": "evidence/a1_position_tracker.log (1 passed); diff path set equals original PR #36 A1 diff"
+    },
+    {
+      "id": "A2",
+      "item": "tag_location Euler heading retained; 180/90/-90/0 tests pass; no SpatialMemory migration/deletion; old tag compatibility risk documented",
+      "status": "PASS",
+      "evidence": "evidence/a2_tag_location_heading.log (4 passed); full nav 18 passed + 3 baseline LCM failures matching baseline names; compatibility_matrix.md risk"
+    },
+    {
+      "id": "A3",
+      "item": "Connection: close policy retained; MCP client unit tests pass; no retry/provider/API key/auth change; compatible with latest MCP admission/commit/abort/release/cancellation/stop-preemption; no live TCP reset claim",
+      "status": "PASS",
+      "evidence": "evidence/a3_mcp_client_unit.log (20 passed); REWORK-02..05 and MCP/Capability suites all pass; compatibility_matrix.md"
+    },
+    {
+      "id": "A4/A5",
+      "item": "test-only changes retained; selected 3 tests pass 3x; full test_topic_video.py passes; no reconfigure runtime API added",
+      "status": "PASS",
+      "evidence": "evidence/a4_a5_topic_video_selected_run_1..3.log; evidence/a4_a5_topic_video_full.log (17 passed)"
+    },
+    {
+      "id": "A6",
+      "item": "pairwise >=0.3s criterion retained with fps/extra-frame/ordering assertions; direct rate test passes 5x",
+      "status": "PASS",
+      "evidence": "evidence/a6_direct_rate_run_1..5.log (1 passed each)"
+    },
+    {
+      "id": "INTEGRATION",
+      "item": "Ordinary merge commit e307700 has exact parents ce9d47f and 20ef7e; both ancestors; diff vs new frozen base exactly original PR #36 36-path delta; no rebase/squash/re-cherry-pick",
+      "status": "PASS",
+      "evidence": "integration_diff.md; evidence/scope_diff_check.log"
+    },
+    {
+      "id": "M3-05-SAFETY",
+      "item": "No M3-05 REWORK-01..05 fix reverted; authority/observation/capability paths unchanged vs main; all 192 baseline unique tests pass",
+      "status": "PASS",
+      "evidence": "evidence/scope_diff_check.log; evidence/regression/m3_05_2_85_tests.log, rework_01..05 logs, lifecycle_integration_110_tests.log"
+    },
+    {
+      "id": "REGRESSION",
+      "item": "Official suites 85+39+59+32+9+11+5, lifecycle 110, original M3-06A combined 110, all specialized A1-A6 tests, CDP x3 passed; deduplicated union 252 collected (192 baseline + 60 M3-06A), 249 pass, 3 pre-existing LCM failures separately reproduced",
+      "status": "PASS",
+      "evidence": "evidence/regression/dedup_collect_only.log; compatibility_matrix.md; baseline environment logs"
+    },
+    {
+      "id": "STATIC",
+      "item": "Ruff changed files clean except 2 baseline-identical agent.py RUF001; scoped Mypy clean on candidate and baseline",
+      "status": "PASS",
+      "evidence": "evidence/static/ruff_changed_excluding_agent.log, ruff_agent_current.log, mypy_scoped.log; baseline_ruff_agent.log, baseline_mypy_scoped.log"
+    },
+    {
+      "id": "SCOPE",
+      "item": "Only original A1-A6 production/test/report/evidence delta; no upstream merge/rebase, multi-package migration, M3-06B, native VLN lifecycle/capability/observation changes, model/Isaac/GPU/robot/V2/RLInf",
+      "status": "PASS",
+      "evidence": "evidence/scope_diff_check.log; integration_diff.md"
+    },
+    {
+      "id": "REMOTE-PHASE5",
+      "item": "Remote push, PR #36 base retarget to main, CI trigger, Issue #35 transition are gated on explicit user authorization and were NOT executed",
+      "status": "PENDING_AUTHORIZATION",
+      "evidence": "Final handoff LOCAL_VALIDATED_AWAITING_AUTHORIZATION"
+    }
+  ],
+  "deduplicated_test_stats": {
+    "collection_method": "pytest -o addopts='' --collect-only -q per exact suite selection; node-ID set union",
+    "native_vln_baseline_unique": 192,
+    "all_collected_unique": 252,
+    "additional_m3_06a_unique": 60,
+    "passing_unique_of_collected": 249,
+    "pre_existing_lcm_environment_failures": 3,
+    "log": "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/dedup_collect_only.log"
+  },
+  "artifacts": [
+    "artifacts/vln_m3/m3_06a_main_revalidation/integration_diff.md",
+    "artifacts/vln_m3/m3_06a_main_revalidation/compatibility_matrix.md",
+    "artifacts/vln_m3/m3_06a_main_revalidation/execution_report.md",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a1_position_tracker.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a2_tag_location_heading.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a2_navigation_full_suite_lcm_env.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a3_mcp_client_unit.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_selected_run_1.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_selected_run_2.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_selected_run_3.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a4_a5_topic_video_full.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_1.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_2.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_3.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_4.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/a6_direct_rate_run_5.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/baseline_navigation_lcm_env.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/baseline_ruff_agent.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/baseline_mypy_scoped.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/original_m3_06a_manifest_phase0.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/historical_manifest_after_rename.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/scope_diff_check.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/regression/*.log",
+    "artifacts/vln_m3/m3_06a_main_revalidation/evidence/static/*.log"
+  ],
+  "known_issues": [
+    "A2 old persisted SpatialMemory tagged locations may store raw quaternion components; new code interprets rotation as Euler radians. No automatic migration/deletion/re-tagging was performed; old entries may navigate to wrong headings and need separate migration/re-tagging.",
+    "A3 intermittent TCP ConnectionResetError was not live-reproduced; deterministic Connection: close header and MCP request-path test only.",
+    "A5 upstream reconfigure-test hunks remain omitted because local runtime lacks the reconfigure API; adding it is outside frozen scope.",
+    "Pre-existing LCM-environment failures reproduced separately: full test_navigation.py on candidate is 18 passed/3 failed (test_stop_movement, test_start_exploration, test_go_to_semantic_location); New Frozen Base 20ef7e baseline is 14 passed/3 failed with the same three test names and LCM handler thread startup failure. Candidate adds only 4 passing A2 yaw tests.",
+    "Pre-existing lint issue: agent.py has 2 RUF001 fullwidth punctuation findings on candidate (lines 1097) and baseline 20ef7e (lines 1094); all other changed Python files pass Ruff. Scoped Mypy on the 3 changed production files is clean on candidate and baseline.",
+    "Historical M3-06A canonical report renamed content-identically to auxiliary m3_06a_execution_report.json (SHA256 1aa2b3b9398a6917f0fab702cfffeb027a9bd8d533eb66995c366e9f5b7c5149); original manifest bytes and all other historical evidence unchanged; mapping recorded in integration_diff.md and historical_manifest_after_rename.log.",
+    "Remote Phase 5 not executed: PR #36 remote head/base and Issue #35 remain unchanged awaiting explicit user authorization; final PR integration CI has not been triggered yet."
+  ],
+  "blocked_items": [
+    "Phase 5 remote update: push candidate commits to PR #36 task branch, retarget PR #36 Base to main, trigger/verify agent-check CI on exact new Head/Base, and Issue #35 transition dry-run await explicit user authorization.",
+    "PR #36 merge to main remains NOT_AUTHORIZED and requires subsequent independent Gate review/authorization."
+  ]
+}
