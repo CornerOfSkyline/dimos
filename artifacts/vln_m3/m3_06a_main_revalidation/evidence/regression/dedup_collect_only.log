@@ -1,0 +1,25 @@
+# M3-06A-MAIN-INTEGRATION collect-only deduplicated test statistics
+integration_sha=e30770043113aa71b769aa1b34543669f9cc92fc
+new_frozen_base=20ef7e177e1242ff036e9f958f35487ba41b4cdc
+collection_mode=pytest -o addopts='' --collect-only -q (explicit -m/-k matching each executed command)
+
+S1 M3-05.2 85-test suite: 85 collected
+S2 REWORK-01 39-test suite: 39 collected
+S3 MCP/Capability 59-test suite: 59 collected
+S4 REWORK-02 32-test suite: 32 collected
+S5 REWORK-03 9-test suite: 9 collected
+S6 REWORK-04 11-test suite: 11 collected
+S7 REWORK-05 5-test suite: 5 collected
+S8 A1 test_position_tracker.py: 1 collected
+S9 A2 test_navigation.py -k tag_location_round_trips_heading: 4 collected
+S10 A2 full test_navigation.py (includes 3 pre-existing LCM failures): 21 collected
+S11 A3 test_mcp_client_unit.py: 20 collected
+S12 A4/A5 selected 3 topic video tests: 3 collected
+S13 full test_topic_video.py: 17 collected
+S14 A6 selected direct video rate test: 1 collected
+
+Native VLN baseline union S1-S7: 192 unique tests
+All collected union S1-S14: 252 unique tests
+Additional unique M3-06A tests (S8-S14 minus baseline): 60
+M3-06A combined 110 and lifecycle 110 are overlapping subsets and add no unique tests.
+Of the 252 collected unique tests, 3 are pre-existing LCM-environment failures in full test_navigation.py (reproduced on new frozen base 20ef7e); 249 pass.

@@ -1,0 +1,32 @@
+# M3-06A-MAIN-INTEGRATION Ruff agent.py current (pre-existing RUF001 lines)
+integration_sha=e30770043113aa71b769aa1b34543669f9cc92fc
+new_frozen_base=20ef7e177e1242ff036e9f958f35487ba41b4cdc
+original_pr36_head=ce9d47f81367a69256dcfd887de7f2589bbba764
+captured_at=2026-12-24T01:53:07Z
+cwd=/tmp/m3_06a_main_candidate/dimos
+command=/home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/agents/agent.py
+
+RUF001 String contains ambiguous `！` (FULLWIDTH EXCLAMATION MARK). Did you mean `!` (EXCLAMATION MARK)?
+    --> dimos/agents/agent.py:1097:61
+     |
+1095 |     if len(stripped) > 24:
+1096 |         return False
+1097 |     for polite in ("please", "请", "麻烦", "帮我", "now", "一下", "！!", "。", "!", "?", "？"):
+     |                                                                    ^^
+1098 |         stripped = stripped.replace(polite, " ")
+1099 |     stripped = stripped.strip()
+     |
+
+RUF001 String contains ambiguous `？` (FULLWIDTH QUESTION MARK). Did you mean `?` (QUESTION MARK)?
+    --> dimos/agents/agent.py:1097:82
+     |
+1095 |     if len(stripped) > 24:
+1096 |         return False
+1097 |     for polite in ("please", "请", "麻烦", "帮我", "now", "一下", "！!", "。", "!", "?", "？"):
+     |                                                                                           ^^
+1098 |         stripped = stripped.replace(polite, " ")
+1099 |     stripped = stripped.strip()
+     |
+
+Found 2 errors.
+exit_code=1

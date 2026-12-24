@@ -1,0 +1,30 @@
+# M3-06A-MAIN-INTEGRATION New Frozen Base agent.py Ruff baseline (pre-existing RUF001)
+new_frozen_base=20ef7e177e1242ff036e9f958f35487ba41b4cdc
+captured_at=2026-12-24T01:54:52Z
+cwd=/tmp/m3_06a_newbase_baseline/dimos
+command=/home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/agents/agent.py
+
+RUF001 String contains ambiguous `！` (FULLWIDTH EXCLAMATION MARK). Did you mean `!` (EXCLAMATION MARK)?
+    --> dimos/agents/agent.py:1094:61
+     |
+1092 |     if len(stripped) > 24:
+1093 |         return False
+1094 |     for polite in ("please", "请", "麻烦", "帮我", "now", "一下", "！!", "。", "!", "?", "？"):
+     |                                                                    ^^
+1095 |         stripped = stripped.replace(polite, " ")
+1096 |     stripped = stripped.strip()
+     |
+
+RUF001 String contains ambiguous `？` (FULLWIDTH QUESTION MARK). Did you mean `?` (QUESTION MARK)?
+    --> dimos/agents/agent.py:1094:82
+     |
+1092 |     if len(stripped) > 24:
+1093 |         return False
+1094 |     for polite in ("please", "请", "麻烦", "帮我", "now", "一下", "！!", "。", "!", "?", "？"):
+     |                                                                                           ^^
+1095 |         stripped = stripped.replace(polite, " ")
+1096 |     stripped = stripped.strip()
+     |
+
+Found 2 errors.
+exit_code=1
