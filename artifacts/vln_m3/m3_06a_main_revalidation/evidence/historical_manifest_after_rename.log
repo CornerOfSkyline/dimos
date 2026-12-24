@@ -1,0 +1,44 @@
+# Historical M3-06A manifest mapping check after content-identical report rename
+original_report_path=artifacts/vln_m3/m3_06a_upstream_bugfix_backport/execution_report.json
+auxiliary_report_path=artifacts/vln_m3/m3_06a_upstream_bugfix_backport/m3_06a_execution_report.json
+original_report_sha256=1aa2b3b9398a6917f0fab702cfffeb027a9bd8d533eb66995c366e9f5b7c5149
+auxiliary_report_sha256=1aa2b3b9398a6917f0fab702cfffeb027a9bd8d533eb66995c366e9f5b7c5149
+original_manifest_sha256=cc6b5634dbd6a576a72f08f7b6a68c7d4a26f0fa1e29c75e4c308e7dbac25b90
+original_manifest_sha256_after=cc6b5634dbd6a576a72f08f7b6a68c7d4a26f0fa1e29c75e4c308e7dbac25b90
+captured_at=2026-12-24T01:57:45Z
+
+## Historical manifest verification after rename (expected: only the renamed historical canonical entry resolves via mapping)
+docs/engineering/M3_06A_UPSTREAM_BUGFIX_BACKPORT.md: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/backport_inventory.md: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/a2_navigation_full_suite_lcm_env.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/capabilities_tests.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/full_regression_m3_05_2_exact.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/full_regression_m3_05_2_plus_m3_06a.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a1_position_tracker.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a2_tag_location_heading.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a3_mcp_keepalive.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/mypy.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/red_a1_position_tracker.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/red_a2_tag_location_heading.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/red_a3_mcp_keepalive.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/ruff.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/scope_compliance.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_a4_a5_topic_video_selected.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_a6_rate_test_repeated.log: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_topic_video_full.log: 成功
+sha256sum: artifacts/vln_m3/m3_06a_upstream_bugfix_backport/execution_report.json: 没有那个文件或目录
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/execution_report.json: 打开或读取失败
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/execution_report.md: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A1_6470b77b.commit.json: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A2_14b7f2cb.commit.json: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A3_92e62462.commit.json: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A4_952431b5.commit.json: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A5_e617da03.commit.json: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A6_93444eed.commit.json: 成功
+artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_prs.json: 成功
+sha256sum: 警告：1 个列出的文件无法读取
+historical_manifest_check_exit=1
+
+## Content identity check
+CONTENT_IDENTICAL=YES
+HISTORICAL_MANIFEST_BYTES_UNCHANGED=YES

@@ -1,0 +1,389 @@
+# M3-06A-MAIN-INTEGRATION New Frozen Base full navigation baseline (LCM environment failures separate)
+new_frozen_base=20ef7e177e1242ff036e9f958f35487ba41b4cdc
+captured_at=2026-12-24T01:54:17Z
+cwd=/tmp/m3_06a_newbase_baseline/dimos
+command=PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q
+
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2352189 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_06a_newbase_baseline/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 17 items
+
+dimos/agents/skills/test_navigation.py [31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31m                 [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m______________________________ test_stop_movement ______________________________[0m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x79bef1e87f60>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_stop_movement[39;49;00m(agent_setup) -> [94mNone[39;49;00m:[90m[39;49;00m
+>       history = agent_setup([90m[39;49;00m
+            blueprints=[[90m[39;49;00m
+                FakeCamera.blueprint(),[90m[39;49;00m
+                FakeOdom.blueprint(),[90m[39;49;00m
+                MockedStopNavSkill.blueprint(),[90m[39;49;00m
+                *_STUB_BLUEPRINTS,[90m[39;49;00m
+            ],[90m[39;49;00m
+            messages=[HumanMessage([33m"[39;49;00m[33mStop moving. Use the stop_movement tool.[39;49;00m[33m"[39;49;00m)],[90m[39;49;00m
+        )[90m[39;49;00m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x79bef1e87f60>
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31mdimos/agents/conftest.py[0m:57: in fn
+    [0munsubs.append(agent_transport.subscribe(on_message))[90m[39;49;00m
+        agent_transport = <dimos.core.transport.pLCMTransport object at 0x79bef1ea4c50>
+        blueprints = [Blueprint(blueprints=(BlueprintAtom(kwargs={}, module=<class 'dimos.agents.skills.test_navigation.FakeCamera'>, strea...mappingproxy({}), remapping_map=mappingproxy({}), requirement_checks=(), configurator_checks=(), hosted_placements=())]
+        coordinator = None
+        finished_event = <threading.Event at 0x79bef1e4f770: unset>
+        finished_transport = <dimos.core.transport.pLCMTransport object at 0x79bef1ea4ce0>
+        fixture    = None
+        history    = []
+        lcm_url    = 'udpm://239.255.76.67:8166?ttl=0'
+        mcp_port   = 20466
+        messages   = [HumanMessage(content='Stop moving. Use the stop_movement tool.', additional_kwargs={}, response_metadata={})]
+        on_message = <function agent_setup.<locals>.fn.<locals>.on_message at 0x79bef1eb00e0>
+        recording  = False
+        request    = <SubRequest 'agent_setup' for <Function test_stop_movement>>
+        system_prompt = None
+        transports = [<dimos.core.transport.pLCMTransport object at 0x79bef1ea4c50>, <dimos.core.transport.pLCMTransport object at 0x79bef1ea4ce0>]
+        unsubs     = []
+[1m[31mdimos/core/transport.py[0m:140: in subscribe
+    [0m[96mself[39;49;00m.start()[90m[39;49;00m
+        callback   = <function agent_setup.<locals>.fn.<locals>.on_message at 0x79bef1eb00e0>
+        self       = <dimos.core.transport.pLCMTransport object at 0x79bef1ea4c50>
+        selfstream = None
+[1m[31mdimos/core/transport.py[0m:144: in start
+    [0m[96mself[39;49;00m.lcm.start()[90m[39;49;00m
+        self       = <dimos.core.transport.pLCMTransport object at 0x79bef1ea4c50>
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x79bef1ea4e00>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mstart[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Start dispatch, or raise if a previous shutdown is still in progress.[39;49;00m
+    [33m[39;49;00m
+    [33m    Wait for the first poll to finish (or for its callback to stop dispatch).[39;49;00m
+    [33m    After callback shutdown or a join timeout, retry only once dispatch exits.[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m [96mself[39;49;00m._call_pool.lock:[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m [96mself[39;49;00m._thread.is_alive() [95mand[39;49;00m [96mself[39;49;00m._stop_event.is_set():[90m[39;49;00m
+                [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM service is still stopping; cannot restart yet[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [96mself[39;49;00m._call_pool.start()[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [94mNone[39;49;00m [95mor[39;49;00m [95mnot[39;49;00m [96mself[39;49;00m._thread.is_alive():[90m[39;49;00m
+                [90m# Reinitialize LCM if it's None (e.g. after stop())[39;49;00m[90m[39;49;00m
+                [94mif[39;49;00m [96mself[39;49;00m.l [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+                    [90m# Any pending unsubscribes reference the destroyed instance.[39;49;00m[90m[39;49;00m
+                    [96mself[39;49;00m._pending_unsubs.clear()[90m[39;49;00m
+                    [94mif[39;49;00m [96mself[39;49;00m.config.lcm:[90m[39;49;00m
+                        [96mself[39;49;00m.l = [96mself[39;49;00m.config.lcm[90m[39;49;00m
+                    [94melse[39;49;00m:[90m[39;49;00m
+                        [96mself[39;49;00m.l = lcm_mod.LCM([96mself[39;49;00m.config.url) [94mif[39;49;00m [96mself[39;49;00m.config.url [94melse[39;49;00m lcm_mod.LCM()[90m[39;49;00m
+    [90m[39;49;00m
+                [96mself[39;49;00m._stop_event = threading.Event()[90m[39;49;00m
+                [90m# Waiters retain their own run's event across a later restart.[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._startup_complete = threading.Event()[90m[39;49;00m
+                [96mself[39;49;00m._thread = threading.Thread(target=[96mself[39;49;00m._lcm_loop)[90m[39;49;00m
+                [96mself[39;49;00m._thread.daemon = [94mTrue[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._thread.start()[90m[39;49;00m
+            thread = [96mself[39;49;00m._thread[90m[39;49;00m
+            startup_complete = [96mself[39;49;00m._startup_complete[90m[39;49;00m
+        [90m# The first dispatch may call stop(), which also needs the lifecycle lock.[39;49;00m[90m[39;49;00m
+        [94mif[39;49;00m threading.current_thread() [95mis[39;49;00m [95mnot[39;49;00m thread [95mand[39;49;00m [95mnot[39;49;00m startup_complete.wait(timeout=[94m5.0[39;49;00m):[90m[39;49;00m
+>           [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM handler thread failed to start within 5s[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE           RuntimeError: LCM handler thread failed to start within 5s[0m
+
+self       = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x79bef1ea4e00>
+startup_complete = <threading.Event at 0x79bef2853980: set>
+thread     = <Thread(Thread-3 (_lcm_loop), stopped daemon 133860999784000)>
+
+[1m[31mdimos/protocol/service/lcmservice.py[0m:137: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+LCM self test failed!!
+Check your routing tables and firewall settings
+[31m[1m____________________________ test_start_exploration ____________________________[0m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x79bef047efc0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_start_exploration[39;49;00m(agent_setup) -> [94mNone[39;49;00m:[90m[39;49;00m
+>       history = agent_setup([90m[39;49;00m
+            blueprints=[[90m[39;49;00m
+                FakeCamera.blueprint(),[90m[39;49;00m
+                FakeOdom.blueprint(),[90m[39;49;00m
+                MockedExploreNavSkill.blueprint(),[90m[39;49;00m
+                *_STUB_BLUEPRINTS,[90m[39;49;00m
+            ],[90m[39;49;00m
+            messages=[[90m[39;49;00m
+                HumanMessage([33m"[39;49;00m[33mTake a look around for 10 seconds. Use the start_exploration tool.[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            ],[90m[39;49;00m
+        )[90m[39;49;00m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x79bef047efc0>
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31mdimos/agents/conftest.py[0m:57: in fn
+    [0munsubs.append(agent_transport.subscribe(on_message))[90m[39;49;00m
+        agent_transport = <dimos.core.transport.pLCMTransport object at 0x79bef1ea6f90>
+        blueprints = [Blueprint(blueprints=(BlueprintAtom(kwargs={}, module=<class 'dimos.agents.skills.test_navigation.FakeCamera'>, strea...mappingproxy({}), remapping_map=mappingproxy({}), requirement_checks=(), configurator_checks=(), hosted_placements=())]
+        coordinator = None
+        finished_event = <threading.Event at 0x79bef1ea6f30: unset>
+        finished_transport = <dimos.core.transport.pLCMTransport object at 0x79bef1ea7350>
+        fixture    = None
+        history    = []
+        lcm_url    = 'udpm://239.255.76.67:8166?ttl=0'
+        mcp_port   = 20466
+        messages   = [HumanMessage(content='Take a look around for 10 seconds. Use the start_exploration tool.', additional_kwargs={}, response_metadata={})]
+        on_message = <function agent_setup.<locals>.fn.<locals>.on_message at 0x79bef047f100>
+        recording  = False
+        request    = <SubRequest 'agent_setup' for <Function test_start_exploration>>
+        system_prompt = None
+        transports = [<dimos.core.transport.pLCMTransport object at 0x79bef1ea6f90>, <dimos.core.transport.pLCMTransport object at 0x79bef1ea7350>]
+        unsubs     = []
+[1m[31mdimos/core/transport.py[0m:140: in subscribe
+    [0m[96mself[39;49;00m.start()[90m[39;49;00m
+        callback   = <function agent_setup.<locals>.fn.<locals>.on_message at 0x79bef047f100>
+        self       = <dimos.core.transport.pLCMTransport object at 0x79bef1ea6f90>
+        selfstream = None
+[1m[31mdimos/core/transport.py[0m:144: in start
+    [0m[96mself[39;49;00m.lcm.start()[90m[39;49;00m
+        self       = <dimos.core.transport.pLCMTransport object at 0x79bef1ea6f90>
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x79bef1ea6fc0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mstart[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Start dispatch, or raise if a previous shutdown is still in progress.[39;49;00m
+    [33m[39;49;00m
+    [33m    Wait for the first poll to finish (or for its callback to stop dispatch).[39;49;00m
+    [33m    After callback shutdown or a join timeout, retry only once dispatch exits.[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m [96mself[39;49;00m._call_pool.lock:[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m [96mself[39;49;00m._thread.is_alive() [95mand[39;49;00m [96mself[39;49;00m._stop_event.is_set():[90m[39;49;00m
+                [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM service is still stopping; cannot restart yet[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [96mself[39;49;00m._call_pool.start()[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [94mNone[39;49;00m [95mor[39;49;00m [95mnot[39;49;00m [96mself[39;49;00m._thread.is_alive():[90m[39;49;00m
+                [90m# Reinitialize LCM if it's None (e.g. after stop())[39;49;00m[90m[39;49;00m
+                [94mif[39;49;00m [96mself[39;49;00m.l [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+                    [90m# Any pending unsubscribes reference the destroyed instance.[39;49;00m[90m[39;49;00m
+                    [96mself[39;49;00m._pending_unsubs.clear()[90m[39;49;00m
+                    [94mif[39;49;00m [96mself[39;49;00m.config.lcm:[90m[39;49;00m
+                        [96mself[39;49;00m.l = [96mself[39;49;00m.config.lcm[90m[39;49;00m
+                    [94melse[39;49;00m:[90m[39;49;00m
+                        [96mself[39;49;00m.l = lcm_mod.LCM([96mself[39;49;00m.config.url) [94mif[39;49;00m [96mself[39;49;00m.config.url [94melse[39;49;00m lcm_mod.LCM()[90m[39;49;00m
+    [90m[39;49;00m
+                [96mself[39;49;00m._stop_event = threading.Event()[90m[39;49;00m
+                [90m# Waiters retain their own run's event across a later restart.[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._startup_complete = threading.Event()[90m[39;49;00m
+                [96mself[39;49;00m._thread = threading.Thread(target=[96mself[39;49;00m._lcm_loop)[90m[39;49;00m
+                [96mself[39;49;00m._thread.daemon = [94mTrue[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._thread.start()[90m[39;49;00m
+            thread = [96mself[39;49;00m._thread[90m[39;49;00m
+            startup_complete = [96mself[39;49;00m._startup_complete[90m[39;49;00m
+        [90m# The first dispatch may call stop(), which also needs the lifecycle lock.[39;49;00m[90m[39;49;00m
+        [94mif[39;49;00m threading.current_thread() [95mis[39;49;00m [95mnot[39;49;00m thread [95mand[39;49;00m [95mnot[39;49;00m startup_complete.wait(timeout=[94m5.0[39;49;00m):[90m[39;49;00m
+>           [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM handler thread failed to start within 5s[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE           RuntimeError: LCM handler thread failed to start within 5s[0m
+
+self       = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x79bef1ea6fc0>
+startup_complete = <threading.Event at 0x79bef1ea70e0: set>
+thread     = <Thread(Thread-5 (_lcm_loop), stopped daemon 133860999784000)>
+
+[1m[31mdimos/protocol/service/lcmservice.py[0m:137: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+LCM self test failed!!
+Check your routing tables and firewall settings
+[31m[1m_________________________ test_go_to_semantic_location _________________________[0m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x79bef047f560>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_go_to_semantic_location[39;49;00m(agent_setup) -> [94mNone[39;49;00m:[90m[39;49;00m
+>       history = agent_setup([90m[39;49;00m
+            blueprints=[[90m[39;49;00m
+                FakeCamera.blueprint(),[90m[39;49;00m
+                FakeOdom.blueprint(),[90m[39;49;00m
+                MockedSemanticNavSkill.blueprint(),[90m[39;49;00m
+                *_STUB_BLUEPRINTS,[90m[39;49;00m
+            ],[90m[39;49;00m
+            messages=[HumanMessage([33m"[39;49;00m[33mGo to the bookshelf. Use the navigate_with_text tool.[39;49;00m[33m"[39;49;00m)],[90m[39;49;00m
+        )[90m[39;49;00m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x79bef047f560>
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31mdimos/agents/conftest.py[0m:57: in fn
+    [0munsubs.append(agent_transport.subscribe(on_message))[90m[39;49;00m
+        agent_transport = <dimos.core.transport.pLCMTransport object at 0x79bef04a0d40>
+        blueprints = [Blueprint(blueprints=(BlueprintAtom(kwargs={}, module=<class 'dimos.agents.skills.test_navigation.FakeCamera'>, strea...mappingproxy({}), remapping_map=mappingproxy({}), requirement_checks=(), configurator_checks=(), hosted_placements=())]
+        coordinator = None
+        finished_event = <threading.Event at 0x79bef04a0cb0: unset>
+        finished_transport = <dimos.core.transport.pLCMTransport object at 0x79bef04a1130>
+        fixture    = None
+        history    = []
+        lcm_url    = 'udpm://239.255.76.67:8166?ttl=0'
+        mcp_port   = 20466
+        messages   = [HumanMessage(content='Go to the bookshelf. Use the navigate_with_text tool.', additional_kwargs={}, response_metadata={})]
+        on_message = <function agent_setup.<locals>.fn.<locals>.on_message at 0x79bef047f7e0>
+        recording  = False
+        request    = <SubRequest 'agent_setup' for <Function test_go_to_semantic_location>>
+        system_prompt = None
+        transports = [<dimos.core.transport.pLCMTransport object at 0x79bef04a0d40>, <dimos.core.transport.pLCMTransport object at 0x79bef04a1130>]
+        unsubs     = []
+[1m[31mdimos/core/transport.py[0m:140: in subscribe
+    [0m[96mself[39;49;00m.start()[90m[39;49;00m
+        callback   = <function agent_setup.<locals>.fn.<locals>.on_message at 0x79bef047f7e0>
+        self       = <dimos.core.transport.pLCMTransport object at 0x79bef04a0d40>
+        selfstream = None
+[1m[31mdimos/core/transport.py[0m:144: in start
+    [0m[96mself[39;49;00m.lcm.start()[90m[39;49;00m
+        self       = <dimos.core.transport.pLCMTransport object at 0x79bef04a0d40>
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x79bef04a0d70>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mstart[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Start dispatch, or raise if a previous shutdown is still in progress.[39;49;00m
+    [33m[39;49;00m
+    [33m    Wait for the first poll to finish (or for its callback to stop dispatch).[39;49;00m
+    [33m    After callback shutdown or a join timeout, retry only once dispatch exits.[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m [96mself[39;49;00m._call_pool.lock:[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m [96mself[39;49;00m._thread.is_alive() [95mand[39;49;00m [96mself[39;49;00m._stop_event.is_set():[90m[39;49;00m
+                [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM service is still stopping; cannot restart yet[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [96mself[39;49;00m._call_pool.start()[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [94mNone[39;49;00m [95mor[39;49;00m [95mnot[39;49;00m [96mself[39;49;00m._thread.is_alive():[90m[39;49;00m
+                [90m# Reinitialize LCM if it's None (e.g. after stop())[39;49;00m[90m[39;49;00m
+                [94mif[39;49;00m [96mself[39;49;00m.l [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+                    [90m# Any pending unsubscribes reference the destroyed instance.[39;49;00m[90m[39;49;00m
+                    [96mself[39;49;00m._pending_unsubs.clear()[90m[39;49;00m
+                    [94mif[39;49;00m [96mself[39;49;00m.config.lcm:[90m[39;49;00m
+                        [96mself[39;49;00m.l = [96mself[39;49;00m.config.lcm[90m[39;49;00m
+                    [94melse[39;49;00m:[90m[39;49;00m
+                        [96mself[39;49;00m.l = lcm_mod.LCM([96mself[39;49;00m.config.url) [94mif[39;49;00m [96mself[39;49;00m.config.url [94melse[39;49;00m lcm_mod.LCM()[90m[39;49;00m
+    [90m[39;49;00m
+                [96mself[39;49;00m._stop_event = threading.Event()[90m[39;49;00m
+                [90m# Waiters retain their own run's event across a later restart.[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._startup_complete = threading.Event()[90m[39;49;00m
+                [96mself[39;49;00m._thread = threading.Thread(target=[96mself[39;49;00m._lcm_loop)[90m[39;49;00m
+                [96mself[39;49;00m._thread.daemon = [94mTrue[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._thread.start()[90m[39;49;00m
+            thread = [96mself[39;49;00m._thread[90m[39;49;00m
+            startup_complete = [96mself[39;49;00m._startup_complete[90m[39;49;00m
+        [90m# The first dispatch may call stop(), which also needs the lifecycle lock.[39;49;00m[90m[39;49;00m
+        [94mif[39;49;00m threading.current_thread() [95mis[39;49;00m [95mnot[39;49;00m thread [95mand[39;49;00m [95mnot[39;49;00m startup_complete.wait(timeout=[94m5.0[39;49;00m):[90m[39;49;00m
+>           [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM handler thread failed to start within 5s[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE           RuntimeError: LCM handler thread failed to start within 5s[0m
+
+self       = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x79bef04a0d70>
+startup_complete = <threading.Event at 0x79bef04a0e60: set>
+thread     = <Thread(Thread-7 (_lcm_loop), stopped daemon 133860999784000)>
+
+[1m[31mdimos/protocol/service/lcmservice.py[0m:137: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+LCM self test failed!!
+Check your routing tables and firewall settings
+[33m=============================== warnings summary ===============================[0m
+dimos/agents/skills/test_navigation.py::test_stop_movement
+  /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:82: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-3 (_lcm_loop)
+  
+  Traceback (most recent call last):
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/tmp/m3_06a_newbase_baseline/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+      selector.register(self.l.fileno(), selectors.EVENT_READ)
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+      key = super().register(fileobj, events, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+      key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+      return _fileobj_to_fd(fileobj)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+      raise ValueError("Invalid file descriptor: {}".format(fd))
+  ValueError: Invalid file descriptor: -1
+  
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+dimos/agents/skills/test_navigation.py::test_start_exploration
+  /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:82: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-5 (_lcm_loop)
+  
+  Traceback (most recent call last):
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/tmp/m3_06a_newbase_baseline/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+      selector.register(self.l.fileno(), selectors.EVENT_READ)
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+      key = super().register(fileobj, events, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+      key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+      return _fileobj_to_fd(fileobj)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+      raise ValueError("Invalid file descriptor: {}".format(fd))
+  ValueError: Invalid file descriptor: -1
+  
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+dimos/agents/skills/test_navigation.py::test_go_to_semantic_location
+  /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:82: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-7 (_lcm_loop)
+  
+  Traceback (most recent call last):
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/tmp/m3_06a_newbase_baseline/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+      selector.register(self.l.fileno(), selectors.EVENT_READ)
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+      key = super().register(fileobj, events, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+      key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+      return _fileobj_to_fd(fileobj)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+      raise ValueError("Invalid file descriptor: {}".format(fd))
+  ValueError: Invalid file descriptor: -1
+  
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+10.02s call     dimos/agents/skills/test_navigation.py::test_stop_movement
+10.02s call     dimos/agents/skills/test_navigation.py::test_go_to_semantic_location
+10.02s call     dimos/agents/skills/test_navigation.py::test_start_exploration
+0.92s setup    dimos/agents/skills/test_navigation.py::test_navigate_with_text_keeps_the_tool_open_while_the_goal_is_under_way
+0.01s setup    dimos/agents/skills/test_navigation.py::test_a_planner_giving_up_inside_set_goal_still_ends_the_navigation
+0.01s setup    dimos/agents/skills/test_navigation.py::test_a_second_call_while_a_goal_is_under_way_is_refused
+0.01s call     dimos/agents/skills/test_navigation.py::test_a_planner_giving_up_inside_set_goal_still_ends_the_navigation
+0.01s setup    dimos/agents/skills/test_navigation.py::test_an_exception_during_the_lookup_closes_the_tool
+0.01s setup    dimos/agents/skills/test_navigation.py::test_object_navigation_does_not_use_tracking_retained_after_stop_timeout
+0.01s setup    dimos/agents/skills/test_navigation.py::test_goal_reached_reports_where_the_robot_stopped_and_closes_the_tool
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_stop_movement[0m - RuntimeError: LCM handler thread failed to start within 5s
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_start_exploration[0m - RuntimeError: LCM handler thread failed to start within 5s
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_go_to_semantic_location[0m - RuntimeError: LCM handler thread failed to start within 5s
+[31m================== [31m[1m3 failed[0m, [32m14 passed[0m, [33m3 warnings[0m[31m in 31.60s[0m[31m ===================[0m
+exit_code=1

@@ -128,6 +128,38 @@ def test_server_url_is_configured_else_the_blueprints_server_else_none() -> None
         client.stop()
 
 
+def test_agent_mcp_http_session_disables_keep_alive(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """MCP JSON-RPC POSTs must not reuse a stale keep-alive connection."""
+    client = Agent(mcp_server_url="http://localhost:9990/mcp")
+    try:
+        assert client._http_client.headers.get("Connection") == "close"
+        captured: dict[str, object] = {}
+
+        def fake_post(
+            url: str, *, json: dict[str, object], timeout: float | None = None
+        ) -> MagicMock:
+            captured["url"] = url
+            captured["connection"] = client._http_client.headers.get("Connection")
+            response = create_autospec(requests.Response, instance=True, spec_set=True)
+            response.json.return_value = {
+                "jsonrpc": "2.0",
+                "id": json["id"],
+                "result": {"tools": []},
+            }
+            return response
+
+        monkeypatch.setattr(client._http_client, "post", fake_post)
+        assert client._mcp_request("tools/list") == {"tools": []}
+        assert captured == {
+            "url": "http://localhost:9990/mcp",
+            "connection": "close",
+        }
+    finally:
+        client.stop()
+
+
 def test_agent_without_an_mcp_server_runs_with_no_tools() -> None:
     client = Agent(model="gpt-4o")
     client._thread = MagicMock()

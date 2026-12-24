@@ -1,0 +1,204 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 723704 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06a-upstream-bugfix-backport/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 21 items / 17 deselected / 4 selected
+
+dimos/agents/skills/test_navigation.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[31m                              [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_________________ test_tag_location_round_trips_heading[180.0] _________________[0m
+
+container = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda6642a540>
+yaw_deg = 180.0
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m, [[94m180.0[39;49;00m, [94m90.0[39;49;00m, -[94m90.0[39;49;00m, [94m0.0[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_tag_location_round_trips_heading[39;49;00m(container: Any, yaw_deg: [96mfloat[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        orientation = Quaternion.from_euler(Vector3([94m0.1[39;49;00m, -[94m0.05[39;49;00m, math.radians(yaw_deg)))[90m[39;49;00m
+        container._latest_odom = PoseStamped([90m[39;49;00m
+            position=make_vector3([94m1.5[39;49;00m, -[94m0.5[39;49;00m, [94m0.3[39;49;00m), orientation=orientation, frame_id=[33m"[39;49;00m[33mworld[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        saved: [96mdict[39;49;00m[[96mstr[39;49;00m, RobotLocation] = {}[90m[39;49;00m
+        container._spatial_memory.tag_location.side_effect = ([90m[39;49;00m
+            [94mlambda[39;49;00m loc: saved.setdefault([90m[39;49;00m
+                loc.name, RobotLocation.from_vector_metadata(loc.to_vector_metadata())[90m[39;49;00m
+            )[90m[39;49;00m
+            [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        container._spatial_memory.query_tagged_location.side_effect = saved.get[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m container.tag_location([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m) == [33m"[39;49;00m[33mTagged [39;49;00m[33m'[39;49;00m[33mdock[39;49;00m[33m'[39;49;00m[33m: (1.5,-0.5).[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        container.navigate_with_text([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        goal = container._navigation.set_goal.call_args.args[[94m0[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m goal.orientation.angle_to(orientation) == pytest.approx([94m0.0[39;49;00m, [96mabs[39;49;00m=[94m1e-6[39;49;00m)[90m[39;49;00m
+[1m[31mE       assert 2.1452836375547677 == 0.0 ± 1.0e-06[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 2.1452836375547677[0m
+[1m[31mE         Expected: 0.0 ± 1.0e-06[0m
+
+container  = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda6642a540>
+goal       = Pose(position=Vector([ 1.5 -0.5  0.3]), orientation=Quaternion(-0.001002, 0.027903, 0.478280, 0.877764))
+orientation = Quaternion(0.024966, 0.049964, 0.998438, -0.001249)
+saved      = {'dock': RobotLocation(name='dock', position=(1.5, -0.5, 0.3), rotation=(0.02496615567901501, 0.04996355159372734, 0.9984381671939551), frame_id=None, timestamp=1797938200.0784714, location_id='loc_df74fd5d', metadata={})}
+yaw_deg    = 180.0
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:226: AssertionError
+----------------------------- Captured stdout call -----------------------------
+19:16:40.078 [inf][os/agents/skills/navigation.py] Tagged [RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.02496615567901501, 0.04996355159372734, 0.9984381671939551))]
+19:16:40.079 [inf][dimos/agents/annotation.py    ] SKILL tag_location duration_ms=0.9
+19:16:40.079 [inf][os/agents/skills/navigation.py] Found tagged location location=[RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.02496615567901501, 0.04996355159372734, 0.9984381671939551))]
+19:16:40.080 [inf][os/agents/skills/navigation.py] Navigating to pose: (1.50, -0.50, 0.30)
+19:16:40.080 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_text duration_ms=0.8
+[31m[1m_________________ test_tag_location_round_trips_heading[90.0] __________________[0m
+
+container = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda662b02f0>
+yaw_deg = 90.0
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m, [[94m180.0[39;49;00m, [94m90.0[39;49;00m, -[94m90.0[39;49;00m, [94m0.0[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_tag_location_round_trips_heading[39;49;00m(container: Any, yaw_deg: [96mfloat[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        orientation = Quaternion.from_euler(Vector3([94m0.1[39;49;00m, -[94m0.05[39;49;00m, math.radians(yaw_deg)))[90m[39;49;00m
+        container._latest_odom = PoseStamped([90m[39;49;00m
+            position=make_vector3([94m1.5[39;49;00m, -[94m0.5[39;49;00m, [94m0.3[39;49;00m), orientation=orientation, frame_id=[33m"[39;49;00m[33mworld[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        saved: [96mdict[39;49;00m[[96mstr[39;49;00m, RobotLocation] = {}[90m[39;49;00m
+        container._spatial_memory.tag_location.side_effect = ([90m[39;49;00m
+            [94mlambda[39;49;00m loc: saved.setdefault([90m[39;49;00m
+                loc.name, RobotLocation.from_vector_metadata(loc.to_vector_metadata())[90m[39;49;00m
+            )[90m[39;49;00m
+            [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        container._spatial_memory.query_tagged_location.side_effect = saved.get[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m container.tag_location([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m) == [33m"[39;49;00m[33mTagged [39;49;00m[33m'[39;49;00m[33mdock[39;49;00m[33m'[39;49;00m[33m: (1.5,-0.5).[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        container.navigate_with_text([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        goal = container._navigation.set_goal.call_args.args[[94m0[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m goal.orientation.angle_to(orientation) == pytest.approx([94m0.0[39;49;00m, [96mabs[39;49;00m=[94m1e-6[39;49;00m)[90m[39;49;00m
+[1m[31mE       assert 0.8683412821904337 == 0.0 ± 1.0e-06[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 0.8683412821904337[0m
+[1m[31mE         Expected: 0.0 ± 1.0e-06[0m
+
+container  = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda662b02f0>
+goal       = Pose(position=Vector([ 1.5 -0.5  0.3]), orientation=Quaternion(0.021792, 0.017457, 0.345775, 0.937902))
+orientation = Quaternion(0.052983, 0.017676, 0.706886, 0.705119)
+saved      = {'dock': RobotLocation(name='dock', position=(1.5, -0.5, 0.3), rotation=(0.05298330412487909, 0.017675828163297984, 0.7068858218260864), frame_id=None, timestamp=1797938200.2303638, location_id='loc_6f611a4c', metadata={})}
+yaw_deg    = 90.0
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:226: AssertionError
+----------------------------- Captured stdout call -----------------------------
+19:16:40.230 [inf][os/agents/skills/navigation.py] Tagged [RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.05298330412487909, 0.017675828163297984, 0.7068858218260864))]
+19:16:40.230 [inf][dimos/agents/annotation.py    ] SKILL tag_location duration_ms=0.3
+19:16:40.231 [inf][os/agents/skills/navigation.py] Found tagged location location=[RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.05298330412487909, 0.017675828163297984, 0.7068858218260864))]
+19:16:40.231 [inf][os/agents/skills/navigation.py] Navigating to pose: (1.50, -0.50, 0.30)
+19:16:40.231 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_text duration_ms=0.7
+[31m[1m_________________ test_tag_location_round_trips_heading[-90.0] _________________[0m
+
+container = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda6642b8c0>
+yaw_deg = -90.0
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m, [[94m180.0[39;49;00m, [94m90.0[39;49;00m, -[94m90.0[39;49;00m, [94m0.0[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_tag_location_round_trips_heading[39;49;00m(container: Any, yaw_deg: [96mfloat[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        orientation = Quaternion.from_euler(Vector3([94m0.1[39;49;00m, -[94m0.05[39;49;00m, math.radians(yaw_deg)))[90m[39;49;00m
+        container._latest_odom = PoseStamped([90m[39;49;00m
+            position=make_vector3([94m1.5[39;49;00m, -[94m0.5[39;49;00m, [94m0.3[39;49;00m), orientation=orientation, frame_id=[33m"[39;49;00m[33mworld[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        saved: [96mdict[39;49;00m[[96mstr[39;49;00m, RobotLocation] = {}[90m[39;49;00m
+        container._spatial_memory.tag_location.side_effect = ([90m[39;49;00m
+            [94mlambda[39;49;00m loc: saved.setdefault([90m[39;49;00m
+                loc.name, RobotLocation.from_vector_metadata(loc.to_vector_metadata())[90m[39;49;00m
+            )[90m[39;49;00m
+            [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        container._spatial_memory.query_tagged_location.side_effect = saved.get[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m container.tag_location([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m) == [33m"[39;49;00m[33mTagged [39;49;00m[33m'[39;49;00m[33mdock[39;49;00m[33m'[39;49;00m[33m: (1.5,-0.5).[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        container.navigate_with_text([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        goal = container._navigation.set_goal.call_args.args[[94m0[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m goal.orientation.angle_to(orientation) == pytest.approx([94m0.0[39;49;00m, [96mabs[39;49;00m=[94m1e-6[39;49;00m)[90m[39;49;00m
+[1m[31mE       assert 0.865112401416874 == 0.0 ± 1.0e-06[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 0.865112401416874[0m
+[1m[31mE         Expected: 0.0 ± 1.0e-06[0m
+
+container  = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda6642b8c0>
+goal       = Pose(position=Vector([ 1.5 -0.5  0.3]), orientation=Quaternion(-0.000855, -0.027909, -0.344947, 0.938207))
+orientation = Quaternion(0.017676, -0.052983, -0.705119, 0.706886)
+saved      = {'dock': RobotLocation(name='dock', position=(1.5, -0.5, 0.3), rotation=(0.017675828163297994, -0.05298330412487908, -0.7051189754105406), frame_id=None, timestamp=1797938200.2455463, location_id='loc_967ce8a2', metadata={})}
+yaw_deg    = -90.0
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:226: AssertionError
+----------------------------- Captured stdout call -----------------------------
+19:16:40.245 [inf][os/agents/skills/navigation.py] Tagged [RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.017675828163297994, -0.05298330412487908, -0.7051189754105406))]
+19:16:40.245 [inf][dimos/agents/annotation.py    ] SKILL tag_location duration_ms=0.3
+19:16:40.246 [inf][os/agents/skills/navigation.py] Found tagged location location=[RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.017675828163297994, -0.05298330412487908, -0.7051189754105406))]
+19:16:40.246 [inf][os/agents/skills/navigation.py] Navigating to pose: (1.50, -0.50, 0.30)
+19:16:40.246 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_text duration_ms=0.6
+[31m[1m__________________ test_tag_location_round_trips_heading[0.0] __________________[0m
+
+container = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda441bf260>
+yaw_deg = 0.0
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33myaw_deg[39;49;00m[33m"[39;49;00m, [[94m180.0[39;49;00m, [94m90.0[39;49;00m, -[94m90.0[39;49;00m, [94m0.0[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_tag_location_round_trips_heading[39;49;00m(container: Any, yaw_deg: [96mfloat[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        orientation = Quaternion.from_euler(Vector3([94m0.1[39;49;00m, -[94m0.05[39;49;00m, math.radians(yaw_deg)))[90m[39;49;00m
+        container._latest_odom = PoseStamped([90m[39;49;00m
+            position=make_vector3([94m1.5[39;49;00m, -[94m0.5[39;49;00m, [94m0.3[39;49;00m), orientation=orientation, frame_id=[33m"[39;49;00m[33mworld[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        saved: [96mdict[39;49;00m[[96mstr[39;49;00m, RobotLocation] = {}[90m[39;49;00m
+        container._spatial_memory.tag_location.side_effect = ([90m[39;49;00m
+            [94mlambda[39;49;00m loc: saved.setdefault([90m[39;49;00m
+                loc.name, RobotLocation.from_vector_metadata(loc.to_vector_metadata())[90m[39;49;00m
+            )[90m[39;49;00m
+            [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        container._spatial_memory.query_tagged_location.side_effect = saved.get[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m container.tag_location([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m) == [33m"[39;49;00m[33mTagged [39;49;00m[33m'[39;49;00m[33mdock[39;49;00m[33m'[39;49;00m[33m: (1.5,-0.5).[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        container.navigate_with_text([33m"[39;49;00m[33mdock[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        goal = container._navigation.set_goal.call_args.args[[94m0[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m goal.orientation.angle_to(orientation) == pytest.approx([94m0.0[39;49;00m, [96mabs[39;49;00m=[94m1e-6[39;49;00m)[90m[39;49;00m
+[1m[31mE       assert 0.05592033489724074 == 0.0 ± 1.0e-06[0m
+[1m[31mE         [0m
+[1m[31mE         comparison failed[0m
+[1m[31mE         Obtained: 0.05592033489724074[0m
+[1m[31mE         Expected: 0.0 ± 1.0e-06[0m
+
+container  = <dimos.agents.skills.navigation.NavigationSkillContainer object at 0x7eda441bf260>
+goal       = Pose(position=Vector([ 1.5 -0.5  0.3]), orientation=Quaternion(0.024985, -0.012463, 0.000936, 0.999610))
+orientation = Quaternion(0.049964, -0.024966, 0.001249, 0.998438)
+saved      = {'dock': RobotLocation(name='dock', position=(1.5, -0.5, 0.3), rotation=(0.04996355159372734, -0.024966155679015008, 0.0012493490817475706), frame_id=None, timestamp=1797938200.2587318, location_id='loc_d19a194c', metadata={})}
+yaw_deg    = 0.0
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:226: AssertionError
+----------------------------- Captured stdout call -----------------------------
+19:16:40.258 [inf][os/agents/skills/navigation.py] Tagged [RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.04996355159372734, -0.024966155679015008, 0.0012493490817475706))]
+19:16:40.259 [inf][dimos/agents/annotation.py    ] SKILL tag_location duration_ms=0.3
+19:16:40.259 [inf][os/agents/skills/navigation.py] Found tagged location location=[RobotPosition name:dock pos:(1.5, -0.5, 0.3) rot:(0.04996355159372734, -0.024966155679015008, 0.0012493490817475706))]
+19:16:40.259 [inf][os/agents/skills/navigation.py] Navigating to pose: (1.50, -0.50, 0.30)
+19:16:40.259 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_text duration_ms=0.7
+============================= slowest 10 durations =============================
+0.82s setup    dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading[180.0]
+0.01s setup    dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading[90.0]
+
+(8 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_tag_location_round_trips_heading[180.0][0m - assert 2.1452836375547677 == 0.0 ± 1.0e-06
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_tag_location_round_trips_heading[90.0][0m - assert 0.8683412821904337 == 0.0 ± 1.0e-06
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_tag_location_round_trips_heading[-90.0][0m - assert 0.865112401416874 == 0.0 ± 1.0e-06
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_tag_location_round_trips_heading[0.0][0m - assert 0.05592033489724074 == 0.0 ± 1.0e-06
+[31m======================= [31m[1m4 failed[0m, [33m17 deselected[0m[31m in 1.18s[0m[31m =======================[0m

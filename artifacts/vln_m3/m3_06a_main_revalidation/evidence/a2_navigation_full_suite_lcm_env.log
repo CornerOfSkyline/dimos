@@ -1,0 +1,953 @@
+# M3-06A-MAIN-INTEGRATION A2 full navigation suite (pre-existing LCM environment failures separate)
+integration_sha=e30770043113aa71b769aa1b34543669f9cc92fc
+new_frozen_base=20ef7e177e1242ff036e9f958f35487ba41b4cdc
+original_pr36_head=ce9d47f81367a69256dcfd887de7f2589bbba764
+captured_at=2026-12-24T01:45:47Z
+cwd=/tmp/m3_06a_main_candidate/dimos
+command=PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q
+
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2337014 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_06a_main_candidate/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 21 items
+
+dimos/agents/skills/test_navigation.py [31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31m             [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m______________________________ test_stop_movement ______________________________[0m
+  + Exception Group Traceback (most recent call last):
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 341, in from_call
+  |     result: TResult | None = func()
+  |                              ^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 242, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds), when=when, reraise=reraise
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py", line 92, in pytest_runtest_call
+  |     yield from thread_exception_runtest_hook()
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py", line 68, in thread_exception_runtest_hook
+  |     yield
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/unraisableexception.py", line 95, in pytest_runtest_call
+  |     yield from unraisable_exception_runtest_hook()
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/unraisableexception.py", line 70, in unraisable_exception_runtest_hook
+  |     yield
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/logging.py", line 846, in pytest_runtest_call
+  |     yield from self._runtest_for(item, "call")
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/logging.py", line 829, in _runtest_for
+  |     yield
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/capture.py", line 898, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/skipping.py", line 257, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/runner.py", line 174, in pytest_runtest_call
+  |     item.runtest()
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/python.py", line 1627, in runtest
+  |     self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/python.py", line 159, in pytest_pyfunc_call
+  |     result = testfunction(**testargs)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/m3_06a_main_candidate/dimos/dimos/agents/skills/test_navigation.py", line 130, in test_stop_movement
+  |     history = agent_setup(
+  |               ^^^^^^^^^^^^
+  |   File "/tmp/m3_06a_main_candidate/dimos/dimos/agents/conftest.py", line 86, in fn
+  |     coordinator = ModuleCoordinator.build(blueprint)
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/module_coordinator.py", line 462, in build
+  |     _deploy_all_modules(blueprint, coordinator, global_config, module_kwargs)
+  |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/module_coordinator.py", line 1054, in _deploy_all_modules
+  |     module_coordinator.deploy_parallel(module_specs)
+  |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/module_coordinator.py", line 271, in deploy_parallel
+  |     safe_thread_map(list(specs_by_deployment.keys()), _deploy_group)
+  |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 84, in safe_thread_map
+  |     raise ExceptionGroup("safe_thread_map failed", errors)
+  | ExceptionGroup: safe_thread_map failed (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+    |     outcomes[idx] = fut.result()
+    |                     ^^^^^^^^^^^^
+    |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    |     return self.__get_result()
+    |            ^^^^^^^^^^^^^^^^^^^
+    |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    |     raise self._exception
+    |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    |     result = self.fn(*self.args, **self.kwargs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/module_coordinator.py", line 266, in _deploy_group
+    |     deployed = self._managers[dep].deploy_parallel(specs_by_deployment[dep])
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 179, in deploy_parallel
+    |     return safe_thread_map(assignments, _deploy)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 84, in safe_thread_map
+    |     raise ExceptionGroup("safe_thread_map failed", errors)
+    | ExceptionGroup: safe_thread_map failed (7 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+      |     outcomes[idx] = fut.result()
+      |                     ^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+      |     return self.__get_result()
+      |            ^^^^^^^^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+      |     raise self._exception
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 173, in _deploy
+      |     worker.deploy_module(module_class, global_config, kwargs),
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 278, in deploy_module
+      |     raise RuntimeError(f"Failed to deploy module: {response.error}")
+      | RuntimeError: Failed to deploy module: RuntimeError: LCM handler thread failed to start within 5s
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 527, in _worker_loop
+      |     response = _handle_request(request, state)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 479, in _handle_request
+      |     instance = module_class(**kwargs)
+      |                ^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 882, in __init__
+      |     super().__init__(config_args=kwargs)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 189, in __init__
+      |     self.rpc.start()  # type: ignore[attr-defined]
+      |     ^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/rpc/pubsubrpc.py", line 300, in start
+      |     LCMService.start(self)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 137, in start
+      |     raise RuntimeError("LCM handler thread failed to start within 5s")
+      | RuntimeError: LCM handler thread failed to start within 5s
+      | 
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+      |     outcomes[idx] = fut.result()
+      |                     ^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+      |     return self.__get_result()
+      |            ^^^^^^^^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+      |     raise self._exception
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 173, in _deploy
+      |     worker.deploy_module(module_class, global_config, kwargs),
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 278, in deploy_module
+      |     raise RuntimeError(f"Failed to deploy module: {response.error}")
+      | RuntimeError: Failed to deploy module: RuntimeError: LCM handler thread failed to start within 5s
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 527, in _worker_loop
+      |     response = _handle_request(request, state)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 479, in _handle_request
+      |     instance = module_class(**kwargs)
+      |                ^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 882, in __init__
+      |     super().__init__(config_args=kwargs)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 189, in __init__
+      |     self.rpc.start()  # type: ignore[attr-defined]
+      |     ^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/rpc/pubsubrpc.py", line 300, in start
+      |     LCMService.start(self)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 137, in start
+      |     raise RuntimeError("LCM handler thread failed to start within 5s")
+      | RuntimeError: LCM handler thread failed to start within 5s
+      | 
+      +---------------- 3 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+      |     outcomes[idx] = fut.result()
+      |                     ^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+      |     return self.__get_result()
+      |            ^^^^^^^^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+      |     raise self._exception
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 173, in _deploy
+      |     worker.deploy_module(module_class, global_config, kwargs),
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 278, in deploy_module
+      |     raise RuntimeError(f"Failed to deploy module: {response.error}")
+      | RuntimeError: Failed to deploy module: RuntimeError: LCM handler thread failed to start within 5s
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 527, in _worker_loop
+      |     response = _handle_request(request, state)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 479, in _handle_request
+      |     instance = module_class(**kwargs)
+      |                ^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/agents/skills/navigation.py", line 64, in __init__
+      |     super().__init__(**kwargs)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 882, in __init__
+      |     super().__init__(config_args=kwargs)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 189, in __init__
+      |     self.rpc.start()  # type: ignore[attr-defined]
+      |     ^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/rpc/pubsubrpc.py", line 300, in start
+      |     LCMService.start(self)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 137, in start
+      |     raise RuntimeError("LCM handler thread failed to start within 5s")
+      | RuntimeError: LCM handler thread failed to start within 5s
+      | 
+      +---------------- 4 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+      |     outcomes[idx] = fut.result()
+      |                     ^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+      |     return self.__get_result()
+      |            ^^^^^^^^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+      |     raise self._exception
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 173, in _deploy
+      |     worker.deploy_module(module_class, global_config, kwargs),
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 278, in deploy_module
+      |     raise RuntimeError(f"Failed to deploy module: {response.error}")
+      | RuntimeError: Failed to deploy module: RuntimeError: LCM handler thread failed to start within 5s
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 527, in _worker_loop
+      |     response = _handle_request(request, state)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 479, in _handle_request
+      |     instance = module_class(**kwargs)
+      |                ^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 882, in __init__
+      |     super().__init__(config_args=kwargs)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 189, in __init__
+      |     self.rpc.start()  # type: ignore[attr-defined]
+      |     ^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/rpc/pubsubrpc.py", line 300, in start
+      |     LCMService.start(self)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 137, in start
+      |     raise RuntimeError("LCM handler thread failed to start within 5s")
+      | RuntimeError: LCM handler thread failed to start within 5s
+      | 
+      +---------------- 5 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+      |     outcomes[idx] = fut.result()
+      |                     ^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+      |     return self.__get_result()
+      |            ^^^^^^^^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+      |     raise self._exception
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 173, in _deploy
+      |     worker.deploy_module(module_class, global_config, kwargs),
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 278, in deploy_module
+      |     raise RuntimeError(f"Failed to deploy module: {response.error}")
+      | RuntimeError: Failed to deploy module: RuntimeError: LCM handler thread failed to start within 5s
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 527, in _worker_loop
+      |     response = _handle_request(request, state)
+      |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/python_worker.py", line 479, in _handle_request
+      |     instance = module_class(**kwargs)
+      |                ^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 882, in __init__
+      |     super().__init__(config_args=kwargs)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/module.py", line 189, in __init__
+      |     self.rpc.start()  # type: ignore[attr-defined]
+      |     ^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/rpc/pubsubrpc.py", line 300, in start
+      |     LCMService.start(self)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 137, in start
+      |     raise RuntimeError("LCM handler thread failed to start within 5s")
+      | RuntimeError: LCM handler thread failed to start within 5s
+      | 
+      +---------------- 6 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+      |     outcomes[idx] = fut.result()
+      |                     ^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+      |     return self.__get_result()
+      |            ^^^^^^^^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+      |     raise self._exception
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 172, in _deploy
+      |     return RPCClient(
+      |            ^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/rpc_client.py", line 135, in __init__
+      |     self.rpc.start()
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/rpc/pubsubrpc.py", line 300, in start
+      |     LCMService.start(self)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 137, in start
+      |     raise RuntimeError("LCM handler thread failed to start within 5s")
+      | RuntimeError: LCM handler thread failed to start within 5s
+      +---------------- 7 ----------------
+      | Traceback (most recent call last):
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/utils/safe_thread_map.py", line 68, in safe_thread_map
+      |     outcomes[idx] = fut.result()
+      |                     ^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+      |     return self.__get_result()
+      |            ^^^^^^^^^^^^^^^^^^^
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+      |     raise self._exception
+      |   File "/home/zjf/miniforge3/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+      |     result = self.fn(*self.args, **self.kwargs)
+      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/coordination/worker_manager_python.py", line 172, in _deploy
+      |     return RPCClient(
+      |            ^^^^^^^^^^
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/core/rpc_client.py", line 135, in __init__
+      |     self.rpc.start()
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/rpc/pubsubrpc.py", line 300, in start
+      |     LCMService.start(self)
+      |   File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 137, in start
+      |     raise RuntimeError("LCM handler thread failed to start within 5s")
+      | RuntimeError: LCM handler thread failed to start within 5s
+      +------------------------------------
+----------------------------- Captured stdout call -----------------------------
+09:45:59.689 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:09.706 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:09.712 [inf][dination/module_coordinator.py] Building the blueprint
+09:46:09.720 [inf][ce/system_configurator/base.py] Pytest run detected: skipping system configuration.
+09:46:09.721 [inf][dination/module_coordinator.py] Starting the modules
+09:46:09.801 [inf][ation/worker_manager_python.py] Worker pool started. n_workers=2
+09:46:40.739 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.740 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.741 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.742 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.742 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.743 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.744 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.745 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.745 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.746 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.746 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.747 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:40.747 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.092 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.093 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.094 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.095 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.096 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.096 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.097 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.098 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.098 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.099 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.099 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.100 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.101 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.101 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.102 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.102 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.103 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.296 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.299 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.299 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.300 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.301 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.301 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.302 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.303 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.303 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.303 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.304 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.305 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.305 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.305 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:46:51.311 [inf][/coordination/python_worker.py] Deployed module. module=Agent module_id=7 worker_id=1
+09:47:01.172 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.174 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.174 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.176 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.177 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.177 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.178 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.179 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.179 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.180 [err][tocol/pubsub/impl/lcmpubsub.py] Tried to subscribe after LCM was closed
+09:47:01.331 [inf][/coordination/python_worker.py] Deployed module. module=StubNavigation module_id=4 worker_id=0
+09:47:11.351 [inf][/coordination/python_worker.py] Deployed module. module=McpServer module_id=6 worker_id=0
+09:47:11.353 [inf][/coordination/python_worker.py] Deployed module. module=AgentTestRunner module_id=8 worker_id=0
+09:47:31.392 [inf][ation/worker_manager_python.py] Shutting down all workers...
+09:47:31.394 [inf][/coordination/python_worker.py] Worker stopping module... module=AgentTestRunner module_id=8 worker_id=0
+09:47:31.394 [inf][/coordination/python_worker.py] Worker stopping module... module=Agent module_id=7 worker_id=1
+09:47:31.396 [inf][/coordination/python_worker.py] Worker module stopped. module=AgentTestRunner module_id=8 worker_id=0
+09:47:31.396 [inf][/coordination/python_worker.py] Worker module stopped. module=Agent module_id=7 worker_id=1
+09:47:31.397 [inf][/coordination/python_worker.py] Worker stopping module... module=McpServer module_id=6 worker_id=0
+09:47:31.398 [inf][/coordination/python_worker.py] Worker module stopped. module=McpServer module_id=6 worker_id=0
+09:47:31.398 [inf][/coordination/python_worker.py] Worker stopping module... module=StubNavigation module_id=4 worker_id=0
+09:47:31.399 [inf][/coordination/python_worker.py] Worker module stopped. module=StubNavigation module_id=4 worker_id=0
+09:47:31.444 [inf][ation/worker_manager_python.py] All workers shut down
+----------------------------- Captured stderr call -----------------------------
+LCM self test failed!!
+Check your routing tables and firewall settings
+LCM self test failed!!
+Check your routing tables and firewall settings
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-2 (_lcm_loop):
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+    return _fileobj_to_fd(fileobj)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+ValueError: Invalid file descriptor: -1
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-2 (_lcm_loop):
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+    return _fileobj_to_fd(fileobj)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+ValueError: Invalid file descriptor: -1
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-4 (_lcm_loop):
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-4 (_lcm_loop):
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-6 (_lcm_loop):
+    return _fileobj_to_fd(fileobj)
+Traceback (most recent call last):
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    self.run()
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+ValueError: Invalid file descriptor: -1
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+LCM self test failed!!
+Check your routing tables and firewall settings
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    return _fileobj_to_fd(fileobj)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+ValueError: Invalid file descriptor: -1
+Exception in thread Thread-6 (_lcm_loop):
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+    self.run()
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+    self._target(*self._args, **self._kwargs)
+    return _fileobj_to_fd(fileobj)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+           ^^^^^^^^^^^^^^^^^^^^^^^
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+    key = super().register(fileobj, events, data)
+ValueError: Invalid file descriptor: -1
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+    return _fileobj_to_fd(fileobj)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+ValueError: Invalid file descriptor: -1
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-8 (_lcm_loop):
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+    return _fileobj_to_fd(fileobj)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+ValueError: Invalid file descriptor: -1
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-8 (_lcm_loop):
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+    return _fileobj_to_fd(fileobj)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+ValueError: Invalid file descriptor: -1
+LCM self test failed!!
+Check your routing tables and firewall settings
+Exception in thread Thread-10 (_lcm_loop):
+Traceback (most recent call last):
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+    selector.register(self.l.fileno(), selectors.EVENT_READ)
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+    key = super().register(fileobj, events, data)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+    key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+    return _fileobj_to_fd(fileobj)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+    raise ValueError("Invalid file descriptor: {}".format(fd))
+ValueError: Invalid file descriptor: -1
+LCM self test failed!!
+Check your routing tables and firewall settings
+LCM self test failed!!
+Check your routing tables and firewall settings
+LCM self test failed!!
+Check your routing tables and firewall settings
+LCM self test failed!!
+Check your routing tables and firewall settings
+[31m[1m____________________________ test_start_exploration ____________________________[0m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x75c846e876a0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_start_exploration[39;49;00m(agent_setup) -> [94mNone[39;49;00m:[90m[39;49;00m
+>       history = agent_setup([90m[39;49;00m
+            blueprints=[[90m[39;49;00m
+                FakeCamera.blueprint(),[90m[39;49;00m
+                FakeOdom.blueprint(),[90m[39;49;00m
+                MockedExploreNavSkill.blueprint(),[90m[39;49;00m
+                *_STUB_BLUEPRINTS,[90m[39;49;00m
+            ],[90m[39;49;00m
+            messages=[[90m[39;49;00m
+                HumanMessage([33m"[39;49;00m[33mTake a look around for 10 seconds. Use the start_exploration tool.[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            ],[90m[39;49;00m
+        )[90m[39;49;00m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x75c846e876a0>
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31mdimos/agents/conftest.py[0m:57: in fn
+    [0munsubs.append(agent_transport.subscribe(on_message))[90m[39;49;00m
+        agent_transport = <dimos.core.transport.pLCMTransport object at 0x75c846e77a40>
+        blueprints = [Blueprint(blueprints=(BlueprintAtom(kwargs={}, module=<class 'dimos.agents.skills.test_navigation.FakeCamera'>, strea...mappingproxy({}), remapping_map=mappingproxy({}), requirement_checks=(), configurator_checks=(), hosted_placements=())]
+        coordinator = None
+        finished_event = <threading.Event at 0x75c846e779e0: unset>
+        finished_transport = <dimos.core.transport.pLCMTransport object at 0x75c846e77d70>
+        fixture    = None
+        history    = []
+        lcm_url    = 'udpm://239.255.76.67:7947?ttl=0'
+        mcp_port   = 20247
+        messages   = [HumanMessage(content='Take a look around for 10 seconds. Use the start_exploration tool.', additional_kwargs={}, response_metadata={})]
+        on_message = <function agent_setup.<locals>.fn.<locals>.on_message at 0x75c846e87b00>
+        recording  = False
+        request    = <SubRequest 'agent_setup' for <Function test_start_exploration>>
+        system_prompt = None
+        transports = [<dimos.core.transport.pLCMTransport object at 0x75c846e77a40>, <dimos.core.transport.pLCMTransport object at 0x75c846e77d70>]
+        unsubs     = []
+[1m[31mdimos/core/transport.py[0m:140: in subscribe
+    [0m[96mself[39;49;00m.start()[90m[39;49;00m
+        callback   = <function agent_setup.<locals>.fn.<locals>.on_message at 0x75c846e87b00>
+        self       = <dimos.core.transport.pLCMTransport object at 0x75c846e77a40>
+        selfstream = None
+[1m[31mdimos/core/transport.py[0m:144: in start
+    [0m[96mself[39;49;00m.lcm.start()[90m[39;49;00m
+        self       = <dimos.core.transport.pLCMTransport object at 0x75c846e77a40>
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x75c846e77a70>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mstart[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Start dispatch, or raise if a previous shutdown is still in progress.[39;49;00m
+    [33m[39;49;00m
+    [33m    Wait for the first poll to finish (or for its callback to stop dispatch).[39;49;00m
+    [33m    After callback shutdown or a join timeout, retry only once dispatch exits.[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m [96mself[39;49;00m._call_pool.lock:[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m [96mself[39;49;00m._thread.is_alive() [95mand[39;49;00m [96mself[39;49;00m._stop_event.is_set():[90m[39;49;00m
+                [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM service is still stopping; cannot restart yet[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [96mself[39;49;00m._call_pool.start()[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [94mNone[39;49;00m [95mor[39;49;00m [95mnot[39;49;00m [96mself[39;49;00m._thread.is_alive():[90m[39;49;00m
+                [90m# Reinitialize LCM if it's None (e.g. after stop())[39;49;00m[90m[39;49;00m
+                [94mif[39;49;00m [96mself[39;49;00m.l [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+                    [90m# Any pending unsubscribes reference the destroyed instance.[39;49;00m[90m[39;49;00m
+                    [96mself[39;49;00m._pending_unsubs.clear()[90m[39;49;00m
+                    [94mif[39;49;00m [96mself[39;49;00m.config.lcm:[90m[39;49;00m
+                        [96mself[39;49;00m.l = [96mself[39;49;00m.config.lcm[90m[39;49;00m
+                    [94melse[39;49;00m:[90m[39;49;00m
+                        [96mself[39;49;00m.l = lcm_mod.LCM([96mself[39;49;00m.config.url) [94mif[39;49;00m [96mself[39;49;00m.config.url [94melse[39;49;00m lcm_mod.LCM()[90m[39;49;00m
+    [90m[39;49;00m
+                [96mself[39;49;00m._stop_event = threading.Event()[90m[39;49;00m
+                [90m# Waiters retain their own run's event across a later restart.[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._startup_complete = threading.Event()[90m[39;49;00m
+                [96mself[39;49;00m._thread = threading.Thread(target=[96mself[39;49;00m._lcm_loop)[90m[39;49;00m
+                [96mself[39;49;00m._thread.daemon = [94mTrue[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._thread.start()[90m[39;49;00m
+            thread = [96mself[39;49;00m._thread[90m[39;49;00m
+            startup_complete = [96mself[39;49;00m._startup_complete[90m[39;49;00m
+        [90m# The first dispatch may call stop(), which also needs the lifecycle lock.[39;49;00m[90m[39;49;00m
+        [94mif[39;49;00m threading.current_thread() [95mis[39;49;00m [95mnot[39;49;00m thread [95mand[39;49;00m [95mnot[39;49;00m startup_complete.wait(timeout=[94m5.0[39;49;00m):[90m[39;49;00m
+>           [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM handler thread failed to start within 5s[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE           RuntimeError: LCM handler thread failed to start within 5s[0m
+
+self       = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x75c846e77a70>
+startup_complete = <threading.Event at 0x75c846e77b60: set>
+thread     = <Thread(Thread-10 (_lcm_loop), stopped daemon 129503034041920)>
+
+[1m[31mdimos/protocol/service/lcmservice.py[0m:137: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+LCM self test failed!!
+Check your routing tables and firewall settings
+[31m[1m_________________________ test_go_to_semantic_location _________________________[0m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x75c845d425c0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_go_to_semantic_location[39;49;00m(agent_setup) -> [94mNone[39;49;00m:[90m[39;49;00m
+>       history = agent_setup([90m[39;49;00m
+            blueprints=[[90m[39;49;00m
+                FakeCamera.blueprint(),[90m[39;49;00m
+                FakeOdom.blueprint(),[90m[39;49;00m
+                MockedSemanticNavSkill.blueprint(),[90m[39;49;00m
+                *_STUB_BLUEPRINTS,[90m[39;49;00m
+            ],[90m[39;49;00m
+            messages=[HumanMessage([33m"[39;49;00m[33mGo to the bookshelf. Use the navigate_with_text tool.[39;49;00m[33m"[39;49;00m)],[90m[39;49;00m
+        )[90m[39;49;00m
+
+agent_setup = <function agent_setup.<locals>.fn at 0x75c845d425c0>
+
+[1m[31mdimos/agents/skills/test_navigation.py[0m:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31mdimos/agents/conftest.py[0m:57: in fn
+    [0munsubs.append(agent_transport.subscribe(on_message))[90m[39;49;00m
+        agent_transport = <dimos.core.transport.pLCMTransport object at 0x75c845ce1970>
+        blueprints = [Blueprint(blueprints=(BlueprintAtom(kwargs={}, module=<class 'dimos.agents.skills.test_navigation.FakeCamera'>, strea...mappingproxy({}), remapping_map=mappingproxy({}), requirement_checks=(), configurator_checks=(), hosted_placements=())]
+        coordinator = None
+        finished_event = <threading.Event at 0x75c845ce1910: unset>
+        finished_transport = <dimos.core.transport.pLCMTransport object at 0x75c845ce1d00>
+        fixture    = None
+        history    = []
+        lcm_url    = 'udpm://239.255.76.67:7947?ttl=0'
+        mcp_port   = 20247
+        messages   = [HumanMessage(content='Go to the bookshelf. Use the navigate_with_text tool.', additional_kwargs={}, response_metadata={})]
+        on_message = <function agent_setup.<locals>.fn.<locals>.on_message at 0x75c845d42980>
+        recording  = False
+        request    = <SubRequest 'agent_setup' for <Function test_go_to_semantic_location>>
+        system_prompt = None
+        transports = [<dimos.core.transport.pLCMTransport object at 0x75c845ce1970>, <dimos.core.transport.pLCMTransport object at 0x75c845ce1d00>]
+        unsubs     = []
+[1m[31mdimos/core/transport.py[0m:140: in subscribe
+    [0m[96mself[39;49;00m.start()[90m[39;49;00m
+        callback   = <function agent_setup.<locals>.fn.<locals>.on_message at 0x75c845d42980>
+        self       = <dimos.core.transport.pLCMTransport object at 0x75c845ce1970>
+        selfstream = None
+[1m[31mdimos/core/transport.py[0m:144: in start
+    [0m[96mself[39;49;00m.lcm.start()[90m[39;49;00m
+        self       = <dimos.core.transport.pLCMTransport object at 0x75c845ce1970>
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x75c845ce19a0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mstart[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Start dispatch, or raise if a previous shutdown is still in progress.[39;49;00m
+    [33m[39;49;00m
+    [33m    Wait for the first poll to finish (or for its callback to stop dispatch).[39;49;00m
+    [33m    After callback shutdown or a join timeout, retry only once dispatch exits.[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m [96mself[39;49;00m._call_pool.lock:[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [95mnot[39;49;00m [94mNone[39;49;00m [95mand[39;49;00m [96mself[39;49;00m._thread.is_alive() [95mand[39;49;00m [96mself[39;49;00m._stop_event.is_set():[90m[39;49;00m
+                [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM service is still stopping; cannot restart yet[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [96mself[39;49;00m._call_pool.start()[90m[39;49;00m
+            [94mif[39;49;00m [96mself[39;49;00m._thread [95mis[39;49;00m [94mNone[39;49;00m [95mor[39;49;00m [95mnot[39;49;00m [96mself[39;49;00m._thread.is_alive():[90m[39;49;00m
+                [90m# Reinitialize LCM if it's None (e.g. after stop())[39;49;00m[90m[39;49;00m
+                [94mif[39;49;00m [96mself[39;49;00m.l [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+                    [90m# Any pending unsubscribes reference the destroyed instance.[39;49;00m[90m[39;49;00m
+                    [96mself[39;49;00m._pending_unsubs.clear()[90m[39;49;00m
+                    [94mif[39;49;00m [96mself[39;49;00m.config.lcm:[90m[39;49;00m
+                        [96mself[39;49;00m.l = [96mself[39;49;00m.config.lcm[90m[39;49;00m
+                    [94melse[39;49;00m:[90m[39;49;00m
+                        [96mself[39;49;00m.l = lcm_mod.LCM([96mself[39;49;00m.config.url) [94mif[39;49;00m [96mself[39;49;00m.config.url [94melse[39;49;00m lcm_mod.LCM()[90m[39;49;00m
+    [90m[39;49;00m
+                [96mself[39;49;00m._stop_event = threading.Event()[90m[39;49;00m
+                [90m# Waiters retain their own run's event across a later restart.[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._startup_complete = threading.Event()[90m[39;49;00m
+                [96mself[39;49;00m._thread = threading.Thread(target=[96mself[39;49;00m._lcm_loop)[90m[39;49;00m
+                [96mself[39;49;00m._thread.daemon = [94mTrue[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m._thread.start()[90m[39;49;00m
+            thread = [96mself[39;49;00m._thread[90m[39;49;00m
+            startup_complete = [96mself[39;49;00m._startup_complete[90m[39;49;00m
+        [90m# The first dispatch may call stop(), which also needs the lifecycle lock.[39;49;00m[90m[39;49;00m
+        [94mif[39;49;00m threading.current_thread() [95mis[39;49;00m [95mnot[39;49;00m thread [95mand[39;49;00m [95mnot[39;49;00m startup_complete.wait(timeout=[94m5.0[39;49;00m):[90m[39;49;00m
+>           [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mLCM handler thread failed to start within 5s[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE           RuntimeError: LCM handler thread failed to start within 5s[0m
+
+self       = <dimos.protocol.pubsub.impl.lcmpubsub.CborLCM object at 0x75c845ce19a0>
+startup_complete = <threading.Event at 0x75c845ce1ac0: set>
+thread     = <Thread(Thread-12 (_lcm_loop), stopped daemon 129503034041920)>
+
+[1m[31mdimos/protocol/service/lcmservice.py[0m:137: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+LCM self test failed!!
+Check your routing tables and firewall settings
+[33m=============================== warnings summary ===============================[0m
+dimos/agents/skills/test_navigation.py::test_stop_movement
+  /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:82: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-8 (_lcm_loop)
+  
+  Traceback (most recent call last):
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+      selector.register(self.l.fileno(), selectors.EVENT_READ)
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+      key = super().register(fileobj, events, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+      key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+      return _fileobj_to_fd(fileobj)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+      raise ValueError("Invalid file descriptor: {}".format(fd))
+  ValueError: Invalid file descriptor: -1
+  
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+dimos/agents/skills/test_navigation.py::test_start_exploration
+  /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:82: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-10 (_lcm_loop)
+  
+  Traceback (most recent call last):
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+      selector.register(self.l.fileno(), selectors.EVENT_READ)
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+      key = super().register(fileobj, events, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+      key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+      return _fileobj_to_fd(fileobj)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+      raise ValueError("Invalid file descriptor: {}".format(fd))
+  ValueError: Invalid file descriptor: -1
+  
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+dimos/agents/skills/test_navigation.py::test_go_to_semantic_location
+  /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:82: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-12 (_lcm_loop)
+  
+  Traceback (most recent call last):
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/tmp/m3_06a_main_candidate/dimos/dimos/protocol/service/lcmservice.py", line 166, in _lcm_loop
+      selector.register(self.l.fileno(), selectors.EVENT_READ)
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 352, in register
+      key = super().register(fileobj, events, data)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 238, in register
+      key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 225, in _fileobj_lookup
+      return _fileobj_to_fd(fileobj)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/zjf/miniforge3/lib/python3.12/selectors.py", line 42, in _fileobj_to_fd
+      raise ValueError("Invalid file descriptor: {}".format(fd))
+  ValueError: Invalid file descriptor: -1
+  
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+101.78s call     dimos/agents/skills/test_navigation.py::test_stop_movement
+10.02s call     dimos/agents/skills/test_navigation.py::test_go_to_semantic_location
+10.02s call     dimos/agents/skills/test_navigation.py::test_start_exploration
+0.95s setup    dimos/agents/skills/test_navigation.py::test_navigate_with_text_keeps_the_tool_open_while_the_goal_is_under_way
+0.43s call     dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading[180.0]
+0.01s setup    dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading[180.0]
+0.01s setup    dimos/agents/skills/test_navigation.py::test_goal_reached_without_a_navigation_under_way_is_ignored
+0.01s setup    dimos/agents/skills/test_navigation.py::test_stop_navigation_during_a_lookup_leaves_the_stream_to_that_call
+0.01s setup    dimos/agents/skills/test_navigation.py::test_stop_navigation_cancels_the_goal_and_closes_the_tool
+0.01s setup    dimos/agents/skills/test_navigation.py::test_goal_reached_is_reported_once
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_stop_movement[0m - ExceptionGroup: safe_thread_map failed (1 sub-exception)
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_start_exploration[0m - RuntimeError: LCM handler thread failed to start within 5s
+[31mFAILED[0m dimos/agents/skills/test_navigation.py::[1mtest_go_to_semantic_location[0m - RuntimeError: LCM handler thread failed to start within 5s
+[31m============= [31m[1m3 failed[0m, [32m18 passed[0m, [33m3 warnings[0m[31m in 123.82s (0:02:03)[0m[31m =============[0m
+exit_code=1

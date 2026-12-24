@@ -1,0 +1,243 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-06A-UPSTREAM-BUGFIX-BACKPORT",
+  "issue_number": 35,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/35",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "task/m3-05-native-vln-integration",
+  "base_sha": "d25907cbea5d1d12831f2d5244b04a4b5348e065",
+  "head_sha": "31c7fcd0f71392c2d2a1cea6edbd5a6eb28a7751",
+  "implementation_sha": "753053926b5da6c53ff5a88450444c84da7c00f3",
+  "branch": "task/m3-06a-upstream-bugfix-backport",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0",
+    "claude_code": "2.1.354"
+  },
+  "execution_start": "2026-12-22T18:50:00Z",
+  "execution_end": "2026-12-22T19:40:00Z",
+  "modified_files": [
+    "dimos/dimos/navigation/go2/replanning_a_star/position_tracker.py",
+    "dimos/dimos/navigation/go2/replanning_a_star/test_position_tracker.py",
+    "dimos/dimos/agents/skills/navigation.py",
+    "dimos/dimos/agents/skills/test_navigation.py",
+    "dimos/dimos/agents/agent.py",
+    "dimos/dimos/agents/mcp/test_mcp_client_unit.py",
+    "dimos/dimos/web/relay_bridge/test_topic_video.py",
+    "dimos/dimos/web/relay_bridge/test_topic_relay_e2e.py",
+    "docs/engineering/M3_06A_UPSTREAM_BUGFIX_BACKPORT.md",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/backport_inventory.md",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_prs.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A1_6470b77b.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A2_14b7f2cb.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A3_92e62462.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A4_952431b5.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A5_e617da03.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A6_93444eed.commit.json"
+  ],
+  "commits": [
+    {
+      "sha": "b4206dd1cb1260a73d1707bcb5ceaa2abfa0fa3e",
+      "subject": "fix(nav): backport PositionTracker float64 timestamps (upstream PR #5376)"
+    },
+    {
+      "sha": "383327faef705c947a1a4f9a9f81183eadbc7e55",
+      "subject": "fix(nav): backport tag_location Euler heading (upstream PR #5589)"
+    },
+    {
+      "sha": "7a3291004ce2346479841c348d36cb69b86fbe5c",
+      "subject": "fix(agent): backport no keep-alive reuse for MCP HTTP (upstream PR #5635)"
+    },
+    {
+      "sha": "a49bb3d990bdcbe506e39690cd0b3c2dc484a005",
+      "subject": "test(video): backport topic video clock stability fixes (upstream PR #5579/#5687)"
+    },
+    {
+      "sha": "753053926b5da6c53ff5a88450444c84da7c00f3",
+      "subject": "test(video): backport direct video rate jitter criterion (upstream PR #5675)"
+    },
+    {
+      "sha": "31c7fcd0f71392c2d2a1cea6edbd5a6eb28a7751",
+      "subject": "docs(vln): M3-06A upstream backport inventory, evidence and report"
+    }
+  ],
+  "tests": [
+    {
+      "name": "Exact M3-05.2 formal regression command from PR #34 report",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; real Chromium CDP for cockpit",
+      "exit_code": 0,
+      "result": "85 passed",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/full_regression_m3_05_2_exact.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-05.2 regression plus M3-06A new navigation/MCP tests",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest <M3-05.2 files> dimos/navigation/go2/replanning_a_star/test_position_tracker.py dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading dimos/agents/mcp/test_mcp_client_unit.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; real Chromium CDP for cockpit",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/full_regression_m3_05_2_plus_m3_06a.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A1 PositionTracker float64 timestamp regression",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/navigation/go2/replanning_a_star/test_position_tracker.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "1 passed (RED on old code: 1 failed)",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a1_position_tracker.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A2 tag_location yaw round-trip (4 headings)",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q -k 'tag_location_round_trips_heading'",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "4 passed (RED on old code: 4 failed)",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a2_tag_location_heading.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A3 Agent MCP HTTP connection-close policy and request path",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/agents/mcp/test_mcp_client_unit.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "20 passed (new test RED on old code: 1 failed keep-alive)",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/green_a3_mcp_keepalive.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A4/A5 topic video stability selected tests (3x repeats)",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -q -k 'one_encode_feeds_every_peer or pli_from_one_viewer or overflowing_peer'",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "3 passed each of 3 runs",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_a4_a5_topic_video_selected.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Full test_topic_video.py file",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "17 passed",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_topic_video_full.log",
+      "status": "PASS"
+    },
+    {
+      "name": "A6 direct video rate test (5x repeats)",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -q -m self_hosted -k 'test_direct_video_viewers_receive_the_rate_each_requested'",
+      "environment": "local CPU sandbox with real relay/WebRTC",
+      "exit_code": 0,
+      "result": "1 passed each of 5 runs",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/video_a6_rate_test_repeated.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Capability registry CAP_MOVEMENT tests",
+      "command": "PYTHONPATH=dimos .venv/bin/python -m pytest dimos/agents/test_capabilities.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "11 passed",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/capabilities_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Ruff on changed files (excluding pre-existing agent.py RUF001)",
+      "command": "ruff check <7 changed files excluding agent.py>",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "All checks passed; agent.py has 2 pre-existing RUF001 identical at baseline d25907c",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/ruff.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Mypy on changed production files",
+      "command": "PYTHONPATH=dimos mypy dimos/navigation/go2/replanning_a_star/position_tracker.py dimos/agents/skills/navigation.py dimos/agents/agent.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "Success: no issues found in 3 source files",
+      "log": "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/mypy.log",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "A1",
+      "item": "PositionTracker float64 timestamps; threshold/navigation parameters unchanged",
+      "status": "PASS",
+      "evidence": "b4206dd; RED float32 failure then GREEN after float64; upstream #5376 commit 6470b77b"
+    },
+    {
+      "id": "A2",
+      "item": "tag_location stores Euler heading; 4-heading round-trip; SpatialMemory unchanged; old tag risk documented",
+      "status": "PASS",
+      "evidence": "383327f; RED 4 failed then GREEN 4 passed; upstream #5589 commit 14b7f2cb; migration not performed"
+    },
+    {
+      "id": "A3",
+      "item": "MCP HTTP connection: close; deterministic request-path test; Agent safety logic unchanged",
+      "status": "PASS",
+      "evidence": "7a32910; RED keep-alive then GREEN 20 passed; upstream #5635 commit 92e62462; real socket reset not live-reproduced"
+    },
+    {
+      "id": "A4",
+      "item": "Shared encoder fan-out test clock pinned",
+      "status": "PASS",
+      "evidence": "a49bb3d; upstream #5579 commit 952431b5; test-only"
+    },
+    {
+      "id": "A5",
+      "item": "Topic video test overrun/clock stability ported to applicable existing hunks",
+      "status": "PASS",
+      "evidence": "a49bb3d; upstream #5687 commit e617da03; 2 reconfigure hunks not applicable locally without out-of-scope runtime feature; test-only"
+    },
+    {
+      "id": "A6",
+      "item": "Direct video rate jitter criterion with existing rate/extra-frame assertions retained",
+      "status": "PASS",
+      "evidence": "7530539; upstream #5675 commit 93444eed; selected test 5/5"
+    },
+    {
+      "id": "REG",
+      "item": "Complete M3-05.2 regression suite passes and new tests increase count",
+      "status": "PASS",
+      "evidence": "85 passed exact command; 110 passed with new tests; no unexplained skips/xfails/deleted tests"
+    },
+    {
+      "id": "SAFE",
+      "item": "Safety/behavior invariants unchanged",
+      "status": "PASS",
+      "evidence": "scope_compliance.log: allowed paths only; active_vln/stream_vln/reference_world/native_vln/blueprints unchanged; recovery and motion principals unchanged"
+    }
+  ],
+  "artifacts": [
+    "docs/engineering/M3_06A_UPSTREAM_BUGFIX_BACKPORT.md",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/backport_inventory.md",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_prs.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A1_6470b77b.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A2_14b7f2cb.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A3_92e62462.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A4_952431b5.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A5_e617da03.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/upstream_commits/A6_93444eed.commit.json",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/evidence/*.log",
+    "artifacts/vln_m3/m3_06a_upstream_bugfix_backport/MANIFEST.sha256"
+  ],
+  "known_issues": [
+    "A2 old persisted SpatialMemory tagged locations may store raw quaternion components in rotation fields; new code interprets them as Euler radians. No automatic modification/deletion/migration was performed; old entries may need re-tagging or a separate migration.",
+    "A3 intermittent TCP ConnectionResetError was not live-reproduced; deterministic tests verify Connection: close policy and MCP request path only.",
+    "A5 upstream reconfigure-test hunks are omitted because local runtime lacks the reconfigure API and adding it is outside frozen scope; runtime video behavior unchanged.",
+    "3 pre-existing LCM-environment failures in full test_navigation.py (sandbox lacks UDP multicast); 4 new A2 yaw tests pass.",
+    "2 pre-existing RUF001 warnings in agent.py remain at baseline and current; not introduced by this task and not changed.",
+    "No full upstream merge/rebase, Python multi-package migration, GPU simulation, model inference, robot operation, V2 or RLInf."
+  ],
+  "blocked_items": [],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

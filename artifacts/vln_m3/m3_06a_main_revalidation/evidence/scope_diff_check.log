@@ -1,0 +1,37 @@
+# M3-06A-MAIN-INTEGRATION scope and safety diff checks
+integration_sha=e30770043113aa71b769aa1b34543669f9cc92fc
+new_frozen_base=20ef7e177e1242ff036e9f958f35487ba41b4cdc
+original_pr36_head=ce9d47f81367a69256dcfd887de7f2589bbba764
+captured_at=2026-12-24T01:58:05Z
+cwd=/tmp/m3_06a_main_candidate
+
+## ancestry checks
+main_is_ancestor_of_integration=0
+original_pr36_head_is_ancestor_of_integration=0
+integration_parent1=ce9d47f81367a69256dcfd887de7f2589bbba764
+integration_parent2=20ef7e177e1242ff036e9f958f35487ba41b4cdc
+
+## diff path set equality vs original PR36 delta
+pathset_equal_exit=0
+diff_path_count=36
+
+## M3-05 safety paths unchanged relative to merged main
+UNCHANGED_VS_MAIN dimos/dimos/agents/annotation.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/capabilities.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/mcp/mcp_server.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/mcp/spec.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/mcp/test_rework_02_mcp.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/mcp/test_rework_03_mcp.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/mcp/test_rework_04_mcp.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/mcp/test_rework_05_mcp.py
+UNCHANGED_VS_MAIN dimos/dimos/agents/mcp/test_stop_preemption.py
+UNCHANGED_VS_MAIN dimos/dimos/core/module.py
+UNCHANGED_VS_MAIN dimos/dimos/navigation/experimental/native_vln/reference_world.py
+UNCHANGED_VS_MAIN dimos/dimos/navigation/experimental/native_vln/skill.py
+UNCHANGED_VS_MAIN dimos/dimos/navigation/experimental/native_vln/agent_prompt.py
+UNCHANGED_VS_MAIN dimos/dimos/navigation/experimental/native_vln/motion.py
+UNCHANGED_VS_MAIN dimos/dimos/navigation/experimental/native_vln/recovery.py
+UNCHANGED_VS_MAIN dimos/dimos/navigation/experimental/vln_task.py
+
+## no new skip/xfail markers in integration diff
+NONE
