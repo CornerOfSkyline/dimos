@@ -1,0 +1,169 @@
+# M3-05-REWORK-02 exact RED evidence on frozen starting head d9d0e0f470d1a6c0fbc662bee468ccd5e1845197
+# command: PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_02.py -k test_rr4_ -q
+# timestamp: 2026-12-23T07:11:55Z
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1925444 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_05_rework_02_red_1923840/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 20 items / 13 deselected / 7 selected
+
+dimos/navigation/experimental/native_vln/test_rework_02.py [31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[31mF[0m[32m.[0m[31m       [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m______________ test_rr4_same_old_image_timestamp_capture_rejected ______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr4_same_old_image_timestamp_capture_rejected[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _ObservationWorld([[90m[39;49;00m
+            {[33m"[39;49;00m[33mpublish[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m, [33m"[39;49;00m[33mts[39;49;00m[33m"[39;49;00m: [94m100.0[39;49;00m, [33m"[39;49;00m[33mcapture_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mold-same-ts[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+        ])[90m[39;49;00m
+        skill, counts = _observation_skill([90m[39;49;00m
+            world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m], initial_ts=[94m100.0[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+>           [94massert[39;49;00m status[[33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+[1m[31mE           AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.0638244, ...}[0m
+[1m[31mE           assert 'COMPLETED' == 'FAILED'[0m
+[1m[31mE             [0m
+[1m[31mE             - FAILED[0m
+[1m[31mE             + COMPLETED[0m
+
+counts     = {'inference': 2}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bda681146b0>
+status     = {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.0638244, ...}
+world      = <native_vln.test_rework_02._ObservationWorld object at 0x7bda68117680>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:737: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:58.531 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.0
+15:11:59.062 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:59.063 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+15:11:59.068 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[31m[1m______________ test_rr4_capture_older_than_action_start_rejected _______________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr4_capture_older_than_action_start_rejected[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _ObservationWorld([[90m[39;49;00m
+            {[33m"[39;49;00m[33mpublish[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m, [33m"[39;49;00m[33mts[39;49;00m[33m"[39;49;00m: [94m150.0[39;49;00m, [33m"[39;49;00m[33mcapture_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33molder-than-start[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+        ])[90m[39;49;00m
+        skill, counts = _observation_skill([90m[39;49;00m
+            world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m], initial_ts=[94m200.0[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+>           [94massert[39;49;00m status[[33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+[1m[31mE           AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.3141654, ...}[0m
+[1m[31mE           assert 'COMPLETED' == 'FAILED'[0m
+[1m[31mE             [0m
+[1m[31mE             - FAILED[0m
+[1m[31mE             + COMPLETED[0m
+
+counts     = {'inference': 2}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bda6817e7e0>
+status     = {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.3141654, ...}
+world      = <native_vln.test_rework_02._ObservationWorld object at 0x7bda6817ddc0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:757: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:59.292 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+15:11:59.312 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:59.313 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+15:11:59.324 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[31m[1m__________ test_rr4_reused_old_capture_id_without_new_frame_rejected ___________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr4_reused_old_capture_id_without_new_frame_rejected[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _ObservationWorld([[90m[39;49;00m
+            {[33m"[39;49;00m[33mpublish[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m, [33m"[39;49;00m[33mts[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mnow[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcapture_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mcap-first[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            {[33m"[39;49;00m[33mpublish[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m, [33m"[39;49;00m[33mreuse_last_capture[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m},[90m[39;49;00m
+        ])[90m[39;49;00m
+        skill, counts = _observation_skill([90m[39;49;00m
+            world,[90m[39;49;00m
+            [[33m"[39;49;00m[33mmove forward 25cm, turn left 15 degrees[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+            initial_ts=time.time() - [94m1.0[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+>           [94massert[39;49;00m status[[33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+[1m[31mE           AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.3861024, ...}[0m
+[1m[31mE           assert 'COMPLETED' == 'FAILED'[0m
+[1m[31mE             [0m
+[1m[31mE             - FAILED[0m
+[1m[31mE             + COMPLETED[0m
+
+counts     = {'inference': 2}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bda6817f680>
+status     = {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.3861024, ...}
+world      = <native_vln.test_rework_02._ObservationWorld object at 0x7bda6817d610>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:780: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:59.363 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.3
+15:11:59.384 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm, turn left 15 degrees
+15:11:59.385 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+15:11:59.394 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[31m[1m__________________ test_rr4_action_identity_mismatch_rejected __________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr4_action_identity_mismatch_rejected[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _ObservationWorld([[90m[39;49;00m
+            {[90m[39;49;00m
+                [33m"[39;49;00m[33mpublish[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33mts[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mnow[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33mcapture_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwrong-action-identity[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33mwrong_identity[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            },[90m[39;49;00m
+        ])[90m[39;49;00m
+        skill, counts = _observation_skill([90m[39;49;00m
+            world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m], initial_ts=time.time() - [94m1.0[39;49;00m[90m[39;49;00m
+        )[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+>           [94massert[39;49;00m status[[33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+[1m[31mE           AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.6042354, ...}[0m
+[1m[31mE           assert 'COMPLETED' == 'FAILED'[0m
+[1m[31mE             [0m
+[1m[31mE             - FAILED[0m
+[1m[31mE             + COMPLETED[0m
+
+counts     = {'inference': 2}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bda622b6f90>
+status     = {'current_stage': None, 'current_turn': 2, 'error_message': None, 'finished_at': 1798009919.6042354, ...}
+world      = <native_vln.test_rework_02._ObservationWorld object at 0x7bda622b6b40>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:846: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:59.581 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+15:11:59.602 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:59.603 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+15:11:59.612 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+============================= slowest 10 durations =============================
+1.06s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_same_old_image_timestamp_capture_rejected
+0.20s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_recovery_final_capture_failure_preserves_partial_evidence
+0.09s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_capture_metadata_without_published_frame_times_out
+0.05s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_action_identity_mismatch_rejected
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_capture_older_than_action_start_rejected
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_reused_old_capture_id_without_new_frame_rejected
+0.04s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr4_genuine_post_action_frame_passes
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr4_same_old_image_timestamp_capture_rejected[0m - AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message':...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr4_capture_older_than_action_start_rejected[0m - AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message':...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr4_reused_old_capture_id_without_new_frame_rejected[0m - AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message':...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr4_action_identity_mismatch_rejected[0m - AssertionError: {'current_stage': None, 'current_turn': 2, 'error_message':...
+[31m================== [31m[1m4 failed[0m, [32m3 passed[0m, [33m13 deselected[0m[31m in 2.03s[0m[31m ==================[0m
+# exit_code: 1 (defects reproduced; expected RED)

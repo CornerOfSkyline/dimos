@@ -18,8 +18,9 @@ from collections.abc import AsyncGenerator, Callable
 import concurrent.futures
 import json
 import os
+import threading
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 import uuid
 
 from fastapi import FastAPI
@@ -93,6 +94,22 @@ def _jsonrpc_error(req_id: Any, code: int, message: str) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
 
 
+def _encode_tool_result(req_id: Any, result: Any) -> dict[str, Any]:
+    """Render a skill result in MCP content/structuredContent form."""
+    if isinstance(result, SkillResult):
+        content = result.agent_encode()
+        structured = result.to_json()
+        try:
+            json.dumps(structured, allow_nan=False)
+        except ValueError:
+            logger.warning("MCP tool result has no strict JSON form", error=str(structured)[:120])
+            return _jsonrpc_result(req_id, {"content": content})
+        return _jsonrpc_result(req_id, {"content": content, "structuredContent": structured})
+    if hasattr(result, "agent_encode"):
+        return _jsonrpc_result(req_id, {"content": result.agent_encode()})
+    return _jsonrpc_result_text(req_id, str(result))
+
+
 def _handle_initialize(req_id: Any) -> dict[str, Any]:
     return _jsonrpc_result(
         req_id,
@@ -134,6 +151,7 @@ _HOLDER_STOP_TOOLS: dict[str, str] = {
     "stream_vln": "stop_stream_vln",
     "active_vln": "stop_active_vln",
     "navigate_with_vln": "stop_vln",
+    "execute_vln_recovery_option": "stop_vln",
     "navigate_with_text": "stop_navigation",
     "begin_exploration": "end_exploration",
     "start_patrol": "stop_patrol",
@@ -142,40 +160,117 @@ _HOLDER_STOP_TOOLS: dict[str, str] = {
 }
 
 
-async def _preempt_capability_holders(stop_tool_name: str, holder: str) -> None:
+class _PreemptOutcome(NamedTuple):
+    stopper: str | None
+    result: Any
+    error: Exception | None
+    executed: bool
+    released: bool
+
+
+class _AdmissionCancellationGuard:
+    """Coordinate cancellation while an admission acquire runs in another thread.
+
+    ``run_in_executor`` cannot stop an already-running registry acquire when the
+    awaiting handler task is cancelled. The handler sets ``cancelled`` and
+    atomically aborts its provisional exact token immediately; if the executor
+    completes the acquire later, it checks the same cancellation marker and
+    aborts its own late provisional token. Both sides use the registry's exact
+    token atomic abort, so no orphan provisional hold survives either order and
+    a stale token cannot affect a newer holder.
+    """
+
+    def __init__(
+        self, registry: CapabilityRegistry, capability: str, token: str
+    ) -> None:
+        self._registry = registry
+        self._capability = capability
+        self._token = token
+        self._lock = threading.Lock()
+        self._cancelled = False
+
+    def cancel(self) -> None:
+        with self._lock:
+            self._cancelled = True
+        self._registry.abort_if_uncommitted(self._capability, self._token)
+
+    def finish_acquire(self, *, acquired: bool) -> None:
+        if not acquired:
+            return
+        with self._lock:
+            cancelled = self._cancelled
+        if cancelled:
+            self._registry.abort_if_uncommitted(
+                self._capability, self._token
+            )
+
+
+async def _preempt_capability_holders(
+    stop_tool_name: str,
+    holder: str,
+    capability: str | None = None,
+    holder_token: str | None = None,
+) -> _PreemptOutcome:
     """Stop the skill *holder* so a conflicting stop tool can acquire.
 
-    Calls the holder's paired stop skill (an RPC like any tool call) and
-    waits briefly for its hold to clear, so the stop tool's retry below finds
-    the lock free instead of refusing with "capability busy" — the exact
-    deadlock a stop tool exists to break. A holder without a paired stop tool
-    keeps its hold (its own lifecycle releases it) and the retry falls back
-    to the normal refusal path.
+    Calls the holder's paired stop skill at most once, with the exact holder
+    acquire token as its stop target, then waits for that exact token to leave
+    the registry. It never treats timeout as release and never stops a newer
+    invocation that has taken over the holder name.
     """
     cap_registry: CapabilityRegistry = app.state.cap_registry
     rpc_calls: dict[str, RpcCall] = app.state.rpc_calls
     stopper = _HOLDER_STOP_TOOLS.get(holder)
     if stopper is None or stopper not in rpc_calls:
-        return
+        return _PreemptOutcome(stopper, None, None, False, False)
+    if holder_token and capability and not cap_registry.holds(capability, holder_token):
+        logger.info(
+            "Stop tool preemption skipped; original holder token already released",
+            tool=stop_tool_name,
+            holder=holder,
+        )
+        return _PreemptOutcome(stopper, None, None, False, True)
+    context: dict[str, Any] = {"meta": {}}
+    if holder_token:
+        context["target_acquire_token"] = holder_token
     logger.info("Stop tool preempting capability holder", tool=stop_tool_name, holder=holder)
+    result: Any = None
+    error: Exception | None = None
     try:
-        await asyncio.get_event_loop().run_in_executor(None, lambda: rpc_calls[stopper]())
-    except Exception:
+        result = await asyncio.get_event_loop().run_in_executor(
+            None, lambda: rpc_calls[stopper](_mcp_context=context)
+        )
+    except Exception as exc:
         logger.exception("Preempt stop call failed", stopper=stopper)
-        return
+        error = exc
+
+    if error is not None:
+        if holder_token and capability:
+            released = not cap_registry.holds(capability, holder_token)
+        else:
+            released = holder not in cap_registry.snapshot().values()
+        return _PreemptOutcome(stopper, result, error, True, released)
+
     # Background skills unwind between planner steps; typically a couple of
     # seconds. Bounded so a wedged skill cannot stall the stop tool forever.
+    released = False
     for _ in range(24):
-        if holder not in cap_registry.snapshot().values():
-            return
+        if holder_token and capability:
+            if not cap_registry.holds(capability, holder_token):
+                released = True
+                break
+        elif holder not in cap_registry.snapshot().values():
+            released = True
+            break
         await asyncio.sleep(0.25)
+    return _PreemptOutcome(stopper, result, error, True, released)
 
 
 async def _handle_tools_call(
     req_id: Any, params: dict[str, Any], rpc_calls: dict[str, RpcCall]
 ) -> dict[str, Any]:
     name = params.get("name", "")
-    args: dict[str, Any] = params.get("arguments") or {}
+    args = params.get("arguments") or {}
     meta = params.get("_meta") or {}
 
     progress_token = meta.get("progressToken")
@@ -188,48 +283,115 @@ async def _handle_tools_call(
     skill_info = app.state.skills_by_name.get(name)
     uses: list[str] = list(skill_info.uses) if skill_info is not None else []
     lifecycle = skill_info.lifecycle if skill_info is not None else "instant"
+    background_commit_required = bool(
+        getattr(skill_info, "background_commit_required", False)
+    )
+    authority_commit_required = bool(
+        getattr(skill_info, "authority_commit_required", False)
+        or background_commit_required
+    )
+    allow_same_tool_takeover = bool(
+        getattr(skill_info, "allow_same_tool_takeover", True)
+    )
     cap_registry: CapabilityRegistry = app.state.cap_registry
 
     # A per-invocation token scopes the capability hold, so a stale invocation's
     # teardown can't release a hold that a newer same-tool invocation took over.
     acquire_token = uuid.uuid4().hex
+    admission_guard = (
+        _AdmissionCancellationGuard(cap_registry, uses[0], acquire_token)
+        if authority_commit_required and uses
+        else None
+    )
+    preempt_outcome: _PreemptOutcome | None = None
+    preempt_acquired = False
     if uses:
+        # Capture the holder token(s) as observed at request arrival. A newer
+        # same-tool invocation that takes over after this point must not be
+        # accidentally stopped by this preemption.
+        holder_tokens_before = {
+            capability: cap_registry.holder_token(capability)
+            for capability in uses
+        }
 
         def _can_wait(holder: str) -> bool:
-            # Wait only on instant holders; they release when they return.
-            # Background holders run until explicitly stopped, so refuse instead
-            # of blocking until the timeout.
+            # Holders with a paired stop tool (background tasks and the
+            # long-running instant recovery invocation) must be explicitly
+            # stopped/waited by the caller; refusing immediately avoids a
+            # 30 s conflict timeout and lets stop tools enter preemption.
+            if holder in _HOLDER_STOP_TOOLS:
+                return False
+            # Wait only on short self-completing instant holders.
             info = app.state.skills_by_name.get(holder)
             return (info.lifecycle if info is not None else "instant") != "background"
 
-        # Run the (possibly blocking) acquire off the event loop so waiting for a
-        # busy capability doesn't stall the server.
-        conflict = await asyncio.get_event_loop().run_in_executor(
-            None,
-            lambda: cap_registry.acquire(
+        def _acquire() -> Any:
+            return cap_registry.acquire(
                 uses,
                 tool_name=name,
                 token=acquire_token,
                 timeout=app.state.cap_acquire_timeout,
                 can_wait=_can_wait,
-            ),
-        )
+                allow_same_tool_takeover=allow_same_tool_takeover,
+                committed=not authority_commit_required,
+            )
+
+        def _acquire_guarded() -> Any:
+            conflict = _acquire()
+            if admission_guard is not None:
+                admission_guard.finish_acquire(acquired=conflict is None)
+            return conflict
+
+        async def _await_acquire() -> Any:
+            try:
+                return await asyncio.get_event_loop().run_in_executor(
+                    None, _acquire_guarded
+                )
+            except asyncio.CancelledError:
+                if admission_guard is not None:
+                    try:
+                        admission_guard.cancel()
+                    except Exception:
+                        logger.exception(
+                            "MCP admission cancellation cleanup failed",
+                            tool=name,
+                            token=acquire_token[:8],
+                        )
+                raise
+
+        # Run the (possibly blocking) acquire off the event loop so waiting for a
+        # busy capability doesn't stall the server. The cancellation guard closes
+        # both races: the handler aborts an already-acquired provisional token,
+        # and the executor thread aborts a late acquisition it still completes.
+        conflict = await _await_acquire()
         if conflict is not None and name.startswith(("stop_", "end_")):
             # A stop tool exists to end what holds the capability; refusing it
             # for that conflict is the exact deadlock it should break. Stop the
             # holder first, then retry the acquire below.
             cap, holder = conflict
-            await _preempt_capability_holders(name, holder)
-            conflict = await asyncio.get_event_loop().run_in_executor(
-                None,
-                lambda: cap_registry.acquire(
-                    uses,
-                    tool_name=name,
-                    token=acquire_token,
-                    timeout=app.state.cap_acquire_timeout,
-                    can_wait=_can_wait,
-                ),
+            holder_token = holder_tokens_before.get(cap)
+            if holder_token is None:
+                holder_token = cap_registry.holder_token(cap)
+            outcome = await _preempt_capability_holders(
+                name, holder, cap, holder_token
             )
+            if outcome.stopper == name and outcome.executed:
+                # The paired stopper is the requested stop tool itself: its
+                # first result is authoritative and must not be replaced by a
+                # second invocation returning NO_ACTIVE_TASK.
+                preempt_outcome = outcome
+                if outcome.error is None and outcome.released:
+                    conflict = await _await_acquire()
+                    if conflict is None:
+                        preempt_acquired = True
+                    else:
+                        # A newer holder appeared; do not stop it and still
+                        # return the first stop result truthfully.
+                        conflict = None
+                else:
+                    conflict = None
+            else:
+                conflict = await _await_acquire()
         if conflict is not None:
             cap, holder = conflict
             logger.info(
@@ -243,6 +405,13 @@ async def _handle_tools_call(
             # waited on above, so reaching here means it outlasted the timeout.
             holder_info = app.state.skills_by_name.get(holder)
             holder_lifecycle = holder_info.lifecycle if holder_info is not None else "instant"
+            if not allow_same_tool_takeover and holder == name:
+                return _jsonrpc_result_text(
+                    req_id,
+                    f"Cannot start '{name}': a {name} invocation is already in "
+                    f"progress and capability '{cap}' is held by '{holder}'. "
+                    "Call the appropriate stop tool first, then retry.",
+                )
             if holder_lifecycle == "background":
                 advice = "Call the appropriate stop tool first, then retry."
             else:
@@ -255,6 +424,13 @@ async def _handle_tools_call(
     logger.info("MCP tool call", tool=name, args=args, progress_token=progress_token)
     t0 = time.monotonic()
 
+    if preempt_outcome is not None and preempt_outcome.error is not None:
+        return _jsonrpc_tool_error(
+            req_id,
+            f"Error running tool '{name}': "
+            f"{type(preempt_outcome.error).__name__}: {preempt_outcome.error}",
+        )
+
     # _mcp_context is a reserved kwarg consumed by the `@skill` wrapper; it never
     # reaches the user-visible skill signature. The caller's whole _meta rides
     # along as `meta`, so a skill can read who called it. The acquire token rides
@@ -265,53 +441,70 @@ async def _handle_tools_call(
         mcp_context["progress_token"] = progress_token
     if uses:
         mcp_context["acquire_token"] = acquire_token
+    if background_commit_required:
+        mcp_context["require_background_commit"] = True
+    if authority_commit_required:
+        mcp_context["require_authority_commit"] = True
     call_kwargs["_mcp_context"] = mcp_context
 
-    # Track whether we still hold the caps so we can release on failure even
-    # for background skills. On success the background skill keeps them until
-    # its tool-stream closes.
-    caps_held = bool(uses)
+    # Capability holds acquired by this handler start provisional for skills
+    # with an authority-commit protocol. Only the worker's positive commit (or
+    # an ordinary legacy/stream lifecycle) transfers ownership; every handler
+    # exit path finalizes a still-provisional hold through one atomic registry
+    # operation so a late worker commit and this cleanup are mutually exclusive.
+    caps_provisional = False
     try:
-        try:
-            result = await asyncio.get_event_loop().run_in_executor(
-                None, lambda: rpc_call(**call_kwargs)
-            )
-        except Exception as e:
-            logger.exception("MCP tool error", tool=name, duration=f"{time.monotonic() - t0:.3f}s")
-            return _jsonrpc_tool_error(
-                req_id, f"Error running tool '{name}': {type(e).__name__}: {e}"
-            )
+        if preempt_outcome is not None:
+            result = preempt_outcome.result
+            caps_provisional = preempt_acquired
+        else:
+            caps_provisional = bool(uses)
+            try:
+                result = await asyncio.get_event_loop().run_in_executor(
+                    None, lambda: rpc_call(**call_kwargs)
+                )
+            except Exception as e:
+                logger.exception(
+                    "MCP tool error",
+                    tool=name,
+                    duration=f"{time.monotonic() - t0:.3f}s",
+                )
+                if authority_commit_required:
+                    # An RPC failure (timeout/transport error) is not evidence
+                    # that actual motion ended. Leave the atomic disposition to
+                    # the finally block and report honest uncertainty.
+                    return _jsonrpc_tool_error(
+                        req_id,
+                        f"Error running tool '{name}': {type(e).__name__}: {e}; "
+                        "the invocation outcome is uncertain: authority was not "
+                        "released by this RPC failure and the task may still be "
+                        "running. Query status or call the stop tool instead of "
+                        "restarting.",
+                    )
+                return _jsonrpc_tool_error(
+                    req_id, f"Error running tool '{name}': {type(e).__name__}: {e}"
+                )
+            if lifecycle == "background" and not authority_commit_required:
+                # Legacy background skills hand ownership to their stream.
+                caps_provisional = False
 
-        if lifecycle == "background":
-            # Hand ownership of the caps off to the tool-stream lifecycle.
-            caps_held = False
+        duration = f"{time.monotonic() - t0:.3f}s"
+        logger.info(
+            "MCP tool done",
+            tool=name,
+            duration=duration,
+            response=str(result)[:200],
+        )
+        return _encode_tool_result(req_id, result)
     finally:
-        if caps_held:
-            cap_registry.release_by_token(acquire_token)
-
-    duration = f"{time.monotonic() - t0:.3f}s"
-    response = str(result)[:200]
-
-    if isinstance(result, SkillResult):
-        content = result.agent_encode()
-        structured = result.to_json()
-        logger.info("MCP tool done", tool=name, duration=duration, response=response)
-        try:
-            # The response is rendered as strict JSON, which has no NaN or Infinity; the
-            # text content tolerates them, so the call still answers with it alone.
-            json.dumps(structured, allow_nan=False)
-        except ValueError as e:
-            logger.warning("MCP tool result has no strict JSON form", tool=name, error=str(e))
-            return _jsonrpc_result(req_id, {"content": content})
-        return _jsonrpc_result(req_id, {"content": content, "structuredContent": structured})
-
-    if hasattr(result, "agent_encode"):
-        logger.info("MCP tool done", tool=name, duration=duration, response=response)
-        return _jsonrpc_result(req_id, {"content": result.agent_encode()})
-
-    logger.info("MCP tool done", tool=name, duration=duration, response=response)
-    return _jsonrpc_result_text(req_id, str(result))
-
+        if caps_provisional and uses:
+            if authority_commit_required:
+                # Mutually exclusive with a concurrent worker commit: preserves
+                # a committed exact token, removes a provisional exact token,
+                # and never touches a newer holder token.
+                cap_registry.abort_if_uncommitted(uses[0], acquire_token)
+            else:
+                cap_registry.release_by_token(acquire_token)
 
 async def handle_request(
     request: dict[str, Any],
@@ -547,6 +740,38 @@ class McpServer(Module):
     def mcp_url(self) -> str:
         """The HTTP endpoint for clients on this host."""
         return mcp_url(self.config.host, self.config.port)
+
+    @rpc
+    def capability_held_by_token(self, capability: str, token: str) -> bool:
+        """Report whether the exact invocation token still holds a capability."""
+        if not token:
+            raise ValueError("capability token is required")
+        registry = getattr(app.state, "cap_registry", None)
+        if registry is None:
+            raise RuntimeError("capability registry unavailable")
+        return bool(registry.holds(capability, token))
+
+    @rpc
+    def commit_background_capability(self, capability: str, token: str) -> bool:
+        """Confirm that a background invocation accepted its provisional hold."""
+        if not capability or not token:
+            raise ValueError("capability and token are required")
+        registry = getattr(app.state, "cap_registry", None)
+        if registry is None:
+            raise RuntimeError("capability registry unavailable")
+        return bool(registry.commit(capability, token))
+
+    @rpc
+    def release_capability_token(self, capability: str, token: str) -> bool:
+        """Release only this exact invocation's own capability hold."""
+        if not capability or not token:
+            raise ValueError("capability and token are required")
+        registry = getattr(app.state, "cap_registry", None)
+        if registry is None:
+            raise RuntimeError("capability registry unavailable")
+        if not registry.holds(capability, token):
+            return False
+        return capability in registry.release_by_token(token)
 
     def _start_server(self) -> None:
         config = uvicorn.Config(

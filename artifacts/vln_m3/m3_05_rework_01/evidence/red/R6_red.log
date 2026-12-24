@@ -1,0 +1,297 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1732140 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 30 items / 19 deselected / 11 selected
+
+dimos/navigation/experimental/native_vln/test_rework_01.py [31mF[0m[31mF[0m[32m.[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[31mF[0m[31mF[0m[31m   [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m______________________ test_r6_capture_none_fails_closed _______________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r6_capture_none_fails_closed[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mreference[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m2[39;49;00m,[90m[39;49;00m
+            observation_timeout_s=[94m0.05[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill._latest_image = _image()[90m[39;49;00m
+        skill._latest_image.ts = [94m0.0[39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+>           [94mwith[39;49;00m pytest.raises(ReferenceObservationUnavailable):[90m[39;49;00m
+[1m[31mE           Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skill.ReferenceObservationUnavailable'>[0m
+
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b7e9b140>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:790: Failed
+[31m[1m____________________ test_r6_missing_timestamp_fails_closed ____________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r6_missing_timestamp_fails_closed[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mreference[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m2[39;49;00m,[90m[39;49;00m
+            observation_timeout_s=[94m0.05[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill._latest_image = _image()[90m[39;49;00m
+        skill._latest_image.ts = time.time()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+>           [94mwith[39;49;00m pytest.raises(ReferenceObservationUnavailable):[90m[39;49;00m
+[1m[31mE           Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skill.ReferenceObservationUnavailable'>[0m
+
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b7edab70>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:807: Failed
+[31m[1m_________________ test_r6_invalid_timestamp_fails_closed[-1.0] _________________[0m
+
+bad_ts = -1.0
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mbad_ts[39;49;00m[33m"[39;49;00m, [[96mfloat[39;49;00m([33m"[39;49;00m[33mnan[39;49;00m[33m"[39;49;00m), [96mfloat[39;49;00m([33m"[39;49;00m[33minf[39;49;00m[33m"[39;49;00m), -[94m1.0[39;49;00m, [33m"[39;49;00m[33mnot-a-number[39;49;00m[33m"[39;49;00m, [94mTrue[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_r6_invalid_timestamp_fails_closed[39;49;00m(bad_ts: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mreference[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m2[39;49;00m,[90m[39;49;00m
+            observation_timeout_s=[94m0.05[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill._latest_image = _image()[90m[39;49;00m
+        skill._latest_image.ts = time.time()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+>           [94mwith[39;49;00m pytest.raises(ReferenceObservationUnavailable):[90m[39;49;00m
+[1m[31mE           Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skill.ReferenceObservationUnavailable'>[0m
+
+bad_ts     = -1.0
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b7ed9280>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:827: Failed
+[31m[1m_____________ test_r6_invalid_timestamp_fails_closed[not-a-number] _____________[0m
+
+bad_ts = 'not-a-number'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mbad_ts[39;49;00m[33m"[39;49;00m, [[96mfloat[39;49;00m([33m"[39;49;00m[33mnan[39;49;00m[33m"[39;49;00m), [96mfloat[39;49;00m([33m"[39;49;00m[33minf[39;49;00m[33m"[39;49;00m), -[94m1.0[39;49;00m, [33m"[39;49;00m[33mnot-a-number[39;49;00m[33m"[39;49;00m, [94mTrue[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_r6_invalid_timestamp_fails_closed[39;49;00m(bad_ts: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mreference[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m2[39;49;00m,[90m[39;49;00m
+            observation_timeout_s=[94m0.05[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill._latest_image = _image()[90m[39;49;00m
+        skill._latest_image.ts = time.time()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m pytest.raises(ReferenceObservationUnavailable):[90m[39;49;00m
+>               skill._require_fresh_observation({[90m[39;49;00m
+                    [33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCOMPLETED[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                    [33m"[39;49;00m[33mcapture[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mcapture_id[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mcap-bad-ts[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcaptured_at[39;49;00m[33m"[39;49;00m: bad_ts},[90m[39;49;00m
+                })[90m[39;49;00m
+
+bad_ts     = 'not-a-number'
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b5fb0e00>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:828: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b5fb0e00>
+result = {'capture': {'capture_id': 'cap-bad-ts', 'captured_at': 'not-a-number'}, 'status': 'COMPLETED'}
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92m_require_fresh_observation[39;49;00m([96mself[39;49;00m, result: [96mdict[39;49;00m[[96mstr[39;49;00m, Any]) -> [94mNone[39;49;00m:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Wait until the exact capture returned by the action is on the stream."""[39;49;00m[90m[39;49;00m
+        capture = result.get([33m"[39;49;00m[33mcapture[39;49;00m[33m"[39;49;00m) [95mor[39;49;00m {}[90m[39;49;00m
+        target_ts = capture.get([33m"[39;49;00m[33mcaptured_at[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [94mif[39;49;00m target_ts [95mis[39;49;00m [94mNone[39;49;00m:[90m[39;49;00m
+            [90m# CPU fixtures/fakes without a capture clock cannot prove[39;49;00m[90m[39;49;00m
+            [90m# freshness; the real ReferenceWorld always supplies one.[39;49;00m[90m[39;49;00m
+            [94mreturn[39;49;00m[90m[39;49;00m
+>       target = [96mfloat[39;49;00m(target_ts)[90m[39;49;00m
+[1m[31mE       ValueError: could not convert string to float: 'not-a-number'[0m
+
+capture    = {'capture_id': 'cap-bad-ts', 'captured_at': 'not-a-number'}
+result     = {'capture': {'capture_id': 'cap-bad-ts', 'captured_at': 'not-a-number'}, 'status': 'COMPLETED'}
+self       = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b5fb0e00>
+target_ts  = 'not-a-number'
+
+[1m[31mdimos/navigation/experimental/native_vln/skill.py[0m:533: ValueError
+[31m[1m_________________ test_r6_invalid_timestamp_fails_closed[True] _________________[0m
+
+bad_ts = True
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mbad_ts[39;49;00m[33m"[39;49;00m, [[96mfloat[39;49;00m([33m"[39;49;00m[33mnan[39;49;00m[33m"[39;49;00m), [96mfloat[39;49;00m([33m"[39;49;00m[33minf[39;49;00m[33m"[39;49;00m), -[94m1.0[39;49;00m, [33m"[39;49;00m[33mnot-a-number[39;49;00m[33m"[39;49;00m, [94mTrue[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_r6_invalid_timestamp_fails_closed[39;49;00m(bad_ts: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mreference[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m2[39;49;00m,[90m[39;49;00m
+            observation_timeout_s=[94m0.05[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill._latest_image = _image()[90m[39;49;00m
+        skill._latest_image.ts = time.time()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+>           [94mwith[39;49;00m pytest.raises(ReferenceObservationUnavailable):[90m[39;49;00m
+[1m[31mE           Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skill.ReferenceObservationUnavailable'>[0m
+
+bad_ts     = True
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b5fb3620>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:827: Failed
+[31m[1m____ test_r6_partial_capture_failure_terminates_run_without_next_inference _____[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-14/test_r6_partial_capture_failur0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r6_partial_capture_failure_terminates_run_without_next_inference[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = ReworkWorld()[90m[39;49;00m
+        [90m# Simulate motion applied then capture failure: status PARTIAL, capture None.[39;49;00m[90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mpartial_execute[39;49;00m(*args: Any, **kwargs: Any) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            world.calls.append(args)[90m[39;49;00m
+            world.entered.set()[90m[39;49;00m
+            world.pose[[33m"[39;49;00m[33mx[39;49;00m[33m"[39;49;00m] += [94m0.25[39;49;00m[90m[39;49;00m
+            [94mreturn[39;49;00m {[90m[39;49;00m
+                [33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mPARTIAL[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33mfinal_pose[39;49;00m[33m"[39;49;00m: [96mdict[39;49;00m(world.pose),[90m[39;49;00m
+                [33m"[39;49;00m[33mcapture[39;49;00m[33m"[39;49;00m: [94mNone[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33mcapture_id[39;49;00m[33m"[39;49;00m: [94mNone[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mcapture_failed: RuntimeError: no frame[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                [33m"[39;49;00m[33mphysical_success[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m,[90m[39;49;00m
+            }[90m[39;49;00m
+    [90m[39;49;00m
+        world.execute_action = partial_execute  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        skill = _skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        inference_calls = [94m0[39;49;00m[90m[39;49;00m
+        original_chat = skill._chat[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mcounting_chat[39;49;00m(client: Any, messages: Any) -> [96mstr[39;49;00m:[90m[39;49;00m
+            [94mnonlocal[39;49;00m inference_calls[90m[39;49;00m
+            inference_calls += [94m1[39;49;00m[90m[39;49;00m
+            [94mreturn[39;49;00m original_chat(client, messages)[90m[39;49;00m
+    [90m[39;49;00m
+        skill._chat = counting_chat  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+            [94massert[39;49;00m status[[33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+>           [94massert[39;49;00m status[[33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSENSOR_UNAVAILABLE[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+[1m[31mE           AssertionError: {'current_stage': None, 'current_turn': 3, 'error_message': 'StopIteration()', 'finished_at': 1797989046.8336062, ...}[0m
+[1m[31mE           assert 'POLICY_ERROR' == 'SENSOR_UNAVAILABLE'[0m
+[1m[31mE             [0m
+[1m[31mE             - SENSOR_UNAVAILABLE[0m
+[1m[31mE             + POLICY_ERROR[0m
+
+counting_chat = <function test_r6_partial_capture_failure_terminates_run_without_next_inference.<locals>.counting_chat at 0x79b0b5f74220>
+inference_calls = 3
+original_chat = <function _skill.<locals>.<lambda> at 0x79b0b5f74180>
+partial_execute = <function test_r6_partial_capture_failure_terminates_run_without_next_inference.<locals>.partial_execute at 0x79b0b5ff2de0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x79b0b5febbc0>
+status     = {'current_stage': None, 'current_turn': 3, 'error_message': 'StopIteration()', 'finished_at': 1797989046.8336062, ...}
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-14/test_r6_partial_capture_failur0')
+world      = <native_vln.test_rework_01.ReworkWorld object at 0x79b0b5feb0b0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:909: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:24:06.223 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=3.1
+09:24:06.828 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:24:06.830 [inf][perimental/native_vln/skill.py] reference action 1: PARTIAL (None)
+09:24:06.830 [inf][perimental/active_vln/skill.py] ActiveVLN move did not complete: move forward 25
+09:24:06.831 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: move forward 25cm
+09:24:06.831 [inf][perimental/native_vln/skill.py] reference action 1: PARTIAL (None)
+09:24:06.831 [inf][perimental/active_vln/skill.py] ActiveVLN move did not complete: move forward 25
+09:24:06.832 [err][perimental/active_vln/skill.py] ActiveVLN inference failed
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/active_vln/skill.py", line 577, in _run
+    answer = self._chat(client, conversations)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/test_rework_01.py", line 901, in counting_chat
+    return original_chat(client, messages)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/test_rework_01.py", line 291, in <lambda>
+    skill._chat = lambda client, messages: next(iterator)  # type: ignore[method-assign]
+                                           ^^^^^^^^^^^^^^
+StopIteration
+09:24:06.840 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+[31m[1m_______ test_r6_recovery_partial_final_capture_failure_not_stale_success _______[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-14/test_r6_recovery_partial_final0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r6_recovery_partial_final_capture_failure_not_stale_success[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _world(tmp_path)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                options = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                first = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+            original_capture = world._capture_once[90m[39;49;00m
+            calls = {[33m"[39;49;00m[33mn[39;49;00m[33m"[39;49;00m: [94m0[39;49;00m}[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mfailing_capture[39;49;00m() -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+                calls[[33m"[39;49;00m[33mn[39;49;00m[33m"[39;49;00m] += [94m1[39;49;00m[90m[39;49;00m
+                [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mpost-motion capture failed[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            world._capture_once = failing_capture  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+            [94mtry[39;49;00m:[90m[39;49;00m
+                [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                    result = world.execute_recovery_option([90m[39;49;00m
+                        options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m], first[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                    )[90m[39;49;00m
+            [94mfinally[39;49;00m:[90m[39;49;00m
+                world._capture_once = original_capture  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m result[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mPARTIAL[39;49;00m[33m"[39;49;00m, result[90m[39;49;00m
+>           [94massert[39;49;00m result[[33m"[39;49;00m[33mcapture[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mNone[39;49;00m, result[90m[39;49;00m
+[1m[31mE           AssertionError: {'blocked_action': {'action_index': 0, 'capture': None, 'capture_id': None, 'collision_reason': None, ...}, 'capture':...test-14/test_r6_recovery_partial_final0/frame.png', ...}, 'capture_id': 'fixture-cap-1', 'collision_reason': None, ...}[0m
+[1m[31mE           assert {'capture_id': 'fixture-cap-1', 'captured_at': 1797989046.8930023, 'height': 8, 'path': '/tmp/pytest-of-zjf/pytest-14/test_r6_recovery_partial_final0/frame.png', ...} is None[0m
+
+calls      = {'n': 1}
+failing_capture = <function test_r6_recovery_partial_final_capture_failure_not_stale_success.<locals>.failing_capture at 0x79b0b5f742c0>
+first      = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1797989046.9837925, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+original_capture = <bound method ReferenceWorld._capture_once of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x79b0b5fea720>>
+result     = {'blocked_action': {'action_index': 0, 'capture': None, 'capture_id': None, 'collision_reason': None, ...}, 'capture':...test-14/test_r6_recovery_partial_final0/frame.png', ...}, 'capture_id': 'fixture-cap-1', 'collision_reason': None, ...}
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-14/test_r6_recovery_partial_final0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x79b0b5fea720>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:943: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:24:07.063 [err][/native_vln/reference_world.py] reference capture after motion failed
+Traceback (most recent call last):
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/reference_world.py", line 688, in execute_action
+    capture = self._capture_once()
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/test_rework_01.py", line 932, in failing_capture
+    raise RuntimeError("post-motion capture failed")
+RuntimeError: post-motion capture failed
+============================= slowest 10 durations =============================
+0.64s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_partial_capture_failure_terminates_run_without_next_inference
+0.52s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_capture_none_fails_closed
+0.19s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_recovery_partial_final_capture_failure_not_stale_success
+0.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_invalid_timestamp_fails_closed[inf]
+0.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_preaction_frame_only_times_out
+0.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_invalid_timestamp_fails_closed[nan]
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_invalid_timestamp_fails_closed[-1.0]
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_valid_new_frame_passes
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_missing_timestamp_fails_closed
+0.01s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r6_invalid_timestamp_fails_closed[not-a-number]
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r6_capture_none_fails_closed[0m - Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skil...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r6_missing_timestamp_fails_closed[0m - Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skil...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r6_invalid_timestamp_fails_closed[-1.0][0m - Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skil...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r6_invalid_timestamp_fails_closed[not-a-number][0m - ValueError: could not convert string to float: 'not-a-number'
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r6_invalid_timestamp_fails_closed[True][0m - Failed: DID NOT RAISE <class 'dimos.navigation.experimental.native_vln.skil...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r6_partial_capture_failure_terminates_run_without_next_inference[0m - AssertionError: {'current_stage': None, 'current_turn': 3, 'error_message':...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r6_recovery_partial_final_capture_failure_not_stale_success[0m - AssertionError: {'blocked_action': {'action_index': 0, 'capture': None, 'ca...
+[31m================== [31m[1m7 failed[0m, [32m4 passed[0m, [33m19 deselected[0m[31m in 2.13s[0m[31m ==================[0m

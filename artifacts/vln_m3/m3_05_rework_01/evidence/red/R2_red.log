@@ -1,0 +1,244 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1731220 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 30 items / 24 deselected / 6 selected
+
+dimos/navigation/experimental/native_vln/test_rework_01.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31m        [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m__________ test_r2_explicit_stop_revokes_blocked_recovery_skill_layer __________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r2_explicit_stop_revokes_blocked_recovery_skill_layer[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = ReworkWorld()[90m[39;49;00m
+        world.block_action = [94mTrue[39;49;00m[90m[39;49;00m
+        skill = _skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+            [94massert[39;49;00m status[[33m"[39;49;00m[33mstate[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m status[[33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            options = json.loads(skill.get_vln_recovery_options(status[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+            [94massert[39;49;00m options.get([33m"[39;49;00m[33msupported[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            stopped = json.loads(skill.stop_vln())[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mNO_ACTIVE_TASK[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+    [90m[39;49;00m
+            rejected = json.loads(skill.execute_vln_recovery_option([90m[39;49;00m
+                options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                status[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+            ))[90m[39;49;00m
+>           [94massert[39;49;00m rejected.get([33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m) != [33m"[39;49;00m[33mCOMPLETED[39;49;00m[33m"[39;49;00m, rejected[90m[39;49;00m
+[1m[31mE           AssertionError: {'capture': {'capture_id': 'rw-cap-2', 'captured_at': 1797989030.7514968, 'pose': {'x': 0.1, 'y': 0.0, 'yaw_deg': 0.0}}, 'capture_id': 'rw-cap-2', 'final_pose': {'x': 0.1, 'y': 0.0, 'yaw_deg': 0.0}, 'option_id': 'LR-01', ...}[0m
+[1m[31mE           assert 'COMPLETED' != 'COMPLETED'[0m
+[1m[31mE            +  where 'COMPLETED' = <built-in method get of dict object at 0x774cc4607840>('status')[0m
+[1m[31mE            +    where <built-in method get of dict object at 0x774cc4607840> = {'capture': {'capture_id': 'rw-cap-2', 'captured_at': 1797989030.7514968, 'pose': {'x': 0.1, 'y': 0.0, 'yaw_deg': 0.0}}, 'capture_id': 'rw-cap-2', 'final_pose': {'x': 0.1, 'y': 0.0, 'yaw_deg': 0.0}, 'option_id': 'LR-01', ...}.get[0m
+
+options    = {'created_at': 1797989030.750206, 'map_revision': 'map-sha', 'observation_id': 'rw-cap-plan', 'options': [{'actions': [{'action_id': 1, 'magnitude': 25.0, 'unit': 'cm'}], 'option_id': 'LR-01'}], ...}
+rejected   = {'capture': {'capture_id': 'rw-cap-2', 'captured_at': 1797989030.7514968, 'pose': {'x': 0.1, 'y': 0.0, 'yaw_deg': 0.0}}, 'capture_id': 'rw-cap-2', 'final_pose': {'x': 0.1, 'y': 0.0, 'yaw_deg': 0.0}, 'option_id': 'LR-01', ...}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x774cf4575cd0>
+status     = {'current_stage': None, 'current_turn': 1, 'error_message': 'occupied_footprint', 'finished_at': 1797989030.7435493, ...}
+stopped    = {'motion_authority_released': True, 'state': None, 'status': 'NO_ACTIVE_TASK'}
+world      = <native_vln.test_rework_01.ReworkWorld object at 0x774cf4576ea0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:423: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:23:50.152 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=3.8
+09:23:50.741 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:23:50.743 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+09:23:50.749 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+09:23:50.750 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=0.1
+09:23:50.750 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=0.0
+09:23:50.751 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=0.2
+[31m[1m____________ test_r2_explicit_stop_prevents_reissuance_skill_layer _____________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r2_explicit_stop_prevents_reissuance_skill_layer[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = ReworkWorld()[90m[39;49;00m
+        world.block_action = [94mTrue[39;49;00m[90m[39;49;00m
+        skill = _skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+            first = json.loads(skill.get_vln_recovery_options(status[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+            [94massert[39;49;00m first.get([33m"[39;49;00m[33msupported[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            skill.stop_vln()[90m[39;49;00m
+            again = json.loads(skill.get_vln_recovery_options(status[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+>           [94massert[39;49;00m again.get([33m"[39;49;00m[33msupported[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mFalse[39;49;00m, again[90m[39;49;00m
+[1m[31mE           AssertionError: {'created_at': 1797989030.9610622, 'map_revision': 'map-sha', 'observation_id': 'rw-cap-plan', 'options': [{'actions': [{'action_id': 1, 'magnitude': 25.0, 'unit': 'cm'}], 'option_id': 'LR-01'}], ...}[0m
+[1m[31mE           assert True is False[0m
+[1m[31mE            +  where True = <built-in method get of dict object at 0x774cee45a000>('supported')[0m
+[1m[31mE            +    where <built-in method get of dict object at 0x774cee45a000> = {'created_at': 1797989030.9610622, 'map_revision': 'map-sha', 'observation_id': 'rw-cap-plan', 'options': [{'actions': [{'action_id': 1, 'magnitude': 25.0, 'unit': 'cm'}], 'option_id': 'LR-01'}], ...}.get[0m
+
+again      = {'created_at': 1797989030.9610622, 'map_revision': 'map-sha', 'observation_id': 'rw-cap-plan', 'options': [{'actions': [{'action_id': 1, 'magnitude': 25.0, 'unit': 'cm'}], 'option_id': 'LR-01'}], ...}
+first      = {'created_at': 1797989030.9603531, 'map_revision': 'map-sha', 'observation_id': 'rw-cap-plan', 'options': [{'actions': [{'action_id': 1, 'magnitude': 25.0, 'unit': 'cm'}], 'option_id': 'LR-01'}], ...}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x774cf45e26f0>
+status     = {'current_stage': None, 'current_turn': 1, 'error_message': 'occupied_footprint', 'finished_at': 1797989030.948606, ...}
+world      = <native_vln.test_rework_01.ReworkWorld object at 0x774cf45e32f0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:443: AssertionError
+----------------------------- Captured stdout call -----------------------------
+09:23:50.927 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=2.3
+09:23:50.947 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+09:23:50.948 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+09:23:50.959 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+09:23:50.960 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=0.1
+09:23:50.960 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=0.0
+09:23:50.961 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=0.0
+[31m[1m____________ test_r2_world_stop_reference_revokes_plan_and_reissue _____________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-13/test_r2_world_stop_reference_r0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r2_world_stop_reference_revokes_plan_and_reissue[39;49;00m(tmp_path: Path) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _world(tmp_path)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                options = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                first = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+                world.stop_reference()[90m[39;49;00m
+                result = world.execute_recovery_option([90m[39;49;00m
+                    options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m], first[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                )[90m[39;49;00m
+                again = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>           [94massert[39;49;00m result[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mRECOVERY_REVOKED[39;49;00m[33m"[39;49;00m, result[90m[39;49;00m
+[1m[31mE           AssertionError: {'blocked_action': None, 'capture': {'capture_id': 'fixture-cap-3', 'captured_at': 1797989031.2020118, 'height': 8, 'p...test-13/test_r2_world_stop_reference_r0/frame.png', ...}, 'capture_id': 'fixture-cap-3', 'collision_reason': None, ...}[0m
+[1m[31mE           assert 'COMPLETED' == 'RECOVERY_REVOKED'[0m
+[1m[31mE             [0m
+[1m[31mE             - RECOVERY_REVOKED[0m
+[1m[31mE             + COMPLETED[0m
+
+again      = {'options': [], 'physical_success': False, 'reason': 'recovery_already_consumed', 'run_id': 'blocked-run', ...}
+first      = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1797989031.1589646, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+result     = {'blocked_action': None, 'capture': {'capture_id': 'fixture-cap-3', 'captured_at': 1797989031.2020118, 'height': 8, 'p...test-13/test_r2_world_stop_reference_r0/frame.png', ...}, 'capture_id': 'fixture-cap-3', 'collision_reason': None, ...}
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-13/test_r2_world_stop_reference_r0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x774cec3538c0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:460: AssertionError
+[31m[1m______________ test_r2_backend_cleanup_preserves_blocked_recovery ______________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-13/test_r2_backend_cleanup_preser0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r2_backend_cleanup_preserves_blocked_recovery[39;49;00m(tmp_path: Path) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _world(tmp_path)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                options = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                first = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+>               world.stop_reference(cleanup=[94mTrue[39;49;00m)[90m[39;49;00m
+[1m[31mE               TypeError: ReferenceWorld.stop_reference() got an unexpected keyword argument 'cleanup'[0m
+
+first      = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1797989031.2372403, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-13/test_r2_backend_cleanup_preser0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x774cc452f470>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:474: TypeError
+[31m[1m________ test_r2_stop_during_recovery_prevents_unauthorized_new_actions ________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-13/test_r2_stop_during_recovery_p0')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_r2_stop_during_recovery_prevents_unauthorized_new_actions[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _world(tmp_path)[90m[39;49;00m
+        entered = threading.Event()[90m[39;49;00m
+        proceed = threading.Event()[90m[39;49;00m
+        real_execute_action = world.execute_action[90m[39;49;00m
+        action_calls: [96mlist[39;49;00m[[96mint[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mcontrolled_execute_action[39;49;00m(*args: Any, **kwargs: Any) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            action_calls.append([94m1[39;49;00m)[90m[39;49;00m
+            entered.set()[90m[39;49;00m
+            [94massert[39;49;00m proceed.wait(timeout=[94m3.0[39;49;00m)[90m[39;49;00m
+            [94mreturn[39;49;00m real_execute_action(*args, **kwargs)[90m[39;49;00m
+    [90m[39;49;00m
+        world.execute_action = controlled_execute_action  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94mwith[39;49;00m world._lock:[90m[39;49;00m
+                options = world.get_recovery_options([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            first = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+            result_holder: [96mlist[39;49;00m[[96mdict[39;49;00m[[96mstr[39;49;00m, Any]] = [][90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrun_execute[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+                result_holder.append(world.execute_recovery_option([90m[39;49;00m
+                    options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m], first[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m], [33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+                ))[90m[39;49;00m
+    [90m[39;49;00m
+            worker = threading.Thread(target=run_execute, daemon=[94mTrue[39;49;00m)[90m[39;49;00m
+            worker.start()[90m[39;49;00m
+            [94massert[39;49;00m entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            revoked = threading.Event()[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrun_stop[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+                world.revoke_recovery([33m"[39;49;00m[33mblocked-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                revoked.set()[90m[39;49;00m
+    [90m[39;49;00m
+            stopper = threading.Thread(target=run_stop, daemon=[94mTrue[39;49;00m)[90m[39;49;00m
+            stopper.start()[90m[39;49;00m
+>           [94massert[39;49;00m revoked.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+[1m[31mE           assert False[0m
+[1m[31mE            +  where False = wait(timeout=2.0)[0m
+[1m[31mE            +    where wait = <threading.Event at 0x774cf45e34a0: unset>.wait[0m
+
+action_calls = [1, 1]
+controlled_execute_action = <function test_r2_stop_during_recovery_prevents_unauthorized_new_actions.<locals>.controlled_execute_action at 0x774cee4a1120>
+entered    = <threading.Event at 0x774cc45ec440: set>
+first      = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1797989031.3957446, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+proceed    = <threading.Event at 0x774cee3fddf0: set>
+real_execute_action = <bound method ReferenceWorld.execute_action of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x774cc45ec350>>
+result_holder = [{'blocked_action': None, 'capture': {'capture_id': 'fixture-cap-4', 'captured_at': 1797989033.4501908, 'height': 8, '...est-13/test_r2_stop_during_recovery_p0/frame.png', ...}, 'capture_id': 'fixture-cap-4', 'collision_reason': None, ...}]
+revoked    = <threading.Event at 0x774cf45e34a0: unset>
+run_execute = <function test_r2_stop_during_recovery_prevents_unauthorized_new_actions.<locals>.run_execute at 0x774cee4a0ea0>
+run_stop   = <function test_r2_stop_during_recovery_prevents_unauthorized_new_actions.<locals>.run_stop at 0x774cee4a1260>
+stopper    = <Thread(Thread-114 (run_stop), stopped daemon 131154227566144)>
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-13/test_r2_stop_during_recovery_p0')
+worker     = <Thread(Thread-113 (run_execute), stopped daemon 131154235958848)>
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x774cc45ec350>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_01.py[0m:544: AssertionError
+[33m=============================== warnings summary ===============================[0m
+dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_stop_during_recovery_prevents_unauthorized_new_actions
+  /home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:82: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-114 (run_stop)
+  
+  Traceback (most recent call last):
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/home/zjf/miniforge3/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos/dimos/navigation/experimental/native_vln/test_rework_01.py", line 539, in run_stop
+      world.revoke_recovery("blocked-run")
+      ^^^^^^^^^^^^^^^^^^^^^
+  AttributeError: 'ReferenceWorld' object has no attribute 'revoke_recovery'
+  
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+2.09s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_stop_during_recovery_prevents_unauthorized_new_actions
+1.13s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_explicit_stop_revokes_blocked_recovery_skill_layer
+0.21s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_world_stop_reference_revokes_plan_and_reissue
+0.07s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_explicit_stop_does_not_block_new_task
+0.06s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_backend_cleanup_preserves_blocked_recovery
+0.05s call     dimos/navigation/experimental/native_vln/test_rework_01.py::test_r2_explicit_stop_prevents_reissuance_skill_layer
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r2_explicit_stop_revokes_blocked_recovery_skill_layer[0m - AssertionError: {'capture': {'capture_id': 'rw-cap-2', 'captured_at': 17979...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r2_explicit_stop_prevents_reissuance_skill_layer[0m - AssertionError: {'created_at': 1797989030.9610622, 'map_revision': 'map-sha...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r2_world_stop_reference_revokes_plan_and_reissue[0m - AssertionError: {'blocked_action': None, 'capture': {'capture_id': 'fixture...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r2_backend_cleanup_preserves_blocked_recovery[0m - TypeError: ReferenceWorld.stop_reference() got an unexpected keyword argume...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_01.py::[1mtest_r2_stop_during_recovery_prevents_unauthorized_new_actions[0m - assert False
+[31m============ [31m[1m5 failed[0m, [32m1 passed[0m, [33m24 deselected[0m, [33m1 warning[0m[31m in 4.02s[0m[31m =============[0m

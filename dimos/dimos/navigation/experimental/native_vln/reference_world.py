@@ -38,8 +38,8 @@ from pathlib import Path
 import socket
 import threading
 import time
+from typing import Any, Protocol, cast
 import uuid
-from typing import Any, Protocol
 
 import numpy as np
 
@@ -81,7 +81,10 @@ class ReferenceWorldSpec(Spec, Protocol):
     def get_recovery_options(self, run_id: str) -> dict[str, Any]: ...
     def execute_recovery_option(self, plan_id: str, option_id: str,
                                 run_id: str) -> dict[str, Any]: ...
-    def stop_reference(self) -> dict[str, Any]: ...
+    def revoke_recovery(self, run_id: str | None = None) -> dict[str, Any]: ...
+    def stop_reference(
+        self, cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]: ...
     def get_world_status(self) -> dict[str, Any]: ...
 
 
@@ -133,6 +136,13 @@ class ReferenceWorld(Module):
         self._recovery_plans: dict[str, tuple[LocalRecoveryPlan, float]] = {}
         self._recovery_plan_by_run: dict[str, str] = {}
         self._recovery_consumed_runs: dict[str, float] = {}
+        # Explicit-stop revocation is tracked under its own lock so a stop
+        # request can mark a run revoked without waiting for an in-flight
+        # motion sequence to release self._lock. The action loop checks this
+        # marker between primitives.
+        self._recovery_revoke_lock = threading.Lock()
+        self._recovery_known_runs: set[str] = set()
+        self._recovery_revoked_runs: set[str] = set()
         self._world_id = uuid.uuid4().hex
 
     # -- lifecycle -----------------------------------------------------------
@@ -197,15 +207,19 @@ class ReferenceWorld(Module):
             raise RuntimeError(f"reference collision map missing: {path}")
         with np.load(path) as data:
             shape = [int(value) for value in data["obstacle"].shape]
+            origin = [float(value) for value in data["origin"]]
+            footprint = [float(value) for value in data["footprint"]]
+            origin_tuple = (origin[0], origin[1])
+            footprint_tuple = (
+                footprint[0], footprint[1], footprint[2], footprint[3],
+            )
             self._collision_map = GridCollisionMap(
                 data["obstacle"], data["support"],
-                tuple(float(value) for value in data["origin"]),
+                origin_tuple,
                 float(data["resolution"]),
-                tuple(float(value) for value in data["footprint"]),
+                footprint_tuple,
                 margin_m=self.config.collision_margin_m)
-            origin = [float(value) for value in data["origin"]]
             resolution = float(data["resolution"])
-            footprint = [float(value) for value in data["footprint"]]
         self._map_identity = {
             "map_npz": str(path),
             "map_npz_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -217,7 +231,7 @@ class ReferenceWorld(Module):
 
     # -- service transport ---------------------------------------------------
 
-    def _rpc(self, payload: dict[str, Any]) -> dict[str, Any]:
+    def _reference_rpc(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             if self._sock is None:
                 raise RuntimeError("reference service is not connected")
@@ -228,7 +242,7 @@ class ReferenceWorld(Module):
                     raise RuntimeError("reference service closed")
                 self._buffer += chunk
             line, self._buffer = self._buffer.split(b"\n", 1)
-            response = json.loads(line)
+            response = cast("dict[str, Any]", json.loads(line))
             if not response.get("ok"):
                 raise RuntimeError(
                     f"reference service error: {response.get('error')}")
@@ -245,17 +259,18 @@ class ReferenceWorld(Module):
             if self._fixture is not None:
                 self._pose = pose
                 return pose
-            response = self._rpc({"cmd": "set_pose",
+            response = self._reference_rpc({"cmd": "set_pose",
                                   "pose": {"x": pose.x, "y": pose.y,
                                            "yaw": pose.yaw}})
             actual = response.get("pose")
             if not isinstance(actual, dict):
-                actual = self._rpc({"cmd": "get_pose"}).get("pose")
+                actual = self._reference_rpc({"cmd": "get_pose"}).get("pose")
             if not isinstance(actual, dict):
                 raise RuntimeError("reference service did not return pose")
+            yaw_value = actual.get("yaw", actual.get("yaw_rad", 0.0))
             self._pose = Pose2D(
                 float(actual["x"]), float(actual["y"]),
-                float(actual.get("yaw", actual.get("yaw_rad", 0.0))))
+                float(yaw_value if yaw_value is not None else 0.0))
             return self._pose
 
     # -- capture / publication ----------------------------------------------
@@ -281,12 +296,18 @@ class ReferenceWorld(Module):
                     "captured_at": time.time(),
                 }
             else:
-                capture = dict(self._rpc({"cmd": "capture"})["capture"])
-                pose = capture.get("pose") or {}
+                raw_capture = self._reference_rpc({"cmd": "capture"})["capture"]
+                capture = dict(cast("dict[str, Any]", raw_capture))
+                raw_pose = capture.get("pose")
+                pose: dict[str, Any] = (
+                    cast("dict[str, Any]", raw_pose)
+                    if isinstance(raw_pose, dict) else {}
+                )
                 if "x" in pose:
+                    yaw_value = pose.get("yaw", pose.get("yaw_rad", 0.0))
                     self._pose = Pose2D(
                         float(pose["x"]), float(pose["y"]),
-                        float(pose.get("yaw", pose.get("yaw_rad", 0.0))))
+                        float(yaw_value if yaw_value is not None else 0.0))
             self._capture_index += 1
             capture.setdefault("capture_id",
                                f"reference-{self._capture_index:04d}")
@@ -347,6 +368,17 @@ class ReferenceWorld(Module):
         self._publish_pose()
         self._publish_camera_info()
 
+    def _capture_for_action(
+        self, run_id: str, turn_id: int, action_index: int
+    ) -> dict[str, Any]:
+        """Capture, stamp action identity, then publish the post-action state."""
+        capture = self._capture_once()
+        capture["run_id"] = run_id
+        capture["turn_id"] = int(turn_id)
+        capture["action_index"] = int(action_index)
+        self._publish_state(capture)
+        return capture
+
     def _capture_loop(self) -> None:
         period = 1.0 / max(0.1, float(self.config.capture_hz))
         while not self._stop_event.wait(period):
@@ -375,6 +407,51 @@ class ReferenceWorld(Module):
         capture = self._capture_once()
         self._publish_state(capture)
         return capture
+
+    def _current_observation_id_locked(self) -> str:
+        """Capture identity of the latest world observation (caller holds lock)."""
+        capture = self._last_capture
+        if not isinstance(capture, dict):
+            return ""
+        return str(capture.get("capture_id") or "").strip()
+
+    def _is_recovery_revoked(self, run_id: str) -> bool:
+        if not run_id:
+            return False
+        with self._recovery_revoke_lock:
+            return run_id in self._recovery_revoked_runs
+
+    def _mark_recovery_revoked(self, run_id: str) -> None:
+        if not run_id:
+            return
+        with self._recovery_revoke_lock:
+            self._recovery_known_runs.add(run_id)
+            self._recovery_revoked_runs.add(run_id)
+
+    def _drop_recovery_plan_for_run_locked(self, run_id: str) -> None:
+        plan_id = self._recovery_plan_by_run.get(run_id)
+        if plan_id:
+            self._drop_recovery_plan(plan_id)
+
+    @rpc
+    def revoke_recovery(self, run_id: str | None = None) -> dict[str, Any]:
+        """Explicitly revoke recovery authorization for one or all known runs.
+
+        Idempotent; marks the run(s) before returning and never grants a new
+        plan. Backend stop calls used for normal BLOCKED-run cleanup pass
+        cleanup=True to stop_reference instead of calling this method.
+        """
+        with self._recovery_revoke_lock:
+            if run_id:
+                run_ids = {run_id}
+                self._recovery_known_runs.add(run_id)
+            else:
+                run_ids = set(self._recovery_known_runs)
+            self._recovery_revoked_runs.update(run_ids)
+        return {
+            "revoked": sorted(run_ids),
+            "physical_success": False,
+        }
 
     def _drop_recovery_plan(self, plan_id: str) -> None:
         entry = self._recovery_plans.pop(plan_id, None)
@@ -436,11 +513,28 @@ class ReferenceWorld(Module):
                     "run_id": run_id,
                     "physical_success": False,
                 }
+            if self._is_recovery_revoked(run_id):
+                return {
+                    "supported": False,
+                    "reason": "recovery_revoked",
+                    "options": [],
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
             self._prune_recovery_plans()
             if run_id in self._recovery_consumed_runs:
                 return {
                     "supported": False,
                     "reason": "recovery_already_consumed",
+                    "options": [],
+                    "run_id": run_id,
+                    "physical_success": False,
+                }
+            observation_id = self._current_observation_id_locked()
+            if not observation_id:
+                return {
+                    "supported": False,
+                    "reason": "observation_unavailable",
                     "options": [],
                     "run_id": run_id,
                     "physical_success": False,
@@ -454,6 +548,7 @@ class ReferenceWorld(Module):
                     existing_plan.map_revision
                     == self._map_identity.get("map_npz_sha256", "")
                     and self._recovery_plan_pose_matches(existing_plan)
+                    and existing_plan.observation_id == observation_id
                 ):
                     return {
                         "supported": True,
@@ -465,10 +560,18 @@ class ReferenceWorld(Module):
                     }
                 self._drop_recovery_plan(existing_id or "")
 
-            capture = self._last_capture or self._capture_once()
-            observation_id = str(capture.get("capture_id") or "")
             map_revision = str(
                 self._map_identity.get("map_npz_sha256") or "")
+            with self._recovery_revoke_lock:
+                self._recovery_known_runs.add(run_id)
+                if run_id in self._recovery_revoked_runs:
+                    return {
+                        "supported": False,
+                        "reason": "recovery_revoked",
+                        "options": [],
+                        "run_id": run_id,
+                        "physical_success": False,
+                    }
             plan = self._recovery_planner.plan(
                 self._collision_map,
                 self._pose,
@@ -507,6 +610,15 @@ class ReferenceWorld(Module):
                     "supported": False,
                     "status": "INVALID_REQUEST",
                     "reason": "plan_id_option_id_and_run_id_required",
+                    "physical_success": False,
+                }
+            if self._is_recovery_revoked(run_id):
+                return {
+                    "supported": False,
+                    "status": "RECOVERY_REVOKED",
+                    "reason": "recovery_revoked",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
                     "physical_success": False,
                 }
             self._prune_recovery_plans()
@@ -565,6 +677,30 @@ class ReferenceWorld(Module):
                     "planned_pose": plan.pose,
                     "physical_success": False,
                 }
+            current_observation_id = self._current_observation_id_locked()
+            if not current_observation_id:
+                self._drop_recovery_plan(plan_id)
+                return {
+                    "supported": True,
+                    "status": "OBSERVATION_UNAVAILABLE",
+                    "reason": "observation_unavailable",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
+                    "planned_observation_id": plan.observation_id,
+                    "physical_success": False,
+                }
+            if not plan.observation_id or plan.observation_id != current_observation_id:
+                self._drop_recovery_plan(plan_id)
+                return {
+                    "supported": True,
+                    "status": "STALE_OBSERVATION",
+                    "reason": "observation_changed",
+                    "plan_id": plan_id,
+                    "run_id": run_id,
+                    "planned_observation_id": plan.observation_id,
+                    "current_observation_id": current_observation_id,
+                    "physical_success": False,
+                }
             chosen = next(
                 (option for option in plan.options
                  if option.option_id == option_id),
@@ -580,11 +716,25 @@ class ReferenceWorld(Module):
                     "physical_success": False,
                 }
 
-            self._drop_recovery_plan(plan_id)
-            self._recovery_consumed_runs[run_id] = time.monotonic()
+            with self._recovery_revoke_lock:
+                if run_id in self._recovery_revoked_runs:
+                    return {
+                        "supported": False,
+                        "status": "RECOVERY_REVOKED",
+                        "reason": "recovery_revoked",
+                        "plan_id": plan_id,
+                        "run_id": run_id,
+                        "physical_success": False,
+                    }
+                self._drop_recovery_plan(plan_id)
+                self._recovery_consumed_runs[run_id] = time.monotonic()
             executed: list[dict[str, Any]] = []
             blocked: dict[str, Any] | None = None
+            revoked_mid_run = False
             for index, action in enumerate(chosen.actions):
+                if self._is_recovery_revoked(run_id):
+                    revoked_mid_run = True
+                    break
                 result = self.execute_action(
                     int(action["action_id"]),
                     float(action["magnitude"]),
@@ -597,8 +747,18 @@ class ReferenceWorld(Module):
                 if result.get("status") != "COMPLETED":
                     blocked = result
                     break
-            final_capture = self._last_capture or {}
-            if blocked is None:
+            # The aggregate observation must be the last relevant action's
+            # actual capture (or its absence), never a stale _last_capture.
+            last_result = executed[-1] if executed else None
+            final_capture = last_result.get("capture") if last_result else None
+            final_capture_id = (
+                final_capture.get("capture_id")
+                if isinstance(final_capture, dict)
+                else None
+            )
+            if revoked_mid_run:
+                status = "RECOVERY_REVOKED"
+            elif blocked is None:
                 status = "COMPLETED"
             elif all(item.get("status") == "BLOCKED" for item in executed):
                 status = "BLOCKED"
@@ -613,12 +773,20 @@ class ReferenceWorld(Module):
                 "option": chosen.as_dict(),
                 "executed_actions": executed,
                 "blocked_action": blocked,
+                "last_action_status": (
+                    last_result.get("status") if last_result else None
+                ),
                 "initial_pose": chosen.start_pose,
                 "final_pose": self._pose.as_dict(degrees=False),
                 "execution_kind": "AGENT_LOCAL_RECOVERY",
-                "observation_id": final_capture.get("capture_id"),
-                "capture_id": final_capture.get("capture_id"),
+                "observation_id": final_capture_id,
+                "capture_id": final_capture_id,
                 "capture": final_capture,
+                "error": (
+                    "explicit stop revoked recovery"
+                    if revoked_mid_run
+                    else (blocked or {}).get("error")
+                ),
                 "collision_reason": (blocked or {}).get("collision_reason"),
                 "map_assist": "REFERENCE_MAP_ASSISTED",
                 "not_online_perception": True,
@@ -643,8 +811,9 @@ class ReferenceWorld(Module):
                     "EXECUTION_ERROR", None, None, str(exc), None,
                     run_id, turn_id, action_index)
             if compiled.stop:
-                capture = self._capture_once()
-                self._publish_state(capture)
+                capture = self._capture_for_action(
+                    run_id, turn_id, action_index
+                )
                 return self._result(
                     "STOPPED", start, start, None, capture, run_id,
                     turn_id, action_index,
@@ -664,8 +833,9 @@ class ReferenceWorld(Module):
                     start.yaw, compiled.end_pose.yaw)
             if reason is not None:
                 try:
-                    capture = self._capture_once()
-                    self._publish_state(capture)
+                    capture = self._capture_for_action(
+                        run_id, turn_id, action_index
+                    )
                 except Exception as exc:
                     logger.exception("blocked reference capture failed")
                     return self._result(
@@ -685,8 +855,9 @@ class ReferenceWorld(Module):
                     run_id, turn_id, action_index,
                     requested_pose=compiled.end_pose)
             try:
-                capture = self._capture_once()
-                self._publish_state(capture)
+                capture = self._capture_for_action(
+                    run_id, turn_id, action_index
+                )
             except Exception as exc:
                 logger.exception("reference capture after motion failed")
                 return self._result(
@@ -729,7 +900,16 @@ class ReferenceWorld(Module):
         }
 
     @rpc
-    def stop_reference(self) -> dict[str, Any]:
+    def stop_reference(
+        self, cleanup: bool = False, run_id: str | None = None
+    ) -> dict[str, Any]:
+        if not cleanup:
+            # Public/explicit stop revokes recovery authorization for the exact
+            # targeted run when known (never a newer run); legacy direct calls
+            # without run_id still revoke all known recovery runs. Normal
+            # background task-end cleanup (cleanup=True) must not revoke a
+            # legitimate BLOCKED run's recovery.
+            self.revoke_recovery(run_id)
         return {
             "stop_requested": True,
             "stop_ack": {"status": "reference_stop_recorded"},

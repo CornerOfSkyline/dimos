@@ -1,0 +1,100 @@
+# M3-05-REWORK-05 RED evidence (frozen starting head)
+starting_head_sha=ac197635e4039513a48cbd82666a614869710661
+worktree=/tmp/m3_05_rework_05_red
+command=cd /tmp/m3_05_rework_05_red/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q --tb=short
+captured_at=2026-12-23T10:20:33Z
+
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 2142755 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_05_rework_05_red/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 5 items
+
+dimos/agents/mcp/test_rework_05_mcp.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31m                             [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_______ test_ac1_cancel_after_acquire_before_executor_returns_no_orphan ________[0m
+[1m[31mdimos/agents/mcp/test_rework_05_mcp.py[0m:260: in test_ac1_cancel_after_acquire_before_executor_returns_no_orphan
+    [0m[94massert[39;49;00m registry.snapshot() == {}[90m[39;49;00m
+[1m[31mE   AssertionError: assert {'movement': ...ate_with_vln'} == {}[0m
+[1m[31mE     [0m
+[1m[31mE     Left contains 1 more item:[0m
+[1m[31mE     [0m{[33m'[39;49;00m[33mmovement[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mnavigate_with_vln[39;49;00m[33m'[39;49;00m}[90m[39;49;00m[0m
+[1m[31mE     Use -v to get more diff[0m
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...le='background', background_commit_required=True, allow_same_tool_takeover=False, authority_commit_required=True), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7bbaa3550f50>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bbaa27a26c0>
+        registry   = <dimos.agents.mcp.test_rework_05_mcp._AdmissionGateRegistry object at 0x7bbaa27a1dc0>
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa2798110>, 'execute_vln_recovery_opt...t 0x7bbaa2798800>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa2798c50>, ...}
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bbaa27a3710>
+        token      = '0e0403082c2f4a32b24b55c097d51ff1'
+        world      = <dimos.agents.mcp.test_rework_03_mcp._BlockingWorld object at 0x7bbaa3632750>
+[31m[1m____________ test_ac2_cancel_before_late_acquire_cleans_late_token _____________[0m
+[1m[31mdimos/agents/mcp/test_rework_05_mcp.py[0m:301: in test_ac2_cancel_before_late_acquire_cleans_late_token
+    [0m[94massert[39;49;00m registry.wait_executor_abort(token)[90m[39;49;00m
+[1m[31mE   AssertionError: assert False[0m
+[1m[31mE    +  where False = wait_executor_abort('802b44b2e6c54da0a0adc6100b1f47dd')[0m
+[1m[31mE    +    where wait_executor_abort = <dimos.agents.mcp.test_rework_05_mcp._AdmissionGateRegistry object at 0x7bbaa27a3140>.wait_executor_abort[0m
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...le='background', background_commit_required=True, allow_same_tool_takeover=False, authority_commit_required=True), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7bbaa27a1040>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bbaa27a0320>
+        registry   = <dimos.agents.mcp.test_rework_05_mcp._AdmissionGateRegistry object at 0x7bbaa27a3140>
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa278d970>, 'execute_vln_recovery_opt...t 0x7bbaa278ddf0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa278fef0>, ...}
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bbaa279a690>
+        token      = '802b44b2e6c54da0a0adc6100b1f47dd'
+        world      = <dimos.agents.mcp.test_rework_03_mcp._BlockingWorld object at 0x7bbaa279a630>
+[31m[1m_________ test_ac3_cancel_while_waiting_holder_release_no_late_orphan __________[0m
+[1m[31mdimos/agents/mcp/test_rework_05_mcp.py[0m:347: in test_ac3_cancel_while_waiting_holder_release_no_late_orphan
+    [0m[94massert[39;49;00m registry.wait_executor_abort(token)[90m[39;49;00m
+[1m[31mE   AssertionError: assert False[0m
+[1m[31mE    +  where False = wait_executor_abort('ec953b8d2baa441b9d7156d1920ad29e')[0m
+[1m[31mE    +    where wait_executor_abort = <dimos.agents.mcp.test_rework_05_mcp._AdmissionGateRegistry object at 0x7bbaa279b410>.wait_executor_abort[0m
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...le='background', background_commit_required=True, allow_same_tool_takeover=False, authority_commit_required=True), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7bbaa279b380>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bbaa279aba0>
+        other_calls = []
+        registry   = <dimos.agents.mcp.test_rework_05_mcp._AdmissionGateRegistry object at 0x7bbaa279b410>
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa2911550>, 'execute_vln_recovery_opt...t 0x7bbaa2913920>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa2913950>, ...}
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bbaa279aa50>
+        token      = 'ec953b8d2baa441b9d7156d1920ad29e'
+        world      = <dimos.agents.mcp.test_rework_03_mcp._BlockingWorld object at 0x7bbaa279bb90>
+[31m[1m___________ test_ac4_cancel_then_new_movement_late_cleanup_isolated ____________[0m
+[1m[31mdimos/agents/mcp/test_rework_05_mcp.py[0m:378: in test_ac4_cancel_then_new_movement_late_cleanup_isolated
+    [0m[94massert[39;49;00m registry.snapshot() == {}[90m[39;49;00m
+[1m[31mE   AssertionError: assert {'movement': ...ate_with_vln'} == {}[0m
+[1m[31mE     [0m
+[1m[31mE     Left contains 1 more item:[0m
+[1m[31mE     [0m{[33m'[39;49;00m[33mmovement[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mnavigate_with_vln[39;49;00m[33m'[39;49;00m}[90m[39;49;00m[0m
+[1m[31mE     Use -v to get more diff[0m
+        infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...le='background', background_commit_required=True, allow_same_tool_takeover=False, authority_commit_required=True), ...]
+        mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7bbaa38ca930>
+        monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bbaa3779460>
+        old_token  = '2969f5f8656941ab9a9572c334d5f0ef'
+        other_calls = []
+        registry   = <dimos.agents.mcp.test_rework_05_mcp._AdmissionGateRegistry object at 0x7bbaa361ab40>
+        rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa278ef90>, 'execute_vln_recovery_opt...t 0x7bbaa278d6a0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7bbaa278cbf0>, ...}
+        skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7bbaa27a0320>
+        world      = <dimos.agents.mcp.test_rework_03_mcp._BlockingWorld object at 0x7bbaa35732f0>
+============================= slowest 10 durations =============================
+2.01s call     dimos/agents/mcp/test_rework_05_mcp.py::test_ac2_cancel_before_late_acquire_cleans_late_token
+2.01s call     dimos/agents/mcp/test_rework_05_mcp.py::test_ac3_cancel_while_waiting_holder_release_no_late_orphan
+0.61s call     dimos/agents/mcp/test_rework_05_mcp.py::test_ac1_cancel_after_acquire_before_executor_returns_no_orphan
+0.49s call     dimos/agents/mcp/test_rework_05_mcp.py::test_ac5_normal_admission_and_committed_worker_lifecycle_unchanged
+0.01s call     dimos/agents/mcp/test_rework_05_mcp.py::test_ac4_cancel_then_new_movement_late_cleanup_isolated
+
+(5 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/mcp/test_rework_05_mcp.py::[1mtest_ac1_cancel_after_acquire_before_executor_returns_no_orphan[0m - AssertionError: assert {'movement': ...ate_with_vln'} == {}
+[31mFAILED[0m dimos/agents/mcp/test_rework_05_mcp.py::[1mtest_ac2_cancel_before_late_acquire_cleans_late_token[0m - AssertionError: assert False
+[31mFAILED[0m dimos/agents/mcp/test_rework_05_mcp.py::[1mtest_ac3_cancel_while_waiting_holder_release_no_late_orphan[0m - AssertionError: assert False
+[31mFAILED[0m dimos/agents/mcp/test_rework_05_mcp.py::[1mtest_ac4_cancel_then_new_movement_late_cleanup_isolated[0m - AssertionError: assert {'movement': ...ate_with_vln'} == {}
+[31m========================= [31m[1m4 failed[0m, [32m1 passed[0m[31m in 5.78s[0m[31m ==========================[0m
+exit_code=1

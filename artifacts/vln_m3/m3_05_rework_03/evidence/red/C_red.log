@@ -1,0 +1,574 @@
+# M3-05-REWORK-03 exact RED evidence on frozen starting head bfcf053494cc0d704d2b9c507d6b8809fcda19ed
+# command: PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_03_mcp.py -k test_c -q
+# timestamp: 2026-12-23T08:38:33Z
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1990616 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_05_rework_03_red2_1989812/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 9 items / 5 deselected / 4 selected
+
+dimos/agents/mcp/test_rework_03_mcp.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[31m                              [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m___ test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect ___[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-74/test_c_active_stale_stop_barri0')
+mcp_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da7de418ce0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da7de418c50>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+        mcp_state: CapabilityRegistry,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        monkeypatch.setattr(tool_stream, [33m"[39;49;00m[33mmake_transport[39;49;00m[33m"[39;49;00m, [94mlambda[39;49;00m topic: _SyncTransport(topic))[90m[39;49;00m
+        fixture, _ = _reference_fixture(tmp_path, with_map=[94mFalse[39;49;00m)[90m[39;49;00m
+        world = ReferenceWorld([90m[39;49;00m
+            offline_fixture=[96mstr[39;49;00m(fixture),[90m[39;49;00m
+            capture_hz=[94m0.1[39;49;00m,[90m[39;49;00m
+            image_width=[94m8[39;49;00m,[90m[39;49;00m
+            image_height=[94m6[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        world.start()[90m[39;49;00m
+        skill = _make_skill([90m[39;49;00m
+            world,[90m[39;49;00m
+            [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+            stop_timeout_s=[94m2.0[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        infos, rpc_calls = _wire_mcp(skill)[90m[39;49;00m
+        tele_calls: [96mlist[39;49;00m[Twist] = [][90m[39;49;00m
+        original_publish = skill.tele_cmd_vel.publish[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mrecording_publish[39;49;00m(twist: Twist) -> [94mNone[39;49;00m:[90m[39;49;00m
+            tele_calls.append(twist)[90m[39;49;00m
+            original_publish(twist)[90m[39;49;00m
+    [90m[39;49;00m
+        skill.tele_cmd_vel.publish = recording_publish  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        real_execute = world.execute_action[90m[39;49;00m
+        old_entered = threading.Event()[90m[39;49;00m
+        release_old = threading.Event()[90m[39;49;00m
+        new_entered = threading.Event()[90m[39;49;00m
+        release_new = threading.Event()[90m[39;49;00m
+        action_count = [94m0[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mgated_execute[39;49;00m(*args: Any, **kwargs: Any) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            [94mnonlocal[39;49;00m action_count[90m[39;49;00m
+            action_count += [94m1[39;49;00m[90m[39;49;00m
+            [94mif[39;49;00m action_count == [94m1[39;49;00m:[90m[39;49;00m
+                old_entered.set()[90m[39;49;00m
+                [94massert[39;49;00m release_old.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+            [94melif[39;49;00m action_count == [94m2[39;49;00m:[90m[39;49;00m
+                new_entered.set()[90m[39;49;00m
+                [94massert[39;49;00m release_new.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+            [94mreturn[39;49;00m real_execute(*args, **kwargs)[90m[39;49;00m
+    [90m[39;49;00m
+        real_revoke = world.revoke_recovery[90m[39;49;00m
+        revoke_entered = threading.Event()[90m[39;49;00m
+        release_revoke = threading.Event()[90m[39;49;00m
+        revoked_entries: [96mlist[39;49;00m[[96mstr[39;49;00m | [94mNone[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mblocking_revoke[39;49;00m(run_id_arg: [96mstr[39;49;00m | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            revoked_entries.append(run_id_arg)[90m[39;49;00m
+            revoke_entered.set()[90m[39;49;00m
+            [94massert[39;49;00m release_revoke.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+            [94mreturn[39;49;00m real_revoke(run_id_arg)[90m[39;49;00m
+    [90m[39;49;00m
+        real_stop_reference = world.stop_reference[90m[39;49;00m
+        stop_reference_calls: [96mlist[39;49;00m[[96mtuple[39;49;00m[[96mbool[39;49;00m, [96mstr[39;49;00m | [94mNone[39;49;00m]] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mrecording_stop_reference[39;49;00m([90m[39;49;00m
+            cleanup: [96mbool[39;49;00m = [94mFalse[39;49;00m, run_id: [96mstr[39;49;00m | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        ) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            stop_reference_calls.append((cleanup, run_id))[90m[39;49;00m
+            [94mreturn[39;49;00m real_stop_reference(cleanup=cleanup, run_id=run_id)[90m[39;49;00m
+    [90m[39;49;00m
+        world.execute_action = gated_execute  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        world.revoke_recovery = blocking_revoke  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        world.stop_reference = recording_stop_reference  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        stop_thread: threading.Thread | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            started = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mold[39;49;00m[33m"[39;49;00m}, req_id=[94m601[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m _text(started), _text(started)[90m[39;49;00m
+            [94massert[39;49;00m old_entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            old_run = json.loads(skill.get_vln_status())[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+            old_token = mcp_state.holder_token(CAP_MOVEMENT)[90m[39;49;00m
+            [94massert[39;49;00m old_token[90m[39;49;00m
+    [90m[39;49;00m
+            stop_response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] = {}[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrun_stop[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+                stop_response[[33m"[39;49;00m[33mvalue[39;49;00m[33m"[39;49;00m] = _call(infos, rpc_calls, [33m"[39;49;00m[33mstop_vln[39;49;00m[33m"[39;49;00m, {}, req_id=[94m602[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            stop_thread = threading.Thread(target=run_stop, daemon=[94mTrue[39;49;00m)[90m[39;49;00m
+            stop_thread.start()[90m[39;49;00m
+            [94massert[39;49;00m revoke_entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Let the old task terminate naturally while the stop is inside revoke.[39;49;00m[90m[39;49;00m
+            release_old.set()[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            _wait_until([94mlambda[39;49;00m: mcp_state.snapshot() == {}, timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            attempt = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mearly[39;49;00m[33m"[39;49;00m}, req_id=[94m603[39;49;00m)[90m[39;49;00m
+>           [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95mnot[39;49;00m [95min[39;49;00m _text(attempt), _text(attempt)[90m[39;49;00m
+[1m[31mE           AssertionError: Started navigate_with_vln (run_id=c5c9202e149449c1811c2d84cc86381a); use get_vln_status or wait for the tool update.[0m
+[1m[31mE           assert 'Started' not in 'Started nav...tool update.'[0m
+[1m[31mE             [0m
+[1m[31mE             'Started' is contained here:[0m
+[1m[31mE               Started navigate_with_vln (run_id=c5c9202e149449c1811c2d84cc86381a); use get_vln_status or wait for the tool update.[0m
+[1m[31mE             ? +++++++[0m
+
+_          = None
+action_count = 1
+attempt    = {'id': 603, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=c5c9202e149449c1811c2d84cc86381a); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+blocking_revoke = <function test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect.<locals>.blocking_revoke at 0x7da7e41ace00>
+fixture    = PosixPath('/tmp/pytest-of-zjf/pytest-74/test_c_active_stale_stop_barri0/fixture.json')
+gated_execute = <function test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect.<locals>.gated_execute at 0x7da7e41acae0>
+infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...igate_with_vln", "type": "object"}', uses=('movement',), lifecycle='background', background_commit_required=True), ...]
+mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da7de418ce0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da7de418c50>
+new_entered = <threading.Event at 0x7da7e418e150: unset>
+old_entered = <threading.Event at 0x7da7de418830: set>
+old_run    = '9f45694c1f2249ee881b9c286c16c61d'
+old_token  = 'de2a9f394b144d34a98a603a66409522'
+original_publish = <bound method Out.publish of <dimos.core.stream.Out object at 0x7da7e412bfb0>>
+real_execute = <bound method ReferenceWorld.execute_action of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7ded57170>>
+real_revoke = <bound method ReferenceWorld.revoke_recovery of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7ded57170>>
+real_stop_reference = <bound method ReferenceWorld.stop_reference of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7ded57170>>
+recording_publish = <function test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect.<locals>.recording_publish at 0x7da7e417b880>
+recording_stop_reference = <function test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect.<locals>.recording_stop_reference at 0x7da7e41acd60>
+release_new = <threading.Event at 0x7da7e418e210: set>
+release_old = <threading.Event at 0x7da7e418f1d0: set>
+release_revoke = <threading.Event at 0x7da7e418e270: set>
+revoke_entered = <threading.Event at 0x7da7e418e810: set>
+revoked_entries = ['9f45694c1f2249ee881b9c286c16c61d', '9f45694c1f2249ee881b9c286c16c61d']
+rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da7e418e2d0>, 'execute_vln_recovery_opt...t 0x7da7e418dd60>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da7e418d580>, ...}
+run_stop   = <function test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect.<locals>.run_stop at 0x7da776bdba60>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7da7e412bb90>
+started    = {'id': 601, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=9f45694c1f2249ee881b9c286c16c61d); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+stop_reference_calls = [(True, '9f45694c1f2249ee881b9c286c16c61d'), (False, '9f45694c1f2249ee881b9c286c16c61d'), (True, 'c5c9202e149449c1811c2d84cc86381a')]
+stop_response = {'value': {'id': 602, 'jsonrpc': '2.0', 'result': {'content': [{'text': '{"backend_stop_ack": true, "backend_stop_erro...94c1f2249ee881b9c286c16c61d", "state": "COMPLETED", "status": "STOPPED", "target_kind": "active"}', 'type': 'text'}]}}}
+stop_thread = <Thread(Thread-40 (run_stop), stopped daemon 138140601787968)>
+tele_calls = [Twist(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. 0.])), Twist(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. ...t(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. 0.])), Twist(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. 0.]))]
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-74/test_c_active_stale_stop_barri0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7ded57170>
+
+[1m[31mdimos/agents/mcp/test_rework_03_mcp.py[0m:813: AssertionError
+----------------------------- Captured stdout call -----------------------------
+16:38:36.398 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+16:38:36.399 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.5
+16:38:36.401 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=9f45694c1f2249ee881b9c286c16c61d); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:36.827 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:38:36.828 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:38:36.830 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:38:36.832 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+16:38:36.833 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=de2a9f394b144d34a98a603a66409522
+16:38:36.842 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+16:38:36.845 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:38:36.845 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=c5c9202e149449c1811c2d84cc86381a); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:36.849 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=18.2
+16:38:36.851 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:38:36.852 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+16:38:36.858 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=a692636d60fe42d78d9bd71d5486db9b
+--------------------------- Captured stdout teardown ---------------------------
+16:38:36.868 [war][dimos/core/module.py          ] tool_update on unknown tool module=NativeVlnSkill tool=navigate_with_vln
+[31m[1m_______ test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new ________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-74/test_c_recovery_stale_stop_bar0')
+mcp_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da7e41762d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da7e4176240>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+        mcp_state: CapabilityRegistry,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        monkeypatch.setattr(tool_stream, [33m"[39;49;00m[33mmake_transport[39;49;00m[33m"[39;49;00m, [94mlambda[39;49;00m topic: _SyncTransport(topic))[90m[39;49;00m
+        fixture, map_path = _reference_fixture(tmp_path, with_map=[94mTrue[39;49;00m)[90m[39;49;00m
+        world = ReferenceWorld([90m[39;49;00m
+            offline_fixture=[96mstr[39;49;00m(fixture),[90m[39;49;00m
+            map_npz=[96mstr[39;49;00m(map_path),[90m[39;49;00m
+            capture_hz=[94m0.1[39;49;00m,[90m[39;49;00m
+            image_width=[94m8[39;49;00m,[90m[39;49;00m
+            image_height=[94m6[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        world.start()[90m[39;49;00m
+        skill = _make_skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        infos, rpc_calls = _wire_mcp(skill)[90m[39;49;00m
+        recovery_thread: threading.Thread | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        stop_thread: threading.Thread | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        release_action = threading.Event()[90m[39;49;00m
+        release_revoke = threading.Event()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            started = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mblocked[39;49;00m[33m"[39;49;00m}, req_id=[94m611[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m _text(started), _text(started)[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            status = json.loads(skill.get_vln_status())[90m[39;49;00m
+            [94massert[39;49;00m status[[33m"[39;49;00m[33mtermination_reason[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m, status[90m[39;49;00m
+            run_id = status[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+            _wait_until([94mlambda[39;49;00m: mcp_state.snapshot() == {}, timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            options = _json_text(_call([90m[39;49;00m
+                infos, rpc_calls, [33m"[39;49;00m[33mget_vln_recovery_options[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: run_id}[90m[39;49;00m
+            ))[90m[39;49;00m
+            [94massert[39;49;00m options.get([33m"[39;49;00m[33msupported[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m, options[90m[39;49;00m
+            option = options[[33m"[39;49;00m[33moptions[39;49;00m[33m"[39;49;00m][[94m0[39;49;00m][90m[39;49;00m
+    [90m[39;49;00m
+            real_execute = world.execute_action[90m[39;49;00m
+            action_entered = threading.Event()[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mgated_execute[39;49;00m(*args: Any, **kwargs: Any) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+                action_entered.set()[90m[39;49;00m
+                [94massert[39;49;00m release_action.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+                [94mreturn[39;49;00m real_execute(*args, **kwargs)[90m[39;49;00m
+    [90m[39;49;00m
+            real_revoke = world.revoke_recovery[90m[39;49;00m
+            revoke_entered = threading.Event()[90m[39;49;00m
+            revoked_entries: [96mlist[39;49;00m[[96mstr[39;49;00m | [94mNone[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mblocking_revoke[39;49;00m(run_id_arg: [96mstr[39;49;00m | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+                revoked_entries.append(run_id_arg)[90m[39;49;00m
+                revoke_entered.set()[90m[39;49;00m
+                [94massert[39;49;00m release_revoke.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+                [94mreturn[39;49;00m real_revoke(run_id_arg)[90m[39;49;00m
+    [90m[39;49;00m
+            real_stop_reference = world.stop_reference[90m[39;49;00m
+            stop_reference_calls: [96mlist[39;49;00m[[96mtuple[39;49;00m[[96mbool[39;49;00m, [96mstr[39;49;00m | [94mNone[39;49;00m]] = [][90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrecording_stop_reference[39;49;00m([90m[39;49;00m
+                cleanup: [96mbool[39;49;00m = [94mFalse[39;49;00m, run_id: [96mstr[39;49;00m | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+            ) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+                stop_reference_calls.append((cleanup, run_id))[90m[39;49;00m
+                [94mreturn[39;49;00m real_stop_reference(cleanup=cleanup, run_id=run_id)[90m[39;49;00m
+    [90m[39;49;00m
+            world.execute_action = gated_execute  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+            world.revoke_recovery = blocking_revoke  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+            world.stop_reference = recording_stop_reference  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+            recovery_response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] = {}[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrun_recovery[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+                recovery_response[[33m"[39;49;00m[33mvalue[39;49;00m[33m"[39;49;00m] = _call([90m[39;49;00m
+                    infos,[90m[39;49;00m
+                    rpc_calls,[90m[39;49;00m
+                    [33m"[39;49;00m[33mexecute_vln_recovery_option[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                    {[90m[39;49;00m
+                        [33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m: option[[33m"[39;49;00m[33moption_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                        [33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m: options[[33m"[39;49;00m[33mplan_id[39;49;00m[33m"[39;49;00m],[90m[39;49;00m
+                        [33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m: run_id,[90m[39;49;00m
+                    },[90m[39;49;00m
+                    req_id=[94m612[39;49;00m,[90m[39;49;00m
+                )[90m[39;49;00m
+    [90m[39;49;00m
+            recovery_thread = threading.Thread(target=run_recovery, daemon=[94mTrue[39;49;00m)[90m[39;49;00m
+            recovery_thread.start()[90m[39;49;00m
+            [94massert[39;49;00m action_entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            stop_response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] = {}[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrun_stop[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+                stop_response[[33m"[39;49;00m[33mvalue[39;49;00m[33m"[39;49;00m] = _call(infos, rpc_calls, [33m"[39;49;00m[33mstop_vln[39;49;00m[33m"[39;49;00m, {}, req_id=[94m613[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            stop_thread = threading.Thread(target=run_stop, daemon=[94mTrue[39;49;00m)[90m[39;49;00m
+            stop_thread.start()[90m[39;49;00m
+            [94massert[39;49;00m revoke_entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Old recovery finishes naturally before the stop's revoke resumes.[39;49;00m[90m[39;49;00m
+            release_action.set()[90m[39;49;00m
+            recovery_thread.join(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m [95mnot[39;49;00m recovery_thread.is_alive()[90m[39;49;00m
+            recovery = _json_text(recovery_response[[33m"[39;49;00m[33mvalue[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+            [94massert[39;49;00m recovery[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mCOMPLETED[39;49;00m[33m"[39;49;00m, recovery[90m[39;49;00m
+            _wait_until([94mlambda[39;49;00m: mcp_state.snapshot() == {}, timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            attempt = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mearly[39;49;00m[33m"[39;49;00m}, req_id=[94m614[39;49;00m)[90m[39;49;00m
+>           [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95mnot[39;49;00m [95min[39;49;00m _text(attempt), _text(attempt)[90m[39;49;00m
+[1m[31mE           AssertionError: Started navigate_with_vln (run_id=2e52f9694ec648498ecc7326130467e4); use get_vln_status or wait for the tool update.[0m
+[1m[31mE           assert 'Started' not in 'Started nav...tool update.'[0m
+[1m[31mE             [0m
+[1m[31mE             'Started' is contained here:[0m
+[1m[31mE               Started navigate_with_vln (run_id=2e52f9694ec648498ecc7326130467e4); use get_vln_status or wait for the tool update.[0m
+[1m[31mE             ? +++++++[0m
+
+action_entered = <threading.Event at 0x7da776be3c20: set>
+attempt    = {'id': 614, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=2e52f9694ec648498ecc7326130467e4); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+blocking_revoke = <function test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new.<locals>.blocking_revoke at 0x7da7ddb3da80>
+fixture    = PosixPath('/tmp/pytest-of-zjf/pytest-74/test_c_recovery_stale_stop_bar0/fixture.json')
+gated_execute = <function test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new.<locals>.gated_execute at 0x7da7dfa75b20>
+infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...igate_with_vln", "type": "object"}', uses=('movement',), lifecycle='background', background_commit_required=True), ...]
+map_path   = PosixPath('/tmp/pytest-of-zjf/pytest-74/test_c_recovery_stale_stop_bar0/collision_map.npz')
+mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da7e41762d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da7e4176240>
+option     = {'action_count': 2, 'actions': [{'action_id': 3, 'action_type': 'right', 'magnitude': 45.0, 'unit': 'deg'}, {'action_i...n': 'turn right 45 degrees, then move forward 25cm', 'end_pose': {'x': 1.176777, 'y': 1.823223, 'yaw_deg': -45.0}, ...}
+options    = {'created_at': 1798015117.138046, 'frame': 'REFERENCE_MAP_ASSISTED', 'goal_used': False, 'instruction_used': False, ...}
+real_execute = <bound method ReferenceWorld.execute_action of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7e4177a70>>
+real_revoke = <bound method ReferenceWorld.revoke_recovery of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7e4177a70>>
+real_stop_reference = <bound method ReferenceWorld.stop_reference of <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7e4177a70>>
+recording_stop_reference = <function test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new.<locals>.recording_stop_reference at 0x7da7ddb3d4e0>
+recovery   = {'blocked_action': None, 'capture': {'action_index': 1, 'capture_id': 'fixture-cap-4', 'captured_at': 1798015117.2070932, 'height': 6, ...}, 'capture_id': 'fixture-cap-4', 'collision_reason': None, ...}
+recovery_response = {'value': {'id': 612, 'jsonrpc': '2.0', 'result': {'content': [{'text': '{"blocked_action": null, "capture": {"action_...362ec07", "run_id": "d51483aaddb14f00813c5c4a9ca4b50b", "status": "COMPLETED", "supported": true}', 'type': 'text'}]}}}
+recovery_thread = <Thread(Thread-82 (run_recovery), stopped daemon 138140601787968)>
+release_action = <threading.Event at 0x7da7de44d7c0: set>
+release_revoke = <threading.Event at 0x7da776be2450: set>
+revoke_entered = <threading.Event at 0x7da776be3c80: set>
+revoked_entries = ['d51483aaddb14f00813c5c4a9ca4b50b', 'd51483aaddb14f00813c5c4a9ca4b50b']
+rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da7de44df10>, 'execute_vln_recovery_opt...t 0x7da7de44ee10>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da7de44ede0>, ...}
+run_id     = 'd51483aaddb14f00813c5c4a9ca4b50b'
+run_recovery = <function test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new.<locals>.run_recovery at 0x7da7ddb3d9e0>
+run_stop   = <function test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new.<locals>.run_stop at 0x7da7ddae80e0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7da7de44d700>
+started    = {'id': 611, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=d51483aaddb14f00813c5c4a9ca4b50b); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+status     = {'current_stage': None, 'current_turn': 1, 'error_message': 'occupied_footprint', 'finished_at': 1798015117.133411, ...}
+stop_reference_calls = [(False, 'd51483aaddb14f00813c5c4a9ca4b50b'), (True, '2e52f9694ec648498ecc7326130467e4')]
+stop_response = {'value': {'id': 613, 'jsonrpc': '2.0', 'result': {'content': [{'text': '{"backend_stop_ack": true, "backend_stop_erro...83aaddb14f00813c5c4a9ca4b50b", "state": "FAILED", "status": "STOPPED", "target_kind": "recovery"}', 'type': 'text'}]}}}
+stop_thread = <Thread(Thread-83 (run_stop), stopped daemon 138140618573376)>
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-74/test_c_recovery_stale_stop_bar0')
+world      = <dimos.navigation.experimental.native_vln.reference_world.ReferenceWorld object at 0x7da7e4177a70>
+
+[1m[31mdimos/agents/mcp/test_rework_03_mcp.py[0m:954: AssertionError
+----------------------------- Captured stdout call -----------------------------
+16:38:37.120 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'blocked'} progress_token=None tool=navigate_with_vln
+16:38:37.121 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=0.8
+16:38:37.122 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.002s response=Started navigate_with_vln (run_id=d51483aaddb14f00813c5c4a9ca4b50b); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:37.131 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:38:37.133 [inf][perimental/native_vln/skill.py] reference action 1: BLOCKED (occupied_footprint)
+16:38:37.134 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=32e205c7899d4d2093070297f631f52f
+16:38:37.135 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.2
+16:38:37.136 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'run_id': 'd51483aaddb14f00813c5c4a9ca4b50b'} progress_token=None tool=get_vln_recovery_options
+16:38:37.194 [inf][dimos/agents/annotation.py    ] SKILL get_vln_recovery_options duration_ms=56.4
+16:38:37.194 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.057s response={"created_at": 1798015117.138046, "frame": "REFERENCE_MAP_ASSISTED", "goal_used": false, "instruction_used": false, "local_environment": {"footprint": [-0.05, 0.05, -0.05, 0.05], "frame": "ROBOT_BODY" tool=get_vln_recovery_options
+16:38:37.198 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'option_id': 'LR-01', 'plan_id': '872d6c9c63de455589665c13d362ec07', 'run_id': 'd51483aaddb14f00813c5c4a9ca4b50b'} progress_token=None tool=execute_vln_recovery_option
+16:38:37.200 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=execute_vln_recovery_option tool=stop_vln
+16:38:37.207 [inf][dimos/agents/annotation.py    ] SKILL execute_vln_recovery_option duration_ms=8.9
+16:38:37.208 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.010s response={"blocked_action": null, "capture": {"action_index": 1, "capture_id": "fixture-cap-4", "captured_at": 1798015117.2070932, "height": 6, "path": "/tmp/pytest-of-zjf/pytest-74/test_c_recovery_stale_stop_ tool=execute_vln_recovery_option
+16:38:37.211 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+16:38:37.214 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:38:37.215 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=2e52f9694ec648498ecc7326130467e4); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:37.219 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=18.1
+16:38:37.221 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:38:37.221 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+16:38:37.226 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=65b9339efd064d7681a94c1cdfee3033
+--------------------------- Captured stdout teardown ---------------------------
+16:38:37.253 [war][dimos/core/module.py          ] tool_update on unknown tool module=NativeVlnSkill tool=navigate_with_vln
+[31m[1m______________ test_c_planner_stale_stop_does_not_cancel_new_goal ______________[0m
+
+mcp_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da7e4176c00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da7e4177260>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_c_planner_stale_stop_does_not_cancel_new_goal[39;49;00m([90m[39;49;00m
+        mcp_state: CapabilityRegistry,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96mdimos[39;49;00m[04m[96m.[39;49;00m[04m[96mnavigation[39;49;00m[04m[96m.[39;49;00m[04m[96mexperimental[39;49;00m[04m[96m.[39;49;00m[04m[96mactive_vln[39;49;00m[04m[96m.[39;49;00m[04m[96mskill[39;49;00m[90m [39;49;00m[94mas[39;49;00m[90m [39;49;00m[04m[96mactive_mod[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        monkeypatch.setattr(tool_stream, [33m"[39;49;00m[33mmake_transport[39;49;00m[33m"[39;49;00m, [94mlambda[39;49;00m topic: _SyncTransport(topic))[90m[39;49;00m
+    [90m[39;49;00m
+        [94mclass[39;49;00m[90m [39;49;00m[04m[92m_Nav[39;49;00m:[90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92m__init__[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+                [96mself[39;49;00m.calls = [94m0[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mcancel_goal[39;49;00m([96mself[39;49;00m) -> [96mbool[39;49;00m:[90m[39;49;00m
+                [96mself[39;49;00m.calls += [94m1[39;49;00m[90m[39;49;00m
+                [94mreturn[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94mclass[39;49;00m[90m [39;49;00m[04m[92m_RevokeBlocker[39;49;00m:[90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92m__init__[39;49;00m([96mself[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+                [96mself[39;49;00m.revoked: [96mlist[39;49;00m[[96mstr[39;49;00m | [94mNone[39;49;00m] = [][90m[39;49;00m
+                [96mself[39;49;00m.entered = threading.Event()[90m[39;49;00m
+                [96mself[39;49;00m.release = threading.Event()[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrevoke_recovery[39;49;00m([96mself[39;49;00m, run_id: [96mstr[39;49;00m | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+                [96mself[39;49;00m.revoked.append(run_id)[90m[39;49;00m
+                [96mself[39;49;00m.entered.set()[90m[39;49;00m
+                [94massert[39;49;00m [96mself[39;49;00m.release.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+                [94mreturn[39;49;00m {[33m"[39;49;00m[33mrevoked[39;49;00m[33m"[39;49;00m: [run_id] [94mif[39;49;00m run_id [94melse[39;49;00m [], [33m"[39;49;00m[33mphysical_success[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m}[90m[39;49;00m
+    [90m[39;49;00m
+        blocker = _RevokeBlocker()[90m[39;49;00m
+        nav = _Nav()[90m[39;49;00m
+        drive_entered = threading.Event()[90m[39;49;00m
+        release_drive = threading.Event()[90m[39;49;00m
+        drive_calls = [94m0[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mfake_drive[39;49;00m(*args: Any, **kwargs: Any) -> [96mbool[39;49;00m:[90m[39;49;00m
+            [94mnonlocal[39;49;00m drive_calls[90m[39;49;00m
+            drive_calls += [94m1[39;49;00m[90m[39;49;00m
+            [94mif[39;49;00m drive_calls == [94m1[39;49;00m:[90m[39;49;00m
+                drive_entered.set()[90m[39;49;00m
+                [94massert[39;49;00m release_drive.wait(timeout=[94m5.0[39;49;00m)[90m[39;49;00m
+            [94mreturn[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        monkeypatch.setattr(active_mod, [33m"[39;49;00m[33m_pd_drive[39;49;00m[33m"[39;49;00m, fake_drive)[90m[39;49;00m
+        skill = NativeVlnSkill([90m[39;49;00m
+            base_url=[33m"[39;49;00m[33mhttp://127.0.0.1:1/v1[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            model=[33m"[39;49;00m[33mfake[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion_backend=[33m"[39;49;00m[33mplanner_pd[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            max_turns=[94m5[39;49;00m,[90m[39;49;00m
+            observation_settle_s=[94m0.0[39;49;00m,[90m[39;49;00m
+            stop_timeout_s=[94m2.0[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+        skill.reference_world = blocker  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        skill._navigation = nav  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        skill._mcp_server = _RegistryCapabilityServer(app.state.cap_registry)  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+        skill._on_color_image(_image())[90m[39;49;00m
+        skill._latest_odom = _pose()[90m[39;49;00m
+        iterator = [96miter[39;49;00m([[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+        skill._chat = [94mlambda[39;49;00m client, messages: [96mnext[39;49;00m(iterator)  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        infos, rpc_calls = _wire_mcp(skill)[90m[39;49;00m
+        tele_calls: [96mlist[39;49;00m[Twist] = [][90m[39;49;00m
+        original_publish = skill.tele_cmd_vel.publish[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mrecording_publish[39;49;00m(twist: Twist) -> [94mNone[39;49;00m:[90m[39;49;00m
+            tele_calls.append(twist)[90m[39;49;00m
+            original_publish(twist)[90m[39;49;00m
+    [90m[39;49;00m
+        skill.tele_cmd_vel.publish = recording_publish  [90m# type: ignore[method-assign][39;49;00m[90m[39;49;00m
+        stop_thread: threading.Thread | [94mNone[39;49;00m = [94mNone[39;49;00m[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            started = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mold[39;49;00m[33m"[39;49;00m}, req_id=[94m621[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m _text(started), _text(started)[90m[39;49;00m
+            [94massert[39;49;00m drive_entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            old_run = json.loads(skill.get_vln_status())[[33m"[39;49;00m[33mrun_id[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+            stop_response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] = {}[90m[39;49;00m
+    [90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mrun_stop[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+                stop_response[[33m"[39;49;00m[33mvalue[39;49;00m[33m"[39;49;00m] = _call(infos, rpc_calls, [33m"[39;49;00m[33mstop_vln[39;49;00m[33m"[39;49;00m, {}, req_id=[94m622[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            stop_thread = threading.Thread(target=run_stop, daemon=[94mTrue[39;49;00m)[90m[39;49;00m
+            stop_thread.start()[90m[39;49;00m
+            [94massert[39;49;00m blocker.entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            release_drive.set()[90m[39;49;00m
+            _wait_idle(skill)[90m[39;49;00m
+            _wait_until([94mlambda[39;49;00m: mcp_state.snapshot() == {}, timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            attempt = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mearly[39;49;00m[33m"[39;49;00m}, req_id=[94m623[39;49;00m)[90m[39;49;00m
+>           [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95mnot[39;49;00m [95min[39;49;00m _text(attempt), _text(attempt)[90m[39;49;00m
+[1m[31mE           AssertionError: Started navigate_with_vln (run_id=423d03d1c3b84e7880609ba199a34793); use get_vln_status or wait for the tool update.[0m
+[1m[31mE           assert 'Started' not in 'Started nav...tool update.'[0m
+[1m[31mE             [0m
+[1m[31mE             'Started' is contained here:[0m
+[1m[31mE               Started navigate_with_vln (run_id=423d03d1c3b84e7880609ba199a34793); use get_vln_status or wait for the tool update.[0m
+[1m[31mE             ? +++++++[0m
+
+_Nav       = <class 'dimos.agents.mcp.test_rework_03_mcp.test_c_planner_stale_stop_does_not_cancel_new_goal.<locals>._Nav'>
+_RevokeBlocker = <class 'dimos.agents.mcp.test_rework_03_mcp.test_c_planner_stale_stop_does_not_cancel_new_goal.<locals>._RevokeBlocker'>
+active_mod = <module 'dimos.navigation.experimental.active_vln.skill' from '/tmp/m3_05_rework_03_red2_1989812/dimos/dimos/navigation/experimental/active_vln/skill.py'>
+attempt    = {'id': 623, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=423d03d1c3b84e7880609ba199a34793); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+blocker    = <dimos.agents.mcp.test_rework_03_mcp.test_c_planner_stale_stop_does_not_cancel_new_goal.<locals>._RevokeBlocker object at 0x7da7e4176300>
+drive_calls = 1
+drive_entered = <threading.Event at 0x7da7e4177440: set>
+fake_drive = <function test_c_planner_stale_stop_does_not_cancel_new_goal.<locals>.fake_drive at 0x7da7ddaafb00>
+infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...igate_with_vln", "type": "object"}', uses=('movement',), lifecycle='background', background_commit_required=True), ...]
+iterator   = <list_iterator object at 0x7da7de44dae0>
+mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da7e4176c00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da7e4177260>
+nav        = <dimos.agents.mcp.test_rework_03_mcp.test_c_planner_stale_stop_does_not_cancel_new_goal.<locals>._Nav object at 0x7da7e4176420>
+old_run    = '24c45c2164434ab6b94a6e5fa952d01a'
+original_publish = <bound method Out.publish of <dimos.core.stream.Out object at 0x7da7e41760c0>>
+recording_publish = <function test_c_planner_stale_stop_does_not_cancel_new_goal.<locals>.recording_publish at 0x7da7e40cbc40>
+release_drive = <threading.Event at 0x7da7e4176a50: set>
+rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da7de44da30>, 'execute_vln_recovery_opt...t 0x7da7df7453d0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da7df745f70>, ...}
+run_stop   = <function test_c_planner_stale_stop_does_not_cancel_new_goal.<locals>.run_stop at 0x7da7ddaae480>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7da7e4176030>
+started    = {'id': 621, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=24c45c2164434ab6b94a6e5fa952d01a); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+stop_response = {'value': {'id': 622, 'jsonrpc': '2.0', 'result': {'content': [{'text': '{"backend_stop_ack": true, "backend_stop_erro...c2164434ab6b94a6e5fa952d01a", "state": "COMPLETED", "status": "STOPPED", "target_kind": "active"}', 'type': 'text'}]}}}
+stop_thread = <Thread(Thread-107 (run_stop), stopped daemon 138137497814592)>
+tele_calls = [Twist(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. 0.])), Twist(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. ...t(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. 0.])), Twist(linear=Vector([0. 0. 0.]), angular=Vector([0. 0. 0.]))]
+
+[1m[31mdimos/agents/mcp/test_rework_03_mcp.py[0m:1074: AssertionError
+----------------------------- Captured stdout call -----------------------------
+16:38:37.281 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+16:38:37.283 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+16:38:37.284 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=24c45c2164434ab6b94a6e5fa952d01a); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:37.303 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:38:37.714 [inf][dimos/agents/annotation.py    ] SKILL get_vln_status duration_ms=0.1
+16:38:37.717 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:38:37.718 [inf][perimental/active_vln/skill.py] ActiveVLN turn 2: stop
+16:38:37.719 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=58b7dd5e57904725bcc1b41b0c1d4f2b
+16:38:37.729 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'early'} progress_token=None tool=navigate_with_vln
+16:38:37.732 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.8
+16:38:37.734 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=423d03d1c3b84e7880609ba199a34793); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:37.738 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=20.0
+16:38:37.739 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:38:37.740 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+16:38:37.742 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=444d9ff3638a4103a2861575feccb646
+--------------------------- Captured stdout teardown ---------------------------
+16:38:37.773 [war][dimos/core/module.py          ] tool_update on unknown tool module=NativeVlnSkill tool=navigate_with_vln
+[31m[1m_________ test_c_exact_target_stop_rejects_unscoped_typeerror_fallback _________[0m
+
+mcp_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da776be2420>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da776be0f50>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_c_exact_target_stop_rejects_unscoped_typeerror_fallback[39;49;00m([90m[39;49;00m
+        mcp_state: CapabilityRegistry, monkeypatch: pytest.MonkeyPatch[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        monkeypatch.setattr(tool_stream, [33m"[39;49;00m[33mmake_transport[39;49;00m[33m"[39;49;00m, [94mlambda[39;49;00m topic: _SyncTransport(topic))[90m[39;49;00m
+    [90m[39;49;00m
+        [94mclass[39;49;00m[90m [39;49;00m[04m[92m_LegacyStopWorld[39;49;00m(_BlockingWorld):[90m[39;49;00m
+            [94mdef[39;49;00m[90m [39;49;00m[92mstop_reference[39;49;00m([96mself[39;49;00m, cleanup: [96mbool[39;49;00m = [94mFalse[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:  [90m# type: ignore[override][39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m.stops += [94m1[39;49;00m[90m[39;49;00m
+                [96mself[39;49;00m.stop_cleanup_args.append(cleanup)[90m[39;49;00m
+                [96mself[39;49;00m.release.set()[90m[39;49;00m
+                [94mreturn[39;49;00m {[90m[39;49;00m
+                    [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+                    [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mreference_stop_recorded[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                    [33m"[39;49;00m[33mphysical_success[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m,[90m[39;49;00m
+                }[90m[39;49;00m
+    [90m[39;49;00m
+        world = _LegacyStopWorld()[90m[39;49;00m
+        world.wait_timeout = [94m0.2[39;49;00m  [90m# type: ignore[attr-defined][39;49;00m[90m[39;49;00m
+        world.arm(block=[94mTrue[39;49;00m)[90m[39;49;00m
+        skill = _make_skill(world, [[33m"[39;49;00m[33mmove forward 25cm[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop[39;49;00m[33m"[39;49;00m], stop_timeout_s=[94m0.05[39;49;00m)[90m[39;49;00m
+        infos, rpc_calls = _wire_mcp(skill)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            started = _call(infos, rpc_calls, [33m"[39;49;00m[33mnavigate_with_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33minstruction[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mold[39;49;00m[33m"[39;49;00m}, req_id=[94m631[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m _text(started), _text(started)[90m[39;49;00m
+            [94massert[39;49;00m world.entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            stopped = _json_text(_call(infos, rpc_calls, [33m"[39;49;00m[33mstop_vln[39;49;00m[33m"[39;49;00m, {}, req_id=[94m632[39;49;00m))[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_error': None, 'backend_stop_handled': True, 'backend_stop_requested': True, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+_LegacyStopWorld = <class 'dimos.agents.mcp.test_rework_03_mcp.test_c_exact_target_stop_rejects_unscoped_typeerror_fallback.<locals>._LegacyStopWorld'>
+infos      = [SkillInfo(class_name='NativeVlnSkill', func_name='active_vln', args_schema='{"description": "Legacy name for navigate...igate_with_vln", "type": "object"}', uses=('movement',), lifecycle='background', background_commit_required=True), ...]
+mcp_state  = <dimos.agents.capabilities.CapabilityRegistry object at 0x7da776be2420>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da776be0f50>
+rpc_calls  = {'active_vln': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da764511fd0>, 'execute_vln_recovery_opt...t 0x7da7645117f0>, 'get_vln_status': <dimos.agents.mcp.test_rework_03_mcp._RecordingRpc object at 0x7da7645116a0>, ...}
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x7da776be12e0>
+started    = {'id': 631, 'jsonrpc': '2.0', 'result': {'content': [{'text': 'Started navigate_with_vln (run_id=538412e26a164fff9b44488aaa1c812a); use get_vln_status or wait for the tool update.', 'type': 'text'}]}}
+stopped    = {'backend_stop_ack': True, 'backend_stop_error': None, 'backend_stop_handled': True, 'backend_stop_requested': True, ...}
+world      = <dimos.agents.mcp.test_rework_03_mcp.test_c_exact_target_stop_rejects_unscoped_typeerror_fallback.<locals>._LegacyStopWorld object at 0x7da776be1f10>
+
+[1m[31mdimos/agents/mcp/test_rework_03_mcp.py[0m:1128: AssertionError
+----------------------------- Captured stdout call -----------------------------
+16:38:37.795 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={'instruction': 'old'} progress_token=None tool=navigate_with_vln
+16:38:37.797 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.5
+16:38:37.799 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.003s response=Started navigate_with_vln (run_id=538412e26a164fff9b44488aaa1c812a); use get_vln_status or wait for the tool update. tool=navigate_with_vln
+16:38:37.819 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+16:38:37.820 [inf][dimos/agents/mcp/mcp_server.py] Stop tool preempting capability holder holder=navigate_with_vln tool=stop_vln
+16:38:37.821 [inf][dimos/agents/mcp/mcp_server.py] Capabilities released on tool-stream stop holder=navigate_with_vln released=['movement'] token=249d65a7e2fd430397c5223e197e3693
+16:38:37.822 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=2.1
+16:38:37.824 [inf][dimos/agents/mcp/mcp_server.py] MCP tool call args={} progress_token=None tool=stop_vln
+16:38:37.824 [inf][dimos/agents/mcp/mcp_server.py] MCP tool done duration=0.000s response={"backend_stop_ack": true, "backend_stop_error": null, "backend_stop_handled": true, "backend_stop_requested": true, "background_loop_exited": true, "background_thread_alive": false, "cancel_requested tool=stop_vln
+============================= slowest 10 durations =============================
+1.18s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect
+0.48s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_planner_stale_stop_does_not_cancel_new_goal
+0.13s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new
+0.04s call     dimos/agents/mcp/test_rework_03_mcp.py::test_c_exact_target_stop_rejects_unscoped_typeerror_fallback
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/mcp/test_rework_03_mcp.py::[1mtest_c_active_stale_stop_barrier_blocks_new_admission_and_backend_effect[0m - AssertionError: Started navigate_with_vln (run_id=c5c9202e149449c1811c2d84c...
+[31mFAILED[0m dimos/agents/mcp/test_rework_03_mcp.py::[1mtest_c_recovery_stale_stop_barrier_skips_backend_and_revoke_new[0m - AssertionError: Started navigate_with_vln (run_id=2e52f9694ec648498ecc73261...
+[31mFAILED[0m dimos/agents/mcp/test_rework_03_mcp.py::[1mtest_c_planner_stale_stop_does_not_cancel_new_goal[0m - AssertionError: Started navigate_with_vln (run_id=423d03d1c3b84e7880609ba19...
+[31mFAILED[0m dimos/agents/mcp/test_rework_03_mcp.py::[1mtest_c_exact_target_stop_rejects_unscoped_typeerror_fallback[0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_error': None, 'bac...
+[31m======================= [31m[1m4 failed[0m, [33m5 deselected[0m[31m in 2.37s[0m[31m ========================[0m
+# expected RED (defects reproduced)

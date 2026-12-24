@@ -1,0 +1,300 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-05-REWORK-02",
+  "issue_number": null,
+  "issue_url": null,
+  "pr_number": 34,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/34",
+  "base_branch": "main",
+  "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
+  "head_sha": "9db69ae32b23a63a2ad99d09af99ae3ba4d84bb7",
+  "implementation_sha": "c63505f92289dc8179faed18ce3d8316177f7055",
+  "branch": "task/m3-05-native-vln-integration",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0+dfsg1-1ubuntu0.2",
+    "claude_code": "2.1.353"
+  },
+  "execution_start": "2026-12-23T06:00:00Z",
+  "execution_end": "2026-12-23T07:17:14Z",
+  "modified_files": [
+    "dimos/dimos/agents/annotation.py",
+    "dimos/dimos/agents/capabilities.py",
+    "dimos/dimos/agents/mcp/mcp_server.py",
+    "dimos/dimos/agents/mcp/spec.py",
+    "dimos/dimos/agents/mcp/test_stop_preemption.py",
+    "dimos/dimos/agents/mcp/test_rework_02_mcp.py",
+    "dimos/dimos/core/module.py",
+    "dimos/dimos/navigation/experimental/vln_task.py",
+    "dimos/dimos/navigation/experimental/native_vln/reference_world.py",
+    "dimos/dimos/navigation/experimental/native_vln/skill.py",
+    "dimos/dimos/navigation/experimental/native_vln/test_native_vln.py",
+    "dimos/dimos/navigation/experimental/native_vln/test_rework_01.py",
+    "dimos/dimos/navigation/experimental/native_vln/test_rework_02.py",
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md"
+  ],
+  "commits": [
+    {
+      "sha": "c63505f92289dc8179faed18ce3d8316177f7055",
+      "subject": "fix(vln): M3-05-REWORK-02 integration closure for lifecycle, stop and freshness"
+    },
+    {
+      "sha": "9db69ae32b23a63a2ad99d09af99ae3ba4d84bb7",
+      "subject": "docs(vln): M3-05-REWORK-02 RED/GREEN evidence and design decisions"
+    }
+  ],
+  "rework": {
+    "review_url": "https://github.com/CornerOfSkyline/dimos/pull/34#pullrequestreview-6474344750",
+    "review_verdict": "REWORK_REQUIRED",
+    "starting_head_sha": "d9d0e0f470d1a6c0fbc662bee468ccd5e1845197",
+    "previous_implementation_sha": "086f685e927c8c42d168f51acc9e171241baf5f7",
+    "findings": [
+      {
+        "id": "RR1",
+        "name": "duplicate start and capability token conflict",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR1_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR1_green.log"
+      },
+      {
+        "id": "RR2",
+        "name": "end-to-end stop, revocation and lifecycle closure",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR2_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR2_green.log"
+      },
+      {
+        "id": "RR3",
+        "name": "strict backend stop acknowledgement",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR3_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR3_green.log"
+      },
+      {
+        "id": "RR4",
+        "name": "action-associated observation freshness",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR4_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR4_green.log"
+      }
+    ],
+    "design_decisions": "artifacts/vln_m3/m3_05_rework_02/design_decisions.md",
+    "residual_findings": "artifacts/vln_m3/m3_05_rework_02/residual_findings.md",
+    "frozen_r1": "Exact R1 observation identity unchanged; no snapshot/pin, stream pause or pose-only relaxation. ReferenceWorldConfig.capture_hz default remains 2.0; 50 Hz is test stress only. Separate Agent-RPC usability limitation remains recorded for separate approval."
+  },
+  "tests": [
+    {
+      "name": "RR1 duplicate start, alias, pre-start failure and concurrency GREEN",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py -k test_rr1_ -q",
+      "environment": "local CPU sandbox; actual handle_request + CapabilityRegistry + NativeVlnSkill",
+      "exit_code": 0,
+      "result": "6 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR1_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "RR2 recovery/lifecycle GREEN",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py -k test_rr2_ -q",
+      "environment": "local CPU sandbox; actual MCP handle_request, CapabilityRegistry and ReferenceWorld/skill",
+      "exit_code": 0,
+      "result": "7 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR2_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "RR3 backend acknowledgement GREEN",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_02.py -k test_rr3_ -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "12 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR3_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "RR4 action-associated observation freshness GREEN",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_02.py -k test_rr4_ -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "7 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR4_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "All new RR1-RR4 and MCP integration tests",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "32 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/green/rework_02_all_new_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Original frozen M3-05.2 85-test regression",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; real Chromium CDP for cockpit",
+      "exit_code": 0,
+      "result": "85 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/regression/original_85_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Original REWORK-01 39-test suite",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "39 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/regression/original_39_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Original MCP/Capability 59-test suite",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/test_capabilities.py dimos/agents/mcp/test_mcp_server.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_rework_01.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "59 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/regression/original_59_mcp_capability_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Combined new/old start-stop-recovery integration suite",
+      "command": "PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_native_vln.py -q",
+      "environment": "local CPU sandbox; overlapping subset (not counted as new unique tests)",
+      "exit_code": 0,
+      "result": "90 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/regression/integration_start_stop_recovery.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real-browser cockpit CDP run 1",
+      "command": "M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium CDP, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/regression/cdp_run_1.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real-browser cockpit CDP run 2",
+      "command": "M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium CDP, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/regression/cdp_run_2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real-browser cockpit CDP run 3",
+      "command": "M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=dimos /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium CDP, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/regression/cdp_run_3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Ruff on all touched Python files",
+      "command": "cd dimos && .venv/bin/ruff check dimos/agents/annotation.py dimos/agents/capabilities.py dimos/agents/mcp/mcp_server.py dimos/agents/mcp/spec.py dimos/agents/mcp/test_stop_preemption.py dimos/agents/mcp/test_rework_02_mcp.py dimos/core/module.py dimos/navigation/experimental/vln_task.py dimos/navigation/experimental/native_vln/reference_world.py dimos/navigation/experimental/native_vln/skill.py dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/navigation/experimental/native_vln/test_rework_02.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "All checks passed!",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/static/ruff.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Mypy on touched production files (scoped diagnostics)",
+      "command": "cd dimos && PYTHONPATH=dimos .venv/bin/mypy --follow-imports=silent dimos/agents/annotation.py dimos/agents/capabilities.py dimos/agents/mcp/mcp_server.py dimos/agents/mcp/spec.py dimos/core/module.py dimos/navigation/experimental/vln_task.py dimos/navigation/experimental/native_vln/reference_world.py dimos/navigation/experimental/native_vln/skill.py",
+      "environment": "local CPU sandbox; --follow-imports=silent scopes to the eight changed production files; unmodified active_vln/skill.py has two pre-existing baseline errors when fully followed",
+      "exit_code": 0,
+      "result": "Success: no issues found in 8 source files",
+      "log": "artifacts/vln_m3/m3_05_rework_02/evidence/static/mypy.log",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "RR1",
+      "item": "MCP navigate(T1) -> duplicate navigate(T2) rejected without takeover -> registry matches active task -> MCP stop -> original exits and exact token releases -> new navigation starts; active_vln alias, missing image/odom, init exception, concurrent duplicate and no extra token covered",
+      "status": "PASS",
+      "evidence": "evidence/red/RR1_red.log (6 failed); evidence/green/RR1_green.log (6 passed)"
+    },
+    {
+      "id": "RR2-A",
+      "item": "actual MCP recovery execution stop revokes before waiting, records in-flight primitive, prevents second primitive, releases only after exit and reports exact token",
+      "status": "PASS",
+      "evidence": "evidence/red/RR2_red.log (6 failed, 1 baseline pass); evidence/green/RR2_green.log (7 passed)"
+    },
+    {
+      "id": "RR2-B",
+      "item": "exact run/token identity; serialized admission/teardown; old teardown/stop cannot clear/cancel/revoke newer task; delayed frames token-scoped; recovery planning requires proven capability release",
+      "status": "PASS",
+      "evidence": "deterministic A-E + planning proof tests in RR2_green.log and test_rr2_recovery_planning_requires_actual_capability_release"
+    },
+    {
+      "id": "RR3",
+      "item": "requested/handled/ack/error separated; reference stop_ack validation; planner cancel_goal boolean; unavailable/exception truthful; STOPPED only when all dimensions confirmed; physical_rest unchanged",
+      "status": "PASS",
+      "evidence": "evidence/red/RR3_red.log (10 failed, 2 baseline pass); evidence/green/RR3_green.log (12 passed)"
+    },
+    {
+      "id": "RR4",
+      "item": "action identity, capture freshness lower bound, new capture ID, new published frame; same/older stale capture and old-ID/no-frame rejected; no-frame timeout; genuine new frame passes; counts after failure; recovery aggregate/partial evidence preserved",
+      "status": "PASS",
+      "evidence": "evidence/red/RR4_red.log (4 failed, 3 baseline pass); evidence/green/RR4_green.log (7 passed)"
+    },
+    {
+      "id": "R1-FROZEN",
+      "item": "R1 exact observation identity unchanged; default capture_hz=2.0; 50Hz stress only; no snapshot/pin or relaxation",
+      "status": "PASS",
+      "evidence": "ReferenceWorldConfig.capture_hz unchanged; R1 tests pass in original_39_tests.log and original_85_tests.log"
+    },
+    {
+      "id": "REGRESSION",
+      "item": "85 original + 39 REWORK-01 + 59 MCP/Capability + 32 new tests, unique total 167 (overlaps not double counted); combined integration 90 passed; CDP 3x passed",
+      "status": "PASS",
+      "evidence": "evidence/regression/*.log and evidence/green/rework_02_all_new_tests.log"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_05_rework_02/residual_findings.md",
+    "artifacts/vln_m3/m3_05_rework_02/design_decisions.md",
+    "artifacts/vln_m3/m3_05_rework_02/execution_report.md",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR1_red.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR2_red.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR3_red.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/red/RR4_red.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR1_green.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR2_green.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR3_green.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/green/RR4_green.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/green/rework_02_all_new_tests.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/regression/original_85_tests.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/regression/original_39_tests.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/regression/original_59_mcp_capability_tests.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/regression/integration_start_stop_recovery.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/regression/cdp_run_1.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/regression/cdp_run_2.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/regression/cdp_run_3.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/static/ruff.log",
+    "artifacts/vln_m3/m3_05_rework_02/evidence/static/mypy.log",
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md"
+  ],
+  "known_issues": [
+    "R1 exact observation identity remains frozen; separate Agent plan/execute RPCs can still be invalidated by a new continuous-capture frame between them. Default reference capture_hz is 2.0 (50 Hz is a stress test); any snapshot/pin mechanism needs separate design approval.",
+    "Mypy is clean on the eight changed production files with --follow-imports=silent; fully following imports exposes two pre-existing errors in unmodified dimos/navigation/experimental/active_vln/skill.py.",
+    "ReferenceWorld acknowledgement does not prove physical rest; physical_rest remains NOT_APPLICABLE for reference and NOT_MEASURED for planner_pd.",
+    "The historical M3-05-REWORK-01 execution report was renamed to artifacts/vln_m3/m3_05_rework_01/m3_05_rework_01_execution_report.json (content unchanged) so this report is the single canonical changed execution_report.json under the PR gate; prior auxiliary reports remain intact.",
+    "PR #36 was not touched: its protected head remains ce9d47f81367a69256dcfd887de7f2589bbba764; GitHub API still reports its base SHA d25907cbea5d1d12831f2d5244b04a4b5348e065 and branch comparison vs this final PR #34 head is recorded in the handoff."
+  ],
+  "blocked_items": [
+    "PR #34 merge awaits independent Gate re-review on the new head and explicit user authorization.",
+    "PR #36 retarget/revalidation and merge require separate authorization; PR #36 untouched.",
+    "M3-06B, V2/RLInf, upstream sync, live GPU simulation, real model inference and real robot execution are outside this rework."
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

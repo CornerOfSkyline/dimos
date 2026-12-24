@@ -244,22 +244,25 @@ class VlnTaskRuntime:
             if snapshot is not None:
                 snapshot.last_feedback = feedback
 
-    def request_cancel(self) -> None:
-        """Ask the executing run to stop (idempotent; no run is a no-op).
+    def request_cancel(self, handle: VlnRunHandle | None = None) -> None:
+        """Ask an executing run to stop (idempotent; no run is a no-op).
 
         This is the stop skills' and the module lifecycle's signal: it sets
-        the CURRENT handle's own cancel event — never a shared flag — so the
-        run loop (and every PD cycle through the handle) unwinds, and any
-        in-flight policy answer that arrives afterwards is checked against
-        the same event and dropped. The snapshot flips to STOPPING
-        immediately (a cancel in flight is not "stopped", but it is also
-        no longer a healthy RUNNING), so status queries between the cancel
-        and the loop's exit tell the truth.
+        the exact captured handle's own cancel event — never a shared flag —
+        so the run loop (and every PD cycle through the handle) unwinds, and
+        any in-flight policy answer that arrives afterwards is checked
+        against the same event and dropped. When `handle` is supplied it must
+        still be the current run; an old operation can never cancel a newer
+        run. The snapshot flips to STOPPING immediately (a cancel in flight is
+        not "stopped", but it is also no longer a healthy RUNNING).
         """
         with self._lock:
-            if self._current is not None:
-                self._current.cancel.set()
-                snapshot = self._snapshots.get(self._current.run_id)
+            target = self._current if handle is None else handle
+            if handle is not None and self._current is not handle:
+                return
+            if target is not None:
+                target.cancel.set()
+                snapshot = self._snapshots.get(target.run_id)
                 if snapshot is not None and snapshot.state == RUNNING:
                     snapshot.state = STOPPING
                     snapshot.current_stage = STOPPING_STAGE

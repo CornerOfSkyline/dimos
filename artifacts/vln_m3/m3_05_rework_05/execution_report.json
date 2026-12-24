@@ -1,0 +1,342 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-05-REWORK-05",
+  "issue_number": null,
+  "issue_url": null,
+  "pr_number": 34,
+  "pr_url": "https://github.com/CornerOfSkyline/dimos/pull/34",
+  "base_branch": "main",
+  "base_sha": "634fb48e4807d61c56f72dc9d1b9873aa9b3b42b",
+  "head_sha": "12a8f735c3f18e3294b94172ac48b560ac86b3ed",
+  "implementation_sha": "bbdf65f18c6a5c21e72a12161d111ca5d53a290a",
+  "branch": "task/m3-05-native-vln-integration",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0+dfsg1-1ubuntu0.2",
+    "claude_code": "2.1.353"
+  },
+  "execution_start": "2026-12-23T10:00:00Z",
+  "execution_end": "2026-12-23T10:30:00Z",
+  "modified_files": [
+    "dimos/dimos/agents/mcp/mcp_server.py",
+    "dimos/dimos/agents/mcp/test_rework_05_mcp.py",
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md"
+  ],
+  "commits": [
+    {
+      "sha": "bbdf65f18c6a5c21e72a12161d111ca5d53a290a",
+      "subject": "fix(vln): M3-05-REWORK-05 cancellation-aware admission cleanup"
+    },
+    {
+      "sha": "12a8f735c3f18e3294b94172ac48b560ac86b3ed",
+      "subject": "docs(vln): M3-05-REWORK-05 RED/GREEN evidence and admission cancellation audit"
+    }
+  ],
+  "rework": {
+    "review_url": "https://github.com/CornerOfSkyline/dimos/pull/34#pullrequestreview-6477093624",
+    "review_verdict": "REWORK_REQUIRED",
+    "starting_head_sha": "ac197635e4039513a48cbd82666a614869710661",
+    "previous_implementation_sha": "9ebcc4f1300519ab0efb907b298ada51f782d891",
+    "findings": [
+      {
+        "id": "AC1",
+        "name": "cancel after acquire success before executor return",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_05/evidence/red/rework_05_all_new_tests_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC1_AC2_acquire_cancel_green.log"
+      },
+      {
+        "id": "AC2",
+        "name": "cancel before late acquire cleanup",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_05/evidence/red/rework_05_all_new_tests_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC1_AC2_acquire_cancel_green.log"
+      },
+      {
+        "id": "AC3",
+        "name": "cancel while waiting other holder release",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_05/evidence/red/rework_05_all_new_tests_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC3_wait_holder_cancel_green.log"
+      },
+      {
+        "id": "AC4",
+        "name": "new movement after cancellation isolated from old late cleanup",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_05/evidence/red/rework_05_all_new_tests_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC4_late_cleanup_isolation_green.log"
+      },
+      {
+        "id": "AC5",
+        "name": "normal acquisition and committed worker lifecycle unchanged",
+        "status": "IMPLEMENTED",
+        "red_log": "artifacts/vln_m3/m3_05_rework_05/evidence/red/rework_05_all_new_tests_red.log",
+        "green_log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC5_normal_lifecycle_green.log"
+      }
+    ],
+    "admission_cancellation": "artifacts/vln_m3/m3_05_rework_05/admission_cancellation.md",
+    "red_log": "artifacts/vln_m3/m3_05_rework_05/evidence/red/rework_05_all_new_tests_red.log",
+    "green_all_new_tests_log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/rework_05_all_new_tests_green.log",
+    "frozen_contracts": "REWORK-04 B1/B2/B3 and accepted A/C, R1-R6, RR1-RR4 unchanged; RR3 strict ack, RR4 action freshness and R1 exact observation identity frozen; capture_hz 2.0; no snapshot/pin; no stop/recovery/freshness semantic change."
+  },
+  "tests": [
+    {
+      "name": "AC1/AC2 acquire cancellation GREEN",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q -k 'test_ac1 or test_ac2'",
+      "environment": "local CPU sandbox; actual MCP handle_request, CapabilityRegistry with deterministic acquire gates, NativeVlnSkill",
+      "exit_code": 0,
+      "result": "2 passed, 3 deselected",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC1_AC2_acquire_cancel_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "AC3 cancel while waiting holder release GREEN",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q -k 'test_ac3'",
+      "environment": "local CPU sandbox; actual MCP/Registry short holder wait with deterministic condition-wait observation",
+      "exit_code": 0,
+      "result": "1 passed, 4 deselected",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC3_wait_holder_cancel_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "AC4 late cleanup isolation after new movement GREEN",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q -k 'test_ac4'",
+      "environment": "local CPU sandbox; actual MCP/Registry/NativeVlnSkill blocking world with deterministic gates",
+      "exit_code": 0,
+      "result": "1 passed, 4 deselected",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC4_late_cleanup_isolation_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "AC5 normal admission and committed worker lifecycle GREEN",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q -k 'test_ac5'",
+      "environment": "local CPU sandbox; actual MCP/Registry/NativeVlnSkill normal acquire-commit-stop cycle",
+      "exit_code": 0,
+      "result": "1 passed, 4 deselected",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC5_normal_lifecycle_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "All new REWORK-05 AC1-AC5 tests",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q",
+      "environment": "local CPU sandbox; deterministic Event/Condition barriers, no random sleep",
+      "exit_code": 0,
+      "result": "5 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/green/rework_05_all_new_tests_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Original M3-05.2 85-test regression",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; real Chromium CDP for cockpit",
+      "exit_code": 0,
+      "result": "85 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/original_85_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-01 39-test suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "39 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_01_39_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "MCP/Capability 59-test suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/test_capabilities.py dimos/agents/mcp/test_mcp_server.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_rework_01.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "59 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/mcp_capability_59_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-02 32-test suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "32 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_02_32_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-03 9-test suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_03_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "9 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_03_9_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-04 11-test suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "11 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_04_11_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing 110-test lifecycle integration",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py dimos/agents/mcp/test_rework_03_mcp.py dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_native_vln.py -q",
+      "environment": "local CPU sandbox; overlapping subset, not extra unique tests",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/integration_lifecycle_110.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium cockpit CDP run 1",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/cdp_run_1.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium cockpit CDP run 2",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/cdp_run_2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium cockpit CDP run 3",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium, connected, 64x64 canvas, fps badge, PNG",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/regression/cdp_run_3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Ruff on changed Python files",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/agents/annotation.py dimos/agents/capabilities.py dimos/agents/mcp/mcp_server.py dimos/agents/mcp/spec.py dimos/agents/mcp/test_rework_03_mcp.py dimos/agents/mcp/test_rework_02_mcp.py dimos/agents/mcp/test_rework_04_mcp.py dimos/agents/mcp/test_rework_05_mcp.py dimos/agents/mcp/test_stop_preemption.py dimos/core/module.py dimos/navigation/experimental/vln_task.py dimos/navigation/experimental/native_vln/reference_world.py dimos/navigation/experimental/native_vln/skill.py dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/navigation/experimental/native_vln/test_rework_02.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "All checks passed!",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/static/ruff.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Scoped Mypy on touched production files",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-05-native-vln-integration/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/mypy --follow-imports=silent dimos/agents/annotation.py dimos/agents/capabilities.py dimos/agents/mcp/mcp_server.py dimos/agents/mcp/spec.py dimos/core/module.py dimos/navigation/experimental/vln_task.py dimos/navigation/experimental/native_vln/reference_world.py dimos/navigation/experimental/native_vln/skill.py",
+      "environment": "local CPU sandbox; --follow-imports=silent",
+      "exit_code": 0,
+      "result": "Success: no issues found in 8 source files",
+      "log": "artifacts/vln_m3/m3_05_rework_05/evidence/static/mypy.log",
+      "status": "PASS"
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "AC1",
+      "item": "Cancel after acquire succeeded but before executor returns; no orphan provisional token; CancelledError propagates; zero worker RPC",
+      "status": "PASS",
+      "evidence": "RED evidence/red/rework_05_all_new_tests_red.log (AC1 failed snapshot orphan); GREEN AC1_AC2_acquire_cancel_green.log (2 passed)"
+    },
+    {
+      "id": "AC2",
+      "item": "Cancel before executor completes acquire, then late acquire; executor cleans late exact provisional token against same cancellation marker",
+      "status": "PASS",
+      "evidence": "RED AC2 failed missing executor abort observation; GREEN AC1_AC2_acquire_cancel_green.log"
+    },
+    {
+      "id": "AC3",
+      "item": "Cancel while waiting for another short holder release; holder later releases; no late orphan token; handler does not wait acquiring thread",
+      "status": "PASS",
+      "evidence": "RED AC3 failed missing executor abort observation; GREEN AC3_wait_holder_cancel_green.log (1 passed)"
+    },
+    {
+      "id": "AC4",
+      "item": "New legitimate movement after cancellation starts; old late cleanup cannot affect new token; competing motion refused; normal stop release",
+      "status": "PASS",
+      "evidence": "RED AC4 failed orphan token blocked new movement; GREEN AC4_late_cleanup_isolation_green.log (1 passed)"
+    },
+    {
+      "id": "AC5",
+      "item": "Normal acquisition and existing committed worker lifecycle unchanged (acquire, worker commit, competing refusal, confirmed stop, fresh normal acquisition)",
+      "status": "PASS",
+      "evidence": "RED AC5 baseline passed; GREEN AC5_normal_lifecycle_green.log (1 passed); REWORK-04 11 passed"
+    },
+    {
+      "id": "AUDIT",
+      "item": "State transition audit includes ACQUIRING phase, cancellation marker, handler/thread coordination and exact-token cleanup linearization",
+      "status": "PASS",
+      "evidence": "artifacts/vln_m3/m3_05_rework_05/admission_cancellation.md"
+    },
+    {
+      "id": "REGRESSION",
+      "item": "85 original + 39 REWORK-01 + 59 MCP/Capability + 32 REWORK-02 + 9 REWORK-03 + 11 REWORK-04 + 5 new; existing 110 integration; CDP Chromium x3; deduplicated unique 192",
+      "status": "PASS",
+      "evidence": "evidence/regression/*.log; evidence/green/rework_05_all_new_tests_green.log; unique count verified by pytest --collect-only set union"
+    },
+    {
+      "id": "STATIC",
+      "item": "Ruff changed Python files clean; scoped Mypy on 8 touched production files clean",
+      "status": "PASS",
+      "evidence": "evidence/static/ruff.log; evidence/static/mypy.log"
+    },
+    {
+      "id": "FREEZE",
+      "item": "REWORK-04 B1/B2/B3, accepted A/C, R1-R6, RR1-RR4, RR3/RR4/R1, capture_hz 2.0, no snapshot/pin, stop/recovery/freshness semantics unchanged",
+      "status": "PASS",
+      "evidence": "admission_cancellation.md; regression suites pass"
+    },
+    {
+      "id": "SCOPE",
+      "item": "No VLN lifecycle redesign, PR #36/Issue #35 mutation, upstream sync, M3-06B, V2/RLInf, model/Isaac/GPU change, real model inference, GPU simulation, or real robot connect/probe/control",
+      "status": "PASS",
+      "evidence": "commit history, modified file list and final handoff scope compliance"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_05_rework_05/admission_cancellation.md",
+    "artifacts/vln_m3/m3_05_rework_05/execution_report.md",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/red/rework_05_all_new_tests_red.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC1_AC2_acquire_cancel_green.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC3_wait_holder_cancel_green.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC4_late_cleanup_isolation_green.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/green/AC5_normal_lifecycle_green.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/green/rework_05_all_new_tests_green.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/original_85_tests.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_01_39_tests.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/mcp_capability_59_tests.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_02_32_tests.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_03_9_tests.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/rework_04_11_tests.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/integration_lifecycle_110.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/cdp_run_1.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/cdp_run_2.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/regression/cdp_run_3.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/static/ruff.log",
+    "artifacts/vln_m3/m3_05_rework_05/evidence/static/mypy.log",
+    "docs/engineering/M3_05_NATIVE_VLN_ARCHITECTURE.md",
+    "docs/engineering/M3_05_NATIVE_VLN_RUNBOOK.md"
+  ],
+  "known_issues": [
+    "R1 exact observation identity remains frozen; separate plan/execute RPCs can still be invalidated by a new continuous-capture frame; default capture_hz 2.0, 50 Hz stress only; no snapshot/pin without separate design approval.",
+    "Mypy clean on eight changed production files with --follow-imports=silent; fully following imports exposes two pre-existing errors in unmodified active_vln/skill.py.",
+    "ReferenceWorld acknowledgement does not prove physical rest; physical_rest remains NOT_APPLICABLE/NOT_MEASURED.",
+    "A canceled admission handler returns promptly without joining the acquiring executor thread; the thread remains bounded by existing cap_acquire_timeout and any late successful acquisition is atomically aborted by the same cancellation marker.",
+    "Historical M3-05-REWORK-04 execution report renamed content-identically to auxiliary m3_05_rework_04_execution_report.json to keep this task's execution_report.json the single canonical changed report; prior reports remain intact.",
+    "PR #36 untouched; protected head ce9d47f81367a69256dcfd887de7f2589bbba764 remains unchanged and merge is NOT_AUTHORIZED."
+  ],
+  "blocked_items": [
+    "PR #34 merge awaits independent Gate re-review on the final head and explicit user authorization.",
+    "PR #36 retarget/revalidation and merge require separate authorization; PR #36 untouched.",
+    "PR #36/Issue #35 mutation, M3-06B, V2/RLInf, upstream sync, real robot, GPU simulation and model inference/weights are outside this rework."
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

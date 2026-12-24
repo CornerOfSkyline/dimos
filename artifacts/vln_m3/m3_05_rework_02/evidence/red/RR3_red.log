@@ -1,0 +1,392 @@
+# M3-05-REWORK-02 exact RED evidence on frozen starting head d9d0e0f470d1a6c0fbc662bee468ccd5e1845197
+# command: PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_02.py -k test_rr3_ -q
+# timestamp: 2026-12-23T07:11:49Z
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1924957 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /tmp/m3_05_rework_02_red_1923840/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 20 items / 8 deselected / 12 selected
+
+dimos/navigation/experimental/native_vln/test_rework_02.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[31m  [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m___________ test_rr3_reference_request_true_ack_false_not_confirmed ____________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_reference_request_true_ack_false_not_confirmed[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_result={[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mmeasured_rest[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mmeasured_rest_status[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mNOT_APPLICABLE[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mphysical_success[39;49;00m[33m"[39;49;00m: [94mFalse[39;49;00m,[90m[39;49;00m
+        })[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fcbb7c6e0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fcbb7c710>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fcbb178c0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:420: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:52.758 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.0
+15:11:53.283 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:53.335 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.4
+[31m[1m_________________ test_rr3_reference_missing_ack_not_confirmed _________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_reference_missing_ack_not_confirmed[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_result={[33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m})[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fcbb7efc0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fcbb7eff0>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fcbb7e630>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:436: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:53.561 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+15:11:53.581 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:53.632 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[31m[1m_____________ test_rr3_reference_malformed_ack_not_confirmed[None] _____________[0m
+
+bad_ack = None
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        [33m"[39;49;00m[33mbad_ack[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        [[94mNone[39;49;00m, [94mFalse[39;49;00m, [33m"[39;49;00m[33mreference_stop_recorded[39;49;00m[33m"[39;49;00m, {}, {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwrong[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_reference_malformed_ack_not_confirmed[39;49;00m(bad_ack: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_result={[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: bad_ack,[90m[39;49;00m
+        })[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+bad_ack    = None
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fcbb7ddf0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fcbb7d5b0>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fcbb7dc10>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:458: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:53.676 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+15:11:53.696 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:53.747 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.4
+[31m[1m____________ test_rr3_reference_malformed_ack_not_confirmed[False] _____________[0m
+
+bad_ack = False
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        [33m"[39;49;00m[33mbad_ack[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        [[94mNone[39;49;00m, [94mFalse[39;49;00m, [33m"[39;49;00m[33mreference_stop_recorded[39;49;00m[33m"[39;49;00m, {}, {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwrong[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_reference_malformed_ack_not_confirmed[39;49;00m(bad_ack: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_result={[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: bad_ack,[90m[39;49;00m
+        })[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+bad_ack    = False
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fa05bec30>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fa05bedb0>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fa05bebd0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:458: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:53.791 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.2
+15:11:53.810 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:53.861 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[31m[1m___ test_rr3_reference_malformed_ack_not_confirmed[reference_stop_recorded] ____[0m
+
+bad_ack = 'reference_stop_recorded'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        [33m"[39;49;00m[33mbad_ack[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        [[94mNone[39;49;00m, [94mFalse[39;49;00m, [33m"[39;49;00m[33mreference_stop_recorded[39;49;00m[33m"[39;49;00m, {}, {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwrong[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_reference_malformed_ack_not_confirmed[39;49;00m(bad_ack: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_result={[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: bad_ack,[90m[39;49;00m
+        })[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+bad_ack    = 'reference_stop_recorded'
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fa05be3f0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fa05bf9b0>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fa05bd910>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:458: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:53.906 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=2.2
+15:11:53.925 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:53.976 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[31m[1m___________ test_rr3_reference_malformed_ack_not_confirmed[bad_ack3] ___________[0m
+
+bad_ack = {}
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        [33m"[39;49;00m[33mbad_ack[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        [[94mNone[39;49;00m, [94mFalse[39;49;00m, [33m"[39;49;00m[33mreference_stop_recorded[39;49;00m[33m"[39;49;00m, {}, {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwrong[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_reference_malformed_ack_not_confirmed[39;49;00m(bad_ack: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_result={[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: bad_ack,[90m[39;49;00m
+        })[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+bad_ack    = {}
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fcbb7d700>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fcbb7dcd0>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fcbb7f560>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:458: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:54.020 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.3
+15:11:54.040 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:54.091 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[31m[1m___________ test_rr3_reference_malformed_ack_not_confirmed[bad_ack4] ___________[0m
+
+bad_ack = {'status': 'wrong'}
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        [33m"[39;49;00m[33mbad_ack[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        [[94mNone[39;49;00m, [94mFalse[39;49;00m, [33m"[39;49;00m[33mreference_stop_recorded[39;49;00m[33m"[39;49;00m, {}, {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mwrong[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_reference_malformed_ack_not_confirmed[39;49;00m(bad_ack: Any) -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_result={[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_requested[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            [33m"[39;49;00m[33mstop_ack[39;49;00m[33m"[39;49;00m: bad_ack,[90m[39;49;00m
+        })[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'STOPPED' == 'STOP_REQUESTED_NOT_CONFIRMED'[0m
+[1m[31mE             [0m
+[1m[31mE             - STOP_REQUESTED_NOT_CONFIRMED[0m
+[1m[31mE             + STOPPED[0m
+
+bad_ack    = {'status': 'wrong'}
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fa05bf8c0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fa05bf800>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fa05bef30>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:458: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:54.134 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.3
+15:11:54.154 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:54.205 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[31m[1m_______________ test_rr3_planner_cancel_goal_false_not_confirmed _______________[0m
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x784fc9d46d50>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_planner_cancel_goal_false_not_confirmed[39;49;00m([90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill, nav, entered = _planner_skill([94mFalse[39;49;00m, monkeypatch)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [94massert[39;49;00m [33m"[39;49;00m[33mStarted[39;49;00m[33m"[39;49;00m [95min[39;49;00m skill.navigate_with_vln([33m"[39;49;00m[33mwalk[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            [94massert[39;49;00m entered.wait(timeout=[94m2.0[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_requested[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_ack[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mFalse[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert True is False[0m
+
+entered    = <threading.Event at 0x784fc9d474a0: set>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x784fc9d46d50>
+nav        = <native_vln.test_rework_02._FakeNavigation object at 0x784fc9d477a0>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fc9d474d0>
+stopped    = {'backend_stop_ack': True, 'backend_stop_requested': True, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:538: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:54.338 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.4
+15:11:54.358 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:54.722 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=50.3
+[31m[1m____________________ test_rr3_backend_unavailable_reported _____________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_backend_unavailable_reported[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld()[90m[39;49;00m
+        skill = _stop_skill(world, [94mNone[39;49;00m)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            skill.reference_world = [94mNone[39;49;00m  [90m# type: ignore[assignment][39;49;00m[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+>           [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_requested[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mFalse[39;49;00m, stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': False, 'backend_stop_requested': True, 'background_loop_exited': False, 'background_thread_alive': True, ...}[0m
+[1m[31mE           assert True is False[0m
+
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fc9d47e30>
+stopped    = {'backend_stop_ack': False, 'backend_stop_requested': True, 'background_loop_exited': False, 'background_thread_alive': True, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fc9d46f30>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:586: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:54.859 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=2.3
+15:11:54.880 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:55.081 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=200.6
+15:11:55.084 [war][dimos/core/module.py          ] tool_update on unknown tool module=NativeVlnSkill tool=navigate_with_vln
+[31m[1m________________ test_rr3_backend_exception_reported_truthfully ________________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_rr3_backend_exception_reported_truthfully[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        world = _StopWorld(stop_raises=[96mRuntimeError[39;49;00m([33m"[39;49;00m[33mbackend stop failed[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+        cap = _CapabilityServer([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        world.on_stop = [94mlambda[39;49;00m: cap.release([33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        skill = _stop_skill(world, cap)[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            _start_blocked(skill, world, [33m"[39;49;00m[33mtok-rr3[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+            stopped = _stop_via_skill(skill)[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m] == [33m"[39;49;00m[33mSTOP_REQUESTED_NOT_CONFIRMED[39;49;00m[33m"[39;49;00m, stopped[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_requested[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mFalse[39;49;00m[90m[39;49;00m
+            [94massert[39;49;00m stopped[[33m"[39;49;00m[33mbackend_stop_ack[39;49;00m[33m"[39;49;00m] [95mis[39;49;00m [94mFalse[39;49;00m[90m[39;49;00m
+>           [94massert[39;49;00m [33m"[39;49;00m[33mbackend stop failed[39;49;00m[33m"[39;49;00m [95min[39;49;00m stopped[[33m"[39;49;00m[33mnote[39;49;00m[33m"[39;49;00m].lower(), stopped[90m[39;49;00m
+[1m[31mE           AssertionError: {'backend_stop_ack': False, 'backend_stop_requested': False, 'background_loop_exited': True, 'background_thread_alive': False, ...}[0m
+[1m[31mE           assert 'backend stop failed' in 'backend stop request failed; reference stop does not prove physical rest'[0m
+[1m[31mE            +  where 'backend stop request failed; reference stop does not prove physical rest' = <built-in method lower of str object at 0x784fa07648b0>()[0m
+[1m[31mE            +    where <built-in method lower of str object at 0x784fa07648b0> = 'backend stop request failed; reference stop does not prove physical rest'.lower[0m
+
+cap        = <native_vln.test_rework_02._CapabilityServer object at 0x784fc9d47470>
+skill      = <dimos.navigation.experimental.native_vln.skill.NativeVlnSkill object at 0x784fc9d47230>
+stopped    = {'backend_stop_ack': False, 'backend_stop_requested': False, 'background_loop_exited': True, 'background_thread_alive': False, ...}
+world      = <native_vln.test_rework_02._StopWorld object at 0x784fc9d443b0>
+
+[1m[31mdimos/navigation/experimental/native_vln/test_rework_02.py[0m:607: AssertionError
+----------------------------- Captured stdout call -----------------------------
+15:11:55.130 [inf][dimos/agents/annotation.py    ] SKILL navigate_with_vln duration_ms=1.3
+15:11:55.151 [inf][perimental/active_vln/skill.py] ActiveVLN turn 1: move forward 25cm
+15:11:55.153 [err][perimental/native_vln/skill.py] ReferenceWorld stop failed
+Traceback (most recent call last):
+  File "/tmp/m3_05_rework_02_red_1923840/dimos/dimos/navigation/experimental/native_vln/skill.py", line 553, in _stop_motion_backend
+    result = world.stop_reference(cleanup=cleanup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/m3_05_rework_02_red_1923840/dimos/dimos/navigation/experimental/native_vln/test_rework_02.py", line 346, in stop_reference
+    raise self.stop_raises
+  File "/tmp/m3_05_rework_02_red_1923840/dimos/dimos/navigation/experimental/native_vln/skill.py", line 553, in _stop_motion_backend
+    result = world.stop_reference(cleanup=cleanup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/m3_05_rework_02_red_1923840/dimos/dimos/navigation/experimental/native_vln/test_rework_02.py", line 346, in stop_reference
+    raise self.stop_raises
+RuntimeError: backend stop failed
+15:11:55.152 [err][perimental/native_vln/skill.py] ReferenceWorld stop failed
+Traceback (most recent call last):
+  File "/tmp/m3_05_rework_02_red_1923840/dimos/dimos/navigation/experimental/native_vln/skill.py", line 553, in _stop_motion_backend
+    result = world.stop_reference(cleanup=cleanup)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/m3_05_rework_02_red_1923840/dimos/dimos/navigation/experimental/native_vln/test_rework_02.py", line 346, in stop_reference
+    raise self.stop_raises
+RuntimeError: backend stop failed
+15:11:55.156 [inf][dimos/agents/annotation.py    ] SKILL stop_vln duration_ms=4.4
+============================= slowest 10 durations =============================
+1.10s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_reference_request_true_ack_false_not_confirmed
+0.40s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_planner_cancel_goal_false_not_confirmed
+0.24s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_backend_unavailable_reported
+0.09s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_reference_malformed_ack_not_confirmed[reference_stop_recorded]
+0.09s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_reference_missing_ack_not_confirmed
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_reference_malformed_ack_not_confirmed[bad_ack3]
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_reference_malformed_ack_not_confirmed[None]
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_reference_malformed_ack_not_confirmed[bad_ack4]
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_reference_malformed_ack_not_confirmed[False]
+0.08s call     dimos/navigation/experimental/native_vln/test_rework_02.py::test_rr3_planner_cancel_goal_true_acknowledged
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_reference_request_true_ack_false_not_confirmed[0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_reference_missing_ack_not_confirmed[0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_reference_malformed_ack_not_confirmed[None][0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_reference_malformed_ack_not_confirmed[False][0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_reference_malformed_ack_not_confirmed[reference_stop_recorded][0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_reference_malformed_ack_not_confirmed[bad_ack3][0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_reference_malformed_ack_not_confirmed[bad_ack4][0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_planner_cancel_goal_false_not_confirmed[0m - AssertionError: {'backend_stop_ack': True, 'backend_stop_requested': True, ...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_backend_unavailable_reported[0m - AssertionError: {'backend_stop_ack': False, 'backend_stop_requested': True,...
+[31mFAILED[0m dimos/navigation/experimental/native_vln/test_rework_02.py::[1mtest_rr3_backend_exception_reported_truthfully[0m - AssertionError: {'backend_stop_ack': False, 'backend_stop_requested': False...
+[31m================== [31m[1m10 failed[0m, [32m2 passed[0m, [33m8 deselected[0m[31m in 3.15s[0m[31m ==================[0m
+# exit_code: 1 (defects reproduced; expected RED)
