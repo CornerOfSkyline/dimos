@@ -1,0 +1,381 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-06B-B1-REPLAY-INTEGRITY",
+  "issue_number": 37,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/37",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "850111f24d9751480ef7f52080945a5cc7f67167",
+  "head_sha": "728bc9b893e2ad4e7db116626a3dca69f97017e4",
+  "implementation_sha": "4e6727458740ae21bb381ae53ff8490294c7b60b",
+  "branch": "task/m3-06b-b1-replay-integrity",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0+dfsg1-1ubuntu0.2",
+    "claude_code": "2.1.354"
+  },
+  "execution_start": "2026-12-25T06:18:00Z",
+  "execution_end": "2026-12-25T06:40:00Z",
+  "modified_files": [
+    "dimos/dimos/utils/testing/replay.py",
+    "dimos/dimos/utils/testing/test_memory_replay_adapter.py",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/upstream_reference.json",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/local_gap_analysis.md",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/execution_report.md"
+  ],
+  "commits": [
+    {
+      "sha": "4e6727458740ae21bb381ae53ff8490294c7b60b",
+      "subject": "fix(replay): scope SQLite replay cache by absolute database path"
+    },
+    {
+      "sha": "728bc9b893e2ad4e7db116626a3dca69f97017e4",
+      "subject": "docs(vln): M3-06B-B1 replay integrity RED/GREEN and regression evidence"
+    }
+  ],
+  "b1": {
+    "upstream_pr": "https://github.com/dimensionalOS/dimos/pull/5987",
+    "upstream_merge_sha": "0e5306a45c1c3d3af69a4fbfb862ef1f5e6fb4ba",
+    "red_log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/red/replay_red.log",
+    "green_log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/green/replay_green.log",
+    "red_result": "3 failed, 5 passed; wrong cache hit assert 17 == 23",
+    "green_result": "8 passed",
+    "implementation": "key = str(_resolve_db_path(dataset).absolute()); SqliteStore(path=key, must_exist=True); MemoryReplayAdapter delimiter rsplit('/') for absolute/nested path parsing; no read_only API/WAL/persistence/.resolve changes",
+    "limitations": [
+      "Local SqliteStore remains WAL/writable; logical sentinel content verified, not byte-level read-only replay.",
+      "Upstream #5987 test's read_only behavior hunk is not locally applicable because local Store has no read_only API."
+    ]
+  },
+  "tests": [
+    {
+      "name": "B1 replay adapter full file GREEN",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/utils/testing/test_memory_replay_adapter.py -q",
+      "environment": "local CPU sandbox; temporary SQLite databases only; task worktree code loaded",
+      "exit_code": 0,
+      "result": "8 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/green/replay_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Related Memory/Replay selected regression",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/utils/testing/test_memory_replay_adapter.py dimos/utils/testing/test_replay.py dimos/utils/testing/test_timed_playback.py dimos/memory/test_replay.py dimos/memory/test_replay_errors.py dimos/memory/test_replay_shutdown.py dimos/memory/test_replay_timestamps.py dimos/memory/test_replay_module.py dimos/memory/test_store.py dimos/memory/test_save.py dimos/memory/test_stream.py dimos/memory/test_materialize.py dimos/memory/observationstore/test_sqlite.py dimos/memory/store/test_null.py -q",
+      "environment": "local CPU sandbox; default marker selection",
+      "exit_code": 0,
+      "result": "88 passed, 272 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/memory_replay_related.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-05.2 85-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; real Chromium CDP for cockpit",
+      "exit_code": 0,
+      "result": "85 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_05_2_85_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-01 39-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "39 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/rework_01_39_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "MCP/Capability 59-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/test_capabilities.py dimos/agents/mcp/test_mcp_server.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_rework_01.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "59 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/mcp_capability_59_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-02 32-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "32 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/rework_02_32_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-03 9-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_03_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "9 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/rework_03_9_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-04 11-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "11 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/rework_04_11_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-05 5-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "5 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/rework_05_5_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Lifecycle integration 110 frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py dimos/agents/mcp/test_rework_03_mcp.py dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_native_vln.py -q",
+      "environment": "local CPU sandbox; overlapping subset",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/lifecycle_integration_110.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A1 position tracker",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/go2/replanning_a_star/test_position_tracker.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a1_position_tracker.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A2 tag_location heading",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q -k 'tag_location_round_trips_heading'",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "4 passed, 17 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a2_heading.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A3 MCP client unit",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_mcp_client_unit.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "20 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a3_mcp_client_unit.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A4/A5 selected topic video x3",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -q -k 'one_encode_feeds_every_peer or pli_from_one_viewer or overflowing_peer'",
+      "environment": "local CPU sandbox; 3 runs",
+      "exit_code": 0,
+      "result": "3 passed each of 3 runs",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a4_a5_selected_run_1.log",
+      "logs": [
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a4_a5_selected_run_1.log",
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a4_a5_selected_run_2.log",
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a4_a5_selected_run_3.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A4/A5 full topic video",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -q",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "17 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a4_a5_full_topic_video.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A6 direct video rate x5",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -q -m self_hosted -k 'test_direct_video_viewers_receive_the_rate_each_requested'",
+      "environment": "local CPU sandbox with real relay/WebRTC; 5 runs",
+      "exit_code": 0,
+      "result": "1 passed each of 5 runs",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a6_direct_rate_run_1.log",
+      "logs": [
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a6_direct_rate_run_1.log",
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a6_direct_rate_run_2.log",
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a6_direct_rate_run_3.log",
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a6_direct_rate_run_4.log",
+        "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a6_direct_rate_run_5.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A combined 110 frozen regression",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py dimos/navigation/go2/replanning_a_star/test_position_tracker.py dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading dimos/agents/mcp/test_mcp_client_unit.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; overlapping subset",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_combined_110.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium CDP run 1",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/cdp_run_1.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium CDP run 2",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/cdp_run_2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium CDP run 3",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local CPU sandbox; real Chromium",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/cdp_run_3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Ruff changed files",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/utils/testing/replay.py dimos/utils/testing/test_memory_replay_adapter.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "All checks passed!",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/static/ruff.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Scoped Mypy replay.py",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/mypy --follow-imports=silent dimos/utils/testing/replay.py",
+      "environment": "local CPU sandbox; --follow-imports=silent",
+      "exit_code": 0,
+      "result": "Success: no issues found in 1 source file",
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/static/mypy.log",
+      "status": "PASS"
+    }
+  ],
+  "baseline_environment_checks": [
+    {
+      "name": "M3-06A A2 full test_navigation.py on B1 worktree",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q",
+      "exit_code": 1,
+      "result": "18 passed, 3 failed (pre-existing LCM-environment failures)",
+      "failed_tests": [
+        "dimos/agents/skills/test_navigation.py::test_stop_movement",
+        "dimos/agents/skills/test_navigation.py::test_start_exploration",
+        "dimos/agents/skills/test_navigation.py::test_go_to_semantic_location"
+      ],
+      "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/m3_06a_a2_full_navigation_lcm_env.log",
+      "status": "BASELINE_ENVIRONMENT_FAILURE"
+    }
+  ],
+  "deduplicated_test_stats": {
+    "frozen_m3_05_m3_06a_baseline_unique": 252,
+    "historical_baseline_passed": 249,
+    "historical_baseline_lcm_failures": 3,
+    "new_b1_unique": 8,
+    "required_baseline_plus_new_unique": 260,
+    "required_baseline_plus_new_passed": 257,
+    "related_memory_replay_selected": 88,
+    "all_executed_union_unique": 340,
+    "all_executed_union_passed": 337,
+    "all_executed_union_lcm_failures": 3,
+    "log": "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/dedup_collect_only.log"
+  },
+  "acceptance_checks": [
+    {
+      "id": "RED",
+      "item": "Deterministic regression reproduces wrong cache hit on frozen Base original production code",
+      "status": "PASS",
+      "evidence": "evidence/red/replay_red.log: test_relative_recording_cache_is_scoped_to_working_directory failed assert 17 == 23; 3 failed/5 passed overall"
+    },
+    {
+      "id": "R1",
+      "item": "project_a/nested and project_b/nested same relative path isolated (17 vs 23)",
+      "status": "PASS",
+      "evidence": "evidence/green/replay_green.log"
+    },
+    {
+      "id": "R2",
+      "item": "A -> B -> original A absolute path returns 17/23/17",
+      "status": "PASS",
+      "evidence": "evidence/green/replay_green.log"
+    },
+    {
+      "id": "R3",
+      "item": "Same absolute path reuses cached SqliteStore",
+      "status": "PASS",
+      "evidence": "evidence/green/replay_green.log test_same_absolute_dataset_reuses_cached_store"
+    },
+    {
+      "id": "R4",
+      "item": "Symlink and path aliases read correct data; no requirement all aliases share connection",
+      "status": "PASS",
+      "evidence": "evidence/green/replay_green.log test_cross_directory_nested_path_and_symlink_alias_read_correct_recording"
+    },
+    {
+      "id": "R5",
+      "item": "Nonexistent absolute DB path fails without creating DB or parent directories",
+      "status": "PASS",
+      "evidence": "evidence/green/replay_green.log test_missing_absolute_database_fails_without_creating_files"
+    },
+    {
+      "id": "R6",
+      "item": "Original Replay tests retained and pass; Replay/Seek/Duration semantics unchanged",
+      "status": "PASS",
+      "evidence": "evidence/green/replay_green.log (8 passed including original 4)"
+    },
+    {
+      "id": "R7",
+      "item": "Tests clean cache/connections and use temporary DBs only",
+      "status": "PASS",
+      "evidence": "evidence/green/replay_green.log replay_store_cache fixture _close_all cleanup"
+    },
+    {
+      "id": "REGRESSION",
+      "item": "Related Memory/Replay 88 passed; frozen 252 baseline preserved; required baseline+new 260 unique; all-executed 340 unique; 3 pre-existing LCM failures separate",
+      "status": "PASS",
+      "evidence": "evidence/regression/*.log; dedup_collect_only.log"
+    },
+    {
+      "id": "STATIC",
+      "item": "Ruff clean; scoped Mypy clean on replay.py",
+      "status": "PASS",
+      "evidence": "evidence/static/ruff.log; evidence/static/mypy.log"
+    },
+    {
+      "id": "SCOPE",
+      "item": "Only replay.py and test_memory_replay_adapter.py modified; no Store/WAL/read_only/.resolve()/other upstream/security changes",
+      "status": "PASS",
+      "evidence": "git diff --stat and local_gap_analysis.md"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/upstream_reference.json",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/local_gap_analysis.md",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/execution_report.md",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/red/*.log",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/green/*.log",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/regression/*.log",
+    "artifacts/vln_m3/m3_06b_b1_replay_integrity/evidence/static/*.log"
+  ],
+  "known_issues": [
+    "Local SqliteStore has no read_only API and remains WAL/writable; this task verifies logical content unchanged, not byte-level read-only replay. No Store API/WAL/persistence changes were made.",
+    "MemoryReplayAdapter path delimiter changed from split('/') to rsplit('/') to match upstream base parsing and support required absolute/nested path cases; existing one-slash dataset names and dataset resolution are preserved.",
+    "Three pre-existing LCM-environment failures in full test_navigation.py match frozen baseline; no new regression in changed code.",
+    "PR merge awaits independent Gate Review and explicit user authorization; no Gate acceptance is declared."
+  ],
+  "blocked_items": [
+    "PR merge requires independent Gate Review and explicit user authorization."
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

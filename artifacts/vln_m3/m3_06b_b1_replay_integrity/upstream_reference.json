@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-06B-B1-REPLAY-INTEGRITY",
+  "repository": "CornerOfSkyline/dimos",
+  "local_base_sha": "850111f24d9751480ef7f52080945a5cc7f67167",
+  "upstream_repository": "dimensionalOS/dimos",
+  "upstream_pr": {
+    "number": 5987,
+    "title": "fix(replay): use the right SQLite recording after changing directories",
+    "url": "https://github.com/dimensionalOS/dimos/pull/5987",
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "0e5306a45c1c3d3af69a4fbfb862ef1f5e6fb4ba",
+    "merged_at": "2026-12-23T04:09:58Z",
+    "head_sha": "02c0380987535f5bf984a50aed347cd78345704f",
+    "base_ref": "main",
+    "base_sha": "5774673a2f9c732d4817acfde0ceb274b39dd75d",
+    "reported_changed_files": 2,
+    "reported_commits": 2
+  },
+  "upstream_changed_files": [
+    {
+      "filename": "packages/dimos-core/python/dimos/utils/testing/replay.py",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 2,
+      "patch": "@@ -63,8 +63,7 @@ def _resolve_db_path(dataset: str) -> Path:\n \n \n def _get_store(dataset: str) -> SqliteStore:\n-    db_path = _resolve_db_path(dataset)\n-    key = str(db_path)\n+    key = str(_resolve_db_path(dataset).absolute())\n     store = _stores.get(key)\n     if store is None:\n         store = SqliteStore(path=key, read_only=True)"
+    },
+    {
+      "filename": "packages/dimos-core/python/dimos/utils/testing/test_memory_replay_adapter.py",
+      "status": "modified",
+      "additions": 9,
+      "deletions": 2,
+      "patch": "@@ -52,7 +52,7 @@ def test_find_closest_seek_uses_earliest_source_timestamp(replay: MemoryReplayAd\n def test_replay_does_not_change_the_recording(\n     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n ) -> None:\n-    path = tmp_path / \"recording.db\"\n+    path = tmp_path / \"nested\" / \"recording.db\"\n     with SqliteStore(path=path) as store:\n         store.stream(\"odom\", int).append(17, ts=1.0)\n     # Rollback mode: a writable open would switch the file to WAL.\n@@ -63,7 +63,14 @@ def test_replay_does_not_change_the_recording(\n     monkeypatch.setattr(\"dimos.utils.testing.replay._stores\", {})\n \n     try:\n-        assert list(MemoryReplayAdapter(\"recording.db/odom\").iterate_ts()) == [(1.0, 17)]\n+        name = \"nested/recording.db/odom\"\n+        assert list(MemoryReplayAdapter(name).iterate_ts()) == [(1.0, 17)]\n+        other = tmp_path / \"other\"\n+        with SqliteStore(path=other / \"nested\" / \"recording.db\") as store:\n+            store.stream(\"odom\", int).append(23)\n+        monkeypatch.chdir(other)\n+        assert MemoryReplayAdapter(name).first() == 23\n+        assert MemoryReplayAdapter(path / \"odom\").first() == 17\n     finally:\n         _close_all()\n "
+    }
+  ],
+  "upstream_mechanism": "Use str(_resolve_db_path(dataset).absolute()) as the process-global replay store cache key and pass that same absolute path to SqliteStore; upstream test exercises nested relative recording names across chdir and absolute path.",
+  "local_mapping": [
+    {
+      "upstream_path": "packages/dimos-core/python/dimos/utils/testing/replay.py",
+      "local_path": "dimos/dimos/utils/testing/replay.py",
+      "local_frozen_issue": "_get_store keyed by str(db_path), which can remain relative when _resolve_db_path returns an existing relative Path; local MemoryReplayAdapter also used split('/', 1), which cannot parse nested/absolute dataset paths required by the absolute-path acceptance tests.",
+      "adaptation": "key = str(_resolve_db_path(dataset).absolute()); SqliteStore(path=key, must_exist=True) unchanged; MemoryReplayAdapter path delimiter changed to rsplit('/', 1) to match upstream base parsing and accept absolute/nested dataset paths. No read_only API, Store/WAL/persistence change, .resolve(), or symlink policy change."
+    },
+    {
+      "upstream_path": "packages/dimos-core/python/dimos/utils/testing/test_memory_replay_adapter.py",
+      "local_path": "dimos/dimos/utils/testing/test_memory_replay_adapter.py",
+      "local_frozen_issue": "Only four timestamp/seek tests existed with _get_store monkeypatched; no cross-directory cache regression.",
+      "adaptation": "Retained original four tests; added deterministic cross-directory/nested/symlink/alias/absolute/cache-reuse/missing-path/cleanup tests using temporary SQLite databases only."
+    }
+  ],
+  "local_limitations": [
+    "Local SqliteStore has no read_only API and continues to open WAL/writable connections; this task verifies logical sentinel content unchanged, not byte-level read-only replay.",
+    "MemoryReplayAdapter parser delimiter was rsplit('/') as upstream base already used; this is a minimal prerequisite for the required absolute/nested/symlink path cases, not a new dataset resolution policy."
+  ],
+  "reference_verified_at": "2026-12-25T06:33:24Z"
+}

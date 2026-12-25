@@ -1,0 +1,202 @@
+# M3-06B-B1 RED evidence on frozen Base
+base_sha=850111f24d9751480ef7f52080945a5cc7f67167
+worktree=/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos
+captured_at=2026-12-25T06:22:59Z
+command=PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/utils/testing/test_memory_replay_adapter.py -q
+
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3431870 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 8 items
+
+dimos/utils/testing/test_memory_replay_adapter.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31m               [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_________ test_relative_recording_cache_is_scoped_to_working_directory _________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_relative_recording_cache_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75433cb81370>
+replay_store_cache = None
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_relative_recording_cache_is_scoped_to_working_directory[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+        replay_store_cache: [94mNone[39;49;00m,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        project_a = tmp_path / [33m"[39;49;00m[33mproject_a[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        project_b = tmp_path / [33m"[39;49;00m[33mproject_b[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        db_a = project_a / [33m"[39;49;00m[33mnested[39;49;00m[33m"[39;49;00m / [33m"[39;49;00m[33mrecording.db[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        db_b = project_b / [33m"[39;49;00m[33mnested[39;49;00m[33m"[39;49;00m / [33m"[39;49;00m[33mrecording.db[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        _write_recording(db_a, [94m17[39;49;00m)[90m[39;49;00m
+        _write_recording(db_b, [94m23[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        monkeypatch.chdir(project_a / [33m"[39;49;00m[33mnested[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        [94massert[39;49;00m MemoryReplayAdapter([33m"[39;49;00m[33mrecording.db/odom[39;49;00m[33m"[39;49;00m).first() == [94m17[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        monkeypatch.chdir(project_b / [33m"[39;49;00m[33mnested[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+>       [94massert[39;49;00m MemoryReplayAdapter([33m"[39;49;00m[33mrecording.db/odom[39;49;00m[33m"[39;49;00m).first() == [94m23[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: assert 17 == 23[0m
+[1m[31mE        +  where 17 = first()[0m
+[1m[31mE        +    where first = <dimos.utils.testing.replay.MemoryReplayAdapter object at 0x75433cb824b0>.first[0m
+[1m[31mE        +      where <dimos.utils.testing.replay.MemoryReplayAdapter object at 0x75433cb824b0> = MemoryReplayAdapter('recording.db/odom')[0m
+
+db_a       = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_relative_recording_cache_0/project_a/nested/recording.db')
+db_b       = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_relative_recording_cache_0/project_b/nested/recording.db')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75433cb81370>
+project_a  = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_relative_recording_cache_0/project_a')
+project_b  = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_relative_recording_cache_0/project_b')
+replay_store_cache = None
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_relative_recording_cache_0')
+
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/utils/testing/test_memory_replay_adapter.py[0m:83: AssertionError
+[31m[1m__ test_cross_directory_nested_path_and_symlink_alias_read_correct_recording ___[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_cross_directory_nested_pa0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75433cb81ee0>
+replay_store_cache = None
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_cross_directory_nested_path_and_symlink_alias_read_correct_recording[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+        replay_store_cache: [94mNone[39;49;00m,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        project_a = tmp_path / [33m"[39;49;00m[33mproject_a[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        project_b = tmp_path / [33m"[39;49;00m[33mproject_b[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        db_a = project_a / [33m"[39;49;00m[33mnested[39;49;00m[33m"[39;49;00m / [33m"[39;49;00m[33mrecording.db[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        db_b = project_b / [33m"[39;49;00m[33mnested[39;49;00m[33m"[39;49;00m / [33m"[39;49;00m[33mrecording.db[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        _write_recording(db_a, [94m17[39;49;00m)[90m[39;49;00m
+        _write_recording(db_b, [94m23[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        monkeypatch.chdir(project_a)[90m[39;49;00m
+>       [94massert[39;49;00m MemoryReplayAdapter([33m"[39;49;00m[33mnested/recording.db/odom[39;49;00m[33m"[39;49;00m).first() == [94m17[39;49;00m[90m[39;49;00m
+
+db_a       = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_cross_directory_nested_pa0/project_a/nested/recording.db')
+db_b       = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_cross_directory_nested_pa0/project_b/nested/recording.db')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75433cb81ee0>
+project_a  = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_cross_directory_nested_pa0/project_a')
+project_b  = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_cross_directory_nested_pa0/project_b')
+replay_store_cache = None
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_cross_directory_nested_pa0')
+
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/utils/testing/test_memory_replay_adapter.py[0m:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/utils/testing/replay.py[0m:284: in first
+    [0m[94mreturn[39;49;00m [96mself[39;49;00m._decode([96mself[39;49;00m._stream.first())[90m[39;49;00m
+        self       = <dimos.utils.testing.replay.MemoryReplayAdapter object at 0x75433cb80fe0>
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/utils/testing/replay.py[0m:220: in _stream
+    [0m[94mreturn[39;49;00m _get_store([96mself[39;49;00m._dataset).stream([96mself[39;49;00m._stream_name)[90m[39;49;00m
+        self       = <dimos.utils.testing.replay.MemoryReplayAdapter object at 0x75433cb80fe0>
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/utils/testing/replay.py[0m:71: in _get_store
+    [0mstore = SqliteStore(path=key, must_exist=[94mTrue[39;49;00m)[90m[39;49;00m
+        dataset    = 'nested'
+        db_path    = PosixPath('nested')
+        key        = 'nested'
+        store      = None
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/memory/store/sqlite.py[0m:65: in __init__
+    [0m[96mself[39;49;00m._registry_conn = [96mself[39;49;00m._open_connection()[90m[39;49;00m
+        __class__  = <class 'dimos.memory.store.sqlite.SqliteStore'>
+        kwargs     = {'must_exist': True, 'path': 'nested'}
+        self       = <dimos.memory.store.sqlite.SqliteStore object at 0x75433cb816d0>
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/memory/store/sqlite.py[0m:72: in _open_connection
+    [0mdisposable, connection = open_disposable_sqlite_connection([96mself[39;49;00m.config.path)[90m[39;49;00m
+        self       = <dimos.memory.store.sqlite.SqliteStore object at 0x75433cb816d0>
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/memory/utils/sqlite.py[0m:83: in open_disposable_sqlite_connection
+    [0mconn = open_sqlite_connection(path)[90m[39;49;00m
+        path       = 'nested'
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'nested'
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mopen_sqlite_connection[39;49;00m(path: [96mstr[39;49;00m | Path) -> sqlite3.Connection:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Open a WAL-mode SQLite connection with sqlite-vec loaded."""[39;49;00m[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96msqlite_vec[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+>       conn = sqlite3.connect(path, check_same_thread=[94mFalse[39;49;00m)[90m[39;49;00m
+[1m[31mE       sqlite3.OperationalError: unable to open database file[0m
+
+path       = 'nested'
+sqlite_vec = <module 'sqlite_vec' from '/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/sqlite_vec/__init__.py'>
+
+[1m[31m/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos/dimos/memory/utils/sqlite.py[0m:65: OperationalError
+[31m[1m_________ test_missing_absolute_database_fails_without_creating_files __________[0m
+
+tmp_path = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_missing_absolute_database0')
+replay_store_cache = None
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_missing_absolute_database_fails_without_creating_files[39;49;00m([90m[39;49;00m
+        tmp_path: Path,[90m[39;49;00m
+        replay_store_cache: [94mNone[39;49;00m,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        missing_parent = tmp_path / [33m"[39;49;00m[33mmissing_parent[39;49;00m[33m"[39;49;00m / [33m"[39;49;00m[33mnested[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+        missing_db = missing_parent / [33m"[39;49;00m[33mrecording.db[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94mwith[39;49;00m pytest.raises([96mFileNotFoundError[39;49;00m):[90m[39;49;00m
+>           MemoryReplayAdapter(missing_db / [33m"[39;49;00m[33modom[39;49;00m[33m"[39;49;00m).first()[90m[39;49;00m
+
+missing_db = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_missing_absolute_database0/missing_parent/nested/recording.db')
+missing_parent = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_missing_absolute_database0/missing_parent/nested')
+replay_store_cache = None
+tmp_path   = PosixPath('/tmp/pytest-of-zjf/pytest-133/test_missing_absolute_database0')
+
+[1m[31mdimos/utils/testing/test_memory_replay_adapter.py[0m:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[1m[31mdimos/utils/testing/replay.py[0m:284: in first
+    [0m[94mreturn[39;49;00m [96mself[39;49;00m._decode([96mself[39;49;00m._stream.first())[90m[39;49;00m
+        self       = <dimos.utils.testing.replay.MemoryReplayAdapter object at 0x75433cb83ef0>
+[1m[31mdimos/utils/testing/replay.py[0m:220: in _stream
+    [0m[94mreturn[39;49;00m _get_store([96mself[39;49;00m._dataset).stream([96mself[39;49;00m._stream_name)[90m[39;49;00m
+        self       = <dimos.utils.testing.replay.MemoryReplayAdapter object at 0x75433cb83ef0>
+[1m[31mdimos/utils/testing/replay.py[0m:71: in _get_store
+    [0mstore = SqliteStore(path=key, must_exist=[94mTrue[39;49;00m)[90m[39;49;00m
+        dataset    = ''
+        db_path    = PosixPath('.')
+        key        = '.'
+        store      = None
+[1m[31mdimos/memory/store/sqlite.py[0m:65: in __init__
+    [0m[96mself[39;49;00m._registry_conn = [96mself[39;49;00m._open_connection()[90m[39;49;00m
+        __class__  = <class 'dimos.memory.store.sqlite.SqliteStore'>
+        kwargs     = {'must_exist': True, 'path': '.'}
+        self       = <dimos.memory.store.sqlite.SqliteStore object at 0x75433cb83c50>
+[1m[31mdimos/memory/store/sqlite.py[0m:72: in _open_connection
+    [0mdisposable, connection = open_disposable_sqlite_connection([96mself[39;49;00m.config.path)[90m[39;49;00m
+        self       = <dimos.memory.store.sqlite.SqliteStore object at 0x75433cb83c50>
+[1m[31mdimos/memory/utils/sqlite.py[0m:83: in open_disposable_sqlite_connection
+    [0mconn = open_sqlite_connection(path)[90m[39;49;00m
+        path       = '.'
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = '.'
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mopen_sqlite_connection[39;49;00m(path: [96mstr[39;49;00m | Path) -> sqlite3.Connection:[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Open a WAL-mode SQLite connection with sqlite-vec loaded."""[39;49;00m[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96msqlite_vec[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+>       conn = sqlite3.connect(path, check_same_thread=[94mFalse[39;49;00m)[90m[39;49;00m
+[1m[31mE       sqlite3.OperationalError: unable to open database file[0m
+
+path       = '.'
+sqlite_vec = <module 'sqlite_vec' from '/home/zjf/workspace/dimos_ws/dimos/.venv/lib/python3.12/site-packages/sqlite_vec/__init__.py'>
+
+[1m[31mdimos/memory/utils/sqlite.py[0m:65: OperationalError
+============================= slowest 10 durations =============================
+0.03s setup    dimos/utils/testing/test_memory_replay_adapter.py::test_first_timestamp_uses_earliest_source_timestamp
+0.01s call     dimos/utils/testing/test_memory_replay_adapter.py::test_relative_recording_cache_is_scoped_to_working_directory
+0.01s call     dimos/utils/testing/test_memory_replay_adapter.py::test_cross_directory_nested_path_and_symlink_alias_read_correct_recording
+0.01s call     dimos/utils/testing/test_memory_replay_adapter.py::test_same_absolute_dataset_reuses_cached_store
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/utils/testing/test_memory_replay_adapter.py::[1mtest_relative_recording_cache_is_scoped_to_working_directory[0m - AssertionError: assert 17 == 23
+[31mFAILED[0m dimos/utils/testing/test_memory_replay_adapter.py::[1mtest_cross_directory_nested_path_and_symlink_alias_read_correct_recording[0m - sqlite3.OperationalError: unable to open database file
+[31mFAILED[0m dimos/utils/testing/test_memory_replay_adapter.py::[1mtest_missing_absolute_database_fails_without_creating_files[0m - sqlite3.OperationalError: unable to open database file
+[31m========================= [31m[1m3 failed[0m, [32m5 passed[0m[31m in 0.36s[0m[31m ==========================[0m
+exit_code=1
