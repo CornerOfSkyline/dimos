@@ -34,7 +34,7 @@ warnings.filterwarnings("ignore", category=LangChainPendingDeprecationWarning)
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.messages.base import BaseMessage
-from langchain_core.tools import StructuredTool
+from langchain_core.tools import StructuredTool, ToolException
 from langgraph.graph.state import CompiledStateGraph
 from reactivex.disposable import Disposable
 import requests
@@ -53,6 +53,7 @@ from dimos.agents.mcp.constants import (
     TOOL_RESULT_STALE_AFTER_S,
     TURN_FAILED_KEY,
 )
+from dimos.agents.mcp.mcp_adapter import McpError, checked_tool_content, tool_content_text
 from dimos.agents.mcp.spec import McpServerSpec
 from dimos.agents.system_prompt import SYSTEM_PROMPT
 from dimos.agents.utils import pretty_print_langchain_message
@@ -340,7 +341,7 @@ class Agent(BaseAgent):
         result: dict[str, Any] = data.get("result")
         return result
 
-    def _interrupt_movement_skills(self) -> None:
+    def _interrupt_movement_skills(self) -> list[str]:
         """Stop every movement-holding skill, from the human input thread.
 
         Runs on the input thread (not the agent loop) on purpose: the loop is
@@ -349,7 +350,13 @@ class Agent(BaseAgent):
         call; failures are logged and the rest still run — a partial stop is
         better than none. The MCP server's capability layer preempts the
         holder when a stop tool conflicts with it (see mcp_server.py).
+
+        Returns diagnostic strings for stop calls that raised or reported an
+        MCP ``isError`` failure. A successful stop call is still only a
+        request acknowledgement, not proof that all motion is physically
+        stopped.
         """
+        failures: list[str] = []
         for stop_tool in (
             "stop_stream_vln",
             "stop_active_vln",
@@ -360,9 +367,12 @@ class Agent(BaseAgent):
             "end_exploration",
         ):
             try:
-                self._mcp_tool_call(stop_tool, {})
-            except Exception:
-                logger.debug("Interrupt stop call failed", tool=stop_tool)
+                result = self._mcp_tool_call(stop_tool, {})
+                checked_tool_content(stop_tool, result)
+            except Exception as exc:
+                logger.debug("Interrupt stop call failed", tool=stop_tool, error=str(exc))
+                failures.append(f"{stop_tool}: {exc}")
+        return failures
 
     def _is_product_turn_motion_start(self, name: str) -> bool:
         """Whether *name* is a motion-START tool under the product-turn guard.
@@ -432,7 +442,8 @@ class Agent(BaseAgent):
                             "wrong, describe what you see and let the user decide."
                         ),
                     }
-                ]
+                ],
+                "isError": True,
             }
         # P0-B: a TOOL_RESULT-driven turn may run continuation-arming tools
         # for their perception, but must not ARM privileged automatic
@@ -459,7 +470,8 @@ class Agent(BaseAgent):
                             "Describe what you need to the user instead."
                         ),
                     }
-                ]
+                ],
+                "isError": True,
             }
         arming_param = _CONTINUATION_ARMING_PARAMS.get(name)
         # STOP-RACE: the epoch under which an arming request is issued (-1
@@ -644,10 +656,12 @@ class Agent(BaseAgent):
             # product-turn attempt whose then= was stripped (FINAL-RC
             # finding 1: the user's follow_person continuation was
             # refused after the clobber).
-            result = self._mcp_tool_call(name, kwargs)
-            content = result.get("content", [])
-            parts = [c.get("text", "") for c in content if c.get("type") == "text"]
-            text = "\n".join(parts)
+            try:
+                result = self._mcp_tool_call(name, kwargs)
+                content = checked_tool_content(name, result)
+            except McpError as exc:
+                raise ToolException(str(exc)) from exc
+            text = tool_content_text(content)
 
             # Images need to be added to the history separately because they
             # cannot be included in the tool response for OpenAI models and
@@ -665,6 +679,7 @@ class Agent(BaseAgent):
             description=description,
             func=call_tool,
             args_schema=input_schema,
+            handle_tool_error=True,
         )
 
     @rpc
@@ -677,14 +692,29 @@ class Agent(BaseAgent):
             # (which can be a minutes-long tool loop the user wants ended).
             if _is_urgent_stop(string):
                 logger.info("Urgent stop from human input; interrupting skills", text=string[:50])
-                self._interrupt_movement_skills()
+                failures = self._interrupt_movement_skills()
+                if failures:
+                    stop_feedback = (
+                        "Urgent stop requests were attempted, but some failed: "
+                        f"{'; '.join(failures)}. Actual motion state is unknown: do not "
+                        "assume the robot has stopped, and do not resume the interrupted "
+                        "task on your own. Verify status before any further motion."
+                    )
+                else:
+                    stop_feedback = (
+                        "Urgent stop requests were sent, but the actual motion state is "
+                        "not confirmed by stop-call responses alone and must be treated as "
+                        "unknown until status is verified. Do not resume the interrupted "
+                        "task on your own."
+                    )
                 # Still queue the message so the agent knows it was stopped
                 # and does not carry on with the interrupted task afterwards.
                 self._message_queue.put(
                     HumanMessage(
-                        content=f"[system] The user sent an urgent stop ('{string}'). "
-                        "Movement skills were interrupted. Ask what to do next; "
-                        "do not resume the interrupted task on your own."
+                        content=(
+                            f"[system] The user sent an urgent stop ('{string}'). "
+                            f"{stop_feedback} Ask what to do next."
+                        )
                     )
                 )
                 return
@@ -840,9 +870,8 @@ class Agent(BaseAgent):
                 self._continuation_cancel_epoch += 1
             continuation_origin = "user" if armed_by == "user_command" else "tool_result"
             result = self._mcp_tool_call(tool_name, tool_args, origin=continuation_origin)
-            content = result.get("content", [])
-            parts = [c.get("text", "") for c in content if c.get("type") == "text"]
-            text = "\n".join(parts)
+            content = checked_tool_content(tool_name, result)
+            text = tool_content_text(content)
         except Exception as e:
             self._message_queue.put(
                 HumanMessage(f"Continuation '{tool_name}' failed with error: {e}")
