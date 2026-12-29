@@ -1,0 +1,23 @@
+RUF001 String contains ambiguous `！` (FULLWIDTH EXCLAMATION MARK). Did you mean `!` (EXCLAMATION MARK)?
+    --> dimos/agents/agent.py:1097:61
+     |
+1095 |     if len(stripped) > 24:
+1096 |         return False
+1097 |     for polite in ("please", "请", "麻烦", "帮我", "now", "一下", "！!", "。", "!", "?", "？"):
+     |                                                                    ^^
+1098 |         stripped = stripped.replace(polite, " ")
+1099 |     stripped = stripped.strip()
+     |
+
+RUF001 String contains ambiguous `？` (FULLWIDTH QUESTION MARK). Did you mean `?` (QUESTION MARK)?
+    --> dimos/agents/agent.py:1097:82
+     |
+1095 |     if len(stripped) > 24:
+1096 |         return False
+1097 |     for polite in ("please", "请", "麻烦", "帮我", "now", "一下", "！!", "。", "!", "?", "？"):
+     |                                                                                           ^^
+1098 |         stripped = stripped.replace(polite, " ")
+1099 |     stripped = stripped.strip()
+     |
+
+Found 2 errors.

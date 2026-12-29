@@ -1,0 +1,45 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1745568 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 125 items
+
+dimos/navigation/experimental/test_agent_message_lifecycle.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [  8%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                  [ 13%][0m
+dimos/navigation/experimental/test_agent_gate_timing.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m     [ 23%][0m
+dimos/navigation/experimental/test_auth_closure_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 34%]
+[0m[32m                                                                         [ 34%][0m
+dimos/navigation/experimental/test_auth_closure_phase1.py [32m.[0m[32m.[0m[32m             [ 36%][0m
+dimos/navigation/experimental/test_auth_gate_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m [ 49%]
+[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                              [ 58%][0m
+dimos/navigation/experimental/test_auth_gate_phase1.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m            [ 63%][0m
+dimos/navigation/experimental/test_final_gate_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m           [ 68%][0m
+dimos/navigation/experimental/test_final_gate_phase1.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m             [ 71%][0m
+dimos/navigation/experimental/test_final_rc_matrix.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m         [ 79%][0m
+dimos/navigation/experimental/test_final_rc_phase1.py [32m.[0m[32m.[0m[32m                 [ 80%][0m
+dimos/navigation/experimental/test_stop_race_phase1.py [32m.[0m[32m.[0m[32m                [ 82%][0m
+dimos/navigation/experimental/test_observe_lifecycle.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m       [ 90%][0m
+dimos/navigation/experimental/test_observe_reproduction.py [32m.[0m[32m.[0m[32m            [ 92%][0m
+dimos/navigation/experimental/test_incident_rebuild.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m             [ 96%][0m
+dimos/agents/mcp/test_stop_preemption.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                           [100%][0m
+
+============================= slowest 10 durations =============================
+0.89s call     dimos/agents/mcp/test_stop_preemption.py::test_r5_mcp_stop_preemption_executes_stop_once_and_preserves_result
+0.09s call     dimos/navigation/experimental/test_auth_closure_matrix.py::test_1_product_turn_agent_send_refused
+0.05s call     dimos/navigation/experimental/test_final_rc_matrix.py::test_t04_rearm_after_completion_fresh_authority
+0.04s call     dimos/agents/mcp/test_stop_preemption.py::test_r5_stop_target_token_mismatch_does_not_stop_new_task
+0.04s call     dimos/navigation/experimental/test_auth_closure_matrix.py::test_9_vln_and_observe_unregressed[observe]
+0.04s call     dimos/navigation/experimental/test_final_rc_phase1.py::test_rc1_ledger_clobber_reproduction
+0.04s call     dimos/navigation/experimental/test_incident_rebuild.py::test_t12_adversarial_duplicate_within_tolerance
+0.04s call     dimos/navigation/experimental/test_incident_rebuild.py::test_phase1_original_incident_chain_at_current_head
+0.03s call     dimos/navigation/experimental/test_auth_gate_phase1.py::test_phase1_gap_reproduction[navigate_with_text]
+0.03s call     dimos/navigation/experimental/test_incident_rebuild.py::test_t13_urgent_stop_vs_queued_tool_result_fifo
+[32m============================= [32m[1m125 passed[0m[32m in 6.75s[0m[32m ==============================[0m

@@ -1,0 +1,33 @@
+# M3-06B-B2 collect-only deduplicated test statistics
+base_sha=de59e71b433de90f3825bc754fd5dba1cfe5f3aa
+collection_mode=pytest -o addopts='' --import-mode=importlib --collect-only -q (explicit -m/-k matching executed commands; suites without explicit -m use the repository default marker exclusion)
+
+S1 M3-05.2 85-test suite: 85 collected
+S2 REWORK-01 39-test suite: 39 collected
+S3 MCP/Capability 59-test suite: 59 collected
+S4 REWORK-02 32-test suite: 32 collected
+S5 REWORK-03 9-test suite: 9 collected
+S6 REWORK-04 11-test suite: 11 collected
+S7 REWORK-05 5-test suite: 5 collected
+S8 A1 test_position_tracker.py: 1 collected
+S9 A2 test_navigation.py -k tag_location_round_trips_heading: 4 collected
+S10 A2 full test_navigation.py (includes 3 pre-existing LCM failures): 21 collected
+S11 A3 test_mcp_client_unit.py: 20 collected
+S12 A4/A5 selected 3 topic video tests: 3 collected
+S13 full test_topic_video.py: 17 collected
+S14 A6 selected direct video rate test: 1 collected
+S15 B1 test_memory_replay_adapter.py: 8 collected
+S16 related Memory/Replay selected tests (includes S15): 88 collected
+S17 new B2 failure-semantics tests: 41 collected
+S18 Agent authority/continuation/stop tests: 125 collected
+S19 MCP adapter/server/client unit tests: 36 collected
+S20 CLI test_dimos.py: 52 collected
+
+Frozen M3-05 + M3-06A + B1 baseline union S1-S16: 340 unique tests
+Baseline historical/executed result: 337 passed, 3 pre-existing LCM environment failures
+New B2 test files S17: 41 collected; new vs baseline: 41
+Agent authority/continuation/stop S18: 125 collected; new vs baseline+new B2: 120
+MCP adapter/server/client unit S19: 36 collected; new vs baseline+new B2+S18: 7
+CLI test_dimos S20: 52 collected; new vs baseline+new B2+S18+S19: 52
+All executed suites union S1-S20: 560 unique tests
+All executed union pass/fail projection: 557 passed, 3 pre-existing LCM failures
