@@ -1,0 +1,44 @@
+# M3-06B-B1 related Memory/Replay regression
+base_sha=850111f24d9751480ef7f52080945a5cc7f67167
+worktree=/home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos
+captured_at=2026-12-25T06:24:21Z
+command=PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/utils/testing/test_memory_replay_adapter.py dimos/utils/testing/test_replay.py dimos/utils/testing/test_timed_playback.py dimos/memory/test_replay.py dimos/memory/test_replay_errors.py dimos/memory/test_replay_shutdown.py dimos/memory/test_replay_timestamps.py dimos/memory/test_replay_module.py dimos/memory/test_store.py dimos/memory/test_save.py dimos/memory/test_stream.py dimos/memory/test_materialize.py dimos/memory/observationstore/test_sqlite.py dimos/memory/store/test_null.py -q
+
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 3432434 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b1-replay-integrity/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 360 items / 272 deselected / 88 selected
+
+dimos/utils/testing/test_memory_replay_adapter.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m               [  9%][0m
+dimos/utils/testing/test_timed_playback.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                    [ 20%][0m
+dimos/memory/test_replay_errors.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                     [ 39%][0m
+dimos/memory/test_replay_shutdown.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                [ 44%][0m
+dimos/memory/test_replay_timestamps.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                [ 64%][0m
+dimos/memory/test_replay_module.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                           [ 77%][0m
+dimos/memory/test_save.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                       [ 86%][0m
+dimos/memory/test_materialize.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                    [ 90%][0m
+dimos/memory/observationstore/test_sqlite.py [32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                       [ 96%][0m
+dimos/memory/store/test_null.py [32m.[0m[32m.[0m[32m.[0m[32m                                      [100%][0m
+
+============================= slowest 10 durations =============================
+2.03s call     dimos/memory/test_replay_module.py::test_single_timestamp_stream_is_republished_and_not_the_anchor
+1.23s call     dimos/memory/test_replay_module.py::test_recorded_rerun_config_from_run_dir
+0.74s call     dimos/memory/test_replay_module.py::test_module_publishes_recorded_messages
+0.29s call     dimos/memory/test_replay_module.py::test_slow_first_decode_does_not_skip_other_streams
+0.12s call     dimos/memory/test_replay_module.py::test_stop_waits_for_in_flight_decode
+0.11s call     dimos/memory/test_replay_errors.py::test_corrupt_payload_closes_iterator_and_reports_one_error[mcap-True-timer]
+0.11s call     dimos/memory/test_replay_errors.py::test_corrupt_payload_closes_iterator_and_reports_one_error[sqlite-False-timer]
+0.10s call     dimos/memory/test_replay_errors.py::test_corrupt_payload_closes_iterator_and_reports_one_error[mcap-False-timer]
+0.10s call     dimos/memory/test_replay_errors.py::test_corrupt_payload_closes_iterator_and_reports_one_error[mcap-True-virtual]
+0.09s call     dimos/memory/test_replay_errors.py::test_corrupt_payload_closes_iterator_and_reports_one_error[mcap-False-virtual]
+[32m====================== [32m[1m88 passed[0m, [33m272 deselected[0m[32m in 8.48s[0m[32m ======================[0m
+exit_code=0

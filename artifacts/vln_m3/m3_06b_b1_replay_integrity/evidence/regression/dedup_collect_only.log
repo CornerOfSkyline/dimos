@@ -1,0 +1,28 @@
+# M3-06B-B1 collect-only deduplicated test statistics
+base_sha=850111f24d9751480ef7f52080945a5cc7f67167
+collection_mode=pytest -o addopts='' --collect-only -q (explicit -m/-k matching executed commands)
+
+S1 M3-05.2 85-test suite: 85 collected
+S2 REWORK-01 39-test suite: 39 collected
+S3 MCP/Capability 59-test suite: 59 collected
+S4 REWORK-02 32-test suite: 32 collected
+S5 REWORK-03 9-test suite: 9 collected
+S6 REWORK-04 11-test suite: 11 collected
+S7 REWORK-05 5-test suite: 5 collected
+S8 A1 test_position_tracker.py: 1 collected
+S9 A2 test_navigation.py -k tag_location_round_trips_heading: 4 collected
+S10 A2 full test_navigation.py (includes 3 pre-existing LCM failures): 21 collected
+S11 A3 test_mcp_client_unit.py: 20 collected
+S12 A4/A5 selected 3 topic video tests: 3 collected
+S13 full test_topic_video.py: 17 collected
+S14 A6 selected direct video rate test: 1 collected
+S15 new test_memory_replay_adapter.py (8 tests): 8 collected
+S16 related Memory/Replay selected tests (88 tests, includes S15): 88 collected
+
+Frozen M3-05 + M3-06A baseline union S1-S14: 252 unique tests
+New B1 test file S15 unique tests: 8; new unique vs frozen baseline: 8
+Frozen baseline + new B1 tests union: 260 unique tests
+Related Memory/Replay selected tests S16: 88; overlap with frozen+new: 8
+All executed suites union S1-S16: 340 unique tests
+Historical frozen baseline: 252 unique collected, 249 passed, 3 pre-existing LCM environment failures.
+With new B1 tests: 260 unique required-baseline tests collected, 257 passed, 3 pre-existing LCM failures; related S16 adds 80 unique tests beyond frozen+new, all passing (340 unique all-executed union, 337 pass + 3 LCM failures).
