@@ -1,0 +1,144 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-06B-B2-MCP-FAILURE-SEMANTICS",
+  "repository": "CornerOfSkyline/dimos",
+  "local_base_sha": "de59e71b433de90f3825bc754fd5dba1cfe5f3aa",
+  "upstream_repository": "dimensionalOS/dimos",
+  "upstream_pr": {
+    "number": 5418,
+    "title": "fix(mcp): propagate tool failures to the CLI and Python agent",
+    "url": "https://github.com/dimensionalOS/dimos/pull/5418",
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "913ba6b26661bac049030610977553b8e5171927",
+    "merged_at": "2026-12-09T02:58:33Z",
+    "head_sha": "06fd99ae60f71bd82e1d50d3256de5fb0ad96262",
+    "base_ref": "main",
+    "base_sha": "b33a0368930f7105c2455631be016692dc6cd598",
+    "reported_changed_files": 11,
+    "reported_commits": 2
+  },
+  "upstream_changed_files": [
+    {
+      "filename": "dimos/agents/agent.py",
+      "status": "modified",
+      "additions": 12,
+      "deletions": 11,
+      "patch": "@@ -30,7 +30,7 @@\n \n from langchain_core.messages import AIMessage, HumanMessage, ToolMessage\n from langchain_core.messages.base import BaseMessage\n-from langchain_core.tools import StructuredTool\n+from langchain_core.tools import StructuredTool, ToolException\n from langgraph.graph.state import CompiledStateGraph\n from reactivex.disposable import Disposable\n import requests\n@@ -39,6 +39,7 @@\n from dimos.agents.llm_trace import tracing_http_client\n from dimos.agents.mcp import tool_stream\n from dimos.agents.mcp.constants import TOOL_ORIGIN_KEY, TURN_FAILED_KEY\n+from dimos.agents.mcp.mcp_adapter import McpError, checked_tool_content, tool_content_text\n from dimos.agents.mcp.spec import McpServerSpec\n from dimos.agents.system_prompt import SYSTEM_PROMPT\n from dimos.agents.utils import pretty_print_langchain_message\n@@ -172,16 +173,17 @@ def _mcp_request(self, method: str, params: dict[str, Any] | None = None) -> dic\n         result: dict[str, Any] = data.get(\"result\")\n         return result\n \n-    def _mcp_tool_call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:\n+    def _mcp_tool_call(self, name: str, arguments: dict[str, Any]) -> list[dict[str, Any]]:\n         progress_token = str(uuid.uuid4())\n-        return self._mcp_request(\n+        result = self._mcp_request(\n             \"tools/call\",\n             {\n                 \"name\": name,\n                 \"arguments\": arguments,\n                 \"_meta\": {\"progressToken\": progress_token},\n             },\n         )\n+        return checked_tool_content(name, result)\n \n     def _on_tool_stream_message(self, msg: dict[str, Any]) -> None:\n         method = msg.get(\"method\")\n@@ -235,10 +237,11 @@ def _mcp_tool_to_langchain(self, mcp_tool: dict[str, Any]) -> StructuredTool:\n         input_schema = mcp_tool.get(\"inputSchema\", {\"type\": \"object\", \"properties\": {}})\n \n         def call_tool(**kwargs: Any) -> str:\n-            result = self._mcp_tool_call(name, kwargs)\n-            content = result.get(\"content\", [])\n-            parts = [c.get(\"text\", \"\") for c in content if c.get(\"type\") == \"text\"]\n-            text = \"\\n\".join(parts)\n+            try:\n+                content = self._mcp_tool_call(name, kwargs)\n+            except McpError as exc:\n+                raise ToolException(str(exc)) from exc\n+            text = tool_content_text(content)\n \n             # Images need to be added to the history separately because they\n             # cannot be included in the tool response for OpenAI models and\n@@ -256,6 +259,7 @@ def call_tool(**kwargs: Any) -> str:\n             description=description,\n             func=call_tool,\n             args_schema=input_schema,\n+            handle_tool_error=True,\n         )\n \n     @rpc\n@@ -398,10 +402,7 @@ def dispatch_continuation(\n                     tool_args[key] = continuation_context[context_key]\n \n         try:\n-            result = self._mcp_tool_call(tool_name, tool_args)\n-            content = result.get(\"content\", [])\n-            parts = [c.get(\"text\", \"\") for c in content if c.get(\"type\") == \"text\"]\n-            text = \"\\n\".join(parts)\n+            text = tool_content_text(self._mcp_tool_call(tool_name, tool_args))\n         except Exception as e:\n             self._message_queue.put(\n                 HumanMessage(f\"Continuation '{tool_name}' failed with error: {e}\")"
+    },
+    {
+      "filename": "dimos/agents/mcp/mcp_adapter.py",
+      "status": "modified",
+      "additions": 21,
+      "deletions": 6,
+      "patch": "@@ -47,13 +47,26 @@\n \n \n class McpError(Exception):\n-    \"\"\"Raised when the MCP server returns a JSON-RPC error.\"\"\"\n+    \"\"\"Raised when an MCP request or tool call fails.\"\"\"\n \n     def __init__(self, message: str, code: int | None = None) -> None:\n         self.code = code\n         super().__init__(message)\n \n \n+def tool_content_text(content: list[dict[str, Any]]) -> str:\n+    \"\"\"Join the text blocks of an MCP response in wire order.\"\"\"\n+    return \"\\n\".join(item.get(\"text\", \"\") for item in content if item.get(\"type\") == \"text\")\n+\n+\n+def checked_tool_content(name: str, result: dict[str, Any]) -> list[dict[str, Any]]:\n+    \"\"\"Return content blocks on success and raise with the tool's diagnostic on failure.\"\"\"\n+    content: list[dict[str, Any]] = result.get(\"content\", [])\n+    if result.get(\"isError\"):\n+        raise McpError(tool_content_text(content) or f\"Tool '{name}' failed\")\n+    return content\n+\n+\n class McpAdapter:\n     \"\"\"Thin JSON-RPC client for a running MCP server.\"\"\"\n \n@@ -95,12 +108,14 @@ def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[\n         return self._unwrap(self.call(\"tools/call\", {\"name\": name, \"arguments\": arguments or {}}))\n \n     def call_tool_text(self, name: str, arguments: dict[str, Any] | None = None) -> str:\n-        \"\"\"Call a tool and return just the first text content item.\"\"\"\n+        \"\"\"Return the first content item as text, raising McpError if the tool failed.\"\"\"\n+        texts = self.call_tool_texts(name, arguments)\n+        return texts[0] if texts else \"\"\n+\n+    def call_tool_texts(self, name: str, arguments: dict[str, Any] | None = None) -> list[str]:\n+        \"\"\"Return all content items as text, raising McpError if the tool failed.\"\"\"\n         result = self.call_tool(name, arguments)\n-        content = result.get(\"content\", [])\n-        if not content:\n-            return \"\"\n-        return content[0].get(\"text\", str(content[0]))  # type: ignore[no-any-return]\n+        return [item.get(\"text\", str(item)) for item in checked_tool_content(name, result)]\n \n     def wait_for_ready(self, timeout: float = 10.0, interval: float = 0.5) -> bool:\n         \"\"\"Poll until the MCP server responds, or return False on timeout.\"\"\""
+    },
+    {
+      "filename": "dimos/agents/mcp/mcp_server.py",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "patch": "@@ -179,7 +179,7 @@ def _can_wait(holder: str) -> bool:\n                 advice = \"Call the appropriate stop tool first, then retry.\"\n             else:\n                 advice = \"It is taking longer than expected; wait a moment and then retry.\"\n-            return _jsonrpc_result_text(\n+            return _jsonrpc_tool_error(\n                 req_id,\n                 f\"Cannot start '{name}': capability '{cap}' is held by '{holder}'. {advice}\",\n             )"
+    },
+    {
+      "filename": "dimos/agents/mcp/test_mcp_adapter.py",
+      "status": "modified",
+      "additions": 15,
+      "deletions": 1,
+      "patch": "@@ -20,7 +20,7 @@\n import pytest\n \n from dimos.agents.mcp.constants import DEFAULT_MCP_TIMEOUT, mcp_url\n-from dimos.agents.mcp.mcp_adapter import McpAdapter\n+from dimos.agents.mcp.mcp_adapter import McpAdapter, McpError\n from dimos.core.run_registry import RunEntry\n \n \n@@ -39,6 +39,20 @@ def test_post(*args: object, **kwargs: object) -> SimpleNamespace:\n     assert posted == [DEFAULT_MCP_TIMEOUT, 7]\n \n \n+@pytest.mark.parametrize(\"messages\", [[\"busy\", \"try later\"], []])\n+def test_call_tool_text_raises_on_tool_failure(\n+    monkeypatch: pytest.MonkeyPatch, messages: list[str]\n+) -> None:\n+    adapter = McpAdapter()\n+    reply = {\"isError\": True, \"content\": [{\"type\": \"text\", \"text\": text} for text in messages]}\n+    monkeypatch.setattr(adapter, \"call_tool\", lambda name, arguments: reply)\n+\n+    with pytest.raises(McpError) as exc:\n+        adapter.call_tool_text(\"echo\")\n+\n+    assert (\"\\n\".join(messages) or \"echo\") in str(exc.value)\n+\n+\n def test_adapter_uses_the_endpoint_persisted_by_the_running_server(mocker, tmp_path) -> None:\n     mocker.patch(\"dimos.core.run_registry.REGISTRY_DIR\", tmp_path)\n     entry = RunEntry("
+    },
+    {
+      "filename": "dimos/agents/mcp/test_mcp_client_unit.py",
+      "status": "modified",
+      "additions": 27,
+      "deletions": 0,
+      "patch": "@@ -167,6 +167,33 @@ def test_tool_invocation_via_mcp(mcp_client: Agent) -> None:\n     assert greet_tool.func(name=\"Alice\") == \"Hello, Alice!\"\n \n \n+def test_marked_failure_reaches_langchain_and_continuations(mcp_client: Agent) -> None:\n+    def failed_tool(body: dict[str, object]) -> dict[str, object]:\n+        if body[\"method\"] != \"tools/call\":\n+            return _mock_payload(body)\n+        return {\n+            \"jsonrpc\": \"2.0\",\n+            \"id\": body[\"id\"],\n+            \"result\": {\"isError\": True, \"content\": [{\"type\": \"text\", \"text\": \"unavailable\"}]},\n+        }\n+\n+    mcp_client._http_client = _mock_session(failed_tool)\n+    greet = next(t for t in mcp_client._fetch_tools() if t.name == \"greet\")\n+    call = {\"type\": \"tool_call\", \"name\": \"greet\", \"args\": {}, \"id\": \"first\"}\n+    reply = greet.invoke(call)\n+    assert isinstance(reply, ToolMessage)\n+    assert reply.status == \"error\"\n+    assert reply.content == \"unavailable\"\n+\n+    mcp_client.dispatch_continuation({\"tool\": \"greet\"}, {})\n+    assert \"failed with error: unavailable\" in str(mcp_client._message_queue.get_nowait().content)\n+\n+    mcp_client._http_client = _mock_session(_mock_payload)\n+    retry = greet.invoke({**call, \"id\": \"second\"})\n+    assert retry.status == \"success\"\n+    assert retry.content == \"Hello, world!\"\n+\n+\n def test_image_result_follows_as_a_tool_tagged_user_turn(mcp_client: Agent) -> None:\n     \"\"\"An image cannot ride the tool response, so it follows as a HumanMessage\n     naming its tool, or chat UIs would show it as typed input.\"\"\""
+    },
+    {
+      "filename": "dimos/agents/mcp/test_mcp_server.py",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 0,
+      "patch": "@@ -292,6 +292,7 @@ def _refusal_text(holder: SkillInfo) -> str:\n             # The requester is refused, so its RPC never runs.\n             rpc_calls[\"follow_person\"].assert_not_called()\n             assert response is not None\n+            assert response[\"result\"][\"isError\"] is True\n             return response[\"result\"][\"content\"][0][\"text\"]\n         finally:\n             app.state.skills_by_name = saved_skills"
+    },
+    {
+      "filename": "dimos/cli/commands/mcp.py",
+      "status": "modified",
+      "additions": 13,
+      "deletions": 21,
+      "patch": "@@ -117,7 +117,7 @@ def mcp_call_tool(\n         None, \"--timeout\", \"-t\", help=\"Seconds to wait for the tool (default: 30 seconds)\"\n     ),\n ) -> None:\n-    \"\"\"Call an MCP tool by name.\"\"\"\n+    \"\"\"Call an MCP tool by name. Exit with status 1 if the tool fails.\"\"\"\n     arguments: dict[str, Any] = {}\n     if json_args:\n         try:\n@@ -133,37 +133,29 @@ def mcp_call_tool(\n             raise typer.Exit(1)\n \n     with _mcp_request(timeout) as adapter:\n-        result = adapter.call_tool(tool_name, arguments)\n+        content = adapter.call_tool_texts(tool_name, arguments)\n+    typer.echo(\"\\n\".join(content) if content else \"(no output)\")\n \n-    content = result.get(\"content\", [])\n-    if not content:\n-        typer.echo(\"(no output)\")\n-        return\n-    for item in content:\n-        typer.echo(item.get(\"text\", str(item)))\n \n-\n-@mcp_app.command(\"status\")\n-def mcp_status() -> None:\n-    \"\"\"Show MCP server status (modules, skills).\"\"\"\n+def _show_json_tool(name: str) -> None:\n     with _mcp_request() as adapter:\n-        data = adapter.call_tool_text(\"server_status\")\n-    # server_status returns JSON string -- pretty-print it\n+        data = adapter.call_tool_text(name)\n     try:\n         typer.echo(json.dumps(json.loads(data), indent=2))\n-    except (json.JSONDecodeError, ValueError):\n+    except ValueError:\n         typer.echo(data)\n \n \n+@mcp_app.command(\"status\")\n+def mcp_status() -> None:\n+    \"\"\"Show MCP server status (modules, skills).\"\"\"\n+    _show_json_tool(\"server_status\")\n+\n+\n @mcp_app.command(\"modules\")\n def mcp_modules() -> None:\n     \"\"\"List deployed modules and their skills.\"\"\"\n-    with _mcp_request() as adapter:\n-        data = adapter.call_tool_text(\"list_modules\")\n-    try:\n-        typer.echo(json.dumps(json.loads(data), indent=2))\n-    except (json.JSONDecodeError, ValueError):\n-        typer.echo(data)\n+    _show_json_tool(\"list_modules\")\n \n \n def agent_send_cmd("
+    },
+    {
+      "filename": "dimos/cli/commands/test_mcp.py",
+      "status": "modified",
+      "additions": 42,
+      "deletions": 0,
+      "patch": "@@ -165,3 +165,45 @@ def test_mcp_protocol_errors_keep_the_server_message(command: list[str], post: M\n \n     assert result.exit_code == 1\n     assert result.output == \"Error: Unknown method\\n\"\n+\n+\n+@pytest.mark.parametrize(\n+    \"args\",\n+    [\n+        [\"mcp\", \"call\", \"ping\"],\n+        [\"mcp\", \"status\"],\n+        [\"mcp\", \"modules\"],\n+        [\"agent-send\", \"hello\"],\n+    ],\n+)\n+def test_tool_failures_reach_stderr_and_set_exit_status(args: list[str], post: MagicMock) -> None:\n+    post.side_effect = None\n+    post.return_value.json.return_value = {\n+        \"result\": {\n+            \"content\": [{\"type\": \"text\", \"text\": t} for t in (\"refused\", \"busy\")],\n+            \"isError\": True,\n+        }\n+    }\n+\n+    result = CliRunner().invoke(main, args)\n+\n+    assert result.exit_code == 1\n+    assert \"busy\" in result.stderr\n+\n+\n+def test_tool_status_comes_from_flag_independently_of_text(post: MagicMock) -> None:\n+    post.side_effect = None\n+    post.return_value.json.return_value = {\n+        \"result\": {\n+            \"content\": [\n+                {\"type\": \"text\", \"text\": \"Error: last run failed\"},\n+                {\"type\": \"text\", \"text\": \"Retry succeeded\"},\n+            ],\n+            \"isError\": False,\n+        }\n+    }\n+\n+    result = CliRunner().invoke(main, [\"mcp\", \"call\", \"history\"])\n+\n+    assert result.exit_code == 0\n+    assert result.stdout == \"Error: last run failed\\nRetry succeeded\\n\""
+    },
+    {
+      "filename": "dimos/cli/test_dimos.py",
+      "status": "modified",
+      "additions": 9,
+      "deletions": 9,
+      "patch": "@@ -157,19 +157,19 @@ def test_dotenv_in_the_working_directory_is_read(tmp_path: Path, checkout: bool)\n     ],\n )\n def test_mcp_values_reach_adapter(\n-    monkeypatch: pytest.MonkeyPatch, args: list[str], expected: dict[str, Any]\n+    mocker: MockerFixture, args: list[str], expected: dict[str, Any]\n ) -> None:\n-    calls: list[tuple[str, dict[str, Any]]] = []\n-\n-    class Adapter:\n-        def call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:\n-            calls.append((name, arguments))\n-            return {\"content\": [{\"text\": \"fixture result\"}]}\n+    mocker.patch.object(run_registry, \"list_runs\", return_value=[])\n+    post = mocker.patch(\"dimos.agents.mcp.mcp_adapter.requests.post\")\n+    post.return_value.json.return_value = {\n+        \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"fixture result\"}]}\n+    }\n \n-    monkeypatch.setattr(mcp, \"_get_adapter\", lambda timeout: Adapter())\n     result = CliRunner().invoke(main, [\"mcp\", \"call\", \"inspect\", *args])\n+\n     assert result.exit_code == 0, result.output + repr(result.exception)\n-    assert calls == [(\"inspect\", expected)]\n+    post.assert_called_once()\n+    assert post.call_args.kwargs[\"json\"][\"params\"] == {\"name\": \"inspect\", \"arguments\": expected}\n     assert \"fixture result\" in result.output\n \n "
+    },
+    {
+      "filename": "docs/capabilities/agents/index.md",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 0,
+      "patch": "@@ -50,6 +50,8 @@ arrow from Agent.n up 0.5in then left until even with Input.n then to Input.n \\\n \n The agent uses LangGraph with a configurable LLM. The default is `gpt-5.6-luna` and you need to provide an `OPENAI_API_KEY` environment variable. On startup, it discovers all `@skill`-annotated methods across deployed modules via RPC and exposes them as LangChain tools. A blueprint with no `McpServer` and no `mcp_server_url` gives the agent no tools.\n \n+When an MCP skill reports failure, its LangChain tool message has status `error`. A failed continuation sends the diagnostic to the agent’s message queue.\n+\n ### Input and output types\n \n Every agent subclasses `BaseAgent[Input, Output]` and answers `infer(x: Input) -> Output`, which is also an RPC. The types are kept on the class:"
+    },
+    {
+      "filename": "docs/usage/cli.md",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "patch": "@@ -427,7 +427,7 @@ Returns JSON with tool names, descriptions, and parameter schemas.\n \n #### `dimos mcp call`\n \n-Call a skill by name.\n+Call a skill by name. When the server reports a failed tool call, this command and the `status`, `modules` and `agent-send` shortcuts print the diagnostic to stderr and exit with status 1.\n \n ```bash\n dimos mcp call <tool_name> [--arg key=value ...] [--json-args '{}'] [--timeout SECONDS]"
+    }
+  ],
+  "upstream_mechanism": "Upstream #5418 adds shared checked_tool_content/tool_content_text helpers in mcp_adapter.py (raw call_tool keeps complete result; text APIs raise McpError on isError), changes the MCP server capability refusal to _jsonrpc_tool_error, maps Agent MCP failures to ToolException/handle_tool_error=True so LangChain ToolMessage has status=error and continuations report failures, and makes CLI mcp call/status/modules/agent-send exit 1 with stderr diagnostic.",
+  "local_mapping": [
+    {
+      "upstream_path": "dimos/agents/mcp/mcp_adapter.py",
+      "local_path": "dimos/dimos/agents/mcp/mcp_adapter.py",
+      "local_frozen_issue": "Local call_tool_text ignored isError and there was no shared checked_tool_content/tool_content_text or call_tool_texts.",
+      "adaptation": "Added tool_content_text, checked_tool_content, call_tool_texts; call_tool_text uses call_tool_texts and raises McpError on isError. McpError preserves the complete original MCP result (including structuredContent) in .result; empty-text errors fall back to tool name and structured JSON. No retry or keyword inference."
+    },
+    {
+      "upstream_path": "dimos/agents/mcp/mcp_server.py",
+      "local_path": "dimos/dimos/agents/mcp/mcp_server.py",
+      "local_frozen_issue": "Local _handle_tools_call has two capability-conflict refusal branches (duplicate start with allow_same_tool_takeover=False, and general busy/timeout) returning plain _jsonrpc_result_text.",
+      "adaptation": "Both explicit refusal branches now return _jsonrpc_tool_error with identical refusal diagnostics. CapabilityRegistry, admission cancellation guard, provisional/committed disposition, exact-token release, stop preemption, recovery and allow_same_tool_takeover policy were not modified."
+    },
+    {
+      "upstream_path": "dimos/agents/agent.py",
+      "local_path": "dimos/dimos/agents/agent.py",
+      "local_frozen_issue": "Local _mcp_tool_to_langchain and dispatch_continuation ignored isError; local product-turn/self-message permission refusals were plain results; urgent stop feedback claimed movement skills were interrupted without checking MCP stop failures or stating uncertain state.",
+      "adaptation": "Tool conversion checks checked_tool_content, maps McpError to ToolException with StructuredTool(handle_tool_error=True); dispatch_continuation uses checked_tool_content and reports failure without success wording; local permission refusals now carry isError=True without changing refusal conditions or permissions; stripped continuation arming perception calls remain success; _interrupt_movement_skills preserves stop order, collects raised/isError failures, and urgent-stop feedback reports failed/unknown state and never claims confirmed stop or auto-resume. Preserved _begin_tool_invocation, freshness, product-turn guard, arming ledger, cancellation epoch, one-shot consumption and M3-06A Connection: close."
+    },
+    {
+      "upstream_path": "dimos/cli/commands/mcp.py",
+      "local_path": "dimos/dimos/cli/commands/mcp.py",
+      "local_frozen_issue": "Local mcp call ignored isError (printed text, exited 0); status/modules/agent-send used call_tool_text which ignored isError.",
+      "adaptation": "mcp call uses call_tool_texts and exits 1 with McpError diagnostic on stderr; status/modules/agent-send inherit failure via call_tool_text. Normal multi-content/empty/JSON output, JSON-RPC errors, HTTP errors and connection errors remain compatible."
+    },
+    {
+      "upstream_path": "dimos/agents/mcp/test_mcp_adapter.py / test_mcp_client_unit.py / test_mcp_server.py / dimos/cli/commands/test_mcp.py / dimos/cli/test_dimos.py",
+      "local_path": "dimos/dimos/agents/mcp/test_mcp_failure_semantics.py; dimos/dimos/cli/commands/test_mcp_failure_semantics.py; dimos/dimos/cli/test_dimos.py",
+      "local_frozen_issue": "Local tests lacked deterministic coverage for refusal isError, adapter failure propagation, LangChain ToolMessage failure status, continuation failure, urgent-stop uncertainty and CLI exit codes.",
+      "adaptation": "Added two deterministic B2 test modules (41 tests) using mocks/fakes only. Existing test_dimos test double was extended with call_tool_texts because CLI now calls the shared API; its original call/arguments/output assertions are unchanged. Existing tests were not deleted, skipped, xfailed or weakened."
+    }
+  ],
+  "not_porting": [
+    "Upstream docs/capabilities/agents/index.md and docs/usage/cli.md were not changed (not in allowed local production scope).",
+    "No unrelated #5418/#6112 changes, CapabilityRegistry/M3-05 authority changes, dependency installs, package migration, V2/RLInf, simulation, model inference or real robot work."
+  ],
+  "local_limitations": [
+    "Local Agent permission refusals are explicitly marked isError=True to propagate as tool failures; refusal text, conditions, ordering and zero remote RPC behavior are unchanged.",
+    "Urgent stop feedback reports that stop requests were attempted but actual motion state remains unknown/unconfirmed; it does not parse stop text keywords and adds no stop/movement path.",
+    "Structured SkillResult without isError remains a normal success envelope; BLOCKED/FAILED/STOPPED metadata is preserved.",
+    "Ruff on agent.py still reports the same 2 pre-existing RUF001 fullwidth punctuation findings present on the frozen base; all other changed files pass Ruff."
+  ],
+  "reference_verified_at": "2026-12-29T19:18:39Z"
+}

@@ -1,0 +1,557 @@
+{
+  "schema_version": "1",
+  "task_id": "M3-06B-B2-MCP-FAILURE-SEMANTICS",
+  "issue_number": 39,
+  "issue_url": "https://github.com/CornerOfSkyline/dimos/issues/39",
+  "pr_number": null,
+  "pr_url": null,
+  "base_branch": "main",
+  "base_sha": "de59e71b433de90f3825bc754fd5dba1cfe5f3aa",
+  "head_sha": "6491083e8bda665fe60db69235de6862668e96e3",
+  "implementation_sha": "95b3b66e4d70ff63f27ba1587d0a68d812967b81",
+  "branch": "task/m3-06b-b2-mcp-failure-semantics",
+  "executor": "claude-code",
+  "execution_environment": {
+    "os": "Ubuntu (Linux 6.8)",
+    "python": "3.12.10",
+    "git": "2.34.1",
+    "gh": "2.4.0+dfsg1-2ubuntu0.2",
+    "claude_code": "2.1.354"
+  },
+  "execution_start": "2026-12-29T18:58:00Z",
+  "execution_end": "2026-12-29T19:20:00Z",
+  "modified_files": [
+    "dimos/dimos/agents/mcp/mcp_server.py",
+    "dimos/dimos/agents/mcp/mcp_adapter.py",
+    "dimos/dimos/agents/agent.py",
+    "dimos/dimos/cli/commands/mcp.py",
+    "dimos/dimos/agents/mcp/test_mcp_failure_semantics.py",
+    "dimos/dimos/cli/commands/test_mcp_failure_semantics.py",
+    "dimos/dimos/cli/test_dimos.py",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/upstream_reference.json",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/local_gap_analysis.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/failure_semantics_matrix.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/authority_preservation_audit.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/execution_report.json",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/execution_report.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/MANIFEST.sha256",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/"
+  ],
+  "commits": [
+    {
+      "sha": "95b3b66e4d70ff63f27ba1587d0a68d812967b81",
+      "subject": "fix(mcp): propagate MCP tool failures across adapter, agent and CLI"
+    },
+    {
+      "sha": "6491083e8bda665fe60db69235de6862668e96e3",
+      "subject": "docs(vln): M3-06B-B2 MCP failure semantics RED/GREEN and regression evidence"
+    }
+  ],
+  "b2": {
+    "upstream_pr": "https://github.com/dimensionalOS/dimos/pull/5418",
+    "upstream_merge_sha": "913ba6b26661bac049030610977553b8e5171927",
+    "red_log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/red/mcp_failure_red.log",
+    "green_log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/green/mcp_failure_green.log",
+    "red_result": "24 failed, 17 passed on frozen Base original production code",
+    "green_result": "41 passed on implementation",
+    "scope": "B2-01 server refusal isError; B2-02 adapter shared checking/text APIs/McpError.result; B2-03 LangChain ToolException/ToolMessage error boundary and local refusal failure marking; B2-04 continuation failure and urgent-stop unknown-state feedback; B2-05 CLI exit/stderr propagation",
+    "limitations": [
+      "Urgent-stop feedback reports unknown/unconfirmed motion state instead of claiming all movement confirmed stopped; no auto-resume.",
+      "Local structured SkillResult without isError remains success; BLOCKED/FAILED/STOPPED metadata preserved.",
+      "Existing cli/test_dimos Adapter test double extended with call_tool_texts; original call/arguments/output assertions preserved.",
+      "agent.py retains 2 pre-existing RUF001 findings identical to frozen Base."
+    ]
+  },
+  "tests": [
+    {
+      "name": "B2 new deterministic failure-semantics tests",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_mcp_failure_semantics.py dimos/cli/commands/test_mcp_failure_semantics.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "41 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/green/mcp_failure_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "CLI failure propagation tests",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/cli/commands/test_mcp_failure_semantics.py dimos/cli/test_dimos.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "66 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/cli_failure_propagation.log",
+      "status": "PASS"
+    },
+    {
+      "name": "CLI test_dimos.py",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/cli/test_dimos.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "52 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/cli_test_dimos.log",
+      "status": "PASS"
+    },
+    {
+      "name": "MCP adapter/server/client unit tests",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_mcp_adapter.py dimos/agents/mcp/test_mcp_server.py dimos/agents/mcp/test_mcp_client_unit.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "36 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/mcp_adapter_server_client_unit.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Agent authority/continuation/stop tests",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/test_agent_message_lifecycle.py dimos/navigation/experimental/test_agent_gate_timing.py dimos/navigation/experimental/test_auth_closure_matrix.py dimos/navigation/experimental/test_auth_closure_phase1.py dimos/navigation/experimental/test_auth_gate_matrix.py dimos/navigation/experimental/test_auth_gate_phase1.py dimos/navigation/experimental/test_final_gate_matrix.py dimos/navigation/experimental/test_final_gate_phase1.py dimos/navigation/experimental/test_final_rc_matrix.py dimos/navigation/experimental/test_final_rc_phase1.py dimos/navigation/experimental/test_stop_race_phase1.py dimos/navigation/experimental/test_observe_lifecycle.py dimos/navigation/experimental/test_observe_reproduction.py dimos/navigation/experimental/test_incident_rebuild.py dimos/agents/mcp/test_stop_preemption.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "125 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/agent_authority_continuation_stop.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-05.2 85-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "85 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_05_2_85_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-01 39-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "39 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/rework_01_39_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "MCP/Capability 59-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/test_capabilities.py dimos/agents/mcp/test_mcp_server.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_rework_01.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "59 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/mcp_capability_59_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-02 32-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "32 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/rework_02_32_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-03 9-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_03_mcp.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "9 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/rework_03_9_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-04 11-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "11 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/rework_04_11_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "REWORK-05 5-test frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_05_mcp.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "5 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/rework_05_5_tests.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Lifecycle integration 110 frozen suite",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_rework_04_mcp.py dimos/agents/mcp/test_rework_03_mcp.py dimos/agents/mcp/test_rework_02_mcp.py dimos/navigation/experimental/native_vln/test_rework_02.py dimos/navigation/experimental/native_vln/test_rework_01.py dimos/agents/mcp/test_stop_preemption.py dimos/navigation/experimental/native_vln/test_native_vln.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/lifecycle_integration_110.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A1 position tracker",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/go2/replanning_a_star/test_position_tracker.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a1_position_tracker.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A2 tag_location heading",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -k tag_location_round_trips_heading -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "4 passed, 17 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a2_heading.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A3 MCP client unit",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/mcp/test_mcp_client_unit.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "20 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a3_mcp_client_unit.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A4/A5 selected topic video run 1",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -k 'one_encode_feeds_every_peer or pli_from_one_viewer or overflowing_peer' -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "3 passed, 14 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a4_a5_selected_run_1.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A4/A5 selected topic video run 2",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -k 'one_encode_feeds_every_peer or pli_from_one_viewer or overflowing_peer' -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "3 passed, 14 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a4_a5_selected_run_2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A4/A5 selected topic video run 3",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -k 'one_encode_feeds_every_peer or pli_from_one_viewer or overflowing_peer' -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "3 passed, 14 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a4_a5_selected_run_3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A4/A5 full topic video",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_video.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "17 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a4_a5_full_topic_video.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A6 direct video rate run 1",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -m self_hosted -k test_direct_video_viewers_receive_the_rate_each_requested -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "1 passed, 31 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a6_direct_rate_run_1.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A6 direct video rate run 2",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -m self_hosted -k test_direct_video_viewers_receive_the_rate_each_requested -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "1 passed, 31 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a6_direct_rate_run_2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A6 direct video rate run 3",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -m self_hosted -k test_direct_video_viewers_receive_the_rate_each_requested -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "1 passed, 31 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a6_direct_rate_run_3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A6 direct video rate run 4",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -m self_hosted -k test_direct_video_viewers_receive_the_rate_each_requested -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "1 passed, 31 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a6_direct_rate_run_4.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A A6 direct video rate run 5",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/web/relay_bridge/test_topic_relay_e2e.py -m self_hosted -k test_direct_video_viewers_receive_the_rate_each_requested -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "1 passed, 31 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a6_direct_rate_run_5.log",
+      "status": "PASS"
+    },
+    {
+      "name": "M3-06A combined 110 frozen regression",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/navigation/experimental/native_vln/test_native_vln.py dimos/navigation/experimental/active_vln/test_active_vln.py dimos/navigation/experimental/stream_vln/test_stream_vln.py dimos/agents/test_agent_provider.py dimos/agents/skills/test_observe_skill.py::test_image_observation_result_encodes_actual_image_content dimos/agents/mcp/test_mcp_server.py dimos/web/relay_bridge/test_relay_bridge_module.py::test_color_image_resends_last_frame_on_viewer_attach dimos/e2e_tests/test_native_vln_cockpit_cdp.py dimos/robot/test_all_blueprints_generation.py dimos/navigation/go2/replanning_a_star/test_position_tracker.py dimos/agents/skills/test_navigation.py::test_tag_location_round_trips_heading dimos/agents/mcp/test_mcp_client_unit.py -m 'web_browser or not web_browser' -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "110 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_combined_110.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium CDP run 1",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local sandbox; real Chromium CDP",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/cdp_run_1.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium CDP run 2",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local sandbox; real Chromium CDP",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/cdp_run_2.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Chromium CDP run 3",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && M3_05_CHROME=/home/zjf/.cache/ms-playwright/chromium-1181/chrome-linux/chrome PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/e2e_tests/test_native_vln_cockpit_cdp.py -m web_browser -q",
+      "environment": "local sandbox; real Chromium CDP",
+      "exit_code": 0,
+      "result": "1 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/cdp_run_3.log",
+      "status": "PASS"
+    },
+    {
+      "name": "B1 replay adapter full file",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/utils/testing/test_memory_replay_adapter.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "8 passed",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/b1_replay_adapter_green.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Related Memory/Replay selected regression",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/utils/testing/test_memory_replay_adapter.py dimos/utils/testing/test_replay.py dimos/utils/testing/test_timed_playback.py dimos/memory/test_replay.py dimos/memory/test_replay_errors.py dimos/memory/test_replay_shutdown.py dimos/memory/test_replay_timestamps.py dimos/memory/test_replay_module.py dimos/memory/test_store.py dimos/memory/test_save.py dimos/memory/test_stream.py dimos/memory/test_materialize.py dimos/memory/observationstore/test_sqlite.py dimos/memory/store/test_null.py -q",
+      "environment": "local CPU sandbox; task worktree code loaded",
+      "exit_code": 0,
+      "result": "88 passed, 272 deselected",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/memory_replay_related.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Ruff changed files excluding pre-existing agent.py RUF001",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/agents/mcp/mcp_adapter.py dimos/agents/mcp/mcp_server.py dimos/cli/commands/mcp.py dimos/agents/mcp/test_mcp_failure_semantics.py dimos/cli/commands/test_mcp_failure_semantics.py dimos/cli/test_dimos.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "All checks passed!",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/static/ruff_clean_files.log",
+      "status": "PASS"
+    },
+    {
+      "name": "Scoped Mypy B2 production files",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/mypy --follow-imports=silent dimos/agents/mcp/mcp_server.py dimos/agents/mcp/mcp_adapter.py dimos/agents/agent.py dimos/cli/commands/mcp.py",
+      "environment": "local CPU sandbox",
+      "exit_code": 0,
+      "result": "Success: no issues found in 4 source files",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/static/mypy.log",
+      "status": "PASS"
+    }
+  ],
+  "baseline_environment_checks": [
+    {
+      "name": "M3-06A A2 full test_navigation.py on B2 worktree",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && PYTHONPATH=. /home/zjf/workspace/dimos_ws/dimos/.venv/bin/python -m pytest dimos/agents/skills/test_navigation.py -q",
+      "exit_code": 1,
+      "result": "18 passed, 3 failed (pre-existing LCM-environment failures)",
+      "failed_tests": [
+        "dimos/agents/skills/test_navigation.py::test_stop_movement",
+        "dimos/agents/skills/test_navigation.py::test_start_exploration",
+        "dimos/agents/skills/test_navigation.py::test_go_to_semantic_location"
+      ],
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/m3_06a_a2_full_navigation_lcm_env.log",
+      "status": "BASELINE_ENVIRONMENT_FAILURE"
+    },
+    {
+      "name": "Ruff agent.py pre-existing RUF001 comparison with frozen Base",
+      "command": "cd /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos && /home/zjf/workspace/dimos_ws/dimos/.venv/bin/ruff check dimos/agents/agent.py",
+      "exit_code": 1,
+      "result": "Same 2 pre-existing RUF001 fullwidth punctuation findings as frozen Base (baseline lines 1097; current lines 1126); no new lint findings in changed code",
+      "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/static/ruff_agent.log",
+      "baseline_log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/static/ruff_agent_baseline.log",
+      "status": "BASELINE_FINDING"
+    }
+  ],
+  "deduplicated_test_stats": {
+    "inherited_b1_baseline_unique": 340,
+    "inherited_b1_baseline_passed": 337,
+    "inherited_b1_baseline_lcm_failures": 3,
+    "baseline_reproduced_unique": 340,
+    "new_b2_unique": 41,
+    "new_b2_passed": 41,
+    "agent_authority_continuation_stop_unique": 125,
+    "agent_authority_continuation_stop_new_unique": 120,
+    "mcp_adapter_server_client_unit_unique": 36,
+    "mcp_adapter_server_client_unit_new_unique": 7,
+    "cli_test_dimos_unique": 52,
+    "cli_test_dimos_new_unique": 52,
+    "all_executed_union_unique": 560,
+    "all_executed_union_passed": 557,
+    "all_executed_union_lcm_failures": 3,
+    "log": "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/dedup_collect_only.log"
+  },
+  "acceptance_checks": [
+    {
+      "id": "RED",
+      "item": "Deterministic tests reproduce R1–R6 on frozen Base original production code",
+      "status": "PASS",
+      "evidence": "evidence/red/mcp_failure_red.log: 24 failed, 17 passed; conflict refusals lacked isError, call_tool_text did not raise, ToolMessage status success, continuation success wording, CLI exit 0, urgent-stop feedback omitted unknown state"
+    },
+    {
+      "id": "GREEN",
+      "item": "B2 new deterministic tests pass on implementation",
+      "status": "PASS",
+      "evidence": "evidence/green/mcp_failure_green.log: 41 passed"
+    },
+    {
+      "id": "R1",
+      "item": "Capability conflicts return tool errors with preserved diagnostics (busy, duplicate start, different-tool, instant timeout)",
+      "status": "PASS",
+      "evidence": "test_b2_01_busy_capability_refusal_is_tool_error; test_b2_01_duplicate_start_refusal_is_tool_error_and_preserves_holder; test_b2_01_different_tool_conflict_refusal_is_tool_error; test_b2_01_instant_holder_timeout_refusal_is_tool_error"
+    },
+    {
+      "id": "R2",
+      "item": "Adapter text APIs propagate isError=true as McpError",
+      "status": "PASS",
+      "evidence": "test_b2_02_call_tool_text_raises_with_all_diagnostics_and_original_result; test_b2_02_call_tool_text_empty_error_keeps_structured_details; test_b2_02_error_flag_not_inferred_from_text_keywords"
+    },
+    {
+      "id": "R3",
+      "item": "LangChain tool failures produce ToolMessage.status=error with matching id, diagnostics, later success and no unanswered calls",
+      "status": "PASS",
+      "evidence": "test_b2_03_langchain_tool_failure_marks_toolmessage_error; test_b2_03_real_graph_failure_then_normal_tool_answers_every_call"
+    },
+    {
+      "id": "R4",
+      "item": "Continuation failure and local refusal reported as failure without Automatically executed success wording",
+      "status": "PASS",
+      "evidence": "test_b2_04_continuation_failure_not_reported_as_success; test_b2_04_continuation_local_refusal_reports_failure_without_mcp_call"
+    },
+    {
+      "id": "R5",
+      "item": "CLI mcp call/status/modules/agent-send exit nonzero with stderr diagnostic on MCP isError",
+      "status": "PASS",
+      "evidence": "test_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic (4 cases); evidence/regression/cli_failure_propagation.log"
+    },
+    {
+      "id": "R6",
+      "item": "Urgent stop feedback reports failed/unknown state, not confirmed stop, and forbids auto-resume",
+      "status": "PASS",
+      "evidence": "test_b2_04_urgent_stop_failure_feedback_reports_unknown_state[isError/raise]; test_b2_04_urgent_stop_success_feedback_does_not_claim_confirmed_stop"
+    },
+    {
+      "id": "R7",
+      "item": "Raw MCP structured result preserved (content, structuredContent, isError)",
+      "status": "PASS",
+      "evidence": "test_b2_02_call_tool_returns_complete_result; test_b2_02_call_tool_text_raises_with_all_diagnostics_and_original_result; test_b2_02_call_tool_text_empty_error_keeps_structured_details"
+    },
+    {
+      "id": "R8",
+      "item": "Normal text, image, multi-content and success compatibility",
+      "status": "PASS",
+      "evidence": "test_b2_02_call_tool_texts_preserves_all_and_empty_results; test_b2_03_stripped_arming_perception_call_remains_success; test_b2_04_continuation_normal_success_compatible; CLI normal tests; existing image test in mcp_adapter_server_client_unit.log"
+    },
+    {
+      "id": "R9",
+      "item": "BLOCKED/FAILED/STOPPED structured domain states preserved as success envelopes",
+      "status": "PASS",
+      "evidence": "test_b2_09_structured_skill_domain_status_is_preserved; test_b2_02_structured_domain_status_without_iserror_is_success"
+    },
+    {
+      "id": "R10",
+      "item": "Duplicate-start refusal leaves original holder/token unchanged",
+      "status": "PASS",
+      "evidence": "test_b2_01_duplicate_start_refusal_is_tool_error_and_preserves_holder asserts original-token/committed/snapshot unchanged"
+    },
+    {
+      "id": "R11",
+      "item": "RPC timeout/transport error preserves committed motion authority",
+      "status": "PASS",
+      "evidence": "evidence/regression/rework_03_9_tests.log test_b3_...; evidence/regression/rework_04_11_tests.log test_f3/test_f5"
+    },
+    {
+      "id": "R12",
+      "item": "Stop preemption preserves first stop result, single execution and new-task isolation",
+      "status": "PASS",
+      "evidence": "evidence/regression/agent_authority_continuation_stop.log test_r5_*; evidence/regression/rework_01_39_tests.log"
+    },
+    {
+      "id": "R13",
+      "item": "Admission cancellation, late acquire and exact-token cleanup preserved",
+      "status": "PASS",
+      "evidence": "evidence/regression/rework_05_5_tests.log test_ac1..ac5; evidence/regression/rework_04_11_tests.log"
+    },
+    {
+      "id": "R14",
+      "item": "Continuation authority consumed one-shot and not re-granted after failure",
+      "status": "PASS",
+      "evidence": "test_b2_04_continuation_failure_not_reported_as_success asserts authority None and cancel epoch consumed"
+    },
+    {
+      "id": "R15",
+      "item": "Local permission/self-message refusal triggers no remote motion RPC",
+      "status": "PASS",
+      "evidence": "test_b2_03_local_permission_refusal_is_tool_error_without_mcp_call; test_b2_04_continuation_local_refusal_reports_failure_without_mcp_call; existing auth-gate/closure tests"
+    },
+    {
+      "id": "R16",
+      "item": "No automatic retry or automatic restart",
+      "status": "PASS",
+      "evidence": "failure tests assert exactly one call or zero for local refusal; refusal tests assert requester RPC not called; continuation path queues no retry/restart"
+    },
+    {
+      "id": "REGRESSION",
+      "item": "Inherited B1 baseline 340 unique (337 pass + 3 LCM) preserved; new B2 41 counted separately; all executed union 560 unique (557 pass + 3 LCM)",
+      "status": "PASS",
+      "evidence": "evidence/regression/dedup_collect_only.log; evidence/regression/*.log"
+    },
+    {
+      "id": "STATIC",
+      "item": "Ruff clean for changed files excluding baseline-identical agent.py RUF001; scoped Mypy clean",
+      "status": "PASS",
+      "evidence": "evidence/static/ruff_clean_files.log; evidence/static/mypy.log; evidence/static/ruff_agent.log; evidence/static/ruff_agent_baseline.log"
+    },
+    {
+      "id": "SCOPE",
+      "item": "Only 4 allowed production files and deterministic tests changed; no forbidden mechanisms/features/user workspace changes",
+      "status": "PASS",
+      "evidence": "git diff --stat; authority_preservation_audit.md; failure_semantics_matrix.md"
+    }
+  ],
+  "artifacts": [
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/upstream_reference.json",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/local_gap_analysis.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/failure_semantics_matrix.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/authority_preservation_audit.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/execution_report.md",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/red/*.log",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/green/*.log",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/regression/*.log",
+    "artifacts/vln_m3/m3_06b_b2_mcp_failure_semantics/evidence/static/*.log"
+  ],
+  "known_issues": [
+    "Three pre-existing LCM-environment failures in full test_navigation.py match the frozen B1/M3-06A baseline (same test names and RuntimeError messages); no new regression.",
+    "agent.py retains two pre-existing Ruff RUF001 fullwidth punctuation findings identical to frozen Base; all other changed files pass Ruff; scoped Mypy is clean.",
+    "Urgent-stop feedback intentionally reports actual motion state as unknown/unconfirmed and forbids auto-resume; stop preemption semantics are unchanged.",
+    "Existing cli/test_dimos.py test double was extended with call_tool_texts to match the new CLI shared adapter API; original adapter call/argument/output assertions remain unchanged.",
+    "PR merge awaits independent Gate Review and explicit user authorization; no Gate acceptance is declared."
+  ],
+  "blocked_items": [
+    "PR merge requires independent Gate Review and explicit user authorization."
+  ],
+  "execution_status": "REVIEW_READY",
+  "merge_authorized": false
+}

@@ -97,7 +97,7 @@ def mcp_call_tool(
             raise typer.Exit(1)
 
     try:
-        result = _get_adapter(timeout).call_tool(tool_name, arguments)
+        content = _get_adapter(timeout).call_tool_texts(tool_name, arguments)
     except requests.ConnectionError:
         typer.echo("Error: no running MCP server (is DimOS running?)", err=True)
         raise typer.Exit(1)
@@ -105,12 +105,7 @@ def mcp_call_tool(
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1)
 
-    content = result.get("content", [])
-    if not content:
-        typer.echo("(no output)")
-        return
-    for item in content:
-        typer.echo(item.get("text", str(item)))
+    typer.echo("\n".join(content) if content else "(no output)")
 
 
 @mcp_app.command("status")

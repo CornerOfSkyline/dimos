@@ -406,7 +406,7 @@ async def _handle_tools_call(
             holder_info = app.state.skills_by_name.get(holder)
             holder_lifecycle = holder_info.lifecycle if holder_info is not None else "instant"
             if not allow_same_tool_takeover and holder == name:
-                return _jsonrpc_result_text(
+                return _jsonrpc_tool_error(
                     req_id,
                     f"Cannot start '{name}': a {name} invocation is already in "
                     f"progress and capability '{cap}' is held by '{holder}'. "
@@ -416,7 +416,7 @@ async def _handle_tools_call(
                 advice = "Call the appropriate stop tool first, then retry."
             else:
                 advice = "It is taking longer than expected; wait a moment and then retry."
-            return _jsonrpc_result_text(
+            return _jsonrpc_tool_error(
                 req_id,
                 f"Cannot start '{name}': capability '{cap}' is held by '{holder}'. {advice}",
             )

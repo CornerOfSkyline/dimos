@@ -118,6 +118,12 @@ def test_mcp_values_reach_adapter(
             calls.append((name, arguments))
             return {"content": [{"text": "fixture result"}]}
 
+        def call_tool_texts(
+            self, name: str, arguments: dict[str, Any] | None = None
+        ) -> list[str]:
+            result = self.call_tool(name, arguments or {})
+            return [item.get("text", str(item)) for item in result.get("content", [])]
+
     monkeypatch.setattr(mcp, "_get_adapter", lambda timeout: Adapter())
     result = CliRunner().invoke(main, ["mcp", "call", "inspect", *args])
     assert result.exit_code == 0, result.output + repr(result.exception)

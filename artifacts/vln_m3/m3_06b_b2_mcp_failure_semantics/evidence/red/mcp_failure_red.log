@@ -1,0 +1,990 @@
+/home/zjf/miniforge3/lib/python3.12/subprocess.py:1127: ResourceWarning: subprocess 1722953 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.6.0
+rootdir: /home/zjf/workspace/dimos_ws/.claude/worktrees/m3-06b-b2-mcp-failure-semantics/dimos
+configfile: pyproject.toml
+plugins: env-1.1.5, asyncio-1.4.0, mock-3.15.0, requests-mock-1.12.1, error-for-skips-2.0.2, anyio-4.12.1, hydra-core-1.3.2, jaxtyping-0.3.7, xdist-3.8.0, dash-4.0.0, timeout-2.4.0, rerunfailures-16.4, cov-7.1.0, langsmith-0.7.3
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+timeout: 600.0s
+timeout method: thread
+timeout func_only: False
+collected 41 items
+
+dimos/agents/mcp/test_mcp_failure_semantics.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31mF[0m[32m.[0m[31mF[0m[31m [ 60%]
+[0m[31mF[0m[31mF[0m[31m                                                                       [ 65%][0m
+dimos/cli/commands/test_mcp_failure_semantics.py [31mF[0m[31mF[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31m          [100%][0m
+
+=================================== FAILURES ===================================
+[31m[1m_______________ test_b2_01_busy_capability_refusal_is_tool_error _______________[0m
+
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6ce52e0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_01_busy_capability_refusal_is_tool_error[39;49;00m([90m[39;49;00m
+        server_state: CapabilityRegistry,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        holder = _skill([33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m, lifecycle=[33m"[39;49;00m[33mbackground[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        requester = _skill([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, lifecycle=[33m"[39;49;00m[33mbackground[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        app.state.skills_by_name = {holder.func_name: holder, requester.func_name: requester}[90m[39;49;00m
+        server_state.acquire([[33m"[39;49;00m[33mmovement[39;49;00m[33m"[39;49;00m], tool_name=[33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m, token=[33m"[39;49;00m[33mheld-token[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        requester_rpc = MagicMock(return_value=[33m"[39;49;00m[33mshould-not-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        response = _tools_call([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, app.state.skills_by_name, {[33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m: requester_rpc})[90m[39;49;00m
+    [90m[39;49;00m
+>       _assert_refusal_error([90m[39;49;00m
+            response,[90m[39;49;00m
+            requester_rpc,[90m[39;49;00m
+            ([33m"[39;49;00m[33mcapability [39;49;00m[33m'[39;49;00m[33mmovement[39;49;00m[33m'[39;49;00m[33m is held by [39;49;00m[33m'[39;49;00m[33mstart_patrol[39;49;00m[33m'[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mstop tool[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        )[90m[39;49;00m
+
+holder     = SkillInfo(class_name='TestSkills', func_name='start_patrol', args_schema='{"type": "object", "properties": {}}', uses=...fecycle='background', background_commit_required=False, allow_same_tool_takeover=True, authority_commit_required=False)
+requester  = SkillInfo(class_name='TestSkills', func_name='follow_person', args_schema='{"type": "object", "properties": {}}', uses...fecycle='background', background_commit_required=False, allow_same_tool_takeover=True, authority_commit_required=False)
+requester_rpc = <MagicMock id='127302139536608'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6ce52e0>
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+requester = <MagicMock id='127302139536608'>
+text_parts = ("capability 'movement' is held by 'start_patrol'", 'stop tool')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92m_assert_refusal_error[39;49;00m([90m[39;49;00m
+        response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any], requester: MagicMock, text_parts: [96mtuple[39;49;00m[[96mstr[39;49;00m, ...][90m[39;49;00m
+    ) -> [96mstr[39;49;00m:[90m[39;49;00m
+        result = response[[33m"[39;49;00m[33mresult[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m result.get([33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m, result[90m[39;49;00m
+[1m[31mE       AssertionError: {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}[0m
+[1m[31mE       assert None is True[0m
+[1m[31mE        +  where None = <built-in method get of dict object at 0x73c7d6cfd6c0>('isError')[0m
+[1m[31mE        +    where <built-in method get of dict object at 0x73c7d6cfd6c0> = {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}.get[0m
+
+requester  = <MagicMock id='127302139536608'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+result     = {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}
+text_parts = ("capability 'movement' is held by 'start_patrol'", 'stop tool')
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:127: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.490 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=start_patrol snapshot={'movement': 'start_patrol'} tool=follow_person
+[31m[1m____ test_b2_01_duplicate_start_refusal_is_tool_error_and_preserves_holder _____[0m
+
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6ce79e0>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_01_duplicate_start_refusal_is_tool_error_and_preserves_holder[39;49;00m([90m[39;49;00m
+        server_state: CapabilityRegistry,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        skill = _skill([33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m, lifecycle=[33m"[39;49;00m[33mbackground[39;49;00m[33m"[39;49;00m, allow_same_tool_takeover=[94mFalse[39;49;00m)[90m[39;49;00m
+        app.state.skills_by_name = {skill.func_name: skill}[90m[39;49;00m
+        server_state.acquire([[33m"[39;49;00m[33mmovement[39;49;00m[33m"[39;49;00m], tool_name=[33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m, token=[33m"[39;49;00m[33moriginal-token[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        requester_rpc = MagicMock(return_value=[33m"[39;49;00m[33mshould-not-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        response = _tools_call([33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m, app.state.skills_by_name, {[33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m: requester_rpc})[90m[39;49;00m
+    [90m[39;49;00m
+>       _assert_refusal_error([90m[39;49;00m
+            response,[90m[39;49;00m
+            requester_rpc,[90m[39;49;00m
+            ([33m"[39;49;00m[33ma start_patrol invocation is already in progress[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mheld by [39;49;00m[33m'[39;49;00m[33mstart_patrol[39;49;00m[33m'[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        )[90m[39;49;00m
+
+requester_rpc = <MagicMock id='127302139541408'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'start_patrol': a start_patrol invocation is...capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6ce79e0>
+skill      = SkillInfo(class_name='TestSkills', func_name='start_patrol', args_schema='{"type": "object", "properties": {}}', uses=...ecycle='background', background_commit_required=False, allow_same_tool_takeover=False, authority_commit_required=False)
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'start_patrol': a start_patrol invocation is...capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+requester = <MagicMock id='127302139541408'>
+text_parts = ('a start_patrol invocation is already in progress', "held by 'start_patrol'")
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92m_assert_refusal_error[39;49;00m([90m[39;49;00m
+        response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any], requester: MagicMock, text_parts: [96mtuple[39;49;00m[[96mstr[39;49;00m, ...][90m[39;49;00m
+    ) -> [96mstr[39;49;00m:[90m[39;49;00m
+        result = response[[33m"[39;49;00m[33mresult[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m result.get([33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m, result[90m[39;49;00m
+[1m[31mE       AssertionError: {'content': [{'text': "Cannot start 'start_patrol': a start_patrol invocation is already in progress and capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}[0m
+[1m[31mE       assert None is True[0m
+[1m[31mE        +  where None = <built-in method get of dict object at 0x73c7d5245000>('isError')[0m
+[1m[31mE        +    where <built-in method get of dict object at 0x73c7d5245000> = {'content': [{'text': "Cannot start 'start_patrol': a start_patrol invocation is already in progress and capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}.get[0m
+
+requester  = <MagicMock id='127302139541408'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'start_patrol': a start_patrol invocation is...capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+result     = {'content': [{'text': "Cannot start 'start_patrol': a start_patrol invocation is already in progress and capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}
+text_parts = ('a start_patrol invocation is already in progress', "held by 'start_patrol'")
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:127: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.512 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=start_patrol snapshot={'movement': 'start_patrol'} tool=start_patrol
+[31m[1m___________ test_b2_01_different_tool_conflict_refusal_is_tool_error ___________[0m
+
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6b61670>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_01_different_tool_conflict_refusal_is_tool_error[39;49;00m([90m[39;49;00m
+        server_state: CapabilityRegistry,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        holder = _skill([33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m, lifecycle=[33m"[39;49;00m[33mbackground[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        requester = _skill([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, lifecycle=[33m"[39;49;00m[33mbackground[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        app.state.skills_by_name = {holder.func_name: holder, requester.func_name: requester}[90m[39;49;00m
+        server_state.acquire([[33m"[39;49;00m[33mmovement[39;49;00m[33m"[39;49;00m], tool_name=[33m"[39;49;00m[33mstart_patrol[39;49;00m[33m"[39;49;00m, token=[33m"[39;49;00m[33mother-tool-token[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        requester_rpc = MagicMock(return_value=[33m"[39;49;00m[33mshould-not-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        response = _tools_call([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, app.state.skills_by_name, {[33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m: requester_rpc})[90m[39;49;00m
+    [90m[39;49;00m
+>       _assert_refusal_error([90m[39;49;00m
+            response,[90m[39;49;00m
+            requester_rpc,[90m[39;49;00m
+            ([33m"[39;49;00m[33mcapability [39;49;00m[33m'[39;49;00m[33mmovement[39;49;00m[33m'[39;49;00m[33m is held by [39;49;00m[33m'[39;49;00m[33mstart_patrol[39;49;00m[33m'[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mCall the appropriate stop tool[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        )[90m[39;49;00m
+
+holder     = SkillInfo(class_name='TestSkills', func_name='start_patrol', args_schema='{"type": "object", "properties": {}}', uses=...fecycle='background', background_commit_required=False, allow_same_tool_takeover=True, authority_commit_required=False)
+requester  = SkillInfo(class_name='TestSkills', func_name='follow_person', args_schema='{"type": "object", "properties": {}}', uses...fecycle='background', background_commit_required=False, allow_same_tool_takeover=True, authority_commit_required=False)
+requester_rpc = <MagicMock id='127302137942992'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6b61670>
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+requester = <MagicMock id='127302137942992'>
+text_parts = ("capability 'movement' is held by 'start_patrol'", 'Call the appropriate stop tool')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92m_assert_refusal_error[39;49;00m([90m[39;49;00m
+        response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any], requester: MagicMock, text_parts: [96mtuple[39;49;00m[[96mstr[39;49;00m, ...][90m[39;49;00m
+    ) -> [96mstr[39;49;00m:[90m[39;49;00m
+        result = response[[33m"[39;49;00m[33mresult[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m result.get([33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m, result[90m[39;49;00m
+[1m[31mE       AssertionError: {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}[0m
+[1m[31mE       assert None is True[0m
+[1m[31mE        +  where None = <built-in method get of dict object at 0x73c7d524ce80>('isError')[0m
+[1m[31mE        +    where <built-in method get of dict object at 0x73c7d524ce80> = {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}.get[0m
+
+requester  = <MagicMock id='127302137942992'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}}
+result     = {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'start_patrol'. Call the appropriate stop tool first, then retry.", 'type': 'text'}]}
+text_parts = ("capability 'movement' is held by 'start_patrol'", 'Call the appropriate stop tool')
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:127: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.527 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=start_patrol snapshot={'movement': 'start_patrol'} tool=follow_person
+[31m[1m___________ test_b2_01_instant_holder_timeout_refusal_is_tool_error ____________[0m
+
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6b63380>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_01_instant_holder_timeout_refusal_is_tool_error[39;49;00m([90m[39;49;00m
+        server_state: CapabilityRegistry,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        holder = _skill([33m"[39;49;00m[33mturn_in_place[39;49;00m[33m"[39;49;00m, lifecycle=[33m"[39;49;00m[33minstant[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        requester = _skill([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, lifecycle=[33m"[39;49;00m[33mbackground[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        app.state.skills_by_name = {holder.func_name: holder, requester.func_name: requester}[90m[39;49;00m
+        app.state.cap_acquire_timeout = [94m0.05[39;49;00m[90m[39;49;00m
+        server_state.acquire([[33m"[39;49;00m[33mmovement[39;49;00m[33m"[39;49;00m], tool_name=[33m"[39;49;00m[33mturn_in_place[39;49;00m[33m"[39;49;00m, token=[33m"[39;49;00m[33minstant-token[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        requester_rpc = MagicMock(return_value=[33m"[39;49;00m[33mshould-not-run[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        response = _tools_call([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, app.state.skills_by_name, {[33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m: requester_rpc})[90m[39;49;00m
+    [90m[39;49;00m
+>       _assert_refusal_error([90m[39;49;00m
+            response,[90m[39;49;00m
+            requester_rpc,[90m[39;49;00m
+            ([33m"[39;49;00m[33mcapability [39;49;00m[33m'[39;49;00m[33mmovement[39;49;00m[33m'[39;49;00m[33m is held by [39;49;00m[33m'[39;49;00m[33mturn_in_place[39;49;00m[33m'[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtaking longer than expected[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        )[90m[39;49;00m
+
+holder     = SkillInfo(class_name='TestSkills', func_name='turn_in_place', args_schema='{"type": "object", "properties": {}}', uses... lifecycle='instant', background_commit_required=False, allow_same_tool_takeover=True, authority_commit_required=False)
+requester  = SkillInfo(class_name='TestSkills', func_name='follow_person', args_schema='{"type": "object", "properties": {}}', uses...fecycle='background', background_commit_required=False, allow_same_tool_takeover=True, authority_commit_required=False)
+requester_rpc = <MagicMock id='127302137950528'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'turn_in_place'. It is taking longer than expected; wait a moment and then retry.", 'type': 'text'}]}}
+server_state = <dimos.agents.capabilities.CapabilityRegistry object at 0x73c7d6b63380>
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'turn_in_place'. It is taking longer than expected; wait a moment and then retry.", 'type': 'text'}]}}
+requester = <MagicMock id='127302137950528'>
+text_parts = ("capability 'movement' is held by 'turn_in_place'", 'taking longer than expected')
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92m_assert_refusal_error[39;49;00m([90m[39;49;00m
+        response: [96mdict[39;49;00m[[96mstr[39;49;00m, Any], requester: MagicMock, text_parts: [96mtuple[39;49;00m[[96mstr[39;49;00m, ...][90m[39;49;00m
+    ) -> [96mstr[39;49;00m:[90m[39;49;00m
+        result = response[[33m"[39;49;00m[33mresult[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+>       [94massert[39;49;00m result.get([33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m) [95mis[39;49;00m [94mTrue[39;49;00m, result[90m[39;49;00m
+[1m[31mE       AssertionError: {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'turn_in_place'. It is taking longer than expected; wait a moment and then retry.", 'type': 'text'}]}[0m
+[1m[31mE       assert None is True[0m
+[1m[31mE        +  where None = <built-in method get of dict object at 0x73c7d524b940>('isError')[0m
+[1m[31mE        +    where <built-in method get of dict object at 0x73c7d524b940> = {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'turn_in_place'. It is taking longer than expected; wait a moment and then retry.", 'type': 'text'}]}.get[0m
+
+requester  = <MagicMock id='127302137950528'>
+response   = {'id': 1, 'jsonrpc': '2.0', 'result': {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'turn_in_place'. It is taking longer than expected; wait a moment and then retry.", 'type': 'text'}]}}
+result     = {'content': [{'text': "Cannot start 'follow_person': capability 'movement' is held by 'turn_in_place'. It is taking longer than expected; wait a moment and then retry.", 'type': 'text'}]}
+text_parts = ("capability 'movement' is held by 'turn_in_place'", 'taking longer than expected')
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:127: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.593 [inf][dimos/agents/mcp/mcp_server.py] MCP tool refused (capability busy) cap=movement holder=turn_in_place snapshot={'movement': 'turn_in_place'} tool=follow_person
+[31m[1m__ test_b2_02_call_tool_text_raises_with_all_diagnostics_and_original_result ___[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_02_call_tool_text_raises_with_all_diagnostics_and_original_result[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrefused[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mbusy[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            ],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCAPABILITY_CONFLICT[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcapability[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mmovement[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+        }[90m[39;49;00m
+        adapter, calls = _adapter_with_result(result)[90m[39;49;00m
+    [90m[39;49;00m
+>       [94mwith[39;49;00m pytest.raises(McpError) [94mas[39;49;00m exc:[90m[39;49;00m
+[1m[31mE       Failed: DID NOT RAISE <class 'dimos.agents.mcp.mcp_adapter.McpError'>[0m
+
+adapter    = McpAdapter(url='http://fake/mcp')
+calls      = [('move', {})]
+exc        = <ExceptionInfo for raises contextmanager>
+result     = {'content': [{'text': 'refused', 'type': 'text'}, {'text': 'busy', 'type': 'text'}], 'isError': True, 'structuredContent': {'capability': 'movement', 'error': 'CAPABILITY_CONFLICT'}}
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:280: Failed
+[31m[1m________ test_b2_02_call_tool_text_empty_error_keeps_structured_details ________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_02_call_tool_text_empty_error_keeps_structured_details[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mSTOP_REFUSED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mdetail[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mholder active[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+        }[90m[39;49;00m
+        adapter, _ = _adapter_with_result(result)[90m[39;49;00m
+    [90m[39;49;00m
+>       [94mwith[39;49;00m pytest.raises(McpError) [94mas[39;49;00m exc:[90m[39;49;00m
+[1m[31mE       Failed: DID NOT RAISE <class 'dimos.agents.mcp.mcp_adapter.McpError'>[0m
+
+_          = [('stop_vln', {})]
+adapter    = McpAdapter(url='http://fake/mcp')
+exc        = <ExceptionInfo for raises contextmanager>
+result     = {'content': [], 'isError': True, 'structuredContent': {'detail': 'holder active', 'error': 'STOP_REFUSED'}}
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:297: Failed
+[31m[1m__________ test_b2_02_call_tool_texts_preserves_all_and_empty_results __________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_02_call_tool_texts_preserves_all_and_empty_results[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        multi = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mfirst[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33msecond[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            ],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+        }[90m[39;49;00m
+        adapter, _ = _adapter_with_result(multi)[90m[39;49;00m
+>       [94massert[39;49;00m adapter.call_tool_texts([33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m) == [[33m"[39;49;00m[33mfirst[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33msecond[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+[1m[31mE       AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did you mean: 'call_tool_text'?[0m
+
+_          = []
+adapter    = McpAdapter(url='http://fake/mcp')
+multi      = {'content': [{'text': 'first', 'type': 'text'}, {'text': 'second', 'type': 'text'}], 'structuredContent': {'status': 'BLOCKED'}}
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:315: AttributeError
+[31m[1m___ test_b2_02_structured_domain_status_without_iserror_is_success[BLOCKED] ____[0m
+
+status = 'BLOCKED'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m, [[33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mSTOPPED[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_02_structured_domain_status_without_iserror_is_success[39;49;00m(status: [96mstr[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        payload = {[33m"[39;49;00m[33mmessage[39;49;00m[33m"[39;49;00m: [33mf[39;49;00m[33m"[39;49;00m[33mdomain [39;49;00m[33m{[39;49;00mstatus[33m}[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmetadata[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: status}}[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: json.dumps(payload)}],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: payload,[90m[39;49;00m
+        }[90m[39;49;00m
+        adapter, _ = _adapter_with_result(result)[90m[39;49;00m
+    [90m[39;49;00m
+>       texts = adapter.call_tool_texts([33m"[39;49;00m[33mvln_status[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did you mean: 'call_tool_text'?[0m
+
+_          = []
+adapter    = McpAdapter(url='http://fake/mcp')
+payload    = {'message': 'domain BLOCKED', 'metadata': {'status': 'BLOCKED'}}
+result     = {'content': [{'text': '{"message": "domain BLOCKED", "metadata": {"status": "BLOCKED"}}', 'type': 'text'}], 'structuredContent': {'message': 'domain BLOCKED', 'metadata': {'status': 'BLOCKED'}}}
+status     = 'BLOCKED'
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:332: AttributeError
+[31m[1m____ test_b2_02_structured_domain_status_without_iserror_is_success[FAILED] ____[0m
+
+status = 'FAILED'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m, [[33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mSTOPPED[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_02_structured_domain_status_without_iserror_is_success[39;49;00m(status: [96mstr[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        payload = {[33m"[39;49;00m[33mmessage[39;49;00m[33m"[39;49;00m: [33mf[39;49;00m[33m"[39;49;00m[33mdomain [39;49;00m[33m{[39;49;00mstatus[33m}[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmetadata[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: status}}[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: json.dumps(payload)}],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: payload,[90m[39;49;00m
+        }[90m[39;49;00m
+        adapter, _ = _adapter_with_result(result)[90m[39;49;00m
+    [90m[39;49;00m
+>       texts = adapter.call_tool_texts([33m"[39;49;00m[33mvln_status[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did you mean: 'call_tool_text'?[0m
+
+_          = []
+adapter    = McpAdapter(url='http://fake/mcp')
+payload    = {'message': 'domain FAILED', 'metadata': {'status': 'FAILED'}}
+result     = {'content': [{'text': '{"message": "domain FAILED", "metadata": {"status": "FAILED"}}', 'type': 'text'}], 'structuredContent': {'message': 'domain FAILED', 'metadata': {'status': 'FAILED'}}}
+status     = 'FAILED'
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:332: AttributeError
+[31m[1m___ test_b2_02_structured_domain_status_without_iserror_is_success[STOPPED] ____[0m
+
+status = 'STOPPED'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m, [[33m"[39;49;00m[33mBLOCKED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mFAILED[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mSTOPPED[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_02_structured_domain_status_without_iserror_is_success[39;49;00m(status: [96mstr[39;49;00m) -> [94mNone[39;49;00m:[90m[39;49;00m
+        payload = {[33m"[39;49;00m[33mmessage[39;49;00m[33m"[39;49;00m: [33mf[39;49;00m[33m"[39;49;00m[33mdomain [39;49;00m[33m{[39;49;00mstatus[33m}[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmetadata[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mstatus[39;49;00m[33m"[39;49;00m: status}}[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: json.dumps(payload)}],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: payload,[90m[39;49;00m
+        }[90m[39;49;00m
+        adapter, _ = _adapter_with_result(result)[90m[39;49;00m
+    [90m[39;49;00m
+>       texts = adapter.call_tool_texts([33m"[39;49;00m[33mvln_status[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+[1m[31mE       AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did you mean: 'call_tool_text'?[0m
+
+_          = []
+adapter    = McpAdapter(url='http://fake/mcp')
+payload    = {'message': 'domain STOPPED', 'metadata': {'status': 'STOPPED'}}
+result     = {'content': [{'text': '{"message": "domain STOPPED", "metadata": {"status": "STOPPED"}}', 'type': 'text'}], 'structuredContent': {'message': 'domain STOPPED', 'metadata': {'status': 'STOPPED'}}}
+status     = 'STOPPED'
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:332: AttributeError
+[31m[1m_ test_b2_02_error_flag_not_inferred_from_text_keywords[True-Stopped successfully-True] _[0m
+
+is_error = True, text = 'Stopped successfully', should_raise = True
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mis_error[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mshould_raise[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([94mFalse[39;49;00m, [33m"[39;49;00m[33mError: motion failed; STOPPED[39;49;00m[33m"[39;49;00m, [94mFalse[39;49;00m),[90m[39;49;00m
+            ([94mTrue[39;49;00m, [33m"[39;49;00m[33mStopped successfully[39;49;00m[33m"[39;49;00m, [94mTrue[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_02_error_flag_not_inferred_from_text_keywords[39;49;00m([90m[39;49;00m
+        is_error: [96mbool[39;49;00m, text: [96mstr[39;49;00m, should_raise: [96mbool[39;49;00m[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        adapter, _ = _adapter_with_result([90m[39;49;00m
+            {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: text}], [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: is_error}[90m[39;49;00m
+        )[90m[39;49;00m
+        [94mif[39;49;00m should_raise:[90m[39;49;00m
+>           [94mwith[39;49;00m pytest.raises(McpError):[90m[39;49;00m
+[1m[31mE           Failed: DID NOT RAISE <class 'dimos.agents.mcp.mcp_adapter.McpError'>[0m
+
+_          = [('status', {})]
+adapter    = McpAdapter(url='http://fake/mcp')
+is_error   = True
+should_raise = True
+text       = 'Stopped successfully'
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:353: Failed
+[31m[1m__________ test_b2_03_langchain_tool_failure_marks_toolmessage_error ___________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_03_langchain_tool_failure_marks_toolmessage_error[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mtuple[39;49;00m[[96mstr[39;49;00m, [96mdict[39;49;00m[[96mstr[39;49;00m, Any]]] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            [94massert[39;49;00m method == [33m"[39;49;00m[33mtools/call[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            calls.append((params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m], params[[33m"[39;49;00m[33marguments[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+            [94mreturn[39;49;00m {[90m[39;49;00m
+                [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                    {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrefused[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                    {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mbusy[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                ],[90m[39;49;00m
+                [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCAPABILITY_CONFLICT[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            }[90m[39;49;00m
+    [90m[39;49;00m
+        agent = _agent_with_mcp(handler)[90m[39;49;00m
+        tool = agent._mcp_tool_to_langchain(_tool_dict([33m"[39;49;00m[33mmove[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+    [90m[39;49;00m
+        reply = tool.invoke(_tool_call([33m"[39;49;00m[33mmove[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcall-1[39;49;00m[33m"[39;49;00m))[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m [96misinstance[39;49;00m(reply, ToolMessage)[90m[39;49;00m
+>       [94massert[39;49;00m reply.status == [33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'success' == 'error'[0m
+[1m[31mE         [0m
+[1m[31mE         - error[0m
+[1m[31mE         + success[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d529bf80>
+calls      = [('move', {})]
+handler    = <function test_b2_03_langchain_tool_failure_marks_toolmessage_error.<locals>.handler at 0x73c7d5272de0>
+reply      = ToolMessage(content='refused\nbusy', name='move', tool_call_id='call-1')
+tool       = StructuredTool(name='move', description='move', args_schema={'type': 'object', 'properties': {}}, func=<function Agent._mcp_tool_to_langchain.<locals>.call_tool at 0x73c7d5272fc0>)
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:441: AssertionError
+[31m[1m______ test_b2_03_real_graph_failure_then_normal_tool_answers_every_call _______[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_03_real_graph_failure_then_normal_tool_answers_every_call[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            [94massert[39;49;00m method == [33m"[39;49;00m[33mtools/call[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            name = params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m][90m[39;49;00m
+            calls.append(name)[90m[39;49;00m
+            [94mif[39;49;00m name == [33m"[39;49;00m[33mfail_tool[39;49;00m[33m"[39;49;00m:[90m[39;49;00m
+                [94mreturn[39;49;00m {[90m[39;49;00m
+                    [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mdevice unavailable[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+                    [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+                }[90m[39;49;00m
+            [94mreturn[39;49;00m {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mnormal result[39;49;00m[33m"[39;49;00m}]}[90m[39;49;00m
+    [90m[39;49;00m
+        agent = _agent_with_mcp([90m[39;49;00m
+            handler,[90m[39;49;00m
+            turn_origin=[33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            registry_names=([33m"[39;49;00m[33mfail_tool[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mok_tool[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        )[90m[39;49;00m
+        tools = [[90m[39;49;00m
+            agent._mcp_tool_to_langchain(_tool_dict([33m"[39;49;00m[33mfail_tool[39;49;00m[33m"[39;49;00m)),[90m[39;49;00m
+            agent._mcp_tool_to_langchain(_tool_dict([33m"[39;49;00m[33mok_tool[39;49;00m[33m"[39;49;00m)),[90m[39;49;00m
+        ][90m[39;49;00m
+        model = MockModel([90m[39;49;00m
+            responses=[[90m[39;49;00m
+                AIMessage(content=[33m"[39;49;00m[33m"[39;49;00m, tool_calls=[_tool_call([33m"[39;49;00m[33mfail_tool[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mc1[39;49;00m[33m"[39;49;00m)]),[90m[39;49;00m
+                AIMessage(content=[33m"[39;49;00m[33m"[39;49;00m, tool_calls=[_tool_call([33m"[39;49;00m[33mok_tool[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mc2[39;49;00m[33m"[39;49;00m)]),[90m[39;49;00m
+                AIMessage(content=[33m"[39;49;00m[33mdone[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ][90m[39;49;00m
+        )[90m[39;49;00m
+        graph = create_agent(model=model, tools=tools, system_prompt=[33m"[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        Agent._process_message([90m[39;49;00m
+            agent,[90m[39;49;00m
+            graph,[90m[39;49;00m
+            HumanMessage([90m[39;49;00m
+                content=[33m"[39;49;00m[33mrun tools[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+                additional_kwargs={MESSAGE_KIND_KEY: MESSAGE_KIND_USER_COMMAND},[90m[39;49;00m
+            ),[90m[39;49;00m
+        )[90m[39;49;00m
+    [90m[39;49;00m
+        tool_messages = {[90m[39;49;00m
+            msg.tool_call_id: msg [94mfor[39;49;00m msg [95min[39;49;00m agent._history [94mif[39;49;00m [96misinstance[39;49;00m(msg, ToolMessage)[90m[39;49;00m
+        }[90m[39;49;00m
+>       [94massert[39;49;00m tool_messages[[33m"[39;49;00m[33mc1[39;49;00m[33m"[39;49;00m].status == [33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'success' == 'error'[0m
+[1m[31mE         [0m
+[1m[31mE         - error[0m
+[1m[31mE         + success[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d529b2c0>
+calls      = ['fail_tool', 'ok_tool']
+graph      = <langgraph.graph.state.CompiledStateGraph object at 0x73c7d5207f80>
+handler    = <function test_b2_03_real_graph_failure_then_normal_tool_answers_every_call.<locals>.handler at 0x73c7d5272a20>
+model      = MockModel(responses=[AIMessage(content='', additional_kwargs={}, response_metadata={}, id='lc_run--01a2c330-142b-7721-...response_metadata={}, id='lc_run--01a2c330-1432-74a0-91e2-0062aaeea974-0', tool_calls=[], invalid_tool_calls=[])], i=3)
+tool_messages = {'c1': ToolMessage(content='device unavailable', name='fail_tool', id='b2917924-c7ea-41e1-9676-7d6618ef2656', tool_cal...2': ToolMessage(content='normal result', name='ok_tool', id='c53fa2c3-885c-426e-91d0-91af4342b65d', tool_call_id='c2')}
+tools      = [StructuredTool(name='fail_tool', description='fail_tool', args_schema={'type': 'object', 'properties': {}}, func=<fun...type': 'object', 'properties': {}}, func=<function Agent._mcp_tool_to_langchain.<locals>.call_tool at 0x73c7d5271f80>)]
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:491: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[90m------------------------------------------------------------[0m
+[90m03:03:57.737[0m   [36mhuman       [0m [1m[36mrun tools[0m
+03:03:57.737 [inf][dimos/agents/utils.py         ] Agent message content=run tools msg_type=human
+[90m------------------------------------------------------------[0m
+[90m03:03:57.740[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mfail_tool[0m([36m{}[0m)
+03:03:57.740 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'fail_tool', 'args': {}}]
+[90m------------------------------------------------------------[0m
+[90m03:03:57.742[0m   [33mtool        [0m [1m[33mdevice unavailable[0m
+03:03:57.742 [inf][dimos/agents/utils.py         ] Agent message content=device unavailable msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m03:03:57.743[0m   [32mai          [0m [35mtool_calls:[0m
+                            - [34mok_tool[0m([36m{}[0m)
+03:03:57.743 [inf][dimos/agents/utils.py         ] Agent message msg_type=ai tool_calls=[{'name': 'ok_tool', 'args': {}}]
+[90m------------------------------------------------------------[0m
+[90m03:03:57.746[0m   [33mtool        [0m [1m[33mnormal result[0m
+03:03:57.746 [inf][dimos/agents/utils.py         ] Agent message content=normal result msg_type=tool
+[90m------------------------------------------------------------[0m
+[90m03:03:57.746[0m   [32mai          [0m [1m[32mdone[0m
+03:03:57.746 [inf][dimos/agents/utils.py         ] Agent message content=done msg_type=ai
+[31m[1m_ test_b2_03_local_permission_refusal_is_tool_error_without_mcp_call[active_vln-motion0-args0-Refused] _[0m
+
+tool_name = 'active_vln', motion = {'active_vln': True}, args = {}
+expected_diag = 'Refused'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mtool_name[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmotion[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected_diag[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m}, {}, [33m"[39;49;00m[33mRefused[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33magent_send[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m}, {[33m"[39;49;00m[33mmessage[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mgo[39;49;00m[33m"[39;49;00m}, [33m"[39;49;00m[33mRefused[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_03_local_permission_refusal_is_tool_error_without_mcp_call[39;49;00m([90m[39;49;00m
+        tool_name: [96mstr[39;49;00m,[90m[39;49;00m
+        motion: [96mdict[39;49;00m[[96mstr[39;49;00m, [96mbool[39;49;00m],[90m[39;49;00m
+        args: [96mdict[39;49;00m[[96mstr[39;49;00m, Any],[90m[39;49;00m
+        expected_diag: [96mstr[39;49;00m,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            calls.append([96mstr[39;49;00m(params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+            [94mreturn[39;49;00m {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mshould-not-run[39;49;00m[33m"[39;49;00m}]}[90m[39;49;00m
+    [90m[39;49;00m
+        agent = _agent_with_mcp([90m[39;49;00m
+            handler,[90m[39;49;00m
+            turn_origin=[33m"[39;49;00m[33mtool_result[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion=motion,[90m[39;49;00m
+            registry_names=(tool_name,),[90m[39;49;00m
+        )[90m[39;49;00m
+        tool = agent._mcp_tool_to_langchain(_tool_dict(tool_name))[90m[39;49;00m
+    [90m[39;49;00m
+        reply = tool.invoke(_tool_call(tool_name, [33m"[39;49;00m[33mrefused-1[39;49;00m[33m"[39;49;00m, args))[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m [96misinstance[39;49;00m(reply, ToolMessage)[90m[39;49;00m
+>       [94massert[39;49;00m reply.status == [33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'success' == 'error'[0m
+[1m[31mE         [0m
+[1m[31mE         - error[0m
+[1m[31mE         + success[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d52049b0>
+args       = {}
+calls      = []
+expected_diag = 'Refused'
+handler    = <function test_b2_03_local_permission_refusal_is_tool_error_without_mcp_call.<locals>.handler at 0x73c7d6cce2a0>
+motion     = {'active_vln': True}
+reply      = ToolMessage(content="Refused: 'active_vln' was requested from a turn driven by a tool's own result, not by the user. D... task result looks wrong, describe what you see and let the user decide.", name='active_vln', tool_call_id='refused-1')
+tool       = StructuredTool(name='active_vln', description='active_vln', args_schema={'type': 'object', 'properties': {}}, func=<function Agent._mcp_tool_to_langchain.<locals>.call_tool at 0x73c7d52b07c0>)
+tool_name  = 'active_vln'
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:530: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.758 [inf][dimos/agents/agent.py         ] Refused product-driven motion tool call reason=the turn is driven by a tool result, not a user command tool=active_vln
+[31m[1m_ test_b2_03_local_permission_refusal_is_tool_error_without_mcp_call[agent_send-motion1-args1-Refused] _[0m
+
+tool_name = 'agent_send', motion = {'active_vln': True}
+args = {'message': 'go'}, expected_diag = 'Refused'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([90m[39;49;00m
+        ([33m"[39;49;00m[33mtool_name[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mmotion[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mexpected_diag[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        [[90m[39;49;00m
+            ([33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m}, {}, [33m"[39;49;00m[33mRefused[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+            ([33m"[39;49;00m[33magent_send[39;49;00m[33m"[39;49;00m, {[33m"[39;49;00m[33mactive_vln[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m}, {[33m"[39;49;00m[33mmessage[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mgo[39;49;00m[33m"[39;49;00m}, [33m"[39;49;00m[33mRefused[39;49;00m[33m"[39;49;00m),[90m[39;49;00m
+        ],[90m[39;49;00m
+    )[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_03_local_permission_refusal_is_tool_error_without_mcp_call[39;49;00m([90m[39;49;00m
+        tool_name: [96mstr[39;49;00m,[90m[39;49;00m
+        motion: [96mdict[39;49;00m[[96mstr[39;49;00m, [96mbool[39;49;00m],[90m[39;49;00m
+        args: [96mdict[39;49;00m[[96mstr[39;49;00m, Any],[90m[39;49;00m
+        expected_diag: [96mstr[39;49;00m,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            calls.append([96mstr[39;49;00m(params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+            [94mreturn[39;49;00m {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mshould-not-run[39;49;00m[33m"[39;49;00m}]}[90m[39;49;00m
+    [90m[39;49;00m
+        agent = _agent_with_mcp([90m[39;49;00m
+            handler,[90m[39;49;00m
+            turn_origin=[33m"[39;49;00m[33mtool_result[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion=motion,[90m[39;49;00m
+            registry_names=(tool_name,),[90m[39;49;00m
+        )[90m[39;49;00m
+        tool = agent._mcp_tool_to_langchain(_tool_dict(tool_name))[90m[39;49;00m
+    [90m[39;49;00m
+        reply = tool.invoke(_tool_call(tool_name, [33m"[39;49;00m[33mrefused-1[39;49;00m[33m"[39;49;00m, args))[90m[39;49;00m
+    [90m[39;49;00m
+        [94massert[39;49;00m [96misinstance[39;49;00m(reply, ToolMessage)[90m[39;49;00m
+>       [94massert[39;49;00m reply.status == [33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: assert 'success' == 'error'[0m
+[1m[31mE         [0m
+[1m[31mE         - error[0m
+[1m[31mE         + success[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d6b63800>
+args       = {'message': 'go'}
+calls      = []
+expected_diag = 'Refused'
+handler    = <function test_b2_03_local_permission_refusal_is_tool_error_without_mcp_call.<locals>.handler at 0x73c7d52b0ea0>
+motion     = {'active_vln': True}
+reply      = ToolMessage(content='Refused: the agent may not send messages to itself from a turn that was not driven by the user. Describe what you need to the user instead.', name='agent_send', tool_call_id='refused-1')
+tool       = StructuredTool(name='agent_send', description='agent_send', args_schema={'type': 'object', 'properties': {}}, func=<function Agent._mcp_tool_to_langchain.<locals>.call_tool at 0x73c7d52b0fe0>)
+tool_name  = 'agent_send'
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:530: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.770 [inf][dimos/agents/agent.py         ] Refused agent self-message from a non-user turn origin=tool_result tool=agent_send
+[31m[1m___________ test_b2_04_continuation_failure_not_reported_as_success ____________[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_04_continuation_failure_not_reported_as_success[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            calls.append([96mstr[39;49;00m(params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+            [94mreturn[39;49;00m {[90m[39;49;00m
+                [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                    {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mcontinuation unavailable[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                    {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mholder active[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                ],[90m[39;49;00m
+                [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+            }[90m[39;49;00m
+    [90m[39;49;00m
+        agent = _agent_with_mcp([90m[39;49;00m
+            handler,[90m[39;49;00m
+            turn_origin=[33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            registry_names=([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m,),[90m[39;49;00m
+            authority=[33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+    [90m[39;49;00m
+        agent.dispatch_continuation({[33m"[39;49;00m[33mtool[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m: {}}, {[33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+    [90m[39;49;00m
+        message = _queued_message(agent)[90m[39;49;00m
+        text = [96mstr[39;49;00m(message.content)[90m[39;49;00m
+>       [94massert[39;49;00m [33m"[39;49;00m[33mfailed with error[39;49;00m[33m"[39;49;00m [95min[39;49;00m text[90m[39;49;00m
+[1m[31mE       assert 'failed with error' in "Automatically executed 'follow_person' as a continuation of lookout detection (detected: person). Result: continuation unavailable\nholder active"[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d6b61a00>
+calls      = ['follow_person']
+handler    = <function test_b2_04_continuation_failure_not_reported_as_success.<locals>.handler at 0x73c7d52b16c0>
+message    = HumanMessage(content="Automatically executed 'follow_person' as a continuation of lookout detection (detected: person). Result: continuation unavailable\nholder active", additional_kwargs={}, response_metadata={})
+text       = "Automatically executed 'follow_person' as a continuation of lookout detection (detected: person). Result: continuation unavailable\nholder active"
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:601: AssertionError
+[31m[1m____ test_b2_04_continuation_local_refusal_reports_failure_without_mcp_call ____[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_04_continuation_local_refusal_reports_failure_without_mcp_call[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            calls.append([96mstr[39;49;00m(params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m]))[90m[39;49;00m
+            [94mreturn[39;49;00m {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mshould-not-run[39;49;00m[33m"[39;49;00m}]}[90m[39;49;00m
+    [90m[39;49;00m
+        agent = _agent_with_mcp([90m[39;49;00m
+            handler,[90m[39;49;00m
+            turn_origin=[33m"[39;49;00m[33muser_command[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+            motion={[33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m},[90m[39;49;00m
+            registry_names=([33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m,),[90m[39;49;00m
+            authority=[94mNone[39;49;00m,[90m[39;49;00m
+        )[90m[39;49;00m
+    [90m[39;49;00m
+        agent.dispatch_continuation({[33m"[39;49;00m[33mtool[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mfollow_person[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m: {}}, {[33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mperson[39;49;00m[33m"[39;49;00m})[90m[39;49;00m
+    [90m[39;49;00m
+        message = _queued_message(agent)[90m[39;49;00m
+        text = [96mstr[39;49;00m(message.content)[90m[39;49;00m
+>       [94massert[39;49;00m [33m"[39;49;00m[33mfailed with error[39;49;00m[33m"[39;49;00m [95min[39;49;00m text[90m[39;49;00m
+[1m[31mE       assert 'failed with error' in "Automatically executed 'follow_person' as a continuation of lookout detection (detected: person). Result: Refused: 'f...lts; wait for an explicit user request. If the task result looks wrong, describe what you see and let the user decide."[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d6b605f0>
+calls      = []
+handler    = <function test_b2_04_continuation_local_refusal_reports_failure_without_mcp_call.<locals>.handler at 0x73c7d52b1c60>
+message    = HumanMessage(content="Automatically executed 'follow_person' as a continuation of lookout detection (detected: person)...e task result looks wrong, describe what you see and let the user decide.", additional_kwargs={}, response_metadata={})
+text       = "Automatically executed 'follow_person' as a continuation of lookout detection (detected: person). Result: Refused: 'f...lts; wait for an explicit user request. If the task result looks wrong, describe what you see and let the user decide."
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:629: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.793 [inf][dimos/agents/agent.py         ] Refused product-driven motion tool call reason=the turn is driven by a tool result, not a user command tool=follow_person
+[31m[1m____ test_b2_04_urgent_stop_failure_feedback_reports_unknown_state[isError] ____[0m
+
+failure_shape = 'isError'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfailure_shape[39;49;00m[33m"[39;49;00m, [[33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mraise[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_04_urgent_stop_failure_feedback_reports_unknown_state[39;49;00m([90m[39;49;00m
+        failure_shape: [96mstr[39;49;00m,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            name = [96mstr[39;49;00m(params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+            calls.append(name)[90m[39;49;00m
+            [94mif[39;49;00m name == [33m"[39;49;00m[33mstop_navigation[39;49;00m[33m"[39;49;00m:[90m[39;49;00m
+                [94mif[39;49;00m failure_shape == [33m"[39;49;00m[33mraise[39;49;00m[33m"[39;49;00m:[90m[39;49;00m
+                    [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mstop transport down[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                [94mreturn[39;49;00m {[90m[39;49;00m
+                    [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mstop_navigation unavailable[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+                    [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+                }[90m[39;49;00m
+            [94mreturn[39;49;00m {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mname[33m}[39;49;00m[33m: ok[39;49;00m[33m"[39;49;00m}]}[90m[39;49;00m
+    [90m[39;49;00m
+        agent, human_input = _urgent_stop_agent(handler)[90m[39;49;00m
+        [94massert[39;49;00m [96mlen[39;49;00m(human_input.subscribers) == [94m1[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        human_input.subscribers[[94m0[39;49;00m]([33m"[39;49;00m[33m停止[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        message = _queued_message(agent)[90m[39;49;00m
+        text = [96mstr[39;49;00m(message.content)[90m[39;49;00m
+        [94massert[39;49;00m [96mtuple[39;49;00m(calls) == _STOP_TOOL_ORDER[90m[39;49;00m
+>       [94massert[39;49;00m [33m"[39;49;00m[33munknown[39;49;00m[33m"[39;49;00m [95min[39;49;00m text.lower()[90m[39;49;00m
+[1m[31mE       assert 'unknown' in "[system] the user sent an urgent stop ('停止'). movement skills were interrupted. ask what to do next; do not resume the interrupted task on your own."[0m
+[1m[31mE        +  where "[system] the user sent an urgent stop ('停止'). movement skills were interrupted. ask what to do next; do not resume the interrupted task on your own." = <built-in method lower of str object at 0x73c7d6db1170>()[0m
+[1m[31mE        +    where <built-in method lower of str object at 0x73c7d6db1170> = "[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.".lower[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d6ce76b0>
+calls      = ['stop_stream_vln', 'stop_active_vln', 'stop_navigation', 'stop_patrol', 'stop_following', 'stop_looking_out', ...]
+failure_shape = 'isError'
+handler    = <function test_b2_04_urgent_stop_failure_feedback_reports_unknown_state.<locals>.handler at 0x73c7d52b2520>
+human_input = <dimos.agents.mcp.test_mcp_failure_semantics._HumanInputStream object at 0x73c7d6ce7cb0>
+message    = HumanMessage(content="[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.", additional_kwargs={}, response_metadata={})
+text       = "[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own."
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:722: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.806 [inf][dimos/agents/agent.py         ] Urgent stop from human input; interrupting skills text=停止
+[31m[1m_____ test_b2_04_urgent_stop_failure_feedback_reports_unknown_state[raise] _____[0m
+
+failure_shape = 'raise'
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize([33m"[39;49;00m[33mfailure_shape[39;49;00m[33m"[39;49;00m, [[33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mraise[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_04_urgent_stop_failure_feedback_reports_unknown_state[39;49;00m([90m[39;49;00m
+        failure_shape: [96mstr[39;49;00m,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            name = [96mstr[39;49;00m(params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+            calls.append(name)[90m[39;49;00m
+            [94mif[39;49;00m name == [33m"[39;49;00m[33mstop_navigation[39;49;00m[33m"[39;49;00m:[90m[39;49;00m
+                [94mif[39;49;00m failure_shape == [33m"[39;49;00m[33mraise[39;49;00m[33m"[39;49;00m:[90m[39;49;00m
+                    [94mraise[39;49;00m [96mRuntimeError[39;49;00m([33m"[39;49;00m[33mstop transport down[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+                [94mreturn[39;49;00m {[90m[39;49;00m
+                    [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mstop_navigation unavailable[39;49;00m[33m"[39;49;00m}],[90m[39;49;00m
+                    [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+                }[90m[39;49;00m
+            [94mreturn[39;49;00m {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mname[33m}[39;49;00m[33m: ok[39;49;00m[33m"[39;49;00m}]}[90m[39;49;00m
+    [90m[39;49;00m
+        agent, human_input = _urgent_stop_agent(handler)[90m[39;49;00m
+        [94massert[39;49;00m [96mlen[39;49;00m(human_input.subscribers) == [94m1[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        human_input.subscribers[[94m0[39;49;00m]([33m"[39;49;00m[33m停止[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        message = _queued_message(agent)[90m[39;49;00m
+        text = [96mstr[39;49;00m(message.content)[90m[39;49;00m
+        [94massert[39;49;00m [96mtuple[39;49;00m(calls) == _STOP_TOOL_ORDER[90m[39;49;00m
+>       [94massert[39;49;00m [33m"[39;49;00m[33munknown[39;49;00m[33m"[39;49;00m [95min[39;49;00m text.lower()[90m[39;49;00m
+[1m[31mE       assert 'unknown' in "[system] the user sent an urgent stop ('停止'). movement skills were interrupted. ask what to do next; do not resume the interrupted task on your own."[0m
+[1m[31mE        +  where "[system] the user sent an urgent stop ('停止'). movement skills were interrupted. ask what to do next; do not resume the interrupted task on your own." = <built-in method lower of str object at 0x73c7d6db1730>()[0m
+[1m[31mE        +    where <built-in method lower of str object at 0x73c7d6db1730> = "[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.".lower[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d6ce6c90>
+calls      = ['stop_stream_vln', 'stop_active_vln', 'stop_navigation', 'stop_patrol', 'stop_following', 'stop_looking_out', ...]
+failure_shape = 'raise'
+handler    = <function test_b2_04_urgent_stop_failure_feedback_reports_unknown_state.<locals>.handler at 0x73c7d52b2b60>
+human_input = <dimos.agents.mcp.test_mcp_failure_semantics._HumanInputStream object at 0x73c7d6ce6690>
+message    = HumanMessage(content="[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.", additional_kwargs={}, response_metadata={})
+text       = "[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own."
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:722: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.816 [inf][dimos/agents/agent.py         ] Urgent stop from human input; interrupting skills text=停止
+[31m[1m____ test_b2_04_urgent_stop_success_feedback_does_not_claim_confirmed_stop _____[0m
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_04_urgent_stop_success_feedback_does_not_claim_confirmed_stop[39;49;00m() -> [94mNone[39;49;00m:[90m[39;49;00m
+        calls: [96mlist[39;49;00m[[96mstr[39;49;00m] = [][90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mhandler[39;49;00m(method: [96mstr[39;49;00m, params: [96mdict[39;49;00m[[96mstr[39;49;00m, Any] | [94mNone[39;49;00m = [94mNone[39;49;00m) -> [96mdict[39;49;00m[[96mstr[39;49;00m, Any]:[90m[39;49;00m
+            name = [96mstr[39;49;00m(params[[33m"[39;49;00m[33mname[39;49;00m[33m"[39;49;00m])[90m[39;49;00m
+            calls.append(name)[90m[39;49;00m
+            [94mreturn[39;49;00m {[33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [{[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mname[33m}[39;49;00m[33m: ok[39;49;00m[33m"[39;49;00m}]}[90m[39;49;00m
+    [90m[39;49;00m
+        agent, human_input = _urgent_stop_agent(handler)[90m[39;49;00m
+        human_input.subscribers[[94m0[39;49;00m]([33m"[39;49;00m[33m停止[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+        message = _queued_message(agent)[90m[39;49;00m
+        text = [96mstr[39;49;00m(message.content)[90m[39;49;00m
+        [94massert[39;49;00m [96mtuple[39;49;00m(calls) == _STOP_TOOL_ORDER[90m[39;49;00m
+>       [94massert[39;49;00m [33m"[39;49;00m[33munknown[39;49;00m[33m"[39;49;00m [95min[39;49;00m text.lower()[90m[39;49;00m
+[1m[31mE       assert 'unknown' in "[system] the user sent an urgent stop ('停止'). movement skills were interrupted. ask what to do next; do not resume the interrupted task on your own."[0m
+[1m[31mE        +  where "[system] the user sent an urgent stop ('停止'). movement skills were interrupted. ask what to do next; do not resume the interrupted task on your own." = <built-in method lower of str object at 0x73c7d6db1a10>()[0m
+[1m[31mE        +    where <built-in method lower of str object at 0x73c7d6db1a10> = "[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.".lower[0m
+
+agent      = <dimos.agents.agent.Agent object at 0x73c7d527b230>
+calls      = ['stop_stream_vln', 'stop_active_vln', 'stop_navigation', 'stop_patrol', 'stop_following', 'stop_looking_out', ...]
+handler    = <function test_b2_04_urgent_stop_success_feedback_does_not_claim_confirmed_stop.<locals>.handler at 0x73c7d52b3240>
+human_input = <dimos.agents.mcp.test_mcp_failure_semantics._HumanInputStream object at 0x73c7d5279b80>
+message    = HumanMessage(content="[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own.", additional_kwargs={}, response_metadata={})
+text       = "[system] The user sent an urgent stop ('停止'). Movement skills were interrupted. Ask what to do next; do not resume the interrupted task on your own."
+
+[1m[31mdimos/agents/mcp/test_mcp_failure_semantics.py[0m:743: AssertionError
+----------------------------- Captured stdout call -----------------------------
+03:03:57.828 [inf][dimos/agents/agent.py         ] Urgent stop from human input; interrupting skills text=停止
+[31m[1m_ test_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[call-args0-ping] _[0m
+
+label = 'call', args = ['mcp', 'call', 'ping'], tool_name = 'ping'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d527a2d0>
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize(([33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtool_name[39;49;00m[33m"[39;49;00m), _COMMAND_CASES)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[39;49;00m([90m[39;49;00m
+        label: [96mstr[39;49;00m,[90m[39;49;00m
+        args: [96mlist[39;49;00m[[96mstr[39;49;00m],[90m[39;49;00m
+        tool_name: [96mstr[39;49;00m,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrefused[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mbusy[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            ],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCAPABILITY_CONFLICT[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+        }[90m[39;49;00m
+        posted = _mock_adapter_post(monkeypatch, result=result)[90m[39;49;00m
+    [90m[39;49;00m
+        cli_result = CliRunner().invoke(main, args)[90m[39;49;00m
+    [90m[39;49;00m
+>       [94massert[39;49;00m cli_result.exit_code == [94m1[39;49;00m, [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mlabel[33m}[39;49;00m[33m: [39;49;00m[33m{[39;49;00mcli_result.output[33m!r}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: call: 'refused\nbusy\n'[0m
+[1m[31mE       assert 0 == 1[0m
+[1m[31mE        +  where 0 = <Result okay>.exit_code[0m
+
+args       = ['mcp', 'call', 'ping']
+cli_result = <Result okay>
+label      = 'call'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d527a2d0>
+posted     = [{'id': 'eb8e459a-6e52-45e1-93b4-ec0e306b29f8', 'jsonrpc': '2.0', 'method': 'tools/call', 'params': {'arguments': {}, 'name': 'ping'}}]
+result     = {'content': [{'text': 'refused', 'type': 'text'}, {'text': 'busy', 'type': 'text'}], 'isError': True, 'structuredContent': {'error': 'CAPABILITY_CONFLICT'}}
+tool_name  = 'ping'
+
+[1m[31mdimos/cli/commands/test_mcp_failure_semantics.py[0m:99: AssertionError
+[31m[1m_ test_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[status-args1-server_status] _[0m
+
+label = 'status', args = ['mcp', 'status'], tool_name = 'server_status'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d52a99d0>
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize(([33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtool_name[39;49;00m[33m"[39;49;00m), _COMMAND_CASES)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[39;49;00m([90m[39;49;00m
+        label: [96mstr[39;49;00m,[90m[39;49;00m
+        args: [96mlist[39;49;00m[[96mstr[39;49;00m],[90m[39;49;00m
+        tool_name: [96mstr[39;49;00m,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrefused[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mbusy[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            ],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCAPABILITY_CONFLICT[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+        }[90m[39;49;00m
+        posted = _mock_adapter_post(monkeypatch, result=result)[90m[39;49;00m
+    [90m[39;49;00m
+        cli_result = CliRunner().invoke(main, args)[90m[39;49;00m
+    [90m[39;49;00m
+>       [94massert[39;49;00m cli_result.exit_code == [94m1[39;49;00m, [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mlabel[33m}[39;49;00m[33m: [39;49;00m[33m{[39;49;00mcli_result.output[33m!r}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: status: 'refused\n'[0m
+[1m[31mE       assert 0 == 1[0m
+[1m[31mE        +  where 0 = <Result okay>.exit_code[0m
+
+args       = ['mcp', 'status']
+cli_result = <Result okay>
+label      = 'status'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d52a99d0>
+posted     = [{'id': 'e24e79ba-cf56-4998-ba42-e2229eab1011', 'jsonrpc': '2.0', 'method': 'tools/call', 'params': {'arguments': {}, 'name': 'server_status'}}]
+result     = {'content': [{'text': 'refused', 'type': 'text'}, {'text': 'busy', 'type': 'text'}], 'isError': True, 'structuredContent': {'error': 'CAPABILITY_CONFLICT'}}
+tool_name  = 'server_status'
+
+[1m[31mdimos/cli/commands/test_mcp_failure_semantics.py[0m:99: AssertionError
+[31m[1m_ test_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[modules-args2-list_modules] _[0m
+
+label = 'modules', args = ['mcp', 'modules'], tool_name = 'list_modules'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d6b4ae10>
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize(([33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtool_name[39;49;00m[33m"[39;49;00m), _COMMAND_CASES)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[39;49;00m([90m[39;49;00m
+        label: [96mstr[39;49;00m,[90m[39;49;00m
+        args: [96mlist[39;49;00m[[96mstr[39;49;00m],[90m[39;49;00m
+        tool_name: [96mstr[39;49;00m,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrefused[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mbusy[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            ],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCAPABILITY_CONFLICT[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+        }[90m[39;49;00m
+        posted = _mock_adapter_post(monkeypatch, result=result)[90m[39;49;00m
+    [90m[39;49;00m
+        cli_result = CliRunner().invoke(main, args)[90m[39;49;00m
+    [90m[39;49;00m
+>       [94massert[39;49;00m cli_result.exit_code == [94m1[39;49;00m, [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mlabel[33m}[39;49;00m[33m: [39;49;00m[33m{[39;49;00mcli_result.output[33m!r}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: modules: 'refused\n'[0m
+[1m[31mE       assert 0 == 1[0m
+[1m[31mE        +  where 0 = <Result okay>.exit_code[0m
+
+args       = ['mcp', 'modules']
+cli_result = <Result okay>
+label      = 'modules'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d6b4ae10>
+posted     = [{'id': 'ba762f81-c847-447f-b05b-d1c9ec1927c8', 'jsonrpc': '2.0', 'method': 'tools/call', 'params': {'arguments': {}, 'name': 'list_modules'}}]
+result     = {'content': [{'text': 'refused', 'type': 'text'}, {'text': 'busy', 'type': 'text'}], 'isError': True, 'structuredContent': {'error': 'CAPABILITY_CONFLICT'}}
+tool_name  = 'list_modules'
+
+[1m[31mdimos/cli/commands/test_mcp_failure_semantics.py[0m:99: AssertionError
+[31m[1m_ test_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[agent_send-args3-agent_send] _[0m
+
+label = 'agent_send', args = ['agent-send', 'hello'], tool_name = 'agent_send'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d6b6a450>
+
+    [0m[37m@pytest[39;49;00m.mark.parametrize(([33m"[39;49;00m[33mlabel[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33margs[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtool_name[39;49;00m[33m"[39;49;00m), _COMMAND_CASES)[90m[39;49;00m
+    [94mdef[39;49;00m[90m [39;49;00m[92mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[39;49;00m([90m[39;49;00m
+        label: [96mstr[39;49;00m,[90m[39;49;00m
+        args: [96mlist[39;49;00m[[96mstr[39;49;00m],[90m[39;49;00m
+        tool_name: [96mstr[39;49;00m,[90m[39;49;00m
+        monkeypatch: pytest.MonkeyPatch,[90m[39;49;00m
+    ) -> [94mNone[39;49;00m:[90m[39;49;00m
+        result = {[90m[39;49;00m
+            [33m"[39;49;00m[33mcontent[39;49;00m[33m"[39;49;00m: [[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mrefused[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                {[33m"[39;49;00m[33mtype[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mtext[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mbusy[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            ],[90m[39;49;00m
+            [33m"[39;49;00m[33mstructuredContent[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33merror[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mCAPABILITY_CONFLICT[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+            [33m"[39;49;00m[33misError[39;49;00m[33m"[39;49;00m: [94mTrue[39;49;00m,[90m[39;49;00m
+        }[90m[39;49;00m
+        posted = _mock_adapter_post(monkeypatch, result=result)[90m[39;49;00m
+    [90m[39;49;00m
+        cli_result = CliRunner().invoke(main, args)[90m[39;49;00m
+    [90m[39;49;00m
+>       [94massert[39;49;00m cli_result.exit_code == [94m1[39;49;00m, [33mf[39;49;00m[33m"[39;49;00m[33m{[39;49;00mlabel[33m}[39;49;00m[33m: [39;49;00m[33m{[39;49;00mcli_result.output[33m!r}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+[1m[31mE       AssertionError: agent_send: 'refused\n'[0m
+[1m[31mE       assert 0 == 1[0m
+[1m[31mE        +  where 0 = <Result okay>.exit_code[0m
+
+args       = ['agent-send', 'hello']
+cli_result = <Result okay>
+label      = 'agent_send'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c7d6b6a450>
+posted     = [{'id': '84477479-2b9c-4796-8b2f-eee856b3eeae', 'jsonrpc': '2.0', 'method': 'tools/call', 'params': {'arguments': {'message': 'hello'}, 'name': 'agent_send'}}]
+result     = {'content': [{'text': 'refused', 'type': 'text'}, {'text': 'busy', 'type': 'text'}], 'isError': True, 'structuredContent': {'error': 'CAPABILITY_CONFLICT'}}
+tool_name  = 'agent_send'
+
+[1m[31mdimos/cli/commands/test_mcp_failure_semantics.py[0m:99: AssertionError
+============================= slowest 10 durations =============================
+0.05s call     dimos/agents/mcp/test_mcp_failure_semantics.py::test_b2_01_instant_holder_timeout_refusal_is_tool_error
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_status_modules_normal_json_output_compatible[args1-list_modules-payload1]
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_connection_error_handling_preserved[status-args1-server_status]
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[call-args0-ping]
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_status_modules_normal_json_output_compatible[args0-server_status-payload0]
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_connection_error_handling_preserved[agent_send-args3-agent_send]
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[modules-args2-list_modules]
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_jsonrpc_error_handling_preserved
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_connection_error_handling_preserved[call-args0-ping]
+0.03s call     dimos/cli/commands/test_mcp_failure_semantics.py::test_b2_05_agent_send_normal_output_compatible
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_01_busy_capability_refusal_is_tool_error[0m - AssertionError: {'content': [{'text': "Cannot start 'follow_person': capabi...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_01_duplicate_start_refusal_is_tool_error_and_preserves_holder[0m - AssertionError: {'content': [{'text': "Cannot start 'start_patrol': a start...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_01_different_tool_conflict_refusal_is_tool_error[0m - AssertionError: {'content': [{'text': "Cannot start 'follow_person': capabi...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_01_instant_holder_timeout_refusal_is_tool_error[0m - AssertionError: {'content': [{'text': "Cannot start 'follow_person': capabi...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_02_call_tool_text_raises_with_all_diagnostics_and_original_result[0m - Failed: DID NOT RAISE <class 'dimos.agents.mcp.mcp_adapter.McpError'>
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_02_call_tool_text_empty_error_keeps_structured_details[0m - Failed: DID NOT RAISE <class 'dimos.agents.mcp.mcp_adapter.McpError'>
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_02_call_tool_texts_preserves_all_and_empty_results[0m - AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_02_structured_domain_status_without_iserror_is_success[BLOCKED][0m - AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_02_structured_domain_status_without_iserror_is_success[FAILED][0m - AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_02_structured_domain_status_without_iserror_is_success[STOPPED][0m - AttributeError: 'McpAdapter' object has no attribute 'call_tool_texts'. Did...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_02_error_flag_not_inferred_from_text_keywords[True-Stopped successfully-True][0m - Failed: DID NOT RAISE <class 'dimos.agents.mcp.mcp_adapter.McpError'>
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_03_langchain_tool_failure_marks_toolmessage_error[0m - AssertionError: assert 'success' == 'error'
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_03_real_graph_failure_then_normal_tool_answers_every_call[0m - AssertionError: assert 'success' == 'error'
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_03_local_permission_refusal_is_tool_error_without_mcp_call[active_vln-motion0-args0-Refused][0m - AssertionError: assert 'success' == 'error'
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_03_local_permission_refusal_is_tool_error_without_mcp_call[agent_send-motion1-args1-Refused][0m - AssertionError: assert 'success' == 'error'
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_04_continuation_failure_not_reported_as_success[0m - assert 'failed with error' in "Automatically executed 'follow_person' as a ...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_04_continuation_local_refusal_reports_failure_without_mcp_call[0m - assert 'failed with error' in "Automatically executed 'follow_person' as a ...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_04_urgent_stop_failure_feedback_reports_unknown_state[isError][0m - assert 'unknown' in "[system] the user sent an urgent stop ('停止'). moveme...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_04_urgent_stop_failure_feedback_reports_unknown_state[raise][0m - assert 'unknown' in "[system] the user sent an urgent stop ('停止'). moveme...
+[31mFAILED[0m dimos/agents/mcp/test_mcp_failure_semantics.py::[1mtest_b2_04_urgent_stop_success_feedback_does_not_claim_confirmed_stop[0m - assert 'unknown' in "[system] the user sent an urgent stop ('停止'). moveme...
+[31mFAILED[0m dimos/cli/commands/test_mcp_failure_semantics.py::[1mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[call-args0-ping][0m - AssertionError: call: 'refused\nbusy\n'
+[31mFAILED[0m dimos/cli/commands/test_mcp_failure_semantics.py::[1mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[status-args1-server_status][0m - AssertionError: status: 'refused\n'
+[31mFAILED[0m dimos/cli/commands/test_mcp_failure_semantics.py::[1mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[modules-args2-list_modules][0m - AssertionError: modules: 'refused\n'
+[31mFAILED[0m dimos/cli/commands/test_mcp_failure_semantics.py::[1mtest_b2_05_iserror_commands_exit_nonzero_and_keep_diagnostic[agent_send-args3-agent_send][0m - AssertionError: agent_send: 'refused\n'
+[31m======================== [31m[1m24 failed[0m, [32m17 passed[0m[31m in 4.57s[0m[31m =========================[0m
